@@ -24,7 +24,8 @@ from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, 
 CARPETA = Path(__file__).parent
 EJEMPLOS = CARPETA / "datos_ejemplo"
 
-st.set_page_config(page_title="DataLab · Analiza tus datos", page_icon="📊", layout="wide",
+st.set_page_config(page_title="DataLab · Datos confiables", page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
+                   layout="wide",
                    initial_sidebar_state="expanded")
 
 # ─────────────────────────── Estilo visual ───────────────────────────

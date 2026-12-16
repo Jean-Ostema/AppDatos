@@ -1,12 +1,13 @@
-streamlit>=1.50
-pandas>=2.2
-numpy>=1.26
-plotly>=5.20
-duckdb>=1.1
-openpyxl>=3.1
-sqlalchemy>=2.0
-pyarrow>=15
-python-docx>=1.1
-fpdf2>=2.7
-matplotlib>=3.8
+# Versiones probadas (fijas para que la app en línea instale siempre lo mismo)
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+duckdb==2.0.1
+openpyxl==3.1.5
+sqlalchemy==2.1.10
+pyarrow==26.0.1
+python-docx==1.2.0
+fpdf2==2.9.0
+matplotlib==3.11.2
 pytest>=8

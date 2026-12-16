@@ -150,6 +150,12 @@ avisa que la cifra de control corresponde a la definición original.
 - **Registro de auditoría:** en Controles de riesgo, cada pregunta, SQL, verificación y aprobación con su hora, motor,
   resultado, bloqueos y si se envió contexto a una IA. Se descarga en CSV o JSON y se guarda en la carpeta `registros/`.
 
+## Modo día y noche
+
+En la parte de arriba del menú lateral está el botón **🌙 Modo noche** / **☀️ Modo día**. Cambia toda la app (fondo,
+tablas, tarjetas, gráficos y mapas) a un fondo oscuro que cansa menos la vista, y vuelve al modo claro con otro clic.
+También se puede elegir en el menú ⋮ de arriba a la derecha (System, Light o Dark).
+
 ## Mapa de ventas
 
 El Dashboard muestra un mapa cuando los datos tienen alguna de estas columnas (la app las detecta por nombre y contenido,

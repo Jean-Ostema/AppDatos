@@ -19,6 +19,24 @@ def _n(v) -> str:
     """Número con formato chileno: 1.234.567,89."""
     return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 TEXTO_2 = "#6b7280"
+LINEA_EJE = "#e3e8f1"
+GRILLA = "#eef0f3"
+TIERRA = "#eef2f8"
+SEPARADOR = "#ffffff"      # bordes blancos entre porciones, países y estados
+FONDO_HOVER = "white"
+OSCURO = False
+
+
+def modo(oscuro: bool):
+    """Cambia los colores de texto, ejes y mapas para el modo día o el modo noche."""
+    global TEXTO, TEXTO_2, LINEA_EJE, GRILLA, TIERRA, SEPARADOR, FONDO_HOVER, OSCURO
+    OSCURO = bool(oscuro)
+    if OSCURO:
+        TEXTO, TEXTO_2, LINEA_EJE, GRILLA, TIERRA, SEPARADOR, FONDO_HOVER = (
+            "#e2e8f0", "#a3b1c6", "#2a3a58", "#1f2b44", "#1c2942", "#0d1526", "#16213a")
+    else:
+        TEXTO, TEXTO_2, LINEA_EJE, GRILLA, TIERRA, SEPARADOR, FONDO_HOVER = (
+            "#1f2937", "#6b7280", "#e3e8f1", "#eef0f3", "#eef2f8", "#ffffff", "white")
 
 
 def _base(fig: go.Figure, alto=320, titulo=None, leyenda=False):
@@ -28,13 +46,13 @@ def _base(fig: go.Figure, alto=320, titulo=None, leyenda=False):
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, Segoe UI, Helvetica, Arial, sans-serif", color=TEXTO, size=12),
         showlegend=leyenda, legend=dict(orientation="h", y=-0.18, x=0),
-        hoverlabel=dict(bgcolor="white", font_size=12),
+        hoverlabel=dict(bgcolor=FONDO_HOVER, font_size=12, font_color=TEXTO),
         bargap=0.25,
         separators=",.",          # formato chileno: 1.234.567,89
         barcornerradius=4,
     )
-    fig.update_xaxes(showgrid=False, linecolor="#e3e8f1", tickfont=dict(color=TEXTO_2))
-    fig.update_yaxes(gridcolor="#eef0f3", zeroline=False, tickfont=dict(color=TEXTO_2))
+    fig.update_xaxes(showgrid=False, linecolor=LINEA_EJE, tickfont=dict(color=TEXTO_2), title_font=dict(color=TEXTO_2))
+    fig.update_yaxes(gridcolor=GRILLA, zeroline=False, tickfont=dict(color=TEXTO_2), title_font=dict(color=TEXTO_2))
     return fig
 
 
@@ -88,7 +106,7 @@ def histograma(s: pd.Series, titulo=None, bins=20, alto=340, marcar=True):
 def dona(valores: pd.Series, etiquetas, titulo=None, colores=None, alto=340):
     colores = colores or colores_para(etiquetas)
     fig = go.Figure(go.Pie(labels=[str(e) for e in etiquetas], values=valores, hole=0.6, sort=False,
-                           marker=dict(colors=[colores.get(str(e), GRIS) for e in etiquetas], line=dict(color="white", width=2)),
+                           marker=dict(colors=[colores.get(str(e), GRIS) for e in etiquetas], line=dict(color=SEPARADOR, width=2)),
                            textinfo="percent", hovertemplate="%{label}<br>%{value} registros (%{percent})<extra></extra>"))
     fig.add_annotation(text=f"<b>{int(sum(valores)):,}</b><br>registros".replace(",", "."), showarrow=False, font=dict(size=14))
     return _base(fig, alto, titulo, leyenda=True)
@@ -143,11 +161,11 @@ def dispersion(df, x, y, color=None, titulo=None, alto=420):
         for g in grupos:
             sub = d[d[color].astype(str) == g]
             fig.add_scatter(x=sub[x], y=sub[y], mode="markers", name=g,
-                            marker=dict(size=8, color=cols[g], opacity=0.8, line=dict(color="white", width=1)),
+                            marker=dict(size=8, color=cols[g], opacity=0.8, line=dict(color=SEPARADOR, width=1)),
                             hovertemplate=f"{color}: {g}<br>{x}: %{{x}}<br>{y}: %{{y}}<extra></extra>")
     else:
         fig.add_scatter(x=d[x], y=d[y], mode="markers", name="datos",
-                        marker=dict(size=8, color=AZUL, opacity=0.7, line=dict(color="white", width=1)))
+                        marker=dict(size=8, color=AZUL, opacity=0.7, line=dict(color=SEPARADOR, width=1)))
     r = np.nan
     if muestra and coef is not None:
         m, b = coef
@@ -169,7 +187,7 @@ def dispersion(df, x, y, color=None, titulo=None, alto=420):
 
 def linea_tiempo(df_t: pd.DataFrame, x, y, titulo=None, alto=320):
     fig = go.Figure(go.Scatter(x=df_t[x].astype(str), y=df_t[y], mode="lines+markers", line=dict(color=AZUL, width=2),
-                               marker=dict(size=7, color=AZUL, line=dict(color="white", width=1)),
+                               marker=dict(size=7, color=AZUL, line=dict(color=SEPARADOR, width=1)),
                                hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"))
     return _base(fig, alto, titulo)
 
@@ -188,9 +206,9 @@ def barras_completitud(perfil: pd.DataFrame, total: int, titulo=None):
 # ─────────────── Mapas (contornos incluidos en static/topojson: funcionan sin internet) ───────────────
 def _geo(fig, alcance="world"):
     fig.update_geos(scope=alcance, projection_type="natural earth" if alcance == "world" else None,
-                    showframe=False, showcoastlines=False, showland=True, landcolor="#eef2f8", showcountries=True,
-                    countrycolor="#ffffff", showocean=False, bgcolor="rgba(0,0,0,0)", lakecolor="#ffffff",
-                    showsubunits=alcance == "usa", subunitcolor="#ffffff")
+                    showframe=False, showcoastlines=False, showland=True, landcolor=TIERRA, showcountries=True,
+                    countrycolor=SEPARADOR, showocean=False, bgcolor="rgba(0,0,0,0)", lakecolor=SEPARADOR,
+                    showsubunits=alcance == "usa", subunitcolor=SEPARADOR)
     return fig
 
 
@@ -198,7 +216,7 @@ def mapa_paises(agg: pd.DataFrame, etiqueta: str, titulo=None, alto=440):
     """agg: columnas iso3, pais, valor. Escala secuencial de un solo tono (más oscuro = más valor)."""
     fig = go.Figure(go.Choropleth(
         locations=agg["iso3"], z=agg["valor"], text=agg["pais"], colorscale=[[i / 4, c] for i, c in enumerate(SECUENCIAL)],
-        marker_line_color="white", marker_line_width=0.6,
+        marker_line_color=SEPARADOR, marker_line_width=0.6,
         colorbar=dict(title=dict(text=etiqueta, font=dict(size=11)), thickness=10, len=0.6, tickformat="~s"),
         hovertemplate="<b>%{text}</b><br>" + etiqueta + ": %{z:,.2f}<extra></extra>"))
     _base(fig, alto, titulo)
@@ -212,7 +230,7 @@ def mapa_paises(agg: pd.DataFrame, etiqueta: str, titulo=None, alto=440):
 def mapa_estados_usa(agg: pd.DataFrame, etiqueta: str, titulo=None, alto=440):
     fig = go.Figure(go.Choropleth(
         locations=agg["estado"], z=agg["valor"], locationmode="USA-states",
-        colorscale=[[i / 4, c] for i, c in enumerate(SECUENCIAL)], marker_line_color="white",
+        colorscale=[[i / 4, c] for i, c in enumerate(SECUENCIAL)], marker_line_color=SEPARADOR,
         colorbar=dict(title=dict(text=etiqueta, font=dict(size=11)), thickness=10, len=0.6, tickformat="~s"),
         hovertemplate="<b>%{location}</b><br>" + etiqueta + ": %{z:,.2f}<extra></extra>"))
     _base(fig, alto, titulo)
@@ -235,7 +253,7 @@ def mapa_puntos(df: pd.DataFrame, lat: str, lon: str, valor: str | None = None, 
     texto = d[nombre].astype(str) if nombre else None
     fig = go.Figure(go.Scattergeo(
         lat=d[lat], lon=d[lon], mode="markers", text=texto,
-        marker=dict(size=tam, color=AZUL, opacity=0.75, line=dict(color="white", width=1)),
+        marker=dict(size=tam, color=AZUL, opacity=0.75, line=dict(color=SEPARADOR, width=1)),
         customdata=d[valor] if valor else None,
         hovertemplate=("<b>%{text}</b><br>" if nombre else "") + "%{lat:.3f}, %{lon:.3f}"
                       + (f"<br>{valor}: %{{customdata:,.2f}}" if valor else "") + "<extra></extra>"))

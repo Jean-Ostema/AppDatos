@@ -172,6 +172,42 @@ footer { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
 
+# ─────────────────────────── Modo día / noche ───────────────────────────
+# El tema lo cambia el propio Streamlit (config.toml trae [theme.light] y [theme.dark]); la app lee cuál está activo
+# para ajustar sus tarjetas y gráficos. El botón del menú lateral usa el selector de tema de Streamlit.
+try:
+    OSCURO = (st.context.theme.type == "dark")
+except Exception:  # noqa: BLE001
+    OSCURO = False
+gr.modo(OSCURO)
+if OSCURO:
+    st.markdown("""
+<style>
+:root { --tinta:#e2e8f0; --texto2:#a3b1c6; --borde:#26344f; --suave:#16213a; --ok:#4ade80; --alerta:#fbbf24; --error:#f87171;
+        --sombra: 0 1px 2px rgba(0,0,0,.25), 0 6px 18px rgba(0,0,0,.25); }
+.kpi, .tarjeta, .hallazgo, .vacio, .activa-chip, .flujo .p, [data-testid="stPlotlyChart"],
+[data-testid="stExpander"] details { background:#121c31 !important; }
+.kpi .d, .sello, .activa-chip { color:#b8c4d6 !important; }
+.activa-chip b, .tarjeta h4, .kpi .v { color:#f1f5f9 !important; }
+.sello { background:#111a2e !important; }
+.flujo .p { color:#94a3b8; }
+.flujo .p.hecho { color:#4ade80; border-color:#1f5137; background:#10261b !important; }
+.flujo .p.actual { color:#fff; background: var(--primario) !important; }
+.flujo .s { color:#475569; }
+.chip { background:#1b2b4b; color:#93c5fd; }
+.chip.ok { background:#10261b; color:#4ade80; } .chip.warn { background:#2b2410; color:#fbbf24; } .chip.bad { background:#2d1416; color:#f87171; }
+.icono-col { background:#1b2b4b; color:#93c5fd; }
+.stTabs [data-baseweb="tab"]:hover { background:#16213a; }
+.stTabs [aria-selected="true"] { background:#121c31 !important; border-bottom-color:#121c31; }
+.stTabs [aria-selected="true"] p { color:#93c5fd !important; }
+.vacio { border-color:#334766; color:#cbd5e1; }
+[data-testid="stFileUploaderDropzone"] { background: linear-gradient(180deg,#121c31,#0f1a30) !important; border-color:#3b5a92 !important; }
+[data-testid="stFileUploaderDropzone"]:hover { background:#16213a !important; }
+[data-testid="stFileUploaderDropzoneInstructions"]::after { color:#94a3b8; }
+.miga { color:#93c5fd; }
+.pie { color:#64748b; }
+</style>""", unsafe_allow_html=True)
+
 # ─────────────────────────── Estado de la sesión ───────────────────────────
 ss = st.session_state
 ss.setdefault("tablas", {})            # nombre -> dict(original, limpia, bitacora, resumen, opciones, fuente, detalle)
@@ -553,6 +589,41 @@ def sincronizar_nube():
 with st.sidebar:
     st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataLab</div>'
                 '<div class="lema">DATOS CONFIABLES</div></div></div>', unsafe_allow_html=True)
+    destino = "Light" if OSCURO else "Dark"
+    st.html(f"""
+<button class="modo-btn" id="modo-btn" type="button" title="Cambia entre fondo claro y fondo oscuro (descansa la vista)">{"☀️  Modo día" if OSCURO else "🌙  Modo noche"}</button>
+<script>
+(function() {{
+  const btn = document.getElementById('modo-btn');
+  if (!btn || btn.dataset.listo) return;
+  btn.dataset.listo = '1';
+  btn.addEventListener('click', function() {{
+    const menu = document.querySelector('[data-testid="stMainMenuButton"]');
+    if (!menu) return;
+    menu.click();
+    let n = 0;
+    const t = setInterval(function() {{
+      const b = document.querySelector('[data-testid="stMainMenuItem-theme-{destino}"]');
+      if (b) {{
+        clearInterval(t); b.click();
+        setTimeout(function() {{
+          if (document.querySelector('[data-testid="stMainMenuPopover"]')) menu.click();
+          // vuelve a dibujar la página para que tarjetas y gráficos tomen los colores del nuevo modo
+          const r = document.querySelector('.st-key-rerun_tema button');
+          if (r) r.click();
+        }}, 150);
+      }} else if (++n > 40) clearInterval(t);
+    }}, 25);
+  }});
+}})();
+</script>
+<style>
+.modo-btn {{ width:100%; margin: 10px 0 0 0; padding: 7px 12px; border-radius: 10px; cursor:pointer; font: 600 .9rem Inter, 'Segoe UI', sans-serif;
+            color:#e6ecf8; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); text-align:left; }}
+.modo-btn:hover {{ background: rgba(255,255,255,.14); border-color: rgba(147,197,253,.6); }}
+.st-key-rerun_tema {{ display:none !important; }}
+</style>""", unsafe_allow_javascript=True)
+    st.button("tema", key="rerun_tema")          # oculto: el botón día/noche lo pulsa para refrescar los colores
     st.radio("Menú", PAGINAS, key="pagina", label_visibility="collapsed")
     st.divider()
     if ss.tablas:

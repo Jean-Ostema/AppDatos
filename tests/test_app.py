@@ -188,3 +188,24 @@ def test_mapa_y_comparar_modelos_en_pantalla():
     assert not at.exception
     btn = next(b for b in at.button if "Comparar con las preguntas" in b.label)
     assert btn.disabled                                  # sin clave de IA no se puede comparar
+
+
+def test_mis_graficos_en_dashboard_y_proyecto(app):
+    """Los gráficos agregados aparecen en el Dashboard, se pueden quitar y viajan en el archivo del proyecto."""
+    from modulos import proyecto, visuales
+    ss = app.session_state
+    ss["activa"] = "sales_data_sample"
+    ss["visuales"] = {"sales_data_sample": [
+        visuales.nuevo("🧱 Columnas apiladas", eje="PRODUCTLINE", valor="SALES", leyenda="DEALSIZE"),
+        visuales.nuevo("🔢 Tarjeta (KPI)", valor="SALES", titulo="Venta total")]}
+    ss["pagina"] = "📊  Dashboard"
+    app.run()
+    assert not app.exception
+    assert any("Venta total" in m.value for m in app.markdown)
+    borrar = next(b for b in app.button if b.key and b.key.startswith("del_"))
+    borrar.click()
+    app.run()
+    assert len(app.session_state["visuales"]["sales_data_sample"]) == 1
+    sesion = {k: app.session_state[k] for k in proyecto.CLAVES_SESION if k in app.session_state}
+    p = proyecto.abrir(proyecto.guardar(app.session_state["tablas"], sesion, "sales_data_sample"))
+    assert p["sesion"]["visuales"]["sales_data_sample"][0]["tipo"] == "🔢 Tarjeta (KPI)"

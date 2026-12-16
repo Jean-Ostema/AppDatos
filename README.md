@@ -150,6 +150,15 @@ avisa que la cifra de control corresponde a la definición original.
 - **Registro de auditoría:** en Controles de riesgo, cada pregunta, SQL, verificación y aprobación con su hora, motor,
   resultado, bloqueos y si se envió contexto a una IA. Se descarga en CSV o JSON y se guarda en la carpeta `registros/`.
 
+## Mis gráficos (como en Power BI)
+
+En el **Dashboard**, sección «🧩 Mis gráficos», pulsa **➕ Agregar gráfico** y elige el tipo: columnas, barras horizontales,
+columnas apiladas, líneas, área, dona, dispersión, histograma, matriz de calor, mapa, tarjeta (KPI) o tabla/matriz.
+Luego eliges el eje (categoría o fecha, agrupada por año, trimestre, mes, semana o día), el cálculo (suma, promedio,
+conteo, distintos, mínimo, máximo, mediana), el valor, una leyenda opcional, cuántas categorías mostrar y **filtros propios
+de ese gráfico**. Hay vista previa antes de agregarlo. Cada gráfico se puede editar ✏️, duplicar ⧉ o quitar 🗑️, ocupa media
+fila o la fila completa, y se guarda con el proyecto. Los gráficos automáticos siguen debajo.
+
 ## Modo día y noche
 
 En la parte de arriba del menú lateral está el botón **🌙 Modo noche** / **☀️ Modo día**. Cambia toda la app (fondo,
@@ -207,7 +216,7 @@ intervalos precalculados y la dispersión dibuja una muestra de 5.000 puntos (la
 
 ## Pruebas automáticas
 
-Doble clic en `ejecutar_pruebas.bat` (después de abrir la app una vez). Son 127 pruebas: archivos con errores
+Doble clic en `ejecutar_pruebas.bat` (después de abrir la app una vez). Son 129 pruebas: archivos con errores
 (separadores, codificación, coma decimal, miles, fechas, encabezados sucios, filas vacías, Excel, JSON, SQLite, Parquet,
 archivos grandes), cifras de control del Lab 1, validaciones, SQL de solo lectura, preguntas en español con IA simulada,
 comparación de periodos, plantillas, informes Word/PDF, detector de datos personales, verificación con y sin modelo
@@ -244,6 +253,7 @@ AppDatos/
 │   ├── detalles.py        # detalles del dataset y diccionario de datos
 │   ├── nube.py            # archivos en la nube que se actualizan solos
 │   ├── mapas.py           # detección de país, estado y coordenadas
+│   ├── visuales.py        # gráficos personalizados (Agregar gráfico)
 │   ├── proyecto.py        # guardar y abrir el proyecto completo (.appdatos)
 │   ├── lectura.py         # lectura accionable y línea base
 │   ├── gobierno.py        # auditoría y aprobación

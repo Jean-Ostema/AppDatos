@@ -301,3 +301,29 @@ def test_mapas_paises_en_espanol_e_ingles():
     pp = mapas.por_pais(df, "pais", "venta")
     assert dict(zip(pp["iso3"], pp.iloc[:, -1])) == {"CHL": 15, "PER": 3}
     assert mapas.no_reconocidos(df["pais"]) == ["Atlántida"]
+
+
+def test_mis_graficos_todos_los_tipos():
+    """Cada tipo de gráfico se arma con filtros propios; las cifras cuadran con pandas."""
+    from modulos import visuales as vs
+    t, df, _, _ = cargar("sales_data_sample.csv", (EJEMPLOS / "sales_data_sample.csv").read_bytes())
+    for tipo, cfg in vs.TIPOS.items():
+        v = vs.nuevo(tipo, filtros=[{"columna": "YEAR_ID", "valores": ["2004"]}])
+        if cfg.get("xy"):
+            v.update(eje="PRICEEACH", valor="SALES", leyenda="DEALSIZE")
+        elif cfg.get("eje"):
+            v.update(eje="ORDERDATE" if tipo in ("📈 Líneas", "🏔️ Área") else "PRODUCTLINE", valor="SALES",
+                     leyenda="DEALSIZE" if cfg["leyenda"] != "no" else None)
+        else:
+            v.update(valor="SALES")
+        assert vs.valido(df, v) is None, tipo
+        clase, obj = vs.figura(df, v)
+        assert clase in ("plotly", "tarjeta", "tabla"), (tipo, obj)
+    d04 = df[df["YEAR_ID"].astype(str) == "2004"]
+    kpi = vs.calcular(df, vs.nuevo("🔢 Tarjeta (KPI)", valor="SALES", filtros=[{"columna": "YEAR_ID", "valores": ["2004"]}]))
+    assert round(kpi["valor"].iloc[0], 2) == round(d04["SALES"].sum(), 2)
+    top3 = vs.calcular(df, vs.nuevo("📊 Columnas", eje="COUNTRY", valor="SALES", top=3))
+    assert list(top3["COUNTRY"]) == list(df.groupby("COUNTRY")["SALES"].sum().nlargest(3).index)
+    conteo = vs.calcular(df, vs.nuevo("📊 Columnas", eje="DEALSIZE", calculo="Conteo de filas"))
+    assert conteo["valor"].sum() == len(df)
+    assert vs.valido(df, vs.nuevo("🧱 Columnas apiladas", eje="PRODUCTLINE", valor="SALES")) is not None   # falta la leyenda

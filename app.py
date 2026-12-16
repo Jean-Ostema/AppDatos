@@ -17,7 +17,7 @@ import streamlit as st
 
 from modulos import analisis as an
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
-                     validaciones, verificacion, lectura, gobierno, mapas, proyecto)
+                     validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales)
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
 
@@ -232,7 +232,8 @@ ss.setdefault("terminos", [])          # términos de negocio: filtros con nombr
 ss.setdefault("auditoria", [])         # registro de auditoría de la sesión (también se guarda en registros/)
 ss.setdefault("aprobacion", {})        # tabla -> estado del informe (Borrador / Revisado / Aprobado)
 ss.setdefault("aclaraciones", {})      # (tabla, pregunta) -> {valor: columna elegida por la persona}
-ss.setdefault("baterias", {})          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
+ss.setdefault("baterias", {})
+ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
 P_INICIO, P_LIMPIEZA, P_VALIDACION, P_EXPLORAR = "🏠  Inicio y carga", "🧹  Limpieza", "🛡️  Validación", "🔎  Explorar"
 P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Consultas", "📈  Comparar periodos", "📄  Informe",
@@ -483,7 +484,7 @@ def abrir_proyecto(datos: bytes, archivo: str):
     """Reemplaza la sesión por el proyecto guardado y vuelve a ejecutar carga → limpieza → transformación."""
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
-              "detalles", "auditoria", "aprobacion", "baterias", "aclaraciones", "docs", "verif_res", "conexiones",
+              "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
               "comparacion_modelos"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
@@ -508,6 +509,161 @@ def _abrir_proyecto_cb(arch):
         ss.pagina = P_INICIO
     except ValueError as e:
         ss.error_proyecto = str(e)
+
+
+# ───────────── Mis gráficos (al estilo Power BI) ─────────────
+def mostrar_visual(df, v, alto=360):
+    tipo_r, obj = visuales.figura(df, v, alto)
+    if tipo_r == "plotly":
+        st.plotly_chart(obj, width="stretch", key=f"vis_{v['id']}")
+    elif tipo_r == "tarjeta":
+        st.markdown(kpi(visuales.formato_tarjeta(obj["valor"]), obj["etiqueta"],
+                        f"{an.fmt(obj['filas'])} filas" + (" · con filtros" if v.get("filtros") else "")), unsafe_allow_html=True)
+    elif tipo_r == "tabla":
+        st.markdown(f"**{visuales.titulo_auto(v)}**")
+        st.dataframe(obj, hide_index=True, width="stretch", height=min(38 * (len(obj) + 1) + 4, alto))
+    else:
+        st.info(obj)
+
+
+@st.dialog("Gráfico", width="large")
+def editor_visual(nombre, df, vid=None):
+    lista = ss.visuales.setdefault(nombre, [])
+    v0 = next((x for x in lista if x["id"] == vid), None)
+    if v0 is None:     # gráfico nuevo: el id se mantiene mientras el diálogo está abierto
+        nid = ss.setdefault(f"_vis_nuevo_{nombre}", visuales.nuevo("📊 Columnas")["id"])
+        v0 = visuales.nuevo("📊 Columnas", id=nid)
+    k = f"ve_{v0['id']}"
+    c = visuales.campos(df)
+    tipos = list(visuales.TIPOS)
+    if not mapas.hay_mapa(mapas.detectar(df)):
+        tipos.remove("🌍 Mapa")
+    tipo = st.selectbox("Tipo de gráfico", tipos, index=tipos.index(v0["tipo"]) if v0["tipo"] in tipos else 0, key=f"{k}_tipo")
+    t = visuales.TIPOS[tipo]
+    st.caption(t["ayuda"])
+    v = dict(v0, tipo=tipo)
+
+    def elegir(etq, opciones, actual, clave, vacio=None):
+        ops = ([vacio] if vacio else []) + opciones
+        i = ops.index(actual) if actual in ops else 0
+        r = st.selectbox(etq, ops, index=i, key=f"{k}_{clave}")
+        return None if r == vacio else r
+
+    a, b = st.columns(2)
+    if t.get("xy"):
+        with a:
+            v["eje"] = elegir("Eje X (número)", c["numeros"], v0.get("eje"), "x")
+        with b:
+            v["valor"] = elegir("Eje Y (número)", [x for x in c["numeros"] if x != v["eje"]], v0.get("valor"), "y")
+        v["leyenda"] = elegir("Color por (opcional)", c["categorias"], v0.get("leyenda"), "ley", "(ninguno)")
+    elif t.get("solo_columna"):
+        v["valor"] = elegir("Número", c["numeros"], v0.get("valor"), "val")
+    else:
+        if t.get("eje"):
+            with a:
+                v["eje"] = elegir("Eje (categoría o fecha)", c["ejes"], v0.get("eje"), "eje")
+                if v["eje"] in c["fechas"]:
+                    v["periodo"] = st.selectbox("Agrupar fechas por", list(visuales.PERIODOS),
+                                                index=list(visuales.PERIODOS).index(v0.get("periodo") or "Mes"), key=f"{k}_per")
+                elif tipo not in ("🍩 Dona",):
+                    v["top"] = st.number_input("Mostrar las primeras (0 = todas)", 0, 500, int(v0.get("top") or 10), key=f"{k}_top")
+                else:
+                    v["top"] = 6
+        with b:
+            v["calculo"] = st.selectbox("Cálculo", list(visuales.CALCULOS),
+                                        index=list(visuales.CALCULOS).index(v0.get("calculo") or "Suma"), key=f"{k}_calc")
+            if v["calculo"] != "Conteo de filas":
+                v["valor"] = elegir("Valor", c["numeros"] if v["calculo"] != "Valores distintos" else list(df.columns),
+                                    v0.get("valor"), "val")
+            else:
+                v["valor"] = None
+        if t.get("leyenda") in ("sí", "opcional"):
+            ops_ley = [x for x in c["categorias"] if x != v.get("eje")]
+            v["leyenda"] = elegir("Leyenda (segunda categoría)" + ("" if t["leyenda"] == "sí" else ", opcional"), ops_ley,
+                                  v0.get("leyenda"), "ley", None if t["leyenda"] == "sí" else "(ninguna)")
+        else:
+            v["leyenda"] = None
+    # Filtros propios del gráfico
+    previos = {f["columna"]: f["valores"] for f in v0.get("filtros") or []}
+    cols_f = st.multiselect("Filtros de este gráfico (opcional)", c["filtrables"],
+                            default=[x for x in previos if x in c["filtrables"]], key=f"{k}_fcols", max_selections=4)
+    filtros = []
+    for col in cols_f:
+        vals = sorted(df[col].dropna().astype(str).unique())[:300]
+        sel = st.multiselect(f"Valores de {col}", vals, default=[x for x in previos.get(col, []) if x in vals], key=f"{k}_f_{col}")
+        if sel:
+            filtros.append(dict(columna=col, valores=sel))
+    v["filtros"] = filtros
+    a2, b2 = st.columns([2, 1])
+    v["titulo"] = a2.text_input("Título (vacío = automático)", value=v0.get("titulo") or "", key=f"{k}_tit",
+                                placeholder=visuales.titulo_auto(dict(v, titulo="")))
+    v["ancho"] = b2.radio("Ancho", ["Mitad", "Completo"], index=0 if v0.get("ancho", "Mitad") == "Mitad" else 1,
+                          horizontal=True, key=f"{k}_ancho")
+    falta = visuales.valido(df, v)
+    st.markdown("**Vista previa**")
+    if falta:
+        st.info(falta)
+    else:
+        with st.container(border=True):
+            mostrar_visual(df, dict(v, id=f"prev_{v0['id']}"), alto=300)
+    if st.button("💾 Guardar cambios" if vid else "➕ Agregar al dashboard", type="primary", disabled=bool(falta),
+                 width="stretch", key=f"{k}_ok"):
+        if vid:
+            ss.visuales[nombre] = [v if x["id"] == vid else x for x in lista]
+        else:
+            lista.append(v)
+            ss.pop(f"_vis_nuevo_{nombre}", None)
+        gobierno.registrar(ss.auditoria, gobierno.entrada("Dashboard", nombre, f"{'editar' if vid else 'agregar'} gráfico",
+                                                          resultado=f"{v['tipo']} · {visuales.titulo_auto(v)}"))
+        st.rerun()
+
+
+def mis_graficos(nombre, df):
+    """Sección «Mis gráficos»: el usuario arma su propio tablero sobre la tabla elegida."""
+    ss.setdefault("visuales", {})
+    lista = ss.visuales.setdefault(nombre, [])
+    c1, c2 = st.columns([4, 1.2], vertical_alignment="bottom")
+    c1.markdown("#### 🧩 Mis gráficos")
+    c1.caption("Arma tu propio tablero como en Power BI: elige el tipo de gráfico, los campos, el cálculo y los filtros. "
+               "Puedes editarlos o quitarlos, y se guardan con el proyecto.")
+    if c2.button("➕ Agregar gráfico", type="primary", width="stretch", key=f"add_vis_{nombre}"):
+        editor_visual(nombre, df)
+    if not lista:
+        st.markdown('<div class="vacio" style="padding:22px">Todavía no agregas gráficos. Pulsa <b>➕ Agregar gráfico</b> y '
+                    'elige entre columnas, barras, líneas, área, dona, dispersión, histograma, matriz de calor, mapa, '
+                    'tarjeta o tabla.</div>', unsafe_allow_html=True)
+        return
+    fila = []
+    def pintar(grupo):
+        cols = [st.container()] if grupo[0].get("ancho") == "Completo" else st.columns(2, gap="medium")
+        for col, v in zip(cols, grupo):
+            with col, st.container(border=True):
+                falta = visuales.valido(df, v)
+                h1, h2, h3, h4 = st.columns([6, 1, 1, 1])
+                h1.caption(v["tipo"] + (f" · {len(v['filtros'])} filtro(s)" if v.get("filtros") else ""))
+                if h2.button("✏️", key=f"ed_{v['id']}", help="Editar"):
+                    editor_visual(nombre, df, v["id"])
+                if h3.button("⧉", key=f"dup_{v['id']}", help="Duplicar"):
+                    lista.insert(lista.index(v) + 1, dict(v, id=visuales.nuevo(v["tipo"])["id"]))
+                    st.rerun()
+                if h4.button("🗑️", key=f"del_{v['id']}", help="Quitar"):
+                    ss.visuales[nombre] = [x for x in lista if x["id"] != v["id"]]
+                    st.rerun()
+                if falta:
+                    st.warning(falta)
+                else:
+                    mostrar_visual(df, v)
+    for v in lista:
+        if v.get("ancho") == "Completo":
+            if fila:
+                pintar(fila); fila = []
+            pintar([v])
+        else:
+            fila.append(v)
+            if len(fila) == 2:
+                pintar(fila); fila = []
+    if fila:
+        pintar(fila)
 
 
 def tablas_limpias():
@@ -2440,6 +2596,8 @@ elif pagina == P_DASHBOARD:
                    (f"{q['indice']:.0f}", "Índice de calidad /100")])
         st.info("Esta tabla no tiene columnas numéricas para graficar métricas. Usa Explorar o Consultas.")
     st.write("")
+    mis_graficos(nombre, df_full)
+    st.markdown("#### 📈 Gráficos automáticos")
 
     if met:
         r1a, r1b = st.columns(2, gap="medium")

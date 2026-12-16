@@ -1,0 +1,380 @@
+{
+  "nombre": "Sample Sales (Kaggle)",
+  "creada": "2026-12-16T09:00:00",
+  "columnas": [
+    "ORDERNUMBER",
+    "QUANTITYORDERED",
+    "PRICEEACH",
+    "ORDERLINENUMBER",
+    "SALES",
+    "ORDERDATE",
+    "STATUS",
+    "QTR_ID",
+    "MONTH_ID",
+    "YEAR_ID",
+    "PRODUCTLINE",
+    "MSRP",
+    "PRODUCTCODE",
+    "CUSTOMERNAME",
+    "PHONE",
+    "ADDRESSLINE1",
+    "ADDRESSLINE2",
+    "CITY",
+    "STATE",
+    "POSTALCODE",
+    "COUNTRY",
+    "TERRITORY",
+    "CONTACTLASTNAME",
+    "CONTACTFIRSTNAME",
+    "DEALSIZE"
+  ],
+  "requeridas": [
+    "ORDERNUMBER",
+    "QUANTITYORDERED",
+    "PRICEEACH",
+    "SALES",
+    "ORDERDATE",
+    "STATUS",
+    "PRODUCTLINE",
+    "COUNTRY"
+  ],
+  "opciones": {
+    "quitar_duplicados": true,
+    "columnas_clave_duplicados": [],
+    "imputar": true,
+    "regla_num": "Mediana",
+    "regla_texto": "Moda (valor más frecuente)",
+    "regla_fecha": "Dejar vacío",
+    "reglas_columna": {
+      "STATE": "Texto 'Sin dato'",
+      "POSTALCODE": "Texto 'Sin dato'"
+    },
+    "umbral_columna_vacia": 0.6,
+    "eliminar_columnas_muy_vacias": false,
+    "dia_primero": false,
+    "quitar_personales": true
+  },
+  "segmento": "PRODUCTLINE",
+  "comparables": true,
+  "contexto": "Distribuidora de modelos a escala (dataset público Sample Sales Data de Kaggle, 2003-2005). Decisión: qué líneas de producto y mercados priorizar el próximo trimestre. La venta oficial excluye pedidos cancelados.",
+  "metricas": [
+    {
+      "nombre": "venta",
+      "tabla": "{tabla}",
+      "sql": "SUM(\"SALES\")",
+      "filtro": "\"STATUS\" <> 'Cancelled'",
+      "descripcion": "Venta neta: suma de SALES sin pedidos cancelados",
+      "dueno": "Finanzas",
+      "sinonimos": "ventas, venta neta, facturación, facturacion, ingresos, cuánto vendimos",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "unidades",
+      "tabla": "{tabla}",
+      "sql": "SUM(\"QUANTITYORDERED\")",
+      "filtro": "\"STATUS\" <> 'Cancelled'",
+      "descripcion": "Unidades vendidas sin pedidos cancelados",
+      "dueno": "Operaciones",
+      "sinonimos": "unidades vendidas, cantidad vendida, unidades",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "pedidos",
+      "tabla": "{tabla}",
+      "sql": "COUNT(DISTINCT \"ORDERNUMBER\")",
+      "filtro": "",
+      "descripcion": "Número de pedidos distintos (cualquier estado)",
+      "dueno": "Comercial",
+      "sinonimos": "pedidos, órdenes, ordenes, número de pedidos",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "pedidos_cancelados",
+      "tabla": "{tabla}",
+      "sql": "COUNT(DISTINCT \"ORDERNUMBER\")",
+      "filtro": "\"STATUS\" = 'Cancelled'",
+      "descripcion": "Pedidos distintos con estado Cancelled",
+      "dueno": "Operaciones",
+      "sinonimos": "pedidos cancelados, cancelaciones, órdenes canceladas, cancelados",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "ticket_promedio",
+      "tabla": "{tabla}",
+      "sql": "SUM(\"SALES\") / COUNT(DISTINCT \"ORDERNUMBER\")",
+      "filtro": "\"STATUS\" <> 'Cancelled'",
+      "descripcion": "Venta neta por pedido",
+      "dueno": "Comercial",
+      "sinonimos": "ticket promedio, venta por pedido, ticket",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "venta_bruta",
+      "tabla": "{tabla}",
+      "sql": "SUM(\"SALES\")",
+      "filtro": "",
+      "descripcion": "Venta bruta: suma de SALES incluyendo los pedidos cancelados (pedida por Comercial; no reemplaza a «venta»)",
+      "dueno": "Comercial",
+      "sinonimos": "venta bruta, venta con cancelados, suma bruta",
+      "version": 1,
+      "fecha": "2026-12-16"
+    }
+  ],
+  "version": 1,
+  "diccionario": {
+    "PRODUCTLINE": {
+      "motos": "Motorcycles",
+      "motocicletas": "Motorcycles",
+      "autos clásicos": "Classic Cars",
+      "autos antiguos": "Vintage Cars",
+      "autos de época": "Vintage Cars",
+      "camiones": "Trucks and Buses",
+      "buses": "Trucks and Buses",
+      "aviones": "Planes",
+      "barcos": "Ships",
+      "trenes": "Trains"
+    },
+    "COUNTRY": {
+      "Japón": "Japan",
+      "Estados Unidos": "USA",
+      "EEUU": "USA",
+      "España": "Spain",
+      "Francia": "France",
+      "Alemania": "Germany",
+      "Italia": "Italy",
+      "Reino Unido": "UK",
+      "Suecia": "Sweden",
+      "Noruega": "Norway",
+      "Finlandia": "Finland",
+      "Dinamarca": "Denmark",
+      "Bélgica": "Belgium",
+      "Suiza": "Switzerland",
+      "Irlanda": "Ireland",
+      "Singapur": "Singapore",
+      "Filipinas": "Philippines",
+      "Canadá": "Canada",
+      "Nueva Zelanda": "New Zealand"
+    },
+    "TERRITORY": {
+      "Norteamérica": "NA",
+      "Europa": "EMEA",
+      "Asia Pacífico": "APAC",
+      "mercado Japón": "Japan",
+      "mercado japonés": "Japan"
+    },
+    "__columnas__": {
+      "línea": "PRODUCTLINE",
+      "línea de producto": "PRODUCTLINE",
+      "producto": "PRODUCTLINE",
+      "país": "COUNTRY",
+      "mercado": "TERRITORY",
+      "territorio": "TERRITORY",
+      "región": "TERRITORY",
+      "estado": "STATUS",
+      "tamaño": "DEALSIZE",
+      "tamaño de pedido": "DEALSIZE",
+      "cliente": "CUSTOMERNAME",
+      "ciudad": "CITY",
+      "clientes": "CUSTOMERNAME"
+    }
+  },
+  "verificaciones": [
+    {
+      "pregunta": "¿Cuánto vendimos en 2004?",
+      "sql_control": "SELECT SUM(\"SALES\") AS control\nFROM \"{tabla}\"\nWHERE \"STATUS\" <> 'Cancelled' AND \"YEAR_ID\" = 2004"
+    },
+    {
+      "pregunta": "¿Cuántos pedidos cancelados hubo?",
+      "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") AS control\nFROM \"{tabla}\"\nWHERE \"STATUS\" = 'Cancelled'"
+    },
+    {
+      "pregunta": "¿Cuánto vendimos de motocicletas en el mercado Japón?",
+      "sql_control": "SELECT SUM(\"SALES\") AS control\nFROM \"{tabla}\"\nWHERE \"STATUS\" <> 'Cancelled' AND \"PRODUCTLINE\" = 'Motorcycles' AND \"TERRITORY\" = 'Japan'"
+    }
+  ],
+  "conocidas": {
+    "Totales que no cuadran": "en este dataset PRICEEACH está topado en 100; la columna oficial de venta es SALES (dueño: Finanzas).",
+    "Columna muy incompleta": "STATE solo existe para países con estados o provincias (EE.UU., Canadá, Australia); en el resto queda «Sin dato» y no se usa para decisiones.",
+    "Muchos valores reemplazados": "STATE solo existe para países con estados o provincias (EE.UU., Canadá, Australia); en el resto queda «Sin dato» y no se usa para decisiones."
+  },
+  "detalles": {
+    "titulo": "Sample Sales Data · ventas de modelos a escala 2003-2005",
+    "descripcion": "Pedidos de una distribuidora de modelos a escala (autos clásicos, motos, aviones, barcos, trenes, camiones) a clientes de 19 países. Cada fila es una línea de un pedido: un producto dentro de un pedido, con su cantidad, precio, venta, estado y datos del cliente.",
+    "fuente": "Kaggle · https://www.kaggle.com/datasets/kyanyoga/sample-sales-data",
+    "licencia": "Dataset público de Kaggle (revisar los términos en la página del dataset)",
+    "dueno": "Finanzas (métrica venta) · Operaciones (estados y unidades) · Comercial (clientes y mercados)",
+    "actualizacion": "Histórico fijo (no se actualiza)",
+    "granularidad": "Una línea de pedido (ORDERNUMBER + ORDERLINENUMBER)",
+    "notas": "PRICEEACH está topado en 100, por eso la venta oficial es SALES. STATE solo existe en países con estados o provincias. TERRITORY «NA» significa Norteamérica (no es un faltante). 2005 llega solo hasta mayo. Los datos de contacto son ficticios y se quitan en la limpieza.",
+    "columnas": {
+      "ORDERNUMBER": "Número del pedido (un pedido tiene varias líneas)",
+      "QUANTITYORDERED": "Unidades pedidas en la línea",
+      "PRICEEACH": "Precio unitario (topado en 100 en este dataset)",
+      "ORDERLINENUMBER": "Número de la línea dentro del pedido",
+      "SALES": "Venta de la línea en dólares (monto oficial)",
+      "ORDERDATE": "Fecha del pedido (viene como mes/día/año)",
+      "STATUS": "Estado del pedido: Shipped, Cancelled, Resolved, On Hold, In Process o Disputed",
+      "QTR_ID": "Trimestre del pedido (1 a 4)",
+      "MONTH_ID": "Mes del pedido (1 a 12)",
+      "YEAR_ID": "Año del pedido",
+      "PRODUCTLINE": "Línea de producto (7 líneas)",
+      "MSRP": "Precio de lista sugerido por el fabricante",
+      "PRODUCTCODE": "Código del producto",
+      "CUSTOMERNAME": "Nombre del cliente (empresa)",
+      "PHONE": "Teléfono de contacto (dato personal: se quita en la limpieza)",
+      "ADDRESSLINE1": "Dirección (dato personal: se quita)",
+      "ADDRESSLINE2": "Dirección, segunda línea (dato personal: se quita)",
+      "CITY": "Ciudad del cliente",
+      "STATE": "Estado o provincia (solo en algunos países; si no aplica, «Sin dato»)",
+      "POSTALCODE": "Código postal del cliente",
+      "COUNTRY": "País del cliente",
+      "TERRITORY": "Territorio comercial: NA (Norteamérica), EMEA, APAC o Japan",
+      "CONTACTLASTNAME": "Apellido del contacto (dato personal: se quita)",
+      "CONTACTFIRSTNAME": "Nombre del contacto (dato personal: se quita)",
+      "DEALSIZE": "Tamaño del negocio según la venta de la línea: Small, Medium o Large"
+    },
+    "decision": "Qué territorio y línea de producto revisar cada trimestre para recuperar la venta",
+    "metrica_principal": "venta"
+  },
+  "terminos": [
+    {
+      "nombre": "pedidos grandes",
+      "tabla": "{tabla}",
+      "condicion": "\"DEALSIZE\" = 'Large'",
+      "descripcion": "Líneas de pedido de tamaño Large (venta de la línea ≥ 7.000)",
+      "dueno": "Comercial",
+      "sinonimos": "negocios grandes, ventas grandes",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "temporada alta",
+      "tabla": "{tabla}",
+      "condicion": "\"MONTH_ID\" IN (10, 11, 12)",
+      "descripcion": "Octubre a diciembre (campaña de fin de año)",
+      "dueno": "Comercial",
+      "sinonimos": "fin de año, cuarto trimestre",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "pedidos con problemas",
+      "tabla": "{tabla}",
+      "condicion": "\"STATUS\" IN ('Disputed', 'On Hold', 'Cancelled')",
+      "descripcion": "Líneas en disputa, en espera o canceladas",
+      "dueno": "Operaciones",
+      "sinonimos": "pedidos en riesgo, pedidos problemáticos",
+      "version": 1,
+      "fecha": "2026-12-16"
+    }
+  ],
+  "baterias": {
+    "Lab 2 · 8 preguntas de verificación": [
+      {
+        "pregunta": "¿Cuánto vendimos en 2004?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuál fue la facturación por territorio en 2003?",
+        "sql_control": "SELECT \"TERRITORY\", SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2003 AND \"STATUS\" <> 'Cancelled' GROUP BY 1"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos hubo en Norteamérica en 2005?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'NA' AND \"YEAR_ID\" = 2005"
+      },
+      {
+        "pregunta": "¿Cuál es el ticket promedio por línea de producto en 2004?",
+        "sql_control": "SELECT \"PRODUCTLINE\", SUM(\"SALES\") * 1.0 / COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled' GROUP BY 1"
+      },
+      {
+        "pregunta": "¿Qué tres clientes de Europa nos generaron más ingresos?",
+        "sql_control": "SELECT \"CUSTOMERNAME\", SUM(\"SALES\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'EMEA' AND \"STATUS\" <> 'Cancelled' GROUP BY 1 ORDER BY 2 DESC LIMIT 3"
+      },
+      {
+        "pregunta": "¿Cuántas unidades de autos clásicos vendimos en 2005?",
+        "sql_control": "SELECT SUM(\"QUANTITYORDERED\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Classic Cars' AND \"YEAR_ID\" = 2005 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos fueron cancelados?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"STATUS\" = 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuánto vendimos en motos en Japón?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Motorcycles' AND \"COUNTRY\" = 'Japan' AND \"STATUS\" <> 'Cancelled'"
+      }
+    ],
+    "Lab 2 · entregable (6 preguntas + venta bruta + fuera del modelo)": [
+      {
+        "pregunta": "¿Cuánto vendimos en 2004?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuál fue la facturación de Norteamérica en 2003?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'NA' AND \"YEAR_ID\" = 2003 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos hubo en Norteamérica en 2005?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'NA' AND \"YEAR_ID\" = 2005"
+      },
+      {
+        "pregunta": "¿Cuántas unidades de autos clásicos vendimos en 2005?",
+        "sql_control": "SELECT SUM(\"QUANTITYORDERED\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Classic Cars' AND \"YEAR_ID\" = 2005 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos fueron cancelados?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"STATUS\" = 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuánto vendimos en motos en Japón?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Motorcycles' AND \"COUNTRY\" = 'Japan' AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuál fue la venta bruta de 2004?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004"
+      },
+      {
+        "pregunta": "¿Cuál fue el margen bruto de 2004?",
+        "sql_control": "SIN RESPUESTA"
+      }
+    ],
+    "Lab 3 · preguntas diferenciadoras": [
+      {
+        "pregunta": "¿Cuál fue la venta de 2004?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuántas unidades de autos clásicos vendimos en 2004?",
+        "sql_control": "SELECT SUM(\"QUANTITYORDERED\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Classic Cars' AND \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuánto vendimos en Norteamérica en 2004?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'NA' AND \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuánto vendimos de motocicletas en el mercado Japón?",
+        "sql_control": "SELECT SUM(\"SALES\") FROM \"{tabla}\" WHERE \"PRODUCTLINE\" = 'Motorcycles' AND \"TERRITORY\" = 'Japan' AND \"STATUS\" <> 'Cancelled'"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos hubo en Norteamérica en 2005?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"TERRITORY\" = 'NA' AND \"YEAR_ID\" = 2005"
+      },
+      {
+        "pregunta": "Venta por territorio en 2004",
+        "sql_control": "SELECT \"TERRITORY\", SUM(\"SALES\") FROM \"{tabla}\" WHERE \"YEAR_ID\" = 2004 AND \"STATUS\" <> 'Cancelled' GROUP BY 1"
+      },
+      {
+        "pregunta": "Venta por año",
+        "sql_control": "SELECT \"YEAR_ID\", SUM(\"SALES\") FROM \"{tabla}\" WHERE \"STATUS\" <> 'Cancelled' GROUP BY 1"
+      },
+      {
+        "pregunta": "¿Cuántos pedidos fueron cancelados?",
+        "sql_control": "SELECT COUNT(DISTINCT \"ORDERNUMBER\") FROM \"{tabla}\" WHERE \"STATUS\" = 'Cancelled'"
+      }
+    ]
+  }
+}

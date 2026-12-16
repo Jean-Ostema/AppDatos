@@ -1,0 +1,41 @@
+id,nombre,ciudad,segmento,ventas
+1,Ana González,Santiago,Premium,2500000
+2,Pedro Muñoz,Valparaíso,Regular,850000
+3,María López,Concepción,Premium,1800000
+4,Carlos Soto,Santiago,Regular,620000
+5,Daniela Pérez,Viña del Mar,Corporativo,4200000
+6,Jorge Rojas,Santiago,Corporativo,3000000
+7,Valentina Díaz,Concepción,Premium,650000
+8,Felipe Castro,Valparaíso,Regular,700000
+9,Camila Reyes,Viña del Mar,Regular,690000
+10,Tomás Fuentes,Santiago,Premium,2000000
+11,Javiera Silva,Concepción,Corporativo,2999999
+12,Matías Herrera,Santiago,Regular,1000000
+13,Constanza Vargas,Valparaíso,Premium,3100000
+14,Ignacio Morales,Concepción,Regular,0
+15,Francisca Navarro,Viña del Mar,Premium,1250000
+16,Benjamín Torres,Santiago,Corporativo,5600000
+17,Sofía Espinoza,Valparaíso,Regular,430000
+18,Diego Contreras,Concepción,Premium,2750000
+19,Isidora Araya,Santiago,Regular,1500000
+20,Vicente Pizarro,Viña del Mar,Corporativo,1900000
+21,Antonia Sepúlveda,Santiago,Regular,980000
+22,Cristóbal Gutiérrez,Concepción,Regular,310000
+23,Martina Carrasco,Valparaíso,Corporativo,2200000
+24,Lucas Núñez,Santiago,Premium,760000
+25,Florencia Riquelme,Viña del Mar,Regular,2050000
+26,Agustín Bravo,Concepción,Corporativo,3800000
+27,Emilia Cárdenas,Santiago,Premium,4100000
+28,Joaquín Saavedra,Valparaíso,Regular,560000
+29,Catalina Jara,Concepción,Premium,1100000
+30,Maximiliano Figueroa,Santiago,Regular,2400000
+31,Renata Valenzuela,Viña del Mar,Premium,3000000
+32,Gabriel Tapia,Santiago,Corporativo,1700000
+33,Amanda Orellana,Valparaíso,Premium,900000
+34,Sebastián Cortés,Concepción,Regular,699999
+35,Josefa Molina,Santiago,Regular,120000
+36,Nicolás Aguilera,Viña del Mar,Regular,1300000
+37,Trinidad Salinas,Concepción,Corporativo,950000
+38,Alonso Pino,Valparaíso,Regular,1000001
+39,Elena Lagos,Santiago,Premium,2600000
+40,Rafael Ibáñez,Viña del Mar,Corporativo,6200000

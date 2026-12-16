@@ -1,0 +1,499 @@
+fecha;pedido;cliente;ciudad;territorio;categoria;cantidad;Precio unitario; Venta ;estado
+17/04/2025;10395;Cliente 032;Puerto Montt;LATAM;Oficina;5;41,98;209,90;Enviado
+29/08/2025;10223;Cliente 041;Puerto Montt;LATAM;Oficina;;56,71;340,26;Enviado
+01/08/2025;10312;Cliente 053;Toronto;NA;Hogar ;4;162,12;648,48;Cancelado
+05/07/2025;10179;Cliente 023;Antofagasta;LATAM;Hogar;5;68,88;344,40;Enviado
+12/10/2025;10412;Cliente 016;Miami;NA;Deportes;7;129,82;908,74;En proceso
+26/01/2025;10414;Cliente 048;Santiago;LATAM;Deportes;7;131,28;918,96;Enviado
+21/09/2025;10001;Cliente 059;Antofagasta;LATAM;Electrónica;10;276,47;2764,70;Enviado
+04/06/2025;10165;Cliente 034;Toronto;NA;Hogar;13;64,55;839,15;En proceso
+04/01/2025;10344;Cliente 012;Miami;NA;Hogar;4;162,41;649,64;Enviado
+21/07/2025;10289;Cliente 055;Miami;NA;Electrónica;2;488,13;976,26;Enviado
+26/04/2025;10100;Cliente 003;Bogotá;LATAM;Oficina;11;38,00;418,00;En proceso
+17/01/2025;10345;Cliente 022;Concepción;LATAM;Deportes;10;187,29;1872,90;Enviado
+03/07/2025;10256;Cliente 043;Miami;NA;Electrónica;10;797,71;7977,10;En proceso
+02/06/2025;10470;Cliente 012;Miami;NA;Oficina;3;25,55;76,65;Cancelado
+26/12/2025;10437;Cliente 009;Santiago;LATAM;Electrónica;13;352,96;4588,48;Enviado
+28/09/2025;10467;Cliente 025;Bogotá;LATAM;Electrónica;7;277,06;1939,42;Enviado
+17/09/2025;10293;Cliente 049;Puerto Montt;LATAM;Hogar;8;38,26;306,08;Enviado
+03/05/2025;10131;Cliente 017;Valparaíso;LATAM;Oficina;13;25,74;334,62;Enviado
+08/07/2025;10417;Cliente 015;Puerto Montt;LATAM;Deportes;;106,91;534,55;Enviado
+11/10/2025;10458;Cliente 045;Miami;NA;Hogar;13;40,62;528,06;Enviado
+28/08/2025;10259;Cliente 043;Miami;NA;Oficina ;9;8,00;72,00;Enviado
+03/05/2025;10440;Cliente 029;Puerto Montt;LATAM;Deportes;9;195,28;1757,52;Cancelado
+22/05/2025;10176;Cliente 042;Valparaíso;LATAM;Electrónica;3;140,63;421,89;Enviado
+15/02/2025;10084;Cliente 056;Toronto;NA;Hogar;4;34,69;138,76;Cancelado
+02/03/2025;10065;Cliente 047;Valparaíso;LATAM;Oficina;9;21,48;193,32;Enviado
+26/09/2025;10225;Cliente 013;Toronto;NA;Hogar;6;89,25;535,50;Enviado
+28/04/2025;10018;Cliente 033;Puerto Montt;LATAM;Oficina;7;46,32;324,24;Enviado
+06/07/2025;10129;Cliente 015;Puerto Montt;LATAM;Hogar ;7;179,85;1258,95;Enviado
+28/08/2025;10268;Cliente 018;Miami;NA;Oficina;12;14,52;174,24;Enviado
+29/08/2025;10020;Cliente 059;Antofagasta;LATAM;Hogar;2;88,52;177,04;Enviado
+16/11/2025;10077;Cliente 019;Valparaíso;LATAM;Hogar;9;49,51;445,59;Cancelado
+22/12/2025;10103;Cliente 018;Miami;NA;Deportes;12;175,15;2101,80;Cancelado
+26/05/2025;10332;Cliente 055;Miami;NA;Hogar;3;61,87;185,61;En proceso
+04/11/2025;10341;Cliente 013;Toronto;NA;Oficina;8;33,70;269,60;En proceso
+09/01/2025;10474;Cliente 051;Valparaíso;LATAM;Deportes;1;78,12;78,12;Cancelado
+22/10/2025;10251;Cliente 009;Santiago;LATAM;Electrónica;2;660,60;1321,20;Cancelado
+15/05/2025;10173;Cliente 055;Miami;NA;Deportes;5;162,79;813,95;Enviado
+24/09/2025;10294;Cliente 046;Lima;LATAM;Electrónica;8;320,45;2563,60;Cancelado
+12/04/2025;10327;Cliente 018;Miami;NA;Oficina;5;12,03;60,15;En proceso
+18/06/2025;10397;Cliente 048;Santiago;LATAM;Hogar;6;87,44;524,64;En proceso
+18/12/2025;10150;Cliente 017;Valparaíso;LATAM;Oficina;13;6,42;83,46;Enviado
+02/10/2025;10024;Cliente 001;Toronto;NA;Hogar;9;149,68;1347,12;Enviado
+31/12/2025;10342;Cliente 018;Miami;NA;Oficina;6;55,16;330,96;Enviado
+30/04/2025;10396;Cliente 021;Miami;NA;Deportes;3;51,53;154,59;Enviado
+17/10/2025;10055;Cliente 024;  ;LATAM;Deportes;9;158,19;1423,71;Enviado
+15/02/2025;10328;Cliente 029;Puerto Montt;LATAM;Deportes;7;132,15;925,05;Cancelado
+15/03/2025;10478;Cliente 053;Toronto;NA;Hogar;9;137,02;1233,18;Enviado
+19/11/2025;10349;Cliente 060;Puerto Montt;LATAM;Electrónica ;8;159,04;1272,32;En proceso
+08/10/2025;10405;Cliente 050;Santiago;LATAM;Oficina;12;40,59;487,08;Enviado
+04/07/2025;10402;Cliente 022;Concepción;LATAM;Deportes;6;60,76;364,56;Enviado
+22/01/2025;10310;Cliente 052;Puerto Montt;LATAM;Electrónica;9;582,04;5238,36;Enviado
+27/06/2025;10453;Cliente 009;Santiago;LATAM;Electrónica ;12;520,29;6243,48;Enviado
+28/06/2025;10175;Cliente 013;Toronto;NA;Deportes ;11;103,89;1142,79;Cancelado
+24/03/2025;10109;Cliente 050;Santiago;LATAM;Deportes;14;116,87;1636,18;Enviado
+26/06/2025;10205;Cliente 029;Puerto Montt;LATAM;Electrónica;13;246,60;3205,80;Enviado
+21/07/2025;10407;Cliente 060;Puerto Montt;LATAM;Hogar;6;167,79;1006,74;Enviado
+17/11/2025;10032;Cliente 026;Concepción;LATAM;Oficina;14;27,64;386,96;Cancelado
+25/09/2025;10067;Cliente 039;Antofagasta;LATAM;Electrónica;2;826,99;1653,98;Enviado
+15/05/2025;10186;Cliente 032;Puerto Montt;LATAM;Hogar;4;141,61;566,44;Cancelado
+08/02/2025;10413;Cliente 001;Toronto;NA;Deportes;7;173,86;1217,02;En proceso
+02/07/2025;10346;Cliente 006;Bogotá;LATAM;Oficina ;8;7,76;62,08;Enviado
+24/09/2025;10089;Cliente 027;Toronto;NA;Hogar;11;92,80;1020,80;Enviado
+18/06/2025;10460;Cliente 017;Valparaíso;LATAM;Oficina;8;14,47;115,76;Enviado
+28/09/2025;10231;Cliente 030;Puerto Montt;LATAM;Hogar;9;25,45;229,05;Enviado
+17/08/2025;10415;Cliente 013;Toronto;NA;Electrónica;2;272,24;544,48;Enviado
+26/01/2025;10221;Cliente 040;Toronto;NA;Hogar;11;162,68;1789,48;En proceso
+07/05/2025;10374;Cliente 041;Puerto Montt;LATAM;Electrónica ;5;593,88;2969,40;Enviado
+17/02/2025;10066;Cliente 046;Lima;LATAM;Electrónica;13;223,90;2910,70;En proceso
+18/08/2025;10040;Cliente 028;Puerto Montt;LATAM;Oficina;4;39,94;159,76;Enviado
+09/11/2025;10183;Cliente 032;Puerto Montt;LATAM;Deportes;2;44,35;88,70;En proceso
+02/01/2025;10041;Cliente 045;Miami;NA;Electrónica;1;440,98;440,98;Cancelado
+19/03/2025;10215;Cliente 021;Miami;NA;Electrónica;14;662,70;9277,80;Enviado
+14/07/2025;10199;Cliente 011;Concepción;LATAM;Oficina;13;7,44;96,72;Enviado
+28/02/2025;10330;Cliente 049;Puerto Montt;LATAM;Deportes;4;127,17;508,68;Cancelado
+31/03/2025;10284;Cliente 055;Miami;NA;Deportes;;183,89;2574,46;Enviado
+13/11/2025;10069;Cliente 002;Lima;LATAM;Electrónica;7;809,46;5666,22;Enviado
+12/03/2025;10014;Cliente 009;Santiago;LATAM;Hogar ;8;168,46;1347,68;Enviado
+29/12/2025;10384;Cliente 050;Santiago;LATAM;Electrónica;1;597,02;597,02;Enviado
+03/01/2025;10446;Cliente 044;Valparaíso;LATAM;Deportes;1;69,05;69,05;Enviado
+07/01/2025;10472;Cliente 041;Puerto Montt;LATAM;Deportes ;2;68,96;137,92;Enviado
+23/05/2025;10217;Cliente 003;Bogotá;LATAM;Hogar ;14;25,28;353,92;En proceso
+30/08/2025;10012;Cliente 053;Toronto;NA;Hogar ;2;41,06;82,12;En proceso
+21/10/2025;10192;Cliente 036;Miami;NA;Oficina;1;35,28;35,28;Enviado
+23/01/2025;10375;Cliente 023;Antofagasta;LATAM;Hogar ;8;22,81;182,48;Enviado
+02/03/2025;10141;Cliente 012;Miami;NA;Hogar;8;120,96;967,68;Enviado
+08/04/2025;10314;Cliente 012;Miami;NA;Oficina;5;22,86;114,30;Enviado
+25/10/2025;10037;Cliente 029;Puerto Montt;LATAM;Electrónica ;3;834,06;2502,18;En proceso
+11/02/2025;10279;Cliente 034;Toronto;NA;Hogar;2;40,51;81,02;Cancelado
+30/10/2025;10002;Cliente 001;Toronto;NA;Hogar;9;44,71;402,39;Enviado
+21/12/2025;10025;Cliente 051;Valparaíso;LATAM;Electrónica;6;755,90;4535,40;Enviado
+26/08/2025;10449;Cliente 052;Puerto Montt;LATAM;Deportes;3;65,72;197,16;Enviado
+06/03/2025;10291;Cliente 026;Concepción;LATAM;Oficina;8;12,58;100,64;Enviado
+21/02/2025;10280;Cliente 056;Toronto;NA;Oficina;11;5,73;63,03;Enviado
+15/03/2025;10432;Cliente 012;Miami;NA;Deportes;10;112,49;1124,90;Enviado
+05/02/2025;10463;Cliente 024;Concepción;LATAM;Deportes;11;31,09;341,99;En proceso
+06/10/2025;10159;Cliente 057;Miami;NA;Oficina;14;38,66;541,24;Enviado
+01/12/2025;10393;Cliente 007;Miami;NA;Oficina;10;15,29;152,90;Cancelado
+15/08/2025;10120;Cliente 028;Puerto Montt;LATAM;Electrónica;12;758,75;9105,00;Enviado
+15/03/2025;10364;Cliente 041;Puerto Montt;LATAM;Hogar;;29,79;238,32;En proceso
+20/12/2025;10188;Cliente 028;Puerto Montt;LATAM;Oficina;11;22,59;248,49;Enviado
+22/04/2025;10053;Cliente 040;Toronto;NA;;13;147,54;1918,02;Enviado
+31/01/2025;10334;Cliente 013;Toronto;NA;Electrónica ;11;675,27;7427,97;Enviado
+01/03/2025;10152;Cliente 028;Puerto Montt;LATAM;Electrónica;3;330,32;990,96;Cancelado
+01/01/2025;10377;Cliente 048;Santiago;LATAM;Deportes;13;98,33;1278,29;Enviado
+26/08/2025;10476;Cliente 025;Bogotá;LATAM;Hogar;1;44,55;44,55;Enviado
+27/05/2025;10007;Cliente 014;Santiago;LATAM;Hogar ;3;150,61;451,83;Enviado
+09/04/2025;10180;Cliente 014;Santiago;LATAM;Oficina;9;14,51;130,59;Cancelado
+15/04/2025;10321;Cliente 032;Puerto Montt;LATAM;Oficina;5;27,45;137,25;Enviado
+28/03/2025;10348;Cliente 003;Bogotá;LATAM;Deportes;;225,91;1807,28;Cancelado
+05/01/2025;10117;Cliente 048;Santiago;LATAM;Electrónica;9;293,31;2639,79;Enviado
+26/10/2025;10194;Cliente 038;Lima;LATAM;Deportes;13;46,75;607,75;Cancelado
+28/07/2025;10160;Cliente 041;Puerto Montt;LATAM;Oficina;6;57,38;344,28;En proceso
+22/09/2025;10369;Cliente 015;Puerto Montt;LATAM;Hogar;2;106,79;213,58;Enviado
+17/11/2025;10455;Cliente 017;Valparaíso;LATAM;Oficina;10;44,66;446,60;Enviado
+24/09/2025;10114;Cliente 032;  ;LATAM;Deportes;14;34,92;488,88;En proceso
+06/02/2025;10429;Cliente 019;Valparaíso;LATAM;Deportes;10;121,15;1211,50;Enviado
+01/05/2025;10155;Cliente 013;Toronto;NA;Oficina ;13;41,76;542,88;Enviado
+08/12/2025;10439;Cliente 046;Lima;LATAM;Hogar;12;93,78;1125,36;Enviado
+07/05/2025;10028;Cliente 011;Concepción;LATAM;Electrónica ;6;859,54;5157,24;En proceso
+18/11/2025;10267;Cliente 047;Valparaíso;LATAM;Electrónica;8;417,55;3340,40;Enviado
+21/06/2025;10178;Cliente 017;Valparaíso;LATAM;Hogar;;157,58;2048,54;Enviado
+24/05/2025;10265;Cliente 024;Concepción;LATAM;Oficina;8;8,13;65,04;Enviado
+13/09/2025;10391;Cliente 035;Miami;NA;Electrónica;2;480,97;961,94;Enviado
+09/06/2025;10305;Cliente 005;Lima;LATAM;Hogar;14;39,01;546,14;En proceso
+31/10/2025;10068;Cliente 019;Valparaíso;LATAM;Oficina;11;39,10;430,10;En proceso
+25/10/2025;10203;Cliente 036;Miami;NA;Hogar;14;140,12;1961,68;Enviado
+22/03/2025;10244;Cliente 002;Lima;LATAM;Hogar;12;24,07;288,84;Enviado
+26/01/2025;10240;Cliente 020;Puerto Montt;LATAM; ;8;6,70;53,60;Enviado
+21/11/2025;10370;Cliente 056;Toronto;NA;Electrónica;10;164,58;1645,80;Enviado
+01/01/2025;10336;Cliente 016;Miami;NA;Electrónica;10;422,33;4223,30;En proceso
+08/02/2025;10379;Cliente 015;Puerto Montt;LATAM;Electrónica;6;505,83;3034,98;Enviado
+26/10/2025;10154;Cliente 026;Concepción;LATAM;Oficina;7;13,85;96,95;Enviado
+03/04/2025;10232;Cliente 035;Miami;NA;Oficina;14;24,15;338,10;En proceso
+25/06/2025;10355;Cliente 040;Toronto;NA;Deportes;6;183,03;1098,18;Enviado
+05/02/2025;10070;Cliente 043;Miami;NA;Hogar;7;136,37;954,59;Enviado
+07/06/2025;10382;Cliente 035;Miami;NA;Hogar;6;66,11;396,66;Enviado
+07/04/2025;10451;Cliente 008;Concepción;LATAM;Hogar;;81,49;407,45;Enviado
+15/08/2025;10146;Cliente 040;Toronto;NA;Hogar;9;142,83;1285,47;Enviado
+03/06/2025;10134;Cliente 012;Miami;NA;Electrónica;14;765,88;10722,32;Enviado
+24/12/2025;10030;Cliente 027;Toronto;NA;Electrónica;3;522,11;1566,33;En proceso
+12/09/2025;10230;Cliente 007;Miami;NA;Hogar;14;141,03;1974,42;Enviado
+27/05/2025;10010;Cliente 015;Puerto Montt;LATAM;Hogar;1;35,47;35,47;Enviado
+06/03/2025;10276;Cliente 049;Puerto Montt;LATAM;Deportes ;12;242,99;2915,88;Enviado
+27/07/2025;10017;Cliente 043;Miami;NA;Electrónica;1;803,45;803,45;Enviado
+24/10/2025;10477;Cliente 060;Puerto Montt;LATAM;Oficina;3;43,74;131,22;Enviado
+15/06/2025;10222;Cliente 016;Miami;NA;Hogar;4;170,84;683,36;Enviado
+31/12/2025;10461;Cliente 059;Antofagasta;LATAM;Deportes;5;168,95;844,75;Enviado
+05/01/2025;10399;Cliente 009;Santiago;LATAM;Electrónica;8;192,16;1537,28;Enviado
+05/06/2025;10119;Cliente 056;Toronto;NA;Oficina ;10;35,44;354,40;Cancelado
+02/01/2025;10333;Cliente 031;Lima;LATAM;Deportes;5;232,86;1164,30;Enviado
+27/08/2025;10431;Cliente 017;Valparaíso;LATAM;Deportes;2;70,62;141,24;Enviado
+07/04/2025;10161;Cliente 047;Valparaíso;LATAM;Deportes;5;135,53;677,65;Enviado
+11/11/2025;10281;Cliente 045;Miami;NA;Hogar;2;50,18;100,36;Enviado
+05/04/2025;10209;Cliente 045;Miami;NA;Deportes;4;22,97;91,88;Enviado
+02/02/2025;10029;Cliente 060;Puerto Montt;LATAM;Deportes;5;78,81;394,05;En proceso
+30/05/2025;10471;Cliente 056;Toronto;NA;Electrónica;10;729,96;7299,60;Cancelado
+16/04/2025;10142;Cliente 058;Lima;LATAM;Electrónica;5;358,70;1793,50;Enviado
+21/11/2025;10335;Cliente 050;Santiago;LATAM;Hogar;13;162,98;2118,74;En proceso
+07/08/2025;10235;Cliente 047;Valparaíso;LATAM;Hogar ;3;178,64;535,92;Enviado
+04/04/2025;10307;Cliente 019;Valparaíso;LATAM;Hogar;13;33,24;432,12;Enviado
+19/10/2025;10438;Cliente 052;Puerto Montt;LATAM;Electrónica;14;792,75;11098,50;Cancelado
+08/04/2025;10094;Cliente 041;Puerto Montt;LATAM;Electrónica;12;531,01;6372,12;Cancelado
+03/10/2025;10226;Cliente 004;Toronto;NA;Electrónica;12;560,31;6723,72;Enviado
+25/02/2025;10171;Cliente 021;Miami;NA;Deportes;1;144,27;144,27;En proceso
+06/09/2025;10398;Cliente 041;Puerto Montt;LATAM;Hogar;5;177,45;887,25;Enviado
+10/12/2025;10283;Cliente 023;Antofagasta;LATAM;Deportes;5;108,80;544,00;Enviado
+10/12/2025;10003;Cliente 058;Lima;LATAM;Hogar;13;101,57;1320,41;En proceso
+24/09/2025;10042;Cliente 049;Puerto Montt;LATAM;Deportes;13;41,60;540,80;En proceso
+12/07/2025;10163;Cliente 058;Lima;LATAM;Oficina;11;23,52;258,72;Enviado
+24/03/2025;10389;Cliente 016;Miami;NA;Electrónica;10;645,01;6450,10;Enviado
+25/10/2025;10170;Cliente 008;Concepción;LATAM;Hogar;5;38,81;194,05;En proceso
+21/06/2025;10200;Cliente 012;Miami;NA;Deportes;7;231,57;1620,99;En proceso
+21/11/2025;10090;Cliente 060;Puerto Montt;LATAM;Oficina;5;55,40;277,00;Enviado
+20/08/2025;10362;Cliente 048;Santiago;LATAM;Hogar;2;159,25;318,50;Cancelado
+24/08/2025;10303;Cliente 054;Puerto Montt;LATAM;Hogar ;9;151,58;1364,22;En proceso
+06/10/2025;10159;Cliente 057;Miami;NA;Oficina;14;38,66;541,24;Enviado
+11/04/2025;10172;Cliente 006;Bogotá;LATAM;Deportes;3;194,70;584,10;Cancelado
+10/05/2025;10424;Cliente 021;Miami;NA;Hogar;13;121,35;1577,55;Enviado
+07/02/2025;10216;Cliente 055;Miami;NA;Electrónica;14;192,27;2691,78;Cancelado
+25/08/2025;10297;Cliente 060;Puerto Montt;LATAM;Deportes;8;220,20;1761,60;Enviado
+21/04/2025;10228;Cliente 017;Valparaíso;LATAM;Deportes;7;193,76;1356,32;Cancelado
+17/12/2025;10013;Cliente 029;Puerto Montt;LATAM;Oficina;14;54,72;766,08;Enviado
+02/04/2025;10198;Cliente 007;Miami;NA;Deportes;6;55,82;334,92;Enviado
+19/02/2025;10275;Cliente 004;Toronto;NA;Deportes;14;245,48;3436,72;En proceso
+18/09/2025;10214;Cliente 009;Santiago;LATAM;Deportes;6;126,73;760,38;En proceso
+10/04/2025;10182;Cliente 056;Toronto;NA;Oficina;9;36,47;328,23;Enviado
+17/02/2025;10066;Cliente 046;Lima;LATAM;Electrónica;13;223,90;2910,70;En proceso
+22/02/2025;10157;Cliente 007;Miami;NA;Electrónica;14;811,23;11357,22;Enviado
+08/03/2025;10193;Cliente 028;Puerto Montt;LATAM;Electrónica;9;502,93;4526,37;Enviado
+20/01/2025;10317;Cliente 024;Concepción;LATAM;Deportes;8;193,64;1549,12;Enviado
+26/09/2025;10212;Cliente 019;Valparaíso;LATAM;Hogar;;60,50;60,50;Enviado
+22/01/2025;10006;Cliente 036;Miami;NA;Deportes;2;106,09;212,18;Enviado
+20/10/2025;10108;Cliente 017;Valparaíso;LATAM;Electrónica;9;668,22;6013,98;Cancelado
+18/04/2025;10306;Cliente 040;Toronto;NA;Deportes;5;197,87;989,35;Cancelado
+19/11/2025;10054;Cliente 047;Valparaíso;LATAM;Oficina;11;15,85;174,35;Enviado
+03/12/2025;10035;Cliente 019;Valparaíso;LATAM;Deportes;11;162,96;1792,56;En proceso
+17/04/2025;10174;Cliente 052;Puerto Montt;LATAM;Deportes;13;193,07;2509,91;En proceso
+21/01/2025;10266;Cliente 040;Toronto;NA;Electrónica;5;317,07;1585,35;Cancelado
+19/07/2025;10099;Cliente 045;Miami;NA;Electrónica;8;507,96;4063,68;En proceso
+16/05/2025;10386;Cliente 014;Santiago;LATAM;Electrónica;10;606,37;6063,70;Enviado
+29/09/2025;10416;Cliente 058;Lima;LATAM;Hogar;8;156,48;1251,84;Enviado
+23/09/2025;10112;Cliente 004;Toronto;NA;Electrónica;11;132,04;1452,44;Enviado
+03/07/2025;10227;Cliente 023;Antofagasta;LATAM;Deportes;12;69,07;828,84;Enviado
+08/03/2025;10128;Cliente 026;Concepción;LATAM;Hogar;2;66,82;133,64;Enviado
+16/02/2025;10378;Cliente 038;Lima;LATAM;Hogar;10;162,66;1626,60;Enviado
+19/02/2025;10427;Cliente 057;Miami;NA;Oficina;1;25,13;25,13;Cancelado
+06/01/2025;10250;Cliente 032;  ;LATAM;Deportes;3;224,32;672,96;Enviado
+14/08/2025;10452;Cliente 023;Antofagasta;LATAM;Deportes;3;131,87;395,61;Cancelado
+02/11/2025;10358;Cliente 018;Miami;NA;Deportes;11;214,26;2356,86;Enviado
+26/11/2025;10147;Cliente 004;Toronto;NA;Oficina ;5;19,14;95,70;Enviado
+06/06/2025;10282;Cliente 026;Concepción;LATAM;Hogar ;2;52,90;105,80;En proceso
+11/01/2025;10300;Cliente 057;Miami;NA;Oficina;2;59,70;119,40;Enviado
+26/03/2025;10098;Cliente 057;Miami;NA;Oficina;4;58,34;233,36;Cancelado
+06/03/2025;10189;Cliente 045;Miami;NA;Electrónica;6;239,63;1437,78;Enviado
+14/03/2025;10118;Cliente 053;Toronto;NA;Hogar;8;92,69;741,52;En proceso
+03/06/2025;10418;Cliente 018;Miami;NA;Electrónica;3;721,53;2164,59;Enviado
+02/04/2025;10034;Cliente 058;Lima;LATAM;Deportes;11;204,42;2248,62;Cancelado
+12/03/2025;10264;Cliente 042;Valparaíso;LATAM;Hogar ;14;95,37;1335,18;Enviado
+13/03/2025;10144;Cliente 043;Miami;NA;Hogar;12;41,91;502,92;Enviado
+03/04/2025;10060;Cliente 023;Antofagasta;LATAM;Oficina;3;30,11;90,33;En proceso
+27/07/2025;10304;Cliente 020;Puerto Montt;LATAM;Oficina;10;5,32;53,20;Cancelado
+28/12/2025;10236;Cliente 037;Bogotá;LATAM;Hogar;1;172,01;172,01;Cancelado
+13/06/2025;10371;Cliente 023;Antofagasta;LATAM;Oficina;4;43,35;173,40;Enviado
+06/11/2025;10151;Cliente 025;Bogotá;LATAM;Electrónica;3;489,99;1469,97;Enviado
+15/05/2025;10186;Cliente 032;Puerto Montt;LATAM;Hogar;4;141,61;566,44;Cancelado
+19/09/2025;10169;Cliente 046;Lima;LATAM;Hogar;14;62,97;881,58;Cancelado
+06/01/2025;10011;Cliente 058;Lima;LATAM;Oficina;4;41,95;167,80;Enviado
+26/05/2025;10337;Cliente 021;Miami;NA;Oficina;11;;91,08;Cancelado
+06/10/2025;10285;Cliente 038;Lima;LATAM;Hogar;13;83,05;1079,65;Enviado
+24/01/2025;10277;Cliente 038;Lima;LATAM;Electrónica;13;804,74;10461,62;Enviado
+11/05/2025;10181;Cliente 048;Santiago;LATAM;Electrónica;7;287,23;2010,61;Cancelado
+24/09/2025;10309;Cliente 002;Lima;LATAM;Deportes;5;144,09;720,45;Cancelado
+11/11/2025;10126;Cliente 024;Concepción;LATAM;Deportes;13;151,19;1965,47;Enviado
+24/04/2025;10204;Cliente 049;Puerto Montt;LATAM;Hogar;4;145,02;580,08;Enviado
+03/09/2025;10286;Cliente 053;Toronto;NA;Hogar;9;35,10;315,90;En proceso
+02/04/2025;10127;Cliente 050;Santiago;LATAM;Deportes;10;174,25;1742,50;Enviado
+13/08/2025;10354;Cliente 032;Puerto Montt;LATAM;Hogar;9;178,33;1604,97;Enviado
+20/01/2025;10411;Cliente 018;Miami;NA;Deportes;7;17,74;124,18;Cancelado
+25/04/2025;10057;Cliente 022;Concepción;LATAM;Oficina;5;44,71;223,55;En proceso
+21/05/2025;10376;Cliente 014;Santiago;LATAM;Oficina;2;9,06;18,12;En proceso
+16/05/2025;10130;Cliente 027;Toronto;NA;Hogar;13;113,03;1469,39;Cancelado
+12/03/2025;10465;Cliente 017;Valparaíso;LATAM;Deportes;8;73,27;586,16;Enviado
+12/04/2025;10237;Cliente 049;Puerto Montt;LATAM;Electrónica;8;589,02;4712,16;Cancelado
+05/02/2025;10258;Cliente 031;Lima;LATAM;Hogar;2;27,34;54,68;Enviado
+30/08/2025;10381;Cliente 030;Puerto Montt;LATAM;Oficina;6;48,49;290,94;Enviado
+15/02/2025;10074;Cliente 054;Puerto Montt;LATAM;Deportes;8;58,30;466,40;Enviado
+08/11/2025;10166;Cliente 041;Puerto Montt;LATAM;Deportes;6;109,76;658,56;Enviado
+26/02/2025;10106;Cliente 057;Miami;NA;Oficina;9;33,30;299,70;Enviado
+15/11/2025;10243;Cliente 012;Miami;NA;Oficina;9;10,13;91,17;Enviado
+07/07/2025;10091;Cliente 004;Toronto;NA;Electrónica;6;297,20;1783,20;Enviado
+24/06/2025;10367;Cliente 010;Concepción;LATAM;Deportes;9;120,04;1080,36;Enviado
+15/09/2025;10322;Cliente 054;Puerto Montt;LATAM;Oficina;3;30,90;92,70;Cancelado
+22/05/2025;10403;Cliente 010;Concepción;LATAM;Hogar;5;178,15;890,75;Enviado
+19/06/2025;10368;Cliente 044;Valparaíso;LATAM;Oficina;2;46,00;92,00;Enviado
+23/09/2025;10269;Cliente 015;Puerto Montt;LATAM;Oficina;14;32,11;449,54;Enviado
+31/05/2025;10023;Cliente 048;  ;LATAM;Oficina;13;13,31;173,03;En proceso
+08/08/2025;10156;Cliente 040;Toronto;NA;Electrónica;14;722,32;10112,48;En proceso
+15/07/2025;10085;Cliente 007;Miami;NA;Oficina ;2;14,72;29,44;Enviado
+15/12/2025;10190;Cliente 035;Miami;NA;Electrónica;4;571,94;2287,76;Enviado
+15/02/2025;10039;Cliente 028;Puerto Montt;LATAM;Deportes;10;87,06;870,60;En proceso
+14/07/2025;10111;Cliente 026;Concepción;LATAM;;3;144,65;433,95;Cancelado
+28/06/2025;10372;Cliente 020;Puerto Montt;LATAM;Hogar;6;104,88;629,28;Enviado
+24/10/2025;10387;Cliente 059;Antofagasta;LATAM;Oficina;5;26,74;133,70;Enviado
+19/11/2025;10425;Cliente 017;Valparaíso;LATAM;Oficina ;5;15,49;77,45;Enviado
+28/09/2025;10004;Cliente 039;Antofagasta;LATAM;Deportes;1;36,50;36,50;Enviado
+19/02/2025;10340;Cliente 044;Valparaíso;LATAM;Hogar;9;81,47;733,23;Cancelado
+03/03/2025;10104;Cliente 019;Valparaíso;LATAM;Hogar;5;141,04;705,20;Cancelado
+30/05/2025;10350;Cliente 011;Concepción;LATAM;Oficina;8;35,07;280,56;Cancelado
+28/10/2025;10436;Cliente 052;Puerto Montt;LATAM;Oficina;7;;158,90;En proceso
+09/03/2025;10164;Cliente 008;Concepción;LATAM;Hogar;8;68,63;549,04;En proceso
+21/12/2025;10105;Cliente 024;Concepción;LATAM;Electrónica;13;585,38;7609,94;Enviado
+03/08/2025;10241;Cliente 059;Antofagasta;LATAM;Oficina;7;16,27;113,89;Cancelado
+25/01/2025;10428;Cliente 040;Toronto;NA;Deportes;8;109,34;874,72;Enviado
+03/11/2025;10253;Cliente 014;Santiago;LATAM;Electrónica;12;882,60;10591,20;Enviado
+16/08/2025;10262;Cliente 051;Valparaíso;LATAM;Deportes;13;186,51;2424,63;En proceso
+11/06/2025;10388;Cliente 042;Valparaíso;LATAM;Electrónica;6;742,23;4453,38;Enviado
+13/05/2025;10457;Cliente 024;Concepción;LATAM;Electrónica;6;135,50;813,00;Enviado
+20/02/2025;10082;Cliente 024;Concepción;LATAM;Hogar;12;141,66;1699,92;En proceso
+11/05/2025;10423;Cliente 013;Toronto;NA;Hogar;12;167,89;2014,68;Enviado
+02/05/2025;10071;Cliente 033;Puerto Montt;LATAM;Oficina;12;42,08;504,96;Enviado
+23/02/2025;10087;Cliente 046;Lima;LATAM;Oficina;4;47,30;189,20;Enviado
+16/06/2025;10064;Cliente 020;Puerto Montt;LATAM;Electrónica;12;183,59;2203,08;Enviado
+16/04/2025;10270;Cliente 052;Puerto Montt;LATAM;Deportes;11;203,73;2241,03;Enviado
+10/12/2025;10093;Cliente 035;Miami;NA;Electrónica;13;497,71;6470,23;Enviado
+22/04/2025;10301;Cliente 026;Concepción;LATAM;Deportes;2;131,80;263,60;Enviado
+16/08/2025;10274;Cliente 016;Miami;NA;Deportes;6;37,93;227,58;Enviado
+11/04/2025;10380;Cliente 020;Puerto Montt;LATAM;Electrónica;14;676,37;9469,18;Enviado
+04/12/2025;10383;Cliente 022;Concepción;LATAM;Oficina;11;12,37;136,07;Enviado
+15/07/2025;10419;Cliente 060;Puerto Montt;LATAM;Electrónica;4;493,64;1974,56;Cancelado
+04/12/2025;10383;Cliente 022;Concepción;LATAM;Oficina;11;12,37;136,07;Enviado
+23/02/2025;10153;Cliente 031;Lima;LATAM;Oficina;3;38,94;116,82;Enviado
+09/11/2025;10101;Cliente 031;Lima;LATAM;Electrónica;4;482,75;1931,00;En proceso
+21/12/2025;10331;Cliente 048;Santiago;LATAM;Hogar;14;33,90;474,60;Enviado
+08/09/2025;10005;Cliente 044;Valparaíso;LATAM;Deportes ;8;219,76;1758,08;Enviado
+18/01/2025;10044;Cliente 055;Miami;NA;Oficina;5;6,67;33,35;Enviado
+21/01/2025;10113;Cliente 046;Lima;LATAM;Oficina;7;27,50;192,50;Cancelado
+27/02/2025;10220;Cliente 060;Puerto Montt;LATAM;;9;206,02;1854,18;Enviado
+21/08/2025;10140;Cliente 023;Antofagasta;LATAM;Hogar;4;61,30;245,20;Enviado
+04/04/2025;10210;Cliente 046;Lima;LATAM;Oficina;11;27,25;299,75;Enviado
+17/07/2025;10133;Cliente 014;Santiago;LATAM;Electrónica;13;364,11;4733,43;Enviado
+27/04/2025;10261;Cliente 015;Puerto Montt;LATAM;Oficina;2;13,34;26,68;Enviado
+15/03/2025;10278;Cliente 032;Puerto Montt;LATAM;Hogar;;103,11;927,99;En proceso
+05/05/2025;10079;Cliente 021;Miami;NA;Hogar;6;25,33;151,98;En proceso
+12/09/2025;10473;Cliente 057;Miami;NA;Deportes;10;105,81;1058,10;Enviado
+18/08/2025;10115;Cliente 025;Bogotá;LATAM;;8;234,05;1872,40;Enviado
+29/12/2025;10339;Cliente 056;Toronto;NA;Oficina;12;24,71;296,52;Enviado
+31/05/2025;10353;Cliente 027;Toronto;NA;Electrónica;11;257,39;2831,29;Enviado
+05/07/2025;10206;Cliente 040;Toronto;NA;Deportes;4;;215,48;Enviado
+21/10/2025;10184;Cliente 029;Puerto Montt;LATAM;Oficina;12;8,66;103,92;En proceso
+01/02/2025;10318;Cliente 018;Miami;NA;Oficina;11;30,43;334,73;Enviado
+16/09/2025;10352;Cliente 005;Lima;LATAM;Oficina;5;58,49;292,45;Enviado
+01/08/2025;10320;Cliente 024;Concepción;LATAM;Hogar;8;;911,52;Enviado
+31/03/2025;10242;Cliente 001;Toronto;NA;Oficina;9;57,84;520,56;Enviado
+28/05/2025;10390;Cliente 012;Miami;NA;Hogar;3;139,21;417,63;Cancelado
+24/07/2025;10009;Cliente 033;Puerto Montt;LATAM;Deportes ;10;50,44;504,40;Enviado
+08/07/2025;10475;Cliente 051;Valparaíso;LATAM;Hogar;14;56,41;789,74;Enviado
+13/12/2025;10045;Cliente 016;Miami;NA;Electrónica;4;313,88;1255,52;Enviado
+30/10/2025;10347;Cliente 007;Miami;NA;Deportes;11;169,49;1864,39;Enviado
+21/09/2025;10408;Cliente 060;  ;LATAM;Deportes;1;49,38;49,38;En proceso
+04/04/2025;10307;Cliente 019;Valparaíso;LATAM;Hogar;13;33,24;432,12;Enviado
+26/05/2025;10036;Cliente 020;Puerto Montt;LATAM;Hogar;9;52,47;472,23;Enviado
+16/07/2025;10048;Cliente 057;Miami;NA;Deportes;13;205,72;2674,36;Enviado
+14/04/2025;10298;Cliente 028;Puerto Montt;LATAM;Electrónica;14;837,11;11719,54;En proceso
+09/02/2025;10290;Cliente 020;Puerto Montt;LATAM;Electrónica ;8;752,55;6020,40;Enviado
+04/02/2025;10313;Cliente 006;Bogotá;LATAM;Oficina;13;8,15;105,95;Cancelado
+08/10/2025;10145;Cliente 048;Santiago;LATAM;Hogar;11;98,09;1078,99;En proceso
+29/09/2025;10122;Cliente 024;Concepción;LATAM;Hogar;;80,87;242,61;Enviado
+11/06/2025;10357;Cliente 019;Valparaíso;LATAM;Hogar;4;;175,00;Enviado
+30/07/2025;10031;Cliente 054;Puerto Montt;LATAM;Deportes;13;189,55;2464,15;Enviado
+28/03/2025;10365;Cliente 006;Bogotá;LATAM;Oficina;12;41,61;499,32;Enviado
+01/12/2025;10315;Cliente 025;Bogotá;LATAM;Deportes;9;233,89;2105,01;Enviado
+04/09/2025;10197;Cliente 009;Santiago;LATAM;Deportes;2;207,20;414,40;En proceso
+13/11/2025;10257;Cliente 060;Puerto Montt;LATAM;Oficina;5;20,42;102,10;En proceso
+13/05/2025;10139;Cliente 009;Santiago;LATAM;Electrónica;10;312,01;3120,10;Enviado
+16/10/2025;10459;Cliente 008;Concepción;LATAM;Deportes ;12;;281,40;Enviado
+26/12/2025;10409;Cliente 055;Miami;NA;Deportes;3;24,21;72,63;En proceso
+10/06/2025;10107;Cliente 011;Concepción;LATAM;Electrónica;14;568,79;7963,06;Cancelado
+04/08/2025;10008;Cliente 059;Antofagasta;LATAM;Deportes;6;157,19;943,14;Enviado
+01/02/2025;10400;Cliente 058;Lima;LATAM;Electrónica;12;711,02;8532,24;Cancelado
+18/04/2025;10468;Cliente 059;Antofagasta;LATAM;Oficina;9;34,56;311,04;Cancelado
+03/04/2025;10456;Cliente 042;Valparaíso;LATAM;Deportes ;6;75,59;453,54;Enviado
+08/09/2025;10191;Cliente 047;Valparaíso;LATAM;Deportes;5;149,21;746,05;Cancelado
+20/12/2025;10234;Cliente 005;Lima;LATAM;Electrónica;8;277,84;2222,72;Cancelado
+22/01/2025;10021;Cliente 027;Toronto;NA;Deportes;13;95,89;1246,57;Enviado
+10/04/2025;10464;Cliente 035;Miami;NA;Deportes;11;117,02;1287,22;Enviado
+20/01/2025;10272;Cliente 056;Toronto;NA;Electrónica;9;749,66;6746,94;Cancelado
+20/11/2025;10421;Cliente 020;Puerto Montt;LATAM;Electrónica;5;339,72;1698,60;Cancelado
+22/05/2025;10363;Cliente 048;Santiago;LATAM;Hogar;10;62,26;622,60;Enviado
+06/04/2025;10469;Cliente 027;Toronto;NA;Hogar;1;164,14;164,14;En proceso
+21/09/2025;10078;Cliente 046;Lima;LATAM;Deportes;5;119,53;597,65;Enviado
+09/08/2025;10329;Cliente 052;Puerto Montt;LATAM;Electrónica;6;619,39;3716,34;En proceso
+15/01/2025;10046;Cliente 035;Miami;NA;Oficina ;4;37,47;149,88;Enviado
+17/08/2025;10415;Cliente 013;Toronto;NA;Electrónica;2;272,24;544,48;Enviado
+16/12/2025;10442;Cliente 028;Puerto Montt;LATAM;Deportes;8;236,30;1890,40;Enviado
+30/09/2025;10394;Cliente 044;Valparaíso;LATAM;Oficina;3;43,36;130,08;Enviado
+16/11/2025;10448;Cliente 014;Santiago;LATAM;Deportes;2;193,77;387,54;Enviado
+06/11/2025;10219;Cliente 051;Valparaíso;LATAM;Hogar;8;137,95;1103,60;Cancelado
+18/11/2025;10443;Cliente 013;Toronto;NA;Oficina;11;42,25;464,75;Enviado
+20/12/2025;10338;Cliente 056;Toronto;NA;Deportes;9;183,26;1649,34;Enviado
+01/12/2025;10249;Cliente 044;Valparaíso;LATAM;Deportes ;14;207,03;2898,42;Enviado
+05/09/2025;10135;Cliente 010;Concepción;LATAM;Oficina;;47,24;330,68;Enviado
+23/12/2025;10201;Cliente 048;Santiago;LATAM;Electrónica;3;499,88;1499,64;Enviado
+20/05/2025;10447;Cliente 006;Bogotá;LATAM;Oficina;12;39,60;475,20;Enviado
+01/11/2025;10110;Cliente 042;Valparaíso;LATAM;Electrónica ;4;381,36;1525,44;Enviado
+20/06/2025;10430;Cliente 058;Lima;LATAM;Oficina;8;44,45;355,60;Enviado
+17/09/2025;10063;Cliente 040;Toronto;NA;Hogar;8;54,41;435,28;Enviado
+06/06/2025;10292;Cliente 038;Lima;LATAM;Electrónica;5;793,81;3969,05;Enviado
+03/07/2025;10092;Cliente 002;Lima;LATAM;Hogar;14;39,70;555,80;Enviado
+06/04/2025;10245;Cliente 041;Puerto Montt;LATAM;Electrónica;9;198,35;1785,15;Enviado
+31/10/2025;10062;Cliente 040;Toronto;NA;Electrónica;10;413,95;4139,50;Enviado
+01/04/2025;10000;Cliente 030;Puerto Montt;LATAM;Hogar;6;21,89;131,34;Enviado
+29/11/2025;10027;Cliente 014;Santiago;LATAM;Deportes;4;61,65;246,60;Enviado
+31/03/2025;10462;Cliente 042;Valparaíso;LATAM;Oficina;12;43,89;526,68;Enviado
+06/01/2025;10250;Cliente 032;  ;LATAM;Deportes;3;224,32;672,96;Enviado
+14/05/2025;10356;Cliente 025;Bogotá;LATAM;Deportes;11;130,95;1440,45;En proceso
+27/11/2025;10177;Cliente 034;Toronto;NA;Oficina;10;16,26;162,60;Cancelado
+06/06/2025;10187;Cliente 023;Antofagasta;LATAM;Electrónica;4;753,86;3015,44;Enviado
+21/02/2025;10148;Cliente 030;Puerto Montt;LATAM;;1;464,24;464,24;Enviado
+30/09/2025;10239;Cliente 044;Valparaíso;LATAM;Electrónica;8;179,19;1433,52;Enviado
+01/01/2025;10444;Cliente 023;Antofagasta;LATAM;Electrónica;1;769,71;769,71;Enviado
+18/08/2025;10441;Cliente 016;Miami;NA;Oficina;2;14,04;28,08;Enviado
+22/09/2025;10420;Cliente 039;Antofagasta;LATAM;Deportes;5;39,74;198,70;Enviado
+12/01/2025;10158;Cliente 019;Valparaíso;LATAM;Hogar;5;152,95;764,75;Cancelado
+21/12/2025;10143;Cliente 024;Concepción;LATAM;Hogar;1;87,67;87,67;Cancelado
+31/10/2025;10273;Cliente 030;Puerto Montt;LATAM;Deportes;6;97,31;583,86;Enviado
+20/08/2025;10059;Cliente 040;Toronto;NA;Deportes;4;147,47;589,88;En proceso
+09/06/2025;10202;Cliente 045;Miami;NA;Deportes;7;48,17;337,19;En proceso
+11/03/2025;10410;Cliente 021;Miami;NA;Oficina;10;10,60;106,00;Cancelado
+19/06/2025;10208;Cliente 008;Concepción;LATAM;Oficina;9;24,61;221,49;Enviado
+07/09/2025;10422;Cliente 060;Puerto Montt;LATAM;Oficina;1;6,82;6,82;Enviado
+12/05/2025;10149;Cliente 030;Puerto Montt;LATAM;Deportes;2;47,44;94,88;Enviado
+23/01/2025;10123;Cliente 005;Lima;LATAM;Hogar;11;100,58;1106,38;Enviado
+10/10/2025;10311;Cliente 003;Bogotá;LATAM;Oficina;7;47,33;331,31;Enviado
+18/05/2025;10016;Cliente 035;Miami;NA;Deportes;1;111,57;111,57;Enviado
+04/10/2025;10224;Cliente 023;Antofagasta;LATAM;Deportes;4;125,73;502,92;Enviado
+13/06/2025;10445;Cliente 014;Santiago;LATAM;Hogar;2;70,49;140,98;Enviado
+13/10/2025;10229;Cliente 030;Puerto Montt;LATAM;Hogar;5;121,81;609,05;Enviado
+13/06/2025;10308;Cliente 046;Lima;LATAM;Hogar;9;43,59;392,31;Cancelado
+08/09/2025;10168;Cliente 048;Santiago;LATAM;Electrónica ;1;285,68;285,68;Enviado
+23/01/2025;10343;Cliente 050;Santiago;LATAM;Hogar;5;40,25;201,25;En proceso
+18/07/2025;10097;Cliente 016;Miami;NA;Electrónica;2;208,29;416,58;En proceso
+24/11/2025;10125;Cliente 058;Lima;LATAM;Oficina;7;44,21;309,47;Enviado
+04/11/2025;10061;Cliente 036;Miami;NA;Deportes;2;104,44;208,88;Enviado
+03/04/2025;10081;Cliente 047;Valparaíso;LATAM; ;6;210,20;1261,20;En proceso
+28/02/2025;10330;Cliente 049;Puerto Montt;LATAM;Deportes;4;127,17;508,68;Cancelado
+31/10/2025;10324;Cliente 008;Concepción;LATAM;Electrónica;4;351,89;1407,56;Enviado
+11/12/2025;10385;Cliente 043;Miami;NA;Oficina;14;45,73;640,22;Enviado
+19/08/2025;10056;Cliente 040;Toronto;NA;Hogar;1;;151,82;Cancelado
+28/11/2025;10019;Cliente 044;Valparaíso;LATAM;Electrónica;6;143,67;862,02;Enviado
+01/10/2025;10086;Cliente 027;Toronto;NA;Oficina;13;15,48;201,24;Enviado
+25/01/2025;10326;Cliente 048;Santiago;LATAM;Hogar;5;174,42;872,10;Cancelado
+03/05/2025;10246;Cliente 055;Miami;NA;Deportes;6;93,25;559,50;Enviado
+06/07/2025;10137;Cliente 032;Puerto Montt;LATAM;Hogar;10;143,28;1432,80;Enviado
+13/05/2025;10316;Cliente 012;Miami;NA;Hogar;7;150,88;1056,16;Enviado
+02/04/2025;10034;Cliente 058;Lima;LATAM;Deportes;11;204,42;2248,62;Cancelado
+06/03/2025;10296;Cliente 047;Valparaíso;LATAM;Oficina;8;40,18;321,44;Enviado
+26/10/2025;10138;Cliente 044;Valparaíso;LATAM;Electrónica;9;467,25;4205,25;Enviado
+27/05/2025;10254;Cliente 052;Puerto Montt;LATAM;Oficina;14;22,12;309,68;Enviado
+04/11/2025;10076;Cliente 057;Miami;NA;Deportes;12;197,62;2371,44;Enviado
+16/11/2025;10435;Cliente 054;Puerto Montt;LATAM;Hogar;4;106,77;427,08;Enviado
+17/10/2025;10026;Cliente 038;Lima;LATAM;Oficina;;33,22;232,54;Enviado
+06/01/2025;10288;Cliente 058;Lima;LATAM;Hogar;8;45,82;366,56;Enviado
+21/11/2025;10043;Cliente 042;Valparaíso;LATAM;Oficina ;12;53,27;639,24;Enviado
+16/10/2025;10096;Cliente 024;  ;LATAM;Oficina;14;53,04;742,56;Enviado
+29/11/2025;10083;Cliente 008;Concepción;LATAM;Oficina;3;44,20;132,60;Cancelado
+15/06/2025;10252;Cliente 048;Santiago;LATAM;Oficina;4;14,74;58,96;Cancelado
+31/01/2025;10366;Cliente 040;Toronto;NA;Electrónica;9;636,76;5730,84;Cancelado
+22/10/2025;10361;Cliente 046;Lima;LATAM;Oficina;2;58,10;116,20;Enviado
+05/01/2025;10185;Cliente 027;Toronto;NA;;13;218,76;2843,88;Enviado
+19/03/2025;10073;Cliente 017;Valparaíso;LATAM;;4;538,17;2152,68;Cancelado
+17/12/2025;10373;Cliente 001;Toronto;NA;Deportes;9;174,39;1569,51;Enviado
+06/02/2025;10248;Cliente 038;  ;LATAM;Deportes;1;76,17;76,17;Enviado
+08/02/2025;10406;Cliente 012;Miami;NA;Oficina;7;10,70;74,90;Enviado
+01/08/2025;10401;Cliente 043;Miami;NA;Oficina;8;48,87;390,96;Enviado
+12/02/2025;10247;Cliente 040;Toronto;NA;Electrónica;12;647,57;7770,84;Enviado
+26/10/2025;10392;Cliente 049;Puerto Montt;LATAM;Electrónica;9;857,32;7715,88;Cancelado
+25/03/2025;10233;Cliente 046;Lima;LATAM;Deportes;9;51,23;461,07;Cancelado
+25/07/2025;10271;Cliente 046;Lima;LATAM;Hogar;11;73,44;807,84;Enviado
+22/10/2025;10434;Cliente 007;Miami;NA;Electrónica;9;536,49;4828,41;Enviado
+19/07/2025;10136;Cliente 023;Antofagasta;LATAM;Oficina;10;16,07;160,70;Enviado
+20/06/2025;10430;Cliente 058;Lima;LATAM;Oficina;8;44,45;355,60;Enviado
+21/10/2025;10295;Cliente 032;Puerto Montt;LATAM;Oficina;11;28,31;311,41;Enviado
+05/10/2025;10049;Cliente 013;Toronto;NA;Deportes;9;59,94;539,46;Enviado
+10/11/2025;10207;Cliente 012;Miami;NA;Electrónica;;160,87;643,48;Enviado
+10/12/2025;10283;Cliente 023;Antofagasta;LATAM;Deportes;5;108,80;544,00;Enviado
+04/05/2025;10479;Cliente 040;Toronto;NA;Oficina;4;10,11;40,44;Enviado
+30/06/2025;10132;Cliente 054;Puerto Montt;LATAM;Hogar;;129,69;648,45;Enviado
+20/10/2025;10050;Cliente 003;Bogotá;LATAM;Hogar;4;173,61;694,44;En proceso
+30/04/2025;10238;Cliente 021;Miami;NA;Hogar;9;20,69;186,21;Enviado
+17/08/2025;10052;Cliente 007;Miami;NA;Electrónica;5;742,02;3710,10;Enviado
+22/05/2025;10080;Cliente 033;Puerto Montt;LATAM;Hogar;2;107,68;215,36;Enviado
+23/01/2025;10450;Cliente 020;Puerto Montt;LATAM;Hogar;9;85,02;765,18;En proceso
+30/07/2025;10031;Cliente 054;Puerto Montt;LATAM;Deportes;13;189,55;2464,15;Enviado
+06/02/2025;10121;Cliente 040;Toronto;NA;Deportes;9;110,44;993,96;Enviado
+15/07/2025;10211;Cliente 052;Puerto Montt;LATAM;Oficina;6;53,79;322,74;En proceso
+13/11/2025;10351;Cliente 015;Puerto Montt;LATAM;Deportes;14;188,05;2632,70;Enviado
+02/10/2025;10454;Cliente 043;Miami;NA;Electrónica;6;782,27;4693,62;En proceso
+09/03/2025;10302;Cliente 033;Puerto Montt;LATAM;Electrónica ;11;406,99;4476,89;Enviado
+17/07/2025;10196;Cliente 023;Antofagasta;LATAM;Oficina;10;42,77;427,70;Enviado
+12/01/2025;10088;Cliente 029;Puerto Montt;LATAM;Hogar;3;70,21;210,63;Enviado
+01/11/2025;10325;Cliente 007;Miami;NA;Oficina;9;32,99;296,91;Enviado
+12/07/2025;10323;Cliente 007;Miami;NA;Oficina;7;57,99;405,93;Enviado
+26/10/2025;10255;Cliente 022;Concepción;LATAM;Deportes;1;119,04;119,04;Enviado
+11/04/2025;10380;Cliente 020;Puerto Montt;LATAM;Electrónica;14;676,37;9469,18;Enviado
+28/02/2025;10058;Cliente 054;Puerto Montt;LATAM;Hogar;;24,27;48,54;Enviado
+01/03/2025;10033;Cliente 006;Bogotá;LATAM;Oficina;1;28,65;28,65;Enviado
+09/08/2025;10038;Cliente 007;Miami;NA;Deportes;11;127,61;1403,71;Enviado
+17/11/2025;10359;Cliente 054;Puerto Montt;LATAM;Hogar;9;164,37;1479,33;Enviado
+04/11/2025;10051;Cliente 001;Toronto;NA;Oficina;1;23,63;23,63;Enviado
+22/05/2025;10363;Cliente 048;Santiago;LATAM;Hogar;10;62,26;622,60;Enviado
+07/11/2025;10426;Cliente 009;Santiago;LATAM;Electrónica ;9;607,18;5464,62;Enviado
+08/06/2025;10260;Cliente 031;Lima;LATAM;Electrónica;10;862,00;8620,00;Enviado
+30/10/2025;10102;Cliente 046;Lima;LATAM;Electrónica;12;713,63;8563,56;En proceso
+31/05/2025;10195;Cliente 051;Valparaíso;LATAM;Deportes;11;109,71;1206,81;Enviado
+29/01/2025;10167;Cliente 006;Bogotá;LATAM;Electrónica;12;311,47;3737,64;Enviado
+17/09/2025;10293;Cliente 049;Puerto Montt;LATAM;Hogar;8;38,26;306,08;Enviado
+19/08/2025;10116;Cliente 028;Puerto Montt;LATAM;Oficina;2;35,29;70,58;Cancelado
+20/05/2025;10124;Cliente 050;Santiago;LATAM;Electrónica;12;778,89;9346,68;Enviado
+10/12/2025;10404;Cliente 014;Santiago;LATAM;Hogar;13;42,17;548,21;Enviado
+25/01/2025;10218;Cliente 037;Bogotá;LATAM;Hogar;13;110,97;1442,61;En proceso
+14/09/2025;10287;Cliente 001;Toronto;NA;Electrónica;14;142,70;1997,80;Enviado
+11/03/2025;10319;Cliente 050;  ;LATAM;Oficina;9;7,93;71,37;Enviado
+16/06/2025;10047;Cliente 007;Miami;NA;Electrónica;10;136,44;1364,40;Enviado
+18/10/2025;10213;Cliente 059;Antofagasta;LATAM;Electrónica;7;589,93;4129,51;En proceso
+01/02/2025;10400;Cliente 058;Lima;LATAM;Electrónica;12;711,02;8532,24;Cancelado
+25/06/2025;10095;Cliente 050;Santiago;LATAM;Hogar;8;120,57;964,56;Enviado
+14/05/2025;10433;Cliente 021;Miami;NA;Hogar;6;150,70;904,20;Enviado
+11/09/2025;10162;Cliente 044;Valparaíso;LATAM;;4;87,37;349,48;Cancelado
+01/06/2025;10263;Cliente 008;Concepción;LATAM;Deportes;3;207,17;621,51;Enviado
+11/06/2025;10360;Cliente 034;Toronto;NA;Electrónica ;9;627,21;5644,89;Cancelado
+28/05/2025;10075;Cliente 028;Puerto Montt;LATAM;Oficina;10;44,65;446,50;En proceso
+13/10/2025;10466;Cliente 022;Concepción;LATAM;Deportes;6;117,80;706,80;Enviado
+14/08/2025;10299;Cliente 048;Santiago;LATAM;Hogar ;10;85,50;855,00;En proceso
+10/05/2025;10022;Cliente 042;Valparaíso;LATAM;Hogar;13;103,06;1339,78;Enviado
+09/07/2025;10072;Cliente 004;Toronto;NA;Deportes;4;193,00;772,00;Cancelado
+01/11/2025;10325;Cliente 007;Miami;NA;Oficina;9;32,99;296,91;Enviado
+20/12/2025;10015;Cliente 003;Bogotá;LATAM;Deportes;3;222,75;668,25;Enviado
+08/09/2025;10168;Cliente 048;Santiago;LATAM;Electrónica ;1;285,68;285,68;Enviado

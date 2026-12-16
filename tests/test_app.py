@@ -1,0 +1,190 @@
+"""Prueba de punta a punta: abre la app, carga los ejemplos y recorre todas las páginas."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
+PAGINAS = ["🏠  Inicio y carga", "📋  Detalles del dataset", "🧹  Limpieza", "🔧  Transformar", "🛡️  Validación", "🔎  Explorar", "💬  Consultas",
+           "📈  Comparar periodos", "✅  Verificación", "🔒  Controles de riesgo", "📄  Informe", "📊  Dashboard",
+           "⚙️  Plantillas y ajustes"]
+DEMO = "sales_data_sample.csv"
+
+
+@pytest.fixture(scope="module")
+def app():
+    at = AppTest.from_file(APP, default_timeout=240)
+    at.run()
+    for k in ["ej_Wine dataset.csv", "ej_Ventas tienda (con errores).csv", "ej_tienda.db", f"ej_{DEMO}"]:
+        at.button(key=k).click()
+        at.run()
+        assert not at.exception
+    return at
+
+
+def test_carga_ejemplos(app):
+    assert set(app.session_state["tablas"]) == {"wine_dataset", "ventas_tienda_con_errores", "clientes", "pedidos",
+                                                "sales_data_sample"}
+
+
+def test_plantilla_del_caso_se_aplica_sola(app):
+    t = app.session_state["tablas"]["sales_data_sample"]
+    assert t["plantilla"].startswith("Sample Sales")
+    assert "CONTACTFIRSTNAME" not in t["limpia"].columns            # minimización de datos personales
+    assert len(app.session_state["verificaciones"]["sales_data_sample"]) == 3
+    assert app.session_state["diccionario"]["sales_data_sample"]["PRODUCTLINE"]["motos"] == "Motorcycles"
+    det = app.session_state["detalles"]["sales_data_sample"]
+    assert "kaggle" in det["fuente"].lower() and det["columnas"]["SALES"].startswith("Venta")
+    assert "PHONE" not in det["columnas"]                              # la columna se quitó en la limpieza
+
+
+def test_flujo_verificar_y_transformar(app):
+    nombre = "sales_data_sample"
+    app.session_state["activa"] = nombre
+    app.session_state["pagina"] = "✅  Verificación"
+    app.run()
+    next(b for b in app.button if "Ejecutar verificación" in b.label).click()
+    app.run()
+    assert not app.exception
+    res = app.session_state["verif_res"][nombre]
+    assert [r["A"]["ok"] for r in res] == [True, True, True]
+    assert sum(r["B"]["ok"] for r in res) < 3                     # sin semántica falla: evidencia del Lab 3
+    # Transformar: un paso sobre la tabla y una tabla nueva resumida
+    t = app.session_state["tablas"][nombre]
+    t["pasos"] = [dict(tipo="partes_fecha", columna="ORDERDATE", partes=["año", "trimestre"])]
+    app.session_state["pagina"] = "🔧  Transformar"
+    app.run()
+    assert not app.exception
+    app.text_input(key=f"tx_{nombre}_calcular_nombre").input("doble").run()
+    next(b for b in app.button if "Agregar paso" in b.label).click()   # columna calculada de la vista previa
+    app.run()
+    assert not app.exception
+    t = app.session_state["tablas"][nombre]
+    assert "ORDERDATE_año" in t["limpia"].columns and "doble" in t["limpia"].columns and len(t["pasos"]) == 2
+    assert all(r["ok"] for r in t["registro_tx"])
+    app.button(key=f"txn_crear_{nombre}").click()                       # tabla nueva: resumen
+    app.run()
+    assert not app.exception
+    assert any(n.startswith(f"{nombre}_resumen") for n in app.session_state["tablas"])
+
+
+@pytest.mark.parametrize("pagina", PAGINAS)
+def test_paginas_sin_errores(app, pagina):
+    for tabla in list(app.session_state["tablas"]):
+        app.session_state["activa"] = tabla
+        app.session_state["pagina"] = pagina
+        app.run()
+        assert not app.exception, (tabla, pagina, [e.message for e in app.exception])
+        assert not app.error, (tabla, pagina, [e.value for e in app.error])
+
+
+def test_baterias_terminos_y_solo_lectura_en_pantalla(app):
+    nombre = "sales_data_sample"
+    app.session_state["activa"] = nombre
+    assert app.session_state["tablas"][nombre]["bytes"] > 400_000                     # tamaño del archivo (Lab 1)
+    assert {x["nombre"] for x in app.session_state["terminos"]} >= {"pedidos grandes", "temporada alta"}
+    # Verificación: cargar la batería del entregable del Lab 2 y ejecutarla
+    app.session_state["pagina"] = "✅  Verificación"
+    app.run()
+    bat = "Lab 2 · entregable (6 preguntas + venta bruta + fuera del modelo)"
+    app.selectbox(key=f"bat_{nombre}").select(bat).run()
+    app.button(key=f"bat_cargar_{nombre}").click().run()
+    assert len(app.session_state["verificaciones"][nombre]) == 8
+    next(b for b in app.button if "Ejecutar verificación" in b.label).click()
+    app.run()
+    assert not app.exception
+    res = app.session_state["verif_res"][nombre]
+    assert all(r["A"]["ok"] for r in res), [(r["pregunta"], r["A"]["error"]) for r in res if not r["A"]["ok"]]
+    # Preguntar: un pedido de borrar se cancela y muestra cuántas filas afectaría
+    app.session_state["pagina"] = "💬  Consultas"
+    app.run()
+    app.text_input(key=f"preg_{nombre}").input("Elimina los pedidos cancelados").run()
+    assert not app.exception
+    assert any("solo lectura" in e.value for e in app.error)
+    assert len(app.session_state["tablas"][nombre]["limpia"]) == 2823                 # no se borró nada
+    app.text_input(key=f"preg_{nombre}").input("¿Cuál fue el margen bruto de 2004?").run()
+    assert any("no está definido" in w.value for w in app.warning)
+
+
+def test_lectura_ambiguedad_auditoria_y_aprobacion(app):
+    nombre = "sales_data_sample"
+    app.session_state["activa"] = nombre
+    app.session_state["pagina"] = "💬  Consultas"
+    app.run()
+    # Respuesta con lectura accionable
+    app.text_input(key=f"preg_{nombre}").input("venta por territorio en 2004").run()
+    assert not app.exception
+    assert any("Lectura" in str(m.value) and "2003" in str(m.value) for m in app.markdown)
+    # Pregunta ambigua: la app pregunta y se puede cambiar a «mercado»
+    app.text_input(key=f"preg_{nombre}").input("¿Cuánto vendimos en motos en Japón?").run()
+    assert any("puede ser dos cosas" in str(m.value) for m in app.markdown)
+    app.button(key=f"amb_{nombre}_Japan_TERRITORY").click().run()
+    assert not app.exception
+    assert any("48.773,69" in str(m.value) for m in app.markdown)
+    aud = app.session_state["auditoria"]
+    assert len(aud) >= 3 and aud[-1]["sql"].count("TERRITORY") >= 1
+    # Aprobación del informe
+    app.session_state["pagina"] = "📄  Informe"
+    app.run()
+    assert not app.exception
+    assert any("BORRADOR" in str(m.value) for m in app.markdown)
+    # Controles de riesgo muestra el registro; Detalles y Dashboard muestran la métrica principal frente a la línea base
+    for pagina in ("🔒  Controles de riesgo", "📋  Detalles del dataset", "📊  Dashboard"):
+        app.session_state["pagina"] = pagina
+        app.run()
+        assert not app.exception, pagina
+    assert any("Línea base" in str(m.value) or "línea base" in str(m.value) for m in app.markdown)
+
+
+def test_ejemplo_clientes_lab3(app):
+    app.session_state["pagina"] = "🏠  Inicio y carga"
+    app.run()
+    next(b for b in app.button if "Clientes (términos" in b.label).click()
+    app.run()
+    assert not app.exception
+    t = app.session_state["tablas"]["clientes_lab3"]
+    assert t["plantilla"] == "Clientes (Lab 3)" and "nombre" in t["limpia"].columns
+    app.session_state["activa"] = "clientes_lab3"
+    app.session_state["pagina"] = "💬  Consultas"
+    app.run()
+    app.text_input(key="preg_clientes_lab3").input("Lista las cuentas en riesgo").run()
+    assert not app.exception and not app.error
+
+
+def test_guardar_y_abrir_proyecto(app):
+    """El proyecto guardado se abre igual: mismos datos limpios y transformados, métricas, términos y auditoría."""
+    from modulos import proyecto, transformacion
+    from modulos.limpieza import limpiar
+    ss = app.session_state
+    sesion = {k: ss[k] for k in (*proyecto.CLAVES_SESION, "aclaraciones") if k in ss}
+    datos = proyecto.guardar(ss["tablas"], sesion, ss["activa"], "prueba")
+    p = proyecto.abrir(datos)
+    assert set(p["tablas"]) == set(ss["tablas"])
+    for n, t in p["tablas"].items():
+        base, _, _ = limpiar(t["original"], t["opciones"])
+        limpia, _ = transformacion.aplicar(base, t["pasos"])
+        orig = ss["tablas"][n]["limpia"]
+        assert list(limpia.columns) == list(orig.columns) and len(limpia) == len(orig), n
+        assert limpia.reset_index(drop=True).astype(str).equals(orig.reset_index(drop=True).astype(str)), n
+    assert p["sesion"]["metricas"] == ss["metricas"] and p["sesion"]["terminos"] == ss["terminos"]
+    assert len(p["sesion"]["auditoria"]) == len(ss["auditoria"])
+    with pytest.raises(ValueError):
+        proyecto.abrir(b"no es un zip")
+
+
+def test_mapa_y_comparar_modelos_en_pantalla():
+    """Dashboard con el ejemplo de coordenadas (mapa de puntos) y el comparador de modelos sin clave (botón desactivado)."""
+    at = AppTest.from_file(APP, default_timeout=240)
+    at.run()
+    at.button(key="ej_sucursales_chile.csv").click()
+    at.run()
+    assert not at.exception
+    at.session_state["pagina"] = "📊  Dashboard"
+    at.run()
+    assert not at.exception
+    assert any("mapa" in m.value.lower() for m in at.markdown), "falta la sección del mapa"
+    at.session_state["pagina"] = "✅  Verificación"
+    at.run()
+    assert not at.exception
+    btn = next(b for b in at.button if "Comparar con las preguntas" in b.label)
+    assert btn.disabled                                  # sin clave de IA no se puede comparar

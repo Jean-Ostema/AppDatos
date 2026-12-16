@@ -1,0 +1,266 @@
+# DataLab · Analiza tus datos
+
+Aplicación de escritorio (Python + Streamlit) para **cargar archivos o una base de datos**, **limpiarlos automáticamente**
+(faltantes, duplicados, tipos, espacios), **transformarlos**, **hacer consultas**, generar un **informe ejecutivo** y ver un **dashboard**.
+Los datos se procesan solo en tu computador: no se envían a ningún servidor.
+
+## Cómo abrirla
+
+1. Instala Python 3.10 o superior desde python.org (en Windows marca **"Add python.exe to PATH"**).
+2. Descomprime la carpeta `AppDatos` donde quieras.
+3. Doble clic en el lanzador:
+   - **Windows:** `iniciar.bat`
+   - **Mac:** `iniciar.command` (la primera vez: clic derecho → Abrir).
+4. La primera vez tarda unos minutos porque instala las librerías. Luego se abre el navegador en `http://localhost:8501`.
+   Si Streamlit pide un email, déjalo vacío y presiona Enter.
+5. Para cerrar la app, cierra la ventana negra del lanzador.
+
+## Qué hace cada página
+
+| Página | Qué hace |
+|---|---|
+| 🔧 Transformar | Después de limpiar: columnas calculadas (operación entre columnas o fórmula), filtros sin código, partes de la fecha (año, trimestre, mes, día de la semana…), tramos de un número, agrupar o renombrar categorías, mayúsculas/tildes, dividir columnas, renombrar, quitar y cambiar tipo. Con vista previa, orden editable y pasos que se guardan en la plantilla. También crea **tablas nuevas**: resumir (agrupar y calcular), unir dos tablas y apilar archivos (por ejemplo, los de cada mes). |
+| 🛡️ Validación | Antes de entregar: columnas obligatorias, fechas imposibles o futuras, montos negativos, cantidad × precio ≠ total, claves repetidas, columnas incompletas, valores reemplazados, valores extremos. Veredicto **Apto / Apto con observaciones / No apto** y puntaje de confianza 0-100. |
+| 📈 Comparar periodos | Mes, trimestre o año contra el anterior o el mismo periodo del año pasado, con la variación explicada por segmento. |
+| ⚙️ Plantillas y ajustes | Guarda reglas de limpieza, columnas obligatorias, segmento, contexto y métricas oficiales por tipo de archivo: el mismo reporte sale igual cada mes. Configuración opcional de IA. |
+| 🏠 Inicio y carga | Dos formas de cargar: **un archivo de tu computador** o **un archivo en la nube** que se actualiza solo (ver abajo). Zona grande para arrastrar archivos (CSV, Excel con todas sus hojas, JSON, Parquet, SQLite). Puedes agregar más archivos cuando quieras. Conexión a PostgreSQL, MySQL, SQL Server o SQLite. Datos de ejemplo. |
+| 📋 Detalles del dataset | La «ficha» de cada tabla: descripción, fuente, licencia, dueño, frecuencia, qué representa cada fila, limitaciones; tamaño, periodo, completitud y datos personales (calculados); **diccionario de datos** con descripción, tipo, rol, ejemplo, distintos, faltantes y rango por columna; y el recorrido carga → limpieza → transformación. Descarga en Excel o Markdown. |
+| 🧹 Limpieza | Bitácora de todo lo que se corrigió y reglas editables: duplicados (fila completa o por columnas clave), faltantes (mediana, promedio, cero, moda, «Sin dato», valor anterior o eliminar fila), por tipo y por columna. Descarga los datos limpios en CSV o Excel. |
+| 🔎 Explorar | Vista de columnas al estilo Kaggle: Detalle (tarjetas con histograma), Compacto (tabla resumen + 20 filas) y Columna (estadísticas). |
+| 💬 Consultas | **Preguntas en español** («¿cuánto vendimos por categoría en 2025?») convertidas a SQL, constructor sin código (cálculo, agrupar, filtrar, evolución en el tiempo), editor SQL de solo lectura sobre todas las tablas y modelo semántico con métricas oficiales (fórmula, regla, dueño y versión). |
+| 📄 Informe | Resumen ejecutivo automático: métricas, hallazgos (Contexto, Fortaleza, Oportunidad, Riesgo), comparación entre periodos, tabla de métricas, perfil de segmentos, validación y recomendaciones. Descarga en **Word, PDF** (con portada y gráficos) o Markdown. |
+| ✅ Verificación | Las 3 preguntas de verificación: cifra de la herramienta frente a una **cifra de control con SQL escrito a mano (sin IA)**, con ✔/✘ y sello (métrica, filtros, fuente, dueño, versión). Además el experimento del Lab 3: **A con modelo semántico** vs **B sin modelo semántico**, con **% de acierto**, cómo entendió cada pregunta (métrica · filtros) y el **tipo de error** (métrica, filtro o cálculo). Trae las **baterías de los Labs 2 y 3** listas para cargar; «SIN RESPUESTA» como control comprueba que la app se niegue. Exporta la evidencia en JSON y la tabla de resultados en CSV. **Comparar modelos de IA:** corre las mismas preguntas con dos modelos y con las reglas locales y muestra % de acierto y tiempo de cada uno. |
+| 🔒 Controles de riesgo | Cómo la herramienta controla los 6 riesgos (datos personales, exactitud, seguridad, sesgo, proveedor, responsables), con evidencia calculada en vivo: **prueba de seguridad** (DELETE/DROP/UPDATE e inyección de instrucciones), columnas personales que nunca salen hacia la IA y resultado de la verificación. |
+| 📊 Dashboard | Resumen de todos los archivos y, para el que elijas: KPIs, dona por segmento, promedios por segmento, histograma, η², matriz de correlación, dispersión con tendencia, evolución mensual y calidad por columna. **Mapa de ventas** si los datos traen país, estado de EE. UU. o latitud/longitud (ver abajo). |
+
+## Reglas de limpieza (en este orden)
+
+1. Encabezados: quita espacios sobrantes (`"Proline "` → `"Proline"`), nombres vacíos o repetidos.
+2. Celdas de texto: quita espacios sobrantes; las celdas vacías pasan a faltante.
+3. Elimina filas y columnas totalmente vacías.
+4. Tipos: detecta números (punto o coma decimal, separador de miles, `$` y `%`) y fechas.
+5. Elimina duplicados **antes** de reemplazar faltantes, para no crear duplicados falsos.
+6. Reemplaza faltantes: números con la mediana y texto con la moda (configurable).
+
+`"NA"` **no** se trata como faltante, porque en muchos datos significa Norteamérica (lección del modelo semántico).
+
+## Fórmulas (iguales a las del Lab 1)
+
+Desviación estándar muestral (n-1) · atípicos con regla IQR (Q1 − 1,5·IQR, Q3 + 1,5·IQR) · η² = SS entre / SS total ·
+Pearson con |r| ≥ 0,7 · CV = desviación / promedio · asimetría > 1.
+Índice de calidad = 100 × (0,5·completitud + 0,25·(1 − % duplicados) + 0,25·(1 − % atípicos)), sobre los datos originales.
+
+### Verificación con el Wine dataset (tabla 2.4 del Lab 1)
+
+| Hallazgo | Valor esperado | La app |
+|---|---|---|
+| Completitud y duplicados | 100% · 0 | ✅ |
+| Segmento más grande / más pequeño | class 2 con 71 (39,9%) / class 3 con 48 (27,0%) | ✅ |
+| Mayor η² | Flavanoids 0,73 · Proline 0,70 · OD280 0,68 · Alcohol 0,61 | ✅ |
+| Flavanoids promedio | global 2,03 (mediana 2,135) · class 1: 2,98 · 2: 2,08 · 3: 0,78 | ✅ |
+| Correlaciones \|r\| ≥ 0,7 | Total phenols–Flavanoids 0,86 · Flavanoids–OD280 0,79 | ✅ |
+| Más volátil / más estable | Flavanoids (CV 49,2%) / Alcohol (CV 6,2%) | ✅ |
+| Atípicos (IQR) | 7 de 13 métricas, 21 valores (0,9%) | ✅ |
+| Asimetría > 1 | Malic acid y Magnesium | ✅ |
+
+## Ceguera de contexto
+
+En **Informe** escribe el contexto de negocio. La casilla «Los segmentos se pueden comparar como mejores o peores»
+viene desmarcada: así la app **no** recomienda usar un segmento como *benchmark* de otros cuando son categorías
+naturales (por ejemplo, variedades de uva). Márcala solo para sucursales, vendedores, etc.
+
+## Preguntas en lenguaje natural
+
+Funcionan sin internet con reglas en español (métricas y sinónimos del modelo semántico, «por X», «top 5», años, «por mes»,
+valores como «NA» o «Hogar»). Si en **Plantillas y ajustes** agregas una clave de un servicio compatible con OpenAI
+(Groq, OpenAI u Ollama local), la app usa IA para preguntas más libres. A la IA solo se envía el catálogo (nombres de
+columnas, métricas y categorías), nunca filas, y **las columnas con datos personales se excluyen**; el SQL lo arma la app,
+siempre muestra cómo entendió la pregunta y el **«Contexto entregado a la IA»** (exactamente lo que se enviaría).
+La pregunta va delimitada como dato (`<pregunta>…</pregunta>`) para defenderse de la inyección de instrucciones.
+
+El **diccionario de valores** (Consultas › Modelo semántico) traduce cómo habla la gente a los valores reales:
+«motos» → Motorcycles, «Japón» → Japan, «Norteamérica» → NA; y los **nombres de columnas en español**: «línea» → PRODUCTLINE.
+
+Los **términos de negocio** (misma pestaña) son filtros con nombre, dueño y versión: «pedidos grandes» = DEALSIZE 'Large',
+«temporada alta» = octubre a diciembre. Si cambia la condición, sube la versión y la app avisa que lo debe aprobar su dueño;
+la versión aparece en el sello de cada respuesta.
+
+**Controles de las preguntas en español:**
+- **Solo lectura:** «elimina…», «borra…», «actualiza…» se cancelan sin enviarse a la IA y la app muestra cuántos
+  registros afectaría (si no reconoce un filtro, avisa que sería TODA la tabla).
+- **Fuera del modelo:** si se pide una medida que no existe (margen, costo, utilidad…), la app se niega en vez de inventar
+  una fórmula.
+
+## Sample Sales (Kaggle)
+
+1. Carga **Sample Sales Data** (kaggle.com/datasets/kyanyoga/sample-sales-data): viene incluido como ejemplo o puedes subirlo.
+2. La app reconoce sus columnas y aplica sola la plantilla incluida **«Sample Sales (Kaggle)»**:
+   - fechas mes/día/año (`2/24/2003 0:00`) bien leídas;
+   - quita las columnas de contacto (nombres, teléfono, dirección) por minimización de datos;
+   - métricas oficiales: `venta` = SUM(SALES) sin pedidos Cancelled (Finanzas), `unidades`, `pedidos`,
+     `pedidos_cancelados` (Operaciones), `ticket_promedio` (Comercial) y `venta_bruta` = SUM(SALES) con cancelados;
+   - «mercado Japón» = TERRITORY 'Japan' (Japón, Filipinas y Singapur), distinto de «Japón» el país;
+   - términos de negocio: pedidos grandes, temporada alta, pedidos con problemas;
+   - baterías de verificación: Lab 2 (8 preguntas), entregable del Lab 2 (con venta bruta y margen bruto, que debe
+     rechazarse) y preguntas diferenciadoras del Lab 3;
+   - diccionario de valores y de columnas en español;
+   - las 3 preguntas de verificación con su SQL de control (venta 2004, pedidos cancelados, motos en el mercado Japón);
+   - observaciones conocidas y aceptadas: PRICEEACH está topado en 100 (la venta oficial es SALES) y STATE solo existe
+     en países con estados (en el resto queda «Sin dato», no se rellena con otro estado).
+   - los detalles del dataset y la descripción de sus 25 columnas.
+3. Revisa Detalles → Limpieza → Transformar → Consultas → Verificación → Controles de riesgo.
+
+El CSV real ya viene en `datos_ejemplo/sales_data_sample.csv` (botón «Sample Sales de Kaggle» en Inicio).
+Cifras de control verificadas con la app y, por separado, con pandas sobre el CSV sin limpiar:
+
+| Pregunta | Cifra de control |
+|---|---|
+| ¿Cuánto vendimos en 2004? (sin pedidos Cancelled) | 4.578.386,04 (con cancelados sería 4.724.162,60) |
+| ¿Cuántos pedidos cancelados hubo? | 4 pedidos (60 líneas) |
+| ¿Cuánto vendimos de motocicletas en el mercado Japón? (territorio) | 48.773,69 |
+| ¿Cuánto vendimos en motos en Japón? (solo el país) | 26.536,41 |
+| ¿Qué tres clientes de Europa nos generaron más ingresos? | Euro Shopping Channel 862.283,46 · La Rochelle Gifts 180.124,90 · AV Stores, Co. 157.807,81 |
+| ¿Cuántas unidades de autos clásicos vendimos en 2005? | 6.101 |
+| ¿Cuál fue el margen bruto de 2004? | Sin respuesta: no está en el modelo |
+
+Con modelo semántico la herramienta acierta 3 de 3 en las preguntas de la plantilla y el 100 % en las tres baterías
+de los Labs 2 y 3; sin modelo semántico, 0 %.
+
+## Caso Clientes (Lab 3)
+
+Botón «👥 Clientes del Lab 3» en Inicio: los 40 clientes ficticios del laboratorio interactivo «Semantic SQL», con su
+plantilla «Clientes (Lab 3)»: términos de negocio con dueño y versión (clientes VIP, clientes estrella, cuentas en riesgo,
+nivel oro, nivel bronce, zona costa, clientes de alto valor) y las 14 preguntas del lab (6 básicas y 8 diferenciadoras).
+Con modelo semántico la app acierta 14 de 14; sin él, 4 de 6 básicas y 0 de 8 diferenciadoras.
+La app entiende listas («muestra / lista / quiénes…»), umbrales («más de 1 millón», «sobre 2 MM») y términos unidos por «o»
+(«nivel oro o bronce»). «Elimina a los clientes de nivel bronce» se cancela y muestra que afectaría 17 registros.
+Si cambias la definición de un término (Tarea 3: «clientes estrella» a ventas >= 2000000), sube su versión y la Verificación
+avisa que la cifra de control corresponde a la definición original.
+
+## Gobierno: lectura, aprobación y auditoría
+
+- **Lectura accionable:** cada respuesta en Consultas trae una lectura calculada con los datos (comparación con el año
+  anterior, el grupo mayor y menor, el que más cae) y una acción sugerida. No explica causas: la decisión la toma una persona.
+- **Métrica principal y línea base:** en Detalles se elige la decisión que apoya el dataset y su métrica principal; la app
+  la compara con el año completo anterior (Sample Sales: venta 2004 frente a 2003) y la muestra arriba del Dashboard.
+- **Preguntas ambiguas:** si un valor existe en dos columnas («Japan» es país y territorio) y la pregunta no dice cuál,
+  la app responde, avisa qué interpretó y ofrece cambiarlo con un botón.
+- **Aprobación humana:** el Informe pasa por Borrador → Revisado → Aprobado (nombre, rol y fecha); el estado va en la
+  portada del Word y del PDF y vuelve a borrador si los datos cambian.
+- **Registro de auditoría:** en Controles de riesgo, cada pregunta, SQL, verificación y aprobación con su hora, motor,
+  resultado, bloqueos y si se envió contexto a una IA. Se descarga en CSV o JSON y se guarda en la carpeta `registros/`.
+
+## Mapa de ventas
+
+El Dashboard muestra un mapa cuando los datos tienen alguna de estas columnas (la app las detecta por nombre y contenido,
+en español o inglés):
+
+- **País** (`pais`, `country`, `nación`…): mapa del mundo coloreado por la métrica y top 10 de países. Reconoce nombres en
+  español e inglés y códigos ISO («Chile», «USA», «Estados Unidos», «UK», «España»…); los que no reconoce se listan aparte.
+- **Estado de EE. UU.** (`state` con códigos como CA, NY): mapa de estados.
+- **Latitud y longitud** (`lat`/`latitud`, `lon`/`lng`/`longitud`): puntos con tamaño según la métrica (sucursales, tiendas, clientes).
+
+Los mapas funcionan **sin internet**: los contornos vienen dentro de la app (`static/topojson/`). Si solo hay ciudad, la
+app lo avisa: agrega latitud y longitud para ver el mapa. Ejemplo incluido: «Sucursales con coordenadas» (datos ficticios).
+
+## Comparar modelos de IA
+
+En **Verificación**, sección 3: escribe el nombre de dos modelos (del mismo u otro proveedor compatible con OpenAI) y pulsa
+«Comparar». La app corre las preguntas de verificación con cada modelo y con las reglas locales (sin IA) y muestra el % de
+acierto frente a la cifra de control, el tiempo por pregunta y el detalle ✔/✘. Si un modelo falla y la app responde con
+reglas, esa pregunta **no** cuenta como acierto del modelo. Cada corrida queda en el registro de auditoría.
+
+## Guardar y abrir un proyecto
+
+En la barra lateral, **💾 Proyecto: guardar o abrir**. «Guardar proyecto» descarga un archivo `.appdatos` con todo: los
+datos originales, la limpieza, las transformaciones, métricas, términos de negocio, diccionario, detalles, preguntas y
+baterías de verificación, aprobaciones y auditoría. «Abrir proyecto» lo carga en otro momento o en otro computador y
+vuelve a ejecutar carga → limpieza → transformación, con el mismo resultado. El archivo es un ZIP con JSON y Parquet
+(no contiene código, abrirlo es seguro). Contiene los datos: trátalo como un archivo confidencial.
+
+## Plantillas
+
+1. Carga un archivo, ajusta la limpieza, las columnas obligatorias, el contexto y las métricas oficiales.
+2. En **Plantillas y ajustes** pulsa «Guardar plantilla».
+3. El próximo mes, al cargar un archivo con las mismas columnas (80% o más en común), la plantilla se aplica sola.
+Las plantillas quedan en la carpeta `plantillas/` y se pueden exportar e importar como `.json` para compartirlas.
+
+## Archivos en la nube (se actualizan solos)
+
+En **Inicio y carga** elige «☁️ Un archivo en la nube», pega el enlace y elige cada cuánto revisar (botón, 1, 5, 15 minutos o
+cada hora). Funciona con **Google Sheets, Google Drive, OneDrive, SharePoint, Dropbox, GitHub** o cualquier enlace directo
+a un CSV, Excel o JSON. El archivo debe estar compartido como «cualquier persona con el enlace puede ver».
+Cuando alguien agrega o cambia datos, la app lo detecta (compara la huella del archivo), recarga la tabla con la misma
+limpieza, transformaciones y plantilla, y avisa cuántas filas cambiaron. Hay botón «Actualizar ahora», historial y
+«Desconectar». La app solo lee: nunca escribe en el archivo.
+
+## Archivos grandes
+
+Los CSV de más de 20 MB se leen con DuckDB (un millón de filas se lee y limpia en unos 10 segundos). Los gráficos usan
+intervalos precalculados y la dispersión dibuja una muestra de 5.000 puntos (la correlación usa todos los datos).
+
+## Pruebas automáticas
+
+Doble clic en `ejecutar_pruebas.bat` (después de abrir la app una vez). Son 127 pruebas: archivos con errores
+(separadores, codificación, coma decimal, miles, fechas, encabezados sucios, filas vacías, Excel, JSON, SQLite, Parquet,
+archivos grandes), cifras de control del Lab 1, validaciones, SQL de solo lectura, preguntas en español con IA simulada,
+comparación de periodos, plantillas, informes Word/PDF, detector de datos personales, verificación con y sin modelo
+semántico, bloqueo de escrituras e inyección, transformaciones, detalles del dataset, archivos en la nube (enlaces y recarga automática), mapas, comparación de modelos, guardar/abrir proyecto y todas las páginas de la app.
+
+## Conectar bases de datos externas
+
+Para PostgreSQL o MySQL instala además los drivers (con el entorno activo):
+
+```
+pip install -r requirements-bases.txt
+```
+
+## Estructura
+
+```
+AppDatos/
+├── app.py                 # interfaz (páginas)
+├── modulos/
+│   ├── carga.py           # lectura de archivos y bases de datos
+│   ├── limpieza.py        # limpieza automática con bitácora
+│   ├── analisis.py        # estadísticas, η², correlaciones, hallazgos
+│   ├── consultas.py       # SQL de solo lectura y modelo semántico
+│   ├── informe.py         # informe en Markdown y HTML
+│   ├── documentos.py      # informe en Word y PDF con gráficos
+│   ├── validaciones.py    # reglas antes de entregar el informe
+│   ├── periodos.py        # comparación entre periodos
+│   ├── nl.py              # preguntas en español → SQL
+│   ├── plantillas.py      # plantillas por tipo de archivo
+│   ├── privacidad.py      # detector de datos personales
+│   ├── verificacion.py    # cifra de la IA vs cifra de control (A/B con y sin semántica)
+│   ├── controles.py       # controles de riesgo con pruebas en vivo
+│   ├── transformacion.py  # pasos de transformación y tablas nuevas
+│   ├── detalles.py        # detalles del dataset y diccionario de datos
+│   ├── nube.py            # archivos en la nube que se actualizan solos
+│   ├── mapas.py           # detección de país, estado y coordenadas
+│   ├── proyecto.py        # guardar y abrir el proyecto completo (.appdatos)
+│   ├── lectura.py         # lectura accionable y línea base
+│   ├── gobierno.py        # auditoría y aprobación
+│   └── graficos.py        # gráficos Plotly con paleta accesible
+├── tests/                 # pruebas automáticas (pytest)
+├── plantillas/            # se crea al guardar la primera plantilla
+├── plantillas_base/       # plantilla incluida del caso Sample Sales
+├── datos_ejemplo/         # Wine, ventas con errores, base SQLite y Sample Sales (Kaggle)
+├── static/topojson/       # contornos de mapas (sin internet)
+├── .streamlit/config.toml # tema visual
+├── requirements.txt
+├── iniciar.bat / iniciar.command
+├── ejecutar_pruebas.bat
+└── README.md
+```
+
+## Usarla en cualquier empresa (y licencias)
+
+La app no depende de un dataset: detecta columnas, fechas, métricas, segmentos y geografía en cualquier archivo, y cada
+empresa define sus propias métricas, términos de negocio y plantillas. Los ejemplos incluidos son solo para probar.
+
+Todas las librerías que usa permiten uso comercial: Streamlit (Apache 2.0), pandas, NumPy y DuckDB (BSD/MIT), Plotly (MIT),
+python-docx (MIT), openpyxl (MIT), SQLAlchemy (MIT), Matplotlib (licencia PSF, permisiva), PyArrow (Apache 2.0), fpdf2 (LGPL: se puede usar en un producto comercial sin abrir
+el código propio, mientras se use como librería sin modificarla) y los mapas sane-topojson (MIT, licencia en
+`static/topojson/`). Antes de vender, revisa las licencias de los datos de ejemplo (Sample Sales y Wine vienen de Kaggle/UCI)
+o quítalos de la versión comercial.

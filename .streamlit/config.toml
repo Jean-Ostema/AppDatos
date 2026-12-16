@@ -1,0 +1,36 @@
+[theme]
+base = "light"
+primaryColor = "#2563eb"
+backgroundColor = "#f4f6fb"
+secondaryBackgroundColor = "#eef2f8"
+textColor = "#0f172a"
+linkColor = "#1d4ed8"
+borderColor = "#e3e8f1"
+font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif"
+headingFont = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif"
+headingFontWeights = [800, 700, 700, 650, 600, 600]
+baseFontSize = 15
+baseRadius = "0.65rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+showSidebarBorder = false
+dataframeHeaderBackgroundColor = "#f1f5fb"
+dataframeBorderColor = "#e3e8f1"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+[theme.sidebar]
+backgroundColor = "#0b1f44"
+secondaryBackgroundColor = "#142c5c"
+textColor = "#e6ecf8"
+primaryColor = "#60a5fa"
+borderColor = "#22396b"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 1000
+enableStaticServing = true

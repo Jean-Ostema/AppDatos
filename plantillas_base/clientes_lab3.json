@@ -1,0 +1,251 @@
+{
+  "nombre": "Clientes (Lab 3)",
+  "creada": "2026-12-16T13:30:00",
+  "columnas": [
+    "id",
+    "nombre",
+    "ciudad",
+    "segmento",
+    "ventas"
+  ],
+  "requeridas": [
+    "nombre",
+    "ciudad",
+    "segmento",
+    "ventas"
+  ],
+  "opciones": {
+    "quitar_duplicados": true,
+    "columnas_clave_duplicados": [],
+    "imputar": true,
+    "regla_num": "Mediana",
+    "regla_texto": "Moda (valor más frecuente)",
+    "regla_fecha": "Dejar vacío",
+    "reglas_columna": {},
+    "umbral_columna_vacia": 0.6,
+    "eliminar_columnas_muy_vacias": false,
+    "dia_primero": false,
+    "quitar_personales": false
+  },
+  "segmento": "segmento",
+  "comparables": true,
+  "contexto": "Cartera de 40 clientes de una empresa chilena (datos ficticios del Lab 3). Decisión: qué clientes contactar primero. Ventas acumuladas en pesos chilenos (CLP).",
+  "version": 1,
+  "metricas": [
+    {
+      "nombre": "ventas_clientes",
+      "tabla": "{tabla}",
+      "sql": "SUM(\"ventas\")",
+      "filtro": "",
+      "descripcion": "Ventas acumuladas de los clientes (CLP)",
+      "dueno": "Control de Gestión",
+      "sinonimos": "ventas, venta, venden, vende, facturación, facturacion, ingreso, ingresos, gasto, gastado, monto comprado",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "numero_de_clientes",
+      "tabla": "{tabla}",
+      "sql": "COUNT(*)",
+      "filtro": "",
+      "descripcion": "Número de clientes",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "cuántos clientes, número de clientes, cantidad de clientes",
+      "version": 1,
+      "fecha": "2026-12-16"
+    }
+  ],
+  "diccionario": {
+    "ciudad": {
+      "la capital": "Santiago",
+      "Viña": "Viña del Mar"
+    },
+    "__columnas__": {
+      "cliente": "nombre",
+      "clientes": "nombre",
+      "comprador": "nombre",
+      "compradores": "nombre",
+      "cuenta": "nombre",
+      "cuentas": "nombre",
+      "localidad": "ciudad",
+      "comuna": "ciudad",
+      "ubicación": "ciudad",
+      "categoría": "segmento",
+      "tipo de cliente": "segmento",
+      "nivel": "segmento",
+      "facturación": "ventas",
+      "gasto": "ventas",
+      "monto comprado": "ventas"
+    }
+  },
+  "terminos": [
+    {
+      "nombre": "clientes VIP",
+      "tabla": "{tabla}",
+      "condicion": "\"segmento\" IN ('Premium', 'Corporativo')",
+      "descripcion": "Clientes Premium o Corporativos",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "vip",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "clientes estrella",
+      "tabla": "{tabla}",
+      "condicion": "\"ventas\" >= 3000000",
+      "descripcion": "Ventas acumuladas de 3 millones o más",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "estrella",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "cuentas en riesgo",
+      "tabla": "{tabla}",
+      "condicion": "\"segmento\" = 'Regular' AND \"ventas\" < 700000",
+      "descripcion": "Regulares con menos de 700 mil en ventas",
+      "dueno": "Control de Gestión",
+      "sinonimos": "clientes en riesgo, en riesgo",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "nivel oro",
+      "tabla": "{tabla}",
+      "condicion": "\"segmento\" = 'Corporativo'",
+      "descripcion": "Segmento Corporativo",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "oro",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "nivel bronce",
+      "tabla": "{tabla}",
+      "condicion": "\"segmento\" = 'Regular'",
+      "descripcion": "Segmento Regular",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "bronce",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "zona costa",
+      "tabla": "{tabla}",
+      "condicion": "\"ciudad\" IN ('Valparaíso', 'Viña del Mar')",
+      "descripcion": "Valparaíso y Viña del Mar",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "la costa, costa",
+      "version": 1,
+      "fecha": "2026-12-16"
+    },
+    {
+      "nombre": "clientes de alto valor",
+      "tabla": "{tabla}",
+      "condicion": "\"ventas\" > 1000000",
+      "descripcion": "Ventas sobre 1 millón",
+      "dueno": "Gerencia Comercial",
+      "sinonimos": "alto valor",
+      "version": 1,
+      "fecha": "2026-12-16"
+    }
+  ],
+  "verificaciones": [
+    {
+      "pregunta": "¿Cuánto venden en total los clientes de la zona costa?",
+      "sql_control": "SELECT SUM(ventas) FROM \"{tabla}\" WHERE ciudad IN ('Valparaíso','Viña del Mar')"
+    },
+    {
+      "pregunta": "Lista las cuentas en riesgo",
+      "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE segmento='Regular' AND ventas < 700000"
+    },
+    {
+      "pregunta": "Muestra los clientes estrella",
+      "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ventas >= 3000000"
+    }
+  ],
+  "baterias": {
+    "Lab 3 · Clientes · preguntas básicas (6)": [
+      {
+        "pregunta": "Muéstrame todos los clientes",
+        "sql_control": "SELECT nombre FROM \"{tabla}\""
+      },
+      {
+        "pregunta": "Lista los clientes con facturación mayor a 1 millón",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ventas > 1000000"
+      },
+      {
+        "pregunta": "¿Quiénes son los clientes de nivel Premium?",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE segmento='Premium'"
+      },
+      {
+        "pregunta": "¿Cuánto ha gastado cada cliente corporativo?",
+        "sql_control": "SELECT nombre, ventas FROM \"{tabla}\" WHERE segmento='Corporativo'"
+      },
+      {
+        "pregunta": "Muestra los compradores de la localidad de Valparaíso",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ciudad='Valparaíso'"
+      },
+      {
+        "pregunta": "¿Cuál es el ingreso total por ciudad?",
+        "sql_control": "SELECT ciudad, SUM(ventas) FROM \"{tabla}\" GROUP BY ciudad"
+      }
+    ],
+    "Lab 3 · Clientes · preguntas diferenciadoras (8)": [
+      {
+        "pregunta": "¿Quiénes son los clientes VIP?",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE segmento IN ('Premium','Corporativo')"
+      },
+      {
+        "pregunta": "Muestra los clientes estrella",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ventas >= 3000000"
+      },
+      {
+        "pregunta": "Lista las cuentas en riesgo",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE segmento='Regular' AND ventas < 700000"
+      },
+      {
+        "pregunta": "¿Qué clientes son nivel oro o bronce?",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE segmento IN ('Corporativo','Regular')"
+      },
+      {
+        "pregunta": "Clientes con ventas sobre 2 MM",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ventas > 2000000"
+      },
+      {
+        "pregunta": "Muestra los clientes de la zona costa",
+        "sql_control": "SELECT nombre FROM \"{tabla}\" WHERE ciudad IN ('Valparaíso','Viña del Mar')"
+      },
+      {
+        "pregunta": "¿Cuánto venden los clientes VIP en cada ciudad?",
+        "sql_control": "SELECT ciudad, SUM(ventas) FROM \"{tabla}\" WHERE segmento IN ('Premium','Corporativo') GROUP BY ciudad"
+      },
+      {
+        "pregunta": "¿Cuánto venden en total los clientes de la zona costa?",
+        "sql_control": "SELECT SUM(ventas) FROM \"{tabla}\" WHERE ciudad IN ('Valparaíso','Viña del Mar')"
+      }
+    ]
+  },
+  "conocidas": {
+    "Datos personales": "Nombres ficticios del caso del Lab 3 (no son personas reales); se conservan porque las preguntas piden la lista de clientes. Igual nunca se envían filas a la IA."
+  },
+  "detalles": {
+    "titulo": "Clientes · caso del Lab 3",
+    "descripcion": "Cartera de 40 clientes (nombre, ciudad, segmento y ventas acumuladas en CLP) del laboratorio interactivo «Semantic SQL» del curso AI4BI. Sirve para probar términos de negocio que no se deducen del esquema: VIP, estrella, cuentas en riesgo, nivel oro y bronce, zona costa.",
+    "fuente": "Lab 3 · Semantic SQL (archivo interactivo del curso)",
+    "licencia": "Material didáctico del curso; datos ficticios",
+    "dueno": "Gerencia Comercial",
+    "actualizacion": "Estático",
+    "granularidad": "Una fila por cliente",
+    "notas": "Ventas en pesos chilenos (CLP). Los nombres son ficticios.",
+    "decision": "Qué clientes contactar primero (cuentas en riesgo y clientes estrella)",
+    "metrica_principal": "ventas_clientes",
+    "columnas": {
+      "id": "Identificador del cliente",
+      "nombre": "Nombre del cliente (ficticio)",
+      "ciudad": "Ciudad: Santiago, Valparaíso, Concepción o Viña del Mar",
+      "segmento": "Regular, Premium o Corporativo",
+      "ventas": "Ventas acumuladas en CLP"
+    }
+  }
+}

@@ -272,6 +272,32 @@ def _df_chileno(data, *args, **kwargs):
 
 st.dataframe = _df_chileno
 
+_plotly_original = st.plotly_chart
+CONFIG_GRAFICOS = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines"],
+                   "toImageButtonOptions": {"format": "png", "scale": 2, "filename": "grafico_datalab"}}
+BAJA_TITULO = 46   # dónde queda la 1.ª línea del título: debajo de la franja de botones del gráfico
+
+
+def _plotly_ordenado(fig, *args, **kwargs):
+    """st.plotly_chart con la barra de herramientas (zoom, PNG…) ordenada y sin tapar nunca el título:
+    el título baja a una franja propia, debajo de los botones."""
+    kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
+    try:
+        fig.update_layout(modebar=dict(bgcolor="rgba(0,0,0,0)"))
+        texto = fig.layout.title.text
+        if texto and (fig.layout.title.pad.t or 0) < BAJA_TITULO:
+            lineas = texto.count("<br>") + 1
+            fig.update_layout(title=dict(yref="container", y=1, yanchor="top", pad=dict(t=BAJA_TITULO)),
+                              margin=dict(t=max(fig.layout.margin.t or 0, BAJA_TITULO + 20 * (lineas - 1) + 24)))
+            if fig.layout.height:
+                fig.update_layout(height=fig.layout.height + 24)
+    except Exception:  # noqa: BLE001
+        pass
+    return _plotly_original(fig, *args, **kwargs)
+
+
+st.plotly_chart = _plotly_ordenado
+
 
 def lectura_md(txt: str) -> str:
     """Texto con **negritas** a HTML seguro (para tarjetas)."""
@@ -656,8 +682,17 @@ def mis_graficos(nombre, df):
         for col, v in zip(cols, grupo):
             with col, st.container(border=True):
                 falta = visuales.valido(df, v)
-                h1, h2, h3, h4 = st.columns([6, 1, 1, 1])
-                h1.caption(v["tipo"] + (f" · {len(v['filtros'])} filtro(s)" if v.get("filtros") else ""))
+                h1, h2, h3, h4 = st.columns([6, 1, 1, 1], vertical_alignment="center")
+                ops_t = visuales.compatibles(df, v)
+                nuevo_t = h1.selectbox("Tipo de gráfico", ops_t, index=ops_t.index(v["tipo"]) if v["tipo"] in ops_t else 0,
+                                       key=f"tipo_rap_{v['id']}", label_visibility="collapsed",
+                                       help="Cambia el tipo de gráfico aquí mismo; los campos y filtros se mantienen."
+                                            + (f" Tiene {len(v['filtros'])} filtro(s)." if v.get("filtros") else ""))
+                if nuevo_t != v["tipo"]:
+                    v["tipo"] = nuevo_t
+                    if visuales.TIPOS[nuevo_t].get("leyenda") == "no":
+                        v["leyenda"] = None
+                    st.rerun()
                 if h2.button("✏️", key=f"ed_{v['id']}", help="Editar"):
                     editor_visual(nombre, df, v["id"])
                 if h3.button("⧉", key=f"dup_{v['id']}", help="Duplicar"):

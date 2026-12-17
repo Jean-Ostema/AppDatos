@@ -59,6 +59,39 @@ TIPOS = {
 }
 
 
+def familia(tipo: str) -> str:
+    """Grupo de tipos que usan los mismos campos (para cambiar de tipo sin volver a elegir campos)."""
+    t = TIPOS[tipo]
+    if t.get("mapa"):
+        return "mapa"
+    if t.get("xy"):
+        return "xy"
+    if t.get("solo_columna"):
+        return "distribucion"
+    if t.get("eje"):
+        return "eje"
+    return "numero"
+
+
+def compatibles(df: pd.DataFrame, v: dict) -> list[str]:
+    """Tipos a los que se puede cambiar este gráfico manteniendo sus campos."""
+    fam = familia(v["tipo"])
+    destino = {"eje": ("eje", "numero"), "xy": ("xy",), "distribucion": ("distribucion",), "numero": ("numero",),
+               "mapa": ("mapa", "numero")}[fam]
+    if fam == "numero" and v.get("eje"):
+        destino = ("eje", "numero")
+    out = []
+    for t in TIPOS:
+        if familia(t) not in destino:
+            continue
+        w = dict(v, tipo=t)
+        if TIPOS[t].get("leyenda") == "no":
+            w["leyenda"] = None
+        if valido(df, w) is None:
+            out.append(t)
+    return out or [v["tipo"]]
+
+
 def nuevo(tipo: str, **campos) -> dict:
     v = dict(id=uuid.uuid4().hex[:8], tipo=tipo, titulo="", eje=None, periodo="Mes", valor=None, calculo="Suma",
              leyenda=None, top=10, filtros=[], ancho="Mitad")

@@ -189,6 +189,12 @@ conteo, distintos, mínimo, máximo, mediana), el valor, una leyenda opcional, c
 de ese gráfico**. Hay vista previa antes de agregarlo. Cada gráfico se puede editar ✏️, duplicar ⧉ o quitar 🗑️, ocupa media
 fila o la fila completa, y se guarda con el proyecto. Los gráficos automáticos siguen debajo.
 
+Arriba de cada gráfico hay una **lista de tipos** para cambiarlo ahí mismo (por ejemplo de columnas a dona, embudo o
+tarjeta) sin volver a elegir los campos: solo aparecen los tipos que sirven con esos campos.
+
+En todos los gráficos de la app, los botones de Plotly (zoom, descargar PNG en alta resolución, restablecer) quedan en
+una franja propia arriba a la derecha y **nunca tapan el título**; los títulos largos se parten en dos líneas.
+
 ## Modo día y noche
 
 En la parte de arriba del menú lateral está el botón **🌙 Modo noche** / **☀️ Modo día**. Cambia toda la app (fondo,

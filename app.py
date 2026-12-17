@@ -1611,6 +1611,93 @@ elif pagina == P_PREGUNTAS:
     if not items:
         st.info("No encontramos columnas numéricas ni categorías con las que armar preguntas. Revisa los tipos en «Limpieza».")
 
+    def _mostrar(p, k):
+        """Respuesta de una pregunta: frase, gráfico y tabla (o KPIs)."""
+        st.markdown(f"💡 **Respuesta:** {p['respuesta']}")
+        fig = gr.grafico_pregunta(p["grafico_datos"])
+        if fig is not None:
+            g1, g2 = st.columns([3, 2])
+            g1.plotly_chart(fig, width="stretch", key=f"pq_fig_{k}")
+            g2.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch",
+                         height=min(360, 38 + 35 * len(p["tabla"])))
+        elif p["grafico"] == "kpi" and len(p["tabla"]) == 1:
+            fila_kpis([(an.fmt(int(v)) if isinstance(v, (int, float, np.number)) and float(v).is_integer()
+                        else an.fmt(v) if isinstance(v, (int, float, np.number)) else str(v), str(c_).capitalize())
+                       for c_, v in p["tabla"].iloc[0].items()])
+        else:
+            st.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch")
+        if p["sql"]:
+            with st.expander("Ver cómo se calculó (SQL)"):
+                st.code(p["sql"], language="sql")
+
+    # ── Ventanilla: lista de preguntas + espacio para preguntar ──
+    clave_txt = f"pq_txt_{nombre}"
+
+    def _poner(texto):
+        ss[clave_txt] = texto
+
+    with st.container(border=True):
+        st.markdown("#### 🗒️ Pregúntale a tus datos")
+        cfg_pq = nl.leer_config()
+        k1, k2 = st.columns([3, 1.4])
+        k1.caption("Haz clic en una pregunta de la lista o escribe la tuya en el espacio de abajo: la respuesta aparece aquí "
+                   "mismo. Sin IA funciona igual, incluso sin internet (motor de reglas en español).")
+        usar_ia_pq = k2.toggle("🤖 Usar IA", value=False, key="pq_usar_ia",
+                               help="Apagado: responde solo con reglas, sin internet ni IA. Encendido: usa la IA configurada en "
+                                    "«Plantillas y ajustes» para entender preguntas más libres (necesita internet).")
+        if usar_ia_pq and not cfg_pq.get("LLM_API_KEY"):
+            k2.caption("⚠️ No hay IA configurada: se responde con reglas. Configúrala en «Plantillas y ajustes».")
+        elif usar_ia_pq:
+            k2.caption(f"Motor: IA ({cfg_pq.get('LLM_MODEL', '')}) + reglas")
+        rapidas = [q_ for q_ in pq.lista_rapida(df) if q_ not in {p["pregunta"] for p in items}]
+        l1, l2 = st.columns(2)
+        with l1:
+            st.markdown("**Preguntas clave de negocio**")
+            for i, p in enumerate(ok_items):
+                st.button(f"{i + 1}. {p['pregunta']}", key=f"pq_lista_{nombre}_{p['id']}", type="tertiary",
+                          on_click=_poner, args=(p["pregunta"],))
+        with l2:
+            st.markdown("**Otras preguntas que puedes hacer**")
+            for j, q_ in enumerate(rapidas):
+                st.button(f"• {q_}", key=f"pq_rapida_{nombre}_{j}", type="tertiary", on_click=_poner, args=(q_,))
+        t1, t2 = st.columns([5, 1])
+        texto = t1.text_input("Tu pregunta", key=clave_txt, placeholder="Escribe o pega aquí tu pregunta. Ej.: Total de venta por región",
+                              label_visibility="collapsed")
+        t2.button("🔎 Responder", type="primary", width="stretch", key=f"pq_ok_{nombre}")
+        texto = (texto or "").strip()
+        if texto:
+            conocida = next((p for p in ok_items if p["pregunta"].lower() == texto.lower()), None)
+            if conocida:
+                st.markdown(f"**{conocida['pregunta']}**  \n<span style='font-size:.85rem;color:#6b7280'>Para qué sirve: "
+                            f"{conocida['por_que']}</span>", unsafe_allow_html=True)
+                _mostrar(conocida, f"vent_{nombre}_{conocida['id']}")
+            else:
+                with st.spinner("Interpretando…"):
+                    r = nl.responder(texto, df, nombre, ss.metricas, usar_ia_pq, ss.diccionario.get(nombre), ss.terminos)
+                if r["bloqueo"] or not r["sql"]:
+                    st.warning(r["aviso"] or "No pude entender la pregunta. Prueba nombrando una columna, por ejemplo "
+                               "«Total de venta por región» o elige una de la lista.")
+                else:
+                    if r["aviso"]:
+                        st.caption("ℹ️ " + r["aviso"])
+                    st.caption(f"Respondida con: {'🤖 IA' if r['motor'] == 'IA' else '📏 reglas en español (sin IA)'}")
+                    nueva = pq.propia(texto, r["sql"])
+                    res = pq.responder(nueva, df, nombre)
+                    if res["error"]:
+                        st.error(f"No se pudo responder: {res['error']}")
+                    else:
+                        _mostrar({**nueva, **res, "grafico_datos": pq.datos_grafico(nueva, res["tabla"])}, f"vent_{nombre}_{nueva['id']}")
+                        ya = any(x["pregunta"].lower() == texto.lower() for x in ss.preguntas_propias.get(nombre, []))
+                        if st.button("✔ Ya está en tu lista y en el informe" if ya else "➕ Agregar a mi lista y al informe",
+                                     key=f"pq_add_{nombre}", disabled=ya):
+                            ss.preguntas_propias[nombre] = ss.preguntas_propias.get(nombre, []) + [dict(pregunta=texto, sql=r["sql"])]
+                            if ss.preguntas_sel.get(nombre) is not None:
+                                ss.preguntas_sel[nombre] = sorted(set(ss.preguntas_sel[nombre]) | {nueva["id"]})
+                            gobierno.registrar(ss.auditoria, gobierno.entrada("Preguntas clave", nombre, texto, r["motor"], r["sql"]))
+                            st.rerun()
+
+    st.markdown("#### 📋 Todas las respuestas")
+
     def _marcar(n, pid, clave):
         previo = ss.preguntas_sel.get(n)
         actual = set([p["id"] for p in preguntas_de(n) if not p["error"]] if previo is None else previo)
@@ -1641,41 +1728,7 @@ elif pagina == P_PREGUNTAS:
             if p["error"]:
                 st.warning(f"No se pudo responder: {p['error']}")
                 continue
-            st.markdown(f"💡 **Respuesta:** {p['respuesta']}")
-            fig = gr.grafico_pregunta(p["grafico_datos"])
-            if fig is not None:
-                g1, g2 = st.columns([3, 2])
-                g1.plotly_chart(fig, width="stretch", key=f"pq_fig_{nombre}_{p['id']}")
-                g2.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch", height=min(360, 38 + 35 * len(p["tabla"])))
-            elif p["grafico"] == "kpi" and len(p["tabla"]) == 1:
-                fila = p["tabla"].iloc[0]
-                fila_kpis([(an.fmt(v) if isinstance(v, (int, float, np.number)) else str(v), str(k).capitalize())
-                           for k, v in fila.items()])
-            else:
-                st.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch")
-            if p["sql"]:
-                with st.expander("Ver cómo se calculó (SQL)"):
-                    st.code(p["sql"], language="sql")
-
-    st.markdown("#### ✍️ Agrega tu propia pregunta")
-    st.caption("Escríbela como se la harías a un analista. La app la responde y, si te sirve, la suma a la lista y al informe.")
-    with st.form(f"pq_form_{nombre}", clear_on_submit=True):
-        texto = st.text_input("Tu pregunta", placeholder="Ej.: ¿Cuánto vendimos por categoría en 2025?")
-        enviar = st.form_submit_button("➕ Responder y agregar", type="primary")
-    if enviar and texto.strip():
-        with st.spinner("Interpretando…"):
-            r = nl.responder(texto, df, nombre, ss.metricas, st.session_state.get("usar_ia", True), ss.diccionario.get(nombre),
-                             ss.terminos)
-        if r["bloqueo"] or not r["sql"]:
-            st.warning(r["aviso"] or "No pude entender la pregunta. Prueba nombrando una columna, por ejemplo «total de venta por región».")
-        else:
-            nueva = dict(pregunta=texto.strip(), sql=r["sql"])
-            lista = [x for x in ss.preguntas_propias.get(nombre, []) if x["pregunta"].lower() != texto.strip().lower()]
-            ss.preguntas_propias[nombre] = lista + [nueva]
-            if ss.preguntas_sel.get(nombre) is not None:
-                ss.preguntas_sel[nombre] = sorted(set(ss.preguntas_sel[nombre]) | {pq.propia(texto, r["sql"])["id"]})
-            gobierno.registrar(ss.auditoria, gobierno.entrada("Preguntas clave", nombre, texto, r["motor"], r["sql"]))
-            st.rerun()
+            _mostrar(p, f"{nombre}_{p['id']}")
 
     st.markdown("#### 📄 Llevar las respuestas al informe")
     b1, b2, b3 = st.columns([1.3, 1, 1])

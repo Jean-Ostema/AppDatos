@@ -227,8 +227,14 @@ def test_preguntas_clave_en_pantalla_y_en_el_informe(app):
     cajas[0].uncheck()
     app.run()
     assert len(ss["preguntas_sel"]["ventas_tienda_con_errores"]) == len(cajas) - 1
-    app.text_input[0].input("Total de Venta por ciudad")
-    app.button[[b.label for b in app.button].index("➕ Responder y agregar")].click()
+    rapida = next(b for b in app.button if b.key and b.key.startswith("pq_rapida_ventas_tienda_con_errores_"))
+    rapida.click()
+    app.run()
+    assert app.text_input(key="pq_txt_ventas_tienda_con_errores").value == rapida.label.lstrip("• ")
+    app.text_input(key="pq_txt_ventas_tienda_con_errores").input("Total de Venta por ciudad")
+    app.run()
+    assert not app.exception and any("Respuesta:" in m.value for m in app.markdown)
+    app.button(key="pq_add_ventas_tienda_con_errores").click()
     app.run()
     assert not app.exception
     assert ss["preguntas_propias"]["ventas_tienda_con_errores"][0]["pregunta"] == "Total de Venta por ciudad"

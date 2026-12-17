@@ -328,3 +328,17 @@ python-docx (MIT), openpyxl (MIT), SQLAlchemy (MIT), Matplotlib (licencia PSF, p
 el código propio, mientras se use como librería sin modificarla) y los mapas sane-topojson (MIT, licencia en
 `static/topojson/`). Antes de vender, revisa las licencias de los datos de ejemplo (Sample Sales y Wine vienen de Kaggle/UCI)
 o quítalos de la versión comercial.
+
+## Marca de tu empresa e informe en PowerPoint
+
+En **📄 Informe**, sección «🏢 Marca de tu empresa», pones el nombre de la empresa, el **área que presenta** el informe,
+el **color oficial** y subes el **logo** (PNG o JPG). Todo se guarda con el proyecto. Al pulsar **⚙️ Preparar archivos**
+salen tres descargas con el logo, el color y el área:
+
+- **Word (.docx)**, editable: logo en la portada y en el encabezado de cada página, títulos y tablas con el color oficial.
+- **PowerPoint (.pptx)**, editable (16:9): portada, resumen con KPIs, de qué se trata el dataset, hallazgos, una diapositiva
+  por pregunta clave, gráficos, tabla de métricas, recomendaciones y calidad de datos. Cada texto y tabla se puede cambiar.
+- **PDF**, no editable: portada con el color de la marca y el logo, y el logo arriba de cada página.
+
+Si el color es muy claro (por ejemplo amarillo), los textos de la portada se ponen oscuros para que se lean.
+

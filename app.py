@@ -7,6 +7,7 @@ Los datos se procesan en este computador; no se envían a ningún servidor.
 from __future__ import annotations
 
 import datetime as dt
+import base64
 import io
 import json
 from pathlib import Path
@@ -48,6 +49,22 @@ footer { visibility: hidden; }
                background: linear-gradient(135deg,#60a5fa,#2563eb); box-shadow: 0 6px 16px rgba(37,99,235,.45); font-size:1.2rem; }
 .marca .nombre { font-size:1.35rem; font-weight:800; letter-spacing:.2px; color:#fff; line-height:1.1; }
 .marca .lema { font-size:.74rem; color:#9fb3d9; letter-spacing:.4px; }
+/* Botones de los gráficos (zoom, PNG…): la ayuda sale a la izquierda, en la misma franja, y nunca tapa el título */
+.js-plotly-plot .plotly .modebar-btn[data-title]::before { display:none !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title]::after { top:50% !important; bottom:auto !important; left:auto !important;
+  right:calc(100% + 6px) !important; transform:translateY(-50%) !important; margin:0 !important; z-index:1002; }
+.js-plotly-plot .plotly .modebar { padding-top:2px; }
+/* ayudas de los botones en español */
+.js-plotly-plot .plotly .modebar-btn[data-title="Download plot as a PNG"]::after { content:"Descargar como imagen PNG" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Zoom"]::after { content:"Zoom (arrastra un recuadro)" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Pan"]::after { content:"Mover" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Zoom in"]::after { content:"Acercar" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Zoom out"]::after { content:"Alejar" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Reset axes"]::after { content:"Volver a la vista original" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Reset view"]::after { content:"Volver a la vista original" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Reset"]::after { content:"Volver a la vista original" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Show closest data on hover"]::after { content:"Mostrar el dato más cercano" !important; }
+.js-plotly-plot .plotly .modebar-btn[data-title="Compare data on hover"]::after { content:"Comparar datos" !important; }
 [data-testid="stSidebar"] [role="radiogroup"] { gap: 1px; padding-top: 18px; }
 [data-testid="stSidebar"] [role="radiogroup"] > div { position:relative; width:100%; border-radius: 10px; transition: background .15s ease; }
 [data-testid="stSidebar"] [role="radiogroup"] > div label { padding: 7px 12px; width:100%; }
@@ -237,6 +254,7 @@ ss.setdefault("aclaraciones", {})      # (tabla, pregunta) -> {valor: columna el
 ss.setdefault("baterias", {})
 ss.setdefault("preguntas_sel", {})     # tabla -> ids de preguntas clave que van al informe
 ss.setdefault("preguntas_propias", {})  # tabla -> preguntas escritas por la persona [{pregunta, sql}]
+ss.setdefault("marca", {})              # marca de la empresa para los informes: logo (base64), color oficial, área
 ss.setdefault("pq_graficos", {})        # tabla -> {id de pregunta: tipo de gráfico elegido}
 ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
@@ -257,7 +275,12 @@ FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_TRANSFORMAR, "Transfo
          (P_PREGUNTAS, "Preguntas clave"), (P_CONSULTAS, "Consultas"), (P_VERIF, "Verificación"), (P_INFORME, "Informe")]
 
 
-_dataframe_original = st.dataframe
+# Los originales se guardan una sola vez: Streamlit vuelve a ejecutar este archivo en cada clic y, sin esto,
+# cada ejecución envolvería al envoltorio anterior (cadena cada vez más larga).
+if not hasattr(st, "_datalab_originales"):
+    from streamlit.delta_generator import DeltaGenerator as _DG
+    st._datalab_originales = dict(dataframe=st.dataframe, plotly=st.plotly_chart, dg_plotly=_DG.plotly_chart)
+_dataframe_original = st._datalab_originales["dataframe"]
 
 
 def _df_chileno(data, *args, **kwargs):
@@ -272,7 +295,7 @@ def _df_chileno(data, *args, **kwargs):
 
 st.dataframe = _df_chileno
 
-_plotly_original = st.plotly_chart
+_plotly_original = st._datalab_originales["plotly"]
 CONFIG_GRAFICOS = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines"],
                    "toImageButtonOptions": {"format": "png", "scale": 2, "filename": "grafico_datalab"}}
 BAJA_TITULO = 46   # dónde queda la 1.ª línea del título: debajo de la franja de botones del gráfico
@@ -282,6 +305,11 @@ def _plotly_ordenado(fig, *args, **kwargs):
     """st.plotly_chart con la barra de herramientas (zoom, PNG…) ordenada y sin tapar nunca el título:
     el título baja a una franja propia, debajo de los botones."""
     kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
+    _bajar_titulo(fig)
+    return _plotly_original(fig, *args, **kwargs)
+
+
+def _bajar_titulo(fig):
     try:
         fig.update_layout(modebar=dict(bgcolor="rgba(0,0,0,0)"))
         texto = fig.layout.title.text
@@ -293,10 +321,23 @@ def _plotly_ordenado(fig, *args, **kwargs):
                 fig.update_layout(height=fig.layout.height + 24)
     except Exception:  # noqa: BLE001
         pass
-    return _plotly_original(fig, *args, **kwargs)
 
 
 st.plotly_chart = _plotly_ordenado
+
+from streamlit.delta_generator import DeltaGenerator  # noqa: E402
+
+_plotly_dg_original = st._datalab_originales["dg_plotly"]
+
+
+def _plotly_dg_ordenado(self, fig, *args, **kwargs):
+    """Lo mismo para gráficos dibujados en columnas o contenedores (col.plotly_chart)."""
+    kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
+    _bajar_titulo(fig)
+    return _plotly_dg_original(self, fig, *args, **kwargs)
+
+
+DeltaGenerator.plotly_chart = _plotly_dg_ordenado
 
 
 def lectura_md(txt: str) -> str:
@@ -518,7 +559,7 @@ def abrir_proyecto(datos: bytes, archivo: str):
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
               "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
-              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos"):
+              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos", "marca"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
         if v is not None:
@@ -2852,33 +2893,67 @@ elif pagina == P_INFORME:
         with st.expander(f"Historial de aprobación ({len(ap['historial'])})"):
             st.dataframe(pd.DataFrame(ap["historial"], columns=["Fecha", "Estado", "Quién", "Rol", "Comentario"]),
                          hide_index=True, width="stretch")
+    st.markdown("#### 🏢 Marca de tu empresa")
+    with st.container(border=True):
+        st.caption("El logo, el color oficial y el área se aplican al Word, al PowerPoint y al PDF. Se guardan con el proyecto.")
+        mk = ss.marca
+        n1, n2, n3 = st.columns([1.4, 1.4, 0.6], vertical_alignment="bottom")
+        empresa = n1.text_input("Nombre de la empresa (portada)", key="empresa_inf")
+        mk["area"] = n2.text_input("Área que presenta el informe", value=mk.get("area", ""), key="marca_area",
+                                   placeholder="Ej.: Gerencia Comercial, Finanzas, Operaciones")
+        mk["color"] = n3.color_picker("Color oficial", value=mk.get("color") or documentos.COLOR_DATALAB, key="marca_color")
+        g1, g2 = st.columns([1.4, 2], vertical_alignment="center")
+        subido = g1.file_uploader("Logo de la empresa (PNG o JPG)", type=["png", "jpg", "jpeg", "webp"], key="marca_logo_up")
+        if subido is not None:
+            png = documentos.logo_png(subido.getvalue())
+            if png is None:
+                g1.error("No pude leer esa imagen. Prueba con un PNG o JPG.")
+            elif mk.get("logo") != base64.b64encode(png).decode():
+                mk["logo"] = base64.b64encode(png).decode()
+        if mk.get("logo"):
+            v1, v2 = g2.columns([1, 1], vertical_alignment="center")
+            v1.image(base64.b64decode(mk["logo"]), width=160)
+            if v2.button("Quitar logo", key="marca_quitar"):
+                mk.pop("logo", None)
+                st.session_state.pop("marca_logo_up", None)
+                st.rerun()
+    marca_doc = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None,
+                     color=ss.marca.get("color"), area=ss.marca.get("area", ""))
     st.markdown("#### 📥 Descargar el informe")
     with st.container(border=True):
-        e1, e2, e3 = st.columns(3)
-        empresa = e1.text_input("Empresa (portada)", key="empresa_inf")
+        e2, e3 = st.columns([1, 2])
         autor = e2.text_input("Preparado por", key="autor_inf")
         titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")
         firma = (nombre, seg, comparables, ctx, empresa, autor, titulo_inf, len(df), json.dumps(t["resumen"]["despues"]),
                  gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf),
-                 json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True))
+                 json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True), json.dumps(ss.marca, sort_keys=True))
         listo = ss.docs.get(nombre, {}).get("firma") == firma
-        b1, b2, b3, b4 = st.columns(4)
-        if b1.button("⚙️ Preparar Word y PDF", type="primary", width="stretch", disabled=listo):
+        b1, b2, b5, b3, b4 = st.columns(5)
+        if b1.button("⚙️ Preparar archivos", help="Arma el Word, el PowerPoint y el PDF con tu logo y tu color", type="primary", width="stretch", disabled=listo):
             with st.spinner("Armando el informe con gráficos…"):
                 cont = documentos.armar(nombre, t, a, val, ver, comparacion, ctx, empresa, autor, titulo_inf, df,
                                         gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre),
-                                        explicacion_de(nombre)["parrafos"])
-                ss.docs[nombre] = dict(firma=firma, word=documentos.a_word(cont), pdf=documentos.a_pdf(cont))
+                                        explicacion_de(nombre)["parrafos"], marca_doc)
+                try:
+                    ppt = documentos.a_ppt(cont)
+                except ImportError:   # falta la librería python-pptx (se instala sola al abrir la app con iniciar.bat)
+                    ppt = None
+                ss.docs[nombre] = dict(firma=firma, word=documentos.a_word(cont), pdf=documentos.a_pdf(cont), ppt=ppt)
             st.rerun()
         docs = ss.docs.get(nombre) if listo else None
         b2.download_button("⬇️ Word (.docx)", docs["word"] if docs else b"", f"informe_{nombre}.docx",
                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document", width="stretch",
                            disabled=docs is None, type="primary" if docs else "secondary")
+        ppt = docs.get("ppt") if docs else None
+        b5.download_button("⬇️ PowerPoint (.pptx)", ppt or b"", f"informe_{nombre}.pptx",
+                           "application/vnd.openxmlformats-officedocument.presentationml.presentation", width="stretch",
+                           disabled=ppt is None, type="primary" if ppt else "secondary")
         b3.download_button("⬇️ PDF", docs["pdf"] if docs else b"", f"informe_{nombre}.pdf", "application/pdf", width="stretch",
                            disabled=docs is None, type="primary" if docs else "secondary")
         md = informe.generar_markdown(nombre, t["fuente"], a, t["bitacora"], t["resumen"], ctx) + "\n\n" + pq.a_markdown(pq_inf)
         b4.download_button("⬇️ Markdown (.md)", md.encode("utf-8"), f"informe_{nombre}.md", "text/markdown", width="stretch")
-        st.caption("Word y PDF incluyen portada, KPIs, hallazgos, preguntas clave de negocio, comparación entre periodos, gráficos, tablas, validación y la "
+        st.caption("Word y PowerPoint se pueden editar; el PDF no. Los tres llevan el logo, el color y el área de tu empresa. "
+                   "Incluyen portada, KPIs, hallazgos, preguntas clave de negocio, comparación entre periodos, gráficos, tablas, validación y la "
                    "bitácora de limpieza." + ("" if listo else " Pulsa «Preparar» después de cada cambio."))
 
 # ═════════════════════════════ DASHBOARD ═════════════════════════════

@@ -34,6 +34,20 @@ def _signo(v: float) -> str:
     return ("+" if v >= 0 else "−") + pct(abs(v))
 
 
+def _frase_cambios(peor: tuple, mejor: tuple, anio_ant) -> str:
+    """Compara contra el año anterior sin decir «cae» de un grupo que en realidad creció (ni al revés)."""
+    if peor[1] == mejor[1]:
+        return f"Frente a {anio_ant}: **{mejor[1]}** {'crece' if mejor[0] >= 0 else 'cae'} {_signo(mejor[0])}."
+    if peor[0] >= 0:
+        return (f"Frente a {anio_ant}: todos crecen; el que más crece es **{mejor[1]}** ({_signo(mejor[0])}) "
+                f"y el que menos, **{peor[1]}** ({_signo(peor[0])}).")
+    if mejor[0] < 0:
+        return (f"Frente a {anio_ant}: todos caen; el que más cae es **{peor[1]}** ({_signo(peor[0])}) "
+                f"y el que menos, **{mejor[1]}** ({_signo(mejor[0])}).")
+    return (f"Frente a {anio_ant}: el que más cae es **{peor[1]}** ({_signo(peor[0])}); "
+            f"el que más crece, **{mejor[1]}** ({_signo(mejor[0])}).")
+
+
 def peticion_anterior(pet: dict) -> dict | None:
     """La misma petición con el año anterior (si la pregunta filtra un año)."""
     if not pet.get("anio"):
@@ -97,8 +111,7 @@ def leer(res: pd.DataFrame, pet: dict, anterior: pd.DataFrame | None = None, eti
                         cambios.append((v, fila[dim]))
             if cambios:
                 peor, mejor = min(cambios), max(cambios)
-                frases.append(f"Frente a {anio - 1}: el que más cae es **{peor[1]}** ({_signo(peor[0])}); "
-                              f"el que más crece, **{mejor[1]}** ({_signo(mejor[0])}).")
+                frases.append(_frase_cambios(peor, mejor, anio - 1))
                 if peor[0] <= -UMBRAL:
                     accion = f"Revisar **{peor[1]}**: es el grupo con la mayor caída de {etiqueta} frente a {anio - 1}."
                 elif mejor[0] >= UMBRAL:

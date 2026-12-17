@@ -210,3 +210,15 @@ def test_informe_con_marca_de_la_empresa_en_word_pptx_y_pdf(ventas, color, tmp_p
 def test_logo_invalido_no_rompe_el_informe():
     assert documentos.logo_png(b"no soy una imagen") is None
     assert documentos.marca_normal({"logo": b"xx", "color": "#abc"})["color"] == documentos.COLOR_DATALAB
+
+
+def test_lectura_no_dice_que_cae_si_crece():
+    """Si todos los grupos crecen frente al año anterior, la lectura no puede decir «el que más cae»."""
+    from modulos.lectura import _frase_cambios
+    todos_suben = _frase_cambios((0.156, "Classic Cars"), (0.40, "Ships"), 2003)
+    assert "cae" not in todos_suben and "todos crecen" in todos_suben and "+15,6%" in todos_suben
+    todos_bajan = _frase_cambios((-0.30, "A"), (-0.05, "B"), 2003)
+    assert "crece" not in todos_bajan and "todos caen" in todos_bajan
+    mixto = _frase_cambios((-0.10, "A"), (0.20, "B"), 2003)
+    assert "más cae es **A** (−10,0%)" in mixto and "más crece, **B** (+20,0%)" in mixto
+    assert "crece" in _frase_cambios((0.1, "X"), (0.1, "X"), 2003)

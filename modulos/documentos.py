@@ -107,9 +107,36 @@ def graf_comparacion(tabla: pd.DataFrame, dim: str, actual: str, anterior: str) 
     return _png(fig)
 
 
+def graf_pregunta(g: dict | None) -> bytes | None:
+    """Imagen para Word/PDF del gráfico de una pregunta clave (ver preguntas.datos_grafico)."""
+    if not g or not g["valores"]:
+        return None
+    et, va = [str(e)[:28] for e in g["etiquetas"]], list(g["valores"])
+    if g["tipo"] == "linea":
+        fig, ax = plt.subplots(figsize=(6.2, 2.8))
+        ax.plot(range(len(va)), va, color=AZUL, marker="o", ms=3)
+        paso = max(1, len(et) // 10)
+        ax.set_xticks(range(0, len(et), paso), et[::paso], rotation=45, ha="right", fontsize=7)
+    elif g["tipo"] == "barras_v":
+        fig, ax = plt.subplots(figsize=(6.2, 2.8))
+        ax.bar(et, va, color=AZUL)
+    else:
+        et, va = et[:15], va[:15]
+        fig, ax = plt.subplots(figsize=(6.2, 0.32 * len(et) + 1))
+        colores = [("#1a8f5a" if v >= 0 else "#c53030") for v in va] if g["tipo"] == "variacion" else AZUL
+        ax.barh(range(len(va)), [v * 100 for v in va] if g["tipo"] == "variacion" else va, color=colores)
+        ax.set_yticks(range(len(et)), et, fontsize=7.5)
+        ax.invert_yaxis()
+        if g["tipo"] == "variacion":
+            ax.axvline(0, color="#6b7280", lw=0.8)
+            ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:.0f}%"))
+    _estilo(ax, g["titulo"])
+    return _png(fig)
+
+
 # ─────────────── Contenido común ───────────────
 def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", autor="", titulo=None, df=None,
-          aprobacion="BORRADOR · no enviar a gerencia sin aprobación"):
+          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None):
     """Prepara textos, tablas e imágenes para ambos formatos."""
     q = a["calidad"]
     res = t["resumen"]
@@ -138,7 +165,9 @@ def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", aut
                 hallazgos=[(e, _limpio(x)) for e, x in a["hallazgos"]], recomendaciones=a["recomendaciones"],
                 tabla=tabla_metricas_fmt(a["tabla"]), perfil=perfil_fmt(a["perfil"]), segmento=a["segmento"],
                 validaciones=val, veredicto=ver, imgs=imgs, comparacion=comparacion, comp_img=comp_img,
-                bitacora=[(p, d, n) for p, d, n in t["bitacora"] if p != "Tipos"], resumen=res, aprobacion=aprobacion)
+                bitacora=[(p, d, n) for p, d, n in t["bitacora"] if p != "Tipos"], resumen=res, aprobacion=aprobacion,
+                preguntas=[dict(pregunta=x["pregunta"], por_que=x["por_que"], respuesta=_limpio(x["respuesta"]),
+                                tabla=x["tabla"], img=graf_pregunta(x.get("grafico"))) for x in (preguntas or [])])
 
 
 # ─────────────── Word ───────────────
@@ -255,6 +284,27 @@ def a_word(c: dict) -> bytes:
     titulo("Conclusiones y recomendaciones", 2)
     for r in c["recomendaciones"]:
         doc.add_paragraph(_limpio(r), style="List Number")
+
+    # Preguntas clave de negocio
+    if c.get("preguntas"):
+        doc.add_page_break()
+        titulo("Preguntas clave de negocio")
+        doc.add_paragraph("Preguntas que este dataset permite responder para tomar decisiones. Cada respuesta se calculó "
+                          "solo con los datos limpios: describe qué pasó, no explica las causas.")
+        for i, x in enumerate(c["preguntas"], 1):
+            titulo(f"{i}. {x['pregunta']}", 2)
+            p = doc.add_paragraph()
+            r_ = p.add_run("Para qué sirve: ")
+            r_.bold = True
+            p.add_run(x["por_que"]).italic = True
+            p = doc.add_paragraph()
+            p.add_run("Respuesta: ").bold = True
+            p.add_run(x["respuesta"])
+            if x["img"]:
+                doc.add_picture(io.BytesIO(x["img"]), width=Cm(14))
+                doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            elif x["tabla"] is not None and len(x["tabla"]) and x["tabla"].shape[1] <= 7:
+                tabla_df(x["tabla"].head(12))
 
     # Gráficos
     titulo("Gráficos")
@@ -442,6 +492,24 @@ def a_pdf(c: dict) -> bytes:
     h2("Conclusiones y recomendaciones")
     for i, r in enumerate(c["recomendaciones"], 1):
         parrafo(f"{i}. {_limpio(r)}")
+
+    if c.get("preguntas"):
+        pdf.add_page()
+        h1("Preguntas clave de negocio")
+        parrafo("Preguntas que este dataset permite responder para tomar decisiones. Cada respuesta se calculó solo con los "
+                "datos limpios: describe qué pasó, no explica las causas.")
+        for i, x in enumerate(c["preguntas"], 1):
+            if pdf.get_y() > pdf.h - 60:
+                pdf.add_page()
+            h2(f"{i}. {x['pregunta']}")
+            pdf.set_text_color(107, 114, 128)
+            parrafo("Para qué sirve: " + x["por_que"], 8.5)
+            pdf.set_text_color(31, 41, 55)
+            parrafo("Respuesta: " + x["respuesta"])
+            if x["img"]:
+                imagen(x["img"])
+            elif x["tabla"] is not None and len(x["tabla"]) and x["tabla"].shape[1] <= 7:
+                tabla_df(x["tabla"].head(12))
 
     pdf.add_page()
     h1("Gráficos")

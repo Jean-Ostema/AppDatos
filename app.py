@@ -17,7 +17,7 @@ import streamlit as st
 
 from modulos import analisis as an
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
-                     validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales)
+                     validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq)
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
 
@@ -57,17 +57,17 @@ footer { visibility: hidden; }
 [data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] p { color:#fff; font-weight:700; }
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1),
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7),
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(10),
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(13) { margin-top: 24px; }
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11),
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14) { margin-top: 24px; }
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1)::before,
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7)::before,
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(10)::before,
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(13)::before {
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11)::before,
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14)::before {
         position:absolute; top:-20px; left:12px; font-size:.66rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; }
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1)::before { content:"DATOS"; }
 [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7)::before { content:"ANÁLISIS"; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(10)::before { content:"GOBIERNO Y ENTREGA"; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(13)::before { content:"CONFIGURACIÓN"; }
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11)::before { content:"GOBIERNO Y ENTREGA"; }
+[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14)::before { content:"CONFIGURACIÓN"; }
 [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.10); margin: 14px 0; }
 .mis-datos { font-size:.68rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; margin: 2px 0 8px 2px; }
 .tabla-lat { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 10px;
@@ -234,6 +234,8 @@ ss.setdefault("auditoria", [])         # registro de auditoría de la sesión (t
 ss.setdefault("aprobacion", {})        # tabla -> estado del informe (Borrador / Revisado / Aprobado)
 ss.setdefault("aclaraciones", {})      # (tabla, pregunta) -> {valor: columna elegida por la persona}
 ss.setdefault("baterias", {})
+ss.setdefault("preguntas_sel", {})     # tabla -> ids de preguntas clave que van al informe
+ss.setdefault("preguntas_propias", {})  # tabla -> preguntas escritas por la persona [{pregunta, sql}]
 ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
 P_INICIO, P_LIMPIEZA, P_VALIDACION, P_EXPLORAR = "🏠  Inicio y carga", "🧹  Limpieza", "🛡️  Validación", "🔎  Explorar"
@@ -241,15 +243,16 @@ P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Consultas",
                                                               "📊  Dashboard", "⚙️  Plantillas y ajustes")
 P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Transformar", "✅  Verificación", "🔒  Controles de riesgo"
 P_DETALLES = "📋  Detalles del dataset"
-# Grupos del menú (los títulos DATOS / ANÁLISIS / GOBIERNO Y ENTREGA / CONFIGURACIÓN se dibujan con CSS en las posiciones 1, 7, 10 y 13)
+P_PREGUNTAS = "💡  Preguntas clave"
+# Grupos del menú (los títulos DATOS / ANÁLISIS / GOBIERNO Y ENTREGA / CONFIGURACIÓN se dibujan con CSS en las posiciones 1, 7, 11 y 14)
 PAGINAS = [P_INICIO, P_DETALLES, P_LIMPIEZA, P_TRANSFORMAR, P_VALIDACION, P_EXPLORAR,
-           P_CONSULTAS, P_PERIODOS, P_DASHBOARD,
+           P_PREGUNTAS, P_CONSULTAS, P_PERIODOS, P_DASHBOARD,
            P_VERIF, P_RIESGOS, P_INFORME,
            P_AJUSTES]
-GRUPO = {**{p: "Datos" for p in PAGINAS[:6]}, **{p: "Análisis" for p in PAGINAS[6:9]},
-         **{p: "Gobierno y entrega" for p in PAGINAS[9:12]}, P_AJUSTES: "Configuración"}
+GRUPO = {**{p: "Datos" for p in PAGINAS[:6]}, **{p: "Análisis" for p in PAGINAS[6:10]},
+         **{p: "Gobierno y entrega" for p in PAGINAS[10:13]}, P_AJUSTES: "Configuración"}
 FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_TRANSFORMAR, "Transformación"), (P_VALIDACION, "Validación"),
-         (P_CONSULTAS, "Consultas"), (P_VERIF, "Verificación"), (P_INFORME, "Informe")]
+         (P_PREGUNTAS, "Preguntas clave"), (P_CONSULTAS, "Consultas"), (P_VERIF, "Verificación"), (P_INFORME, "Informe")]
 
 
 _dataframe_original = st.dataframe
@@ -382,6 +385,7 @@ def agregar_tablas(nuevas):
             aplicar_plantilla(nombre, p)
             res = ss.tablas[nombre]["resumen"]
             ss.mensajes.append(f"📐 Se aplicó la plantilla «{p['nombre']}» a «{nombre}».")
+        ss.mensajes.append(f"💡 Hay preguntas clave de negocio listas para «{nombre}»: míralas en «Preguntas clave».")
         ss.mensajes.append(f"✅ «{nombre}» cargada y limpiada: {res['despues']['filas']:,} filas · "
                            f"{res['antes']['duplicados']} duplicados eliminados · {res['antes']['faltantes']} faltantes tratados".replace(",", "."))
     return nombres
@@ -486,10 +490,11 @@ def abrir_proyecto(datos: bytes, archivo: str):
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
               "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
-              "comparacion_modelos"):
+              "comparacion_modelos", "preguntas_sel", "preguntas_propias"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
-        ss[k] = v
+        if v is not None:
+            ss[k] = v
     aprob = dict(ss.aprobacion)
     for n, t in p["tablas"].items():
         ss.tablas[n] = t
@@ -689,6 +694,33 @@ def analisis_de(nombre, segmento="__auto__", comparables=False):
     t = ss.tablas[nombre]
     seg = an.mejor_segmento(t["limpia"]) if segmento == "__auto__" else segmento
     return analizar_cache(t["limpia"], json.dumps(t["resumen"]), seg, comparables)
+
+
+@st.cache_data(show_spinner=False)
+def _preguntas_cache(df, nombre, propias_json):
+    items = pq.sugerir(df, nombre) + [pq.propia(x["pregunta"], x["sql"]) for x in json.loads(propias_json)]
+    out = []
+    for p in items:
+        r = pq.responder(p, df, nombre)
+        out.append({**p, **r, "grafico_datos": pq.datos_grafico(p, r["tabla"]) if not r["error"] else None})
+    return out
+
+
+def preguntas_de(nombre):
+    """Preguntas clave del dataset (sugeridas + propias) con su respuesta ya calculada."""
+    return _preguntas_cache(ss.tablas[nombre]["limpia"], nombre, json.dumps(ss.preguntas_propias.get(nombre, [])))
+
+
+def preguntas_elegidas(nombre):
+    """Las preguntas marcadas para el informe (por defecto, todas las que tienen respuesta)."""
+    todas = [p for p in preguntas_de(nombre) if not p["error"]]
+    sel = ss.preguntas_sel.get(nombre)
+    return [p for p in todas if sel is None or p["id"] in sel]
+
+
+def preguntas_para_documento(nombre):
+    return [dict(pregunta=p["pregunta"], por_que=p["por_que"], respuesta=p["respuesta"],
+                 tabla=pq.tabla_presentable(p["tabla"]), grafico=p["grafico_datos"]) for p in preguntas_elegidas(nombre)]
 
 
 def csv_bytes(df):
@@ -996,6 +1028,17 @@ if pagina == P_INICIO:
                     ss.terminos = [x for x in ss.terminos if x["tabla"] != n]
                     ss.activa = next(iter(ss.tablas), None)
                     st.rerun()
+        if ss.activa in ss.tablas:
+            pq_ini = [p for p in preguntas_de(ss.activa) if not p["error"]]
+            if pq_ini:
+                st.markdown(f"### 💡 Preguntas clave para «{ss.activa}»")
+                with st.container(border=True):
+                    st.markdown(f"Con estos datos puedes responder **{len(pq_ini)} preguntas de negocio** que ayudan a decidir. "
+                                "Ya están respondidas; aquí van las primeras:")
+                    for p in pq_ini[:4]:
+                        st.markdown(f"- **{p['pregunta']}**  \n  {p['respuesta']}")
+                    st.button("💡 Ver todas las preguntas clave y armar el informe", type="primary", key="ir_preguntas",
+                              on_click=abrir, args=(ss.activa, P_PREGUNTAS))
 
 # ═════════════════════════════ DETALLES DEL DATASET ═════════════════════════════
 elif pagina == P_DETALLES:
@@ -1543,6 +1586,108 @@ elif pagina == P_EXPLORAR:
             est = an.estadisticas_columna(s)
             est["Valor"] = est["Valor"].map(lambda v: an.fmt(v) if isinstance(v, (int, float, np.integer, np.floating)) else str(v))
             st.dataframe(est, hide_index=True, width="stretch")
+
+# ═════════════════════════════ PREGUNTAS CLAVE ═════════════════════════════
+elif pagina == P_PREGUNTAS:
+    encabezado("💡 Preguntas clave de negocio", "Al cargar tus datos, la app propone las preguntas que más valor aportan para "
+               "decidir y las responde sola. Elige cuáles van al informe y agrega las tuyas.")
+    if not ss.tablas:
+        sin_datos()
+        st.stop()
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        nombre = selector_tabla("sel_preguntas")
+    df = ss.tablas[nombre]["limpia"]
+    with st.spinner("Buscando las preguntas que este dataset puede responder…"):
+        items = preguntas_de(nombre)
+    ok_items = [p for p in items if not p["error"]]
+    sel = ss.preguntas_sel.get(nombre)
+    sel = set(p["id"] for p in ok_items) if sel is None else set(sel)
+    with c2:
+        st.markdown(f'<div class="tarjeta" style="border-left:6px solid #0f3d91;padding:10px 16px">'
+                    f'<b>🧭 {len(ok_items)} preguntas clave</b> para «{nombre}» · <b>{len(sel & {p["id"] for p in ok_items})}</b> '
+                    'marcadas para el informe. Cada respuesta usa solo los datos limpios: dice <i>qué pasó</i>, no <i>por qué</i>. '
+                    'La decisión la toma una persona.</div>', unsafe_allow_html=True)
+    if not items:
+        st.info("No encontramos columnas numéricas ni categorías con las que armar preguntas. Revisa los tipos en «Limpieza».")
+
+    def _marcar(n, pid, clave):
+        previo = ss.preguntas_sel.get(n)
+        actual = set([p["id"] for p in preguntas_de(n) if not p["error"]] if previo is None else previo)
+        (actual.add if ss[clave] else actual.discard)(pid)
+        ss.preguntas_sel[n] = sorted(actual)
+
+    filtro = st.pills("Ver", ["Todas"] + [c for c in pq.CATEGORIAS + ["Mis preguntas"] if any(p["categoria"] == c for p in items)],
+                      default="Todas", key=f"pq_filtro_{nombre}") or "Todas"
+    iconos = {"Panorama": "🧭", "Dónde está el valor": "💰", "Concentración y riesgo": "⚠️", "Tendencia": "📈",
+              "Relaciones": "🔗", "Alertas": "🚨", "Mis preguntas": "✍️"}
+    for i, p in enumerate(items, 1):
+        if filtro != "Todas" and p["categoria"] != filtro:
+            continue
+        with st.container(border=True):
+            h1, h2 = st.columns([5, 1.3])
+            h1.markdown(f"**{i}. {p['pregunta']}**  \n<span class='chip'>{iconos.get(p['categoria'], '❓')} {p['categoria']}</span>"
+                        f"<span style='font-size:.85rem;color:#6b7280'> Para qué sirve: {p['por_que']}</span>",
+                        unsafe_allow_html=True)
+            clave = f"pq_inc_{nombre}_{p['id']}"
+            ss[clave] = p["id"] in sel
+            h2.checkbox("Incluir en el informe", key=clave, disabled=bool(p["error"]),
+                        on_change=_marcar, args=(nombre, p["id"], clave))
+            if p.get("propia"):
+                if h2.button("Quitar", key=f"pq_rm_{nombre}_{p['id']}"):
+                    ss.preguntas_propias[nombre] = [x for x in ss.preguntas_propias.get(nombre, [])
+                                                    if pq.propia(x["pregunta"], x["sql"])["id"] != p["id"]]
+                    st.rerun()
+            if p["error"]:
+                st.warning(f"No se pudo responder: {p['error']}")
+                continue
+            st.markdown(f"💡 **Respuesta:** {p['respuesta']}")
+            fig = gr.grafico_pregunta(p["grafico_datos"])
+            if fig is not None:
+                g1, g2 = st.columns([3, 2])
+                g1.plotly_chart(fig, width="stretch", key=f"pq_fig_{nombre}_{p['id']}")
+                g2.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch", height=min(360, 38 + 35 * len(p["tabla"])))
+            elif p["grafico"] == "kpi" and len(p["tabla"]) == 1:
+                fila = p["tabla"].iloc[0]
+                fila_kpis([(an.fmt(v) if isinstance(v, (int, float, np.number)) else str(v), str(k).capitalize())
+                           for k, v in fila.items()])
+            else:
+                st.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch")
+            if p["sql"]:
+                with st.expander("Ver cómo se calculó (SQL)"):
+                    st.code(p["sql"], language="sql")
+
+    st.markdown("#### ✍️ Agrega tu propia pregunta")
+    st.caption("Escríbela como se la harías a un analista. La app la responde y, si te sirve, la suma a la lista y al informe.")
+    with st.form(f"pq_form_{nombre}", clear_on_submit=True):
+        texto = st.text_input("Tu pregunta", placeholder="Ej.: ¿Cuánto vendimos por categoría en 2025?")
+        enviar = st.form_submit_button("➕ Responder y agregar", type="primary")
+    if enviar and texto.strip():
+        with st.spinner("Interpretando…"):
+            r = nl.responder(texto, df, nombre, ss.metricas, st.session_state.get("usar_ia", True), ss.diccionario.get(nombre),
+                             ss.terminos)
+        if r["bloqueo"] or not r["sql"]:
+            st.warning(r["aviso"] or "No pude entender la pregunta. Prueba nombrando una columna, por ejemplo «total de venta por región».")
+        else:
+            nueva = dict(pregunta=texto.strip(), sql=r["sql"])
+            lista = [x for x in ss.preguntas_propias.get(nombre, []) if x["pregunta"].lower() != texto.strip().lower()]
+            ss.preguntas_propias[nombre] = lista + [nueva]
+            if ss.preguntas_sel.get(nombre) is not None:
+                ss.preguntas_sel[nombre] = sorted(set(ss.preguntas_sel[nombre]) | {pq.propia(texto, r["sql"])["id"]})
+            gobierno.registrar(ss.auditoria, gobierno.entrada("Preguntas clave", nombre, texto, r["motor"], r["sql"]))
+            st.rerun()
+
+    st.markdown("#### 📄 Llevar las respuestas al informe")
+    b1, b2, b3 = st.columns([1.3, 1, 1])
+    b1.button("📄 Armar el informe con estas preguntas", type="primary", width="stretch", on_click=ir_a, args=(P_INFORME,))
+    elegidas = preguntas_elegidas(nombre)
+    b2.download_button("⬇️ Preguntas y respuestas (.md)", pq.a_markdown(elegidas).encode("utf-8"), f"preguntas_clave_{nombre}.md",
+                       "text/markdown", width="stretch", disabled=not elegidas)
+    b3.download_button("⬇️ Respuestas en Excel", excel_bytes({f"{i}. {p['categoria']}"[:31]: p["tabla"] for i, p in enumerate(elegidas, 1)})
+                       if elegidas else b"", f"preguntas_clave_{nombre}.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch", disabled=not elegidas)
+    st.caption("El informe ejecutivo (Word y PDF) incluye un capítulo «Preguntas clave de negocio» con cada pregunta marcada, "
+               "para qué sirve, su respuesta y su gráfico.")
 
 # ═════════════════════════════ CONSULTAS ═════════════════════════════
 elif pagina == P_CONSULTAS:
@@ -2423,6 +2568,15 @@ elif pagina == P_INFORME:
         st.markdown("##### ✅ Conclusiones y recomendaciones")
         for i, r in enumerate(a["recomendaciones"], 1):
             st.markdown(f"{i}. {r}")
+    pq_inf = preguntas_elegidas(nombre)
+    st.markdown(f"##### 💡 Preguntas clave de negocio ({len(pq_inf)})")
+    if pq_inf:
+        for i, p in enumerate(pq_inf, 1):
+            st.markdown(f'<div class="hallazgo"><b>{i}. {lectura_md(p["pregunta"])}</b><br>{lectura_md(p["respuesta"])}</div>',
+                        unsafe_allow_html=True)
+    else:
+        st.caption("No marcaste preguntas para el informe.")
+    st.button("✏️ Elegir o agregar preguntas", key=f"inf_ir_pq_{nombre}", on_click=ir_a, args=(P_PREGUNTAS,))
     with g2:
         if a["composicion"] is not None:
             comp = a["composicion"]
@@ -2488,13 +2642,13 @@ elif pagina == P_INFORME:
         autor = e2.text_input("Preparado por", key="autor_inf")
         titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")
         firma = (nombre, seg, comparables, ctx, empresa, autor, titulo_inf, len(df), json.dumps(t["resumen"]["despues"]),
-                 gobierno.sello(ss.aprobacion.get(nombre)))
+                 gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf))
         listo = ss.docs.get(nombre, {}).get("firma") == firma
         b1, b2, b3, b4 = st.columns(4)
         if b1.button("⚙️ Preparar Word y PDF", type="primary", width="stretch", disabled=listo):
             with st.spinner("Armando el informe con gráficos…"):
                 cont = documentos.armar(nombre, t, a, val, ver, comparacion, ctx, empresa, autor, titulo_inf, df,
-                                        gobierno.sello(ss.aprobacion.get(nombre)))
+                                        gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre))
                 ss.docs[nombre] = dict(firma=firma, word=documentos.a_word(cont), pdf=documentos.a_pdf(cont))
             st.rerun()
         docs = ss.docs.get(nombre) if listo else None
@@ -2503,9 +2657,9 @@ elif pagina == P_INFORME:
                            disabled=docs is None, type="primary" if docs else "secondary")
         b3.download_button("⬇️ PDF", docs["pdf"] if docs else b"", f"informe_{nombre}.pdf", "application/pdf", width="stretch",
                            disabled=docs is None, type="primary" if docs else "secondary")
-        md = informe.generar_markdown(nombre, t["fuente"], a, t["bitacora"], t["resumen"], ctx)
+        md = informe.generar_markdown(nombre, t["fuente"], a, t["bitacora"], t["resumen"], ctx) + "\n\n" + pq.a_markdown(pq_inf)
         b4.download_button("⬇️ Markdown (.md)", md.encode("utf-8"), f"informe_{nombre}.md", "text/markdown", width="stretch")
-        st.caption("Word y PDF incluyen portada, KPIs, hallazgos, comparación entre periodos, gráficos, tablas, validación y la "
+        st.caption("Word y PDF incluyen portada, KPIs, hallazgos, preguntas clave de negocio, comparación entre periodos, gráficos, tablas, validación y la "
                    "bitácora de limpieza." + ("" if listo else " Pulsa «Preparar» después de cada cambio."))
 
 # ═════════════════════════════ DASHBOARD ═════════════════════════════

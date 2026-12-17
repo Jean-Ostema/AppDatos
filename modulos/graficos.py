@@ -293,10 +293,36 @@ def tipo_auto(g: dict | None) -> str:
     return {"linea": "📈 Línea", "barras_v": "📊 Columnas", "variacion": "📶 Barras horizontales"}.get(g["tipo"], "📶 Barras horizontales")
 
 
+def _con_ejes(fig, g: dict, tipo: str):
+    """Pone el nombre de cada eje según la orientación del gráfico (para que se entienda sin conocer los datos)."""
+    if fig is None:
+        return None
+    cat, val = g.get("eje_cat", ""), g.get("eje_val", "")
+    if tipo in ("📶 Barras horizontales",):
+        fig.update_xaxes(title_text=val)
+        fig.update_yaxes(title_text=cat)
+    elif tipo in ("📊 Columnas", "📈 Línea", "🏔️ Área"):
+        fig.update_xaxes(title_text=cat)
+        fig.update_yaxes(title_text=val)
+    elif tipo == "🔻 Embudo":
+        fig.update_yaxes(title_text=cat)
+    elif tipo in ("🍩 Dona", "🧩 Mapa de árbol"):
+        fig.update_layout(title_text=f"{g['titulo']}<br><sup>Cada parte: {cat} · tamaño: {val}</sup>")
+    return fig
+
+
 def grafico_respuesta(g: dict | None, tipo: str = "✨ Automático", alto=None):
-    """Gráfico de una respuesta en el tipo que elija la persona, siempre con etiquetas de datos."""
+    """Gráfico de una respuesta en el tipo que elija la persona, con título, nombre de ejes y etiquetas de datos."""
     if not g or tipo == "📋 Solo tabla":
         return None
+    real = tipo_auto(g) if tipo == "✨ Automático" else tipo
+    if g["tipo"] == "variacion" and real in ("📶 Barras horizontales", "📈 Línea", "🏔️ Área"):
+        real = "📶 Barras horizontales" if real == "📶 Barras horizontales" else real
+    return _con_ejes(_grafico_respuesta(g, tipo, alto), g, "📶 Barras horizontales" if tipo == "✨ Automático"
+                     and g["tipo"] in ("barras", "variacion") else real)
+
+
+def _grafico_respuesta(g: dict, tipo: str, alto=None):
     if tipo == "✨ Automático":
         return grafico_pregunta(g, alto)
     et, va = [str(e) for e in g["etiquetas"]], list(g["valores"])

@@ -99,3 +99,41 @@ def test_respuesta_al_dashboard(ventas):
             assert visuales.valido(df, visuales.nuevo(**v)) is None, p["pregunta"]
             assert visuales.figura(df, visuales.nuevo(**v))[0] != "vacio"
     assert n >= 4
+
+
+def test_explicacion_de_cualquier_dataset(ventas, wine, sales):
+    from modulos import explicacion as ex
+    _, df, _, res = sales
+    e = ex.explicar(df, "sales_data_sample", res)
+    assert e["tema"] == "ventas o pedidos"
+    texto = " ".join(e["parrafos"])
+    assert "2.823 filas" in texto and "SALES" in texto and "2003" in texto
+    _, dw, _, rw = wine
+    assert ex.explicar(dw, "wine", rw)["tema"].startswith("mediciones")
+    assert ex.explicar(df.iloc[0:0], "vacio")["parrafos"]
+
+
+def test_graficos_con_titulo_y_ejes(ventas):
+    from modulos import graficos as gr
+    _, df, _, _ = ventas
+    for p in pq.sugerir(df, "ventas"):
+        g = pq.datos_grafico(p, pq.responder(p, df, "ventas")["tabla"])
+        if not g:
+            continue
+        assert g["titulo"] and g["eje_cat"] and g["eje_val"]
+        for tipo in ("✨ Automático", "📊 Columnas", "📶 Barras horizontales", "📈 Línea"):
+            f = gr.grafico_respuesta(g, tipo)
+            assert f.layout.title.text
+            assert f.layout.xaxis.title.text and f.layout.yaxis.title.text, (p["id"], tipo)
+
+
+def test_informe_incluye_explicacion(ventas):
+    from modulos import explicacion as ex
+    t, df, bit, res = ventas
+    a = analizar(df, res)
+    val = validar(df, t["df"], res)
+    ver = veredicto(val, res, df)
+    cont = documentos.armar("ventas", dict(fuente="v.csv", resumen=res, bitacora=bit), a, val, ver, df=df,
+                            explicacion=ex.explicar(df, "ventas", res)["parrafos"])
+    assert cont["explicacion"] and "**" not in cont["explicacion"][0]
+    assert documentos.a_word(cont)[:2] == b"PK" and documentos.a_pdf(cont)[:4] == b"%PDF"

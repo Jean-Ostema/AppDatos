@@ -70,6 +70,12 @@ En **Informe** escribe el contexto de negocio. La casilla «Los segmentos se pue
 viene desmarcada: así la app **no** recomienda usar un segmento como *benchmark* de otros cuando son categorías
 naturales (por ejemplo, variedades de uva). Márcala solo para sucursales, vendedores, etc.
 
+## De qué se trata el dataset
+
+Al cargar cualquier archivo, Inicio muestra **📖 De qué se trata**: un texto escrito solo (sin IA) que dice el tema
+probable, qué es cada fila, el período, la cifra principal, cómo se puede agrupar, quiénes aparecen, la calidad y qué
+preguntas se pueden responder. También aparece en «Detalles del dataset» y al comienzo del informe Word/PDF.
+
 ## Preguntas clave de negocio
 
 Apenas se carga un archivo, la página **💡 Preguntas clave** (y un resumen en Inicio) muestra las preguntas que más valor
@@ -84,7 +90,7 @@ aportan para decidir, ya respondidas con los datos limpios:
 
 Arriba está la ventanilla **🗒️ Pregúntale a tus datos**: una lista de preguntas clicables y un espacio para escribir la tuya; la respuesta aparece ahí mismo. Funciona **sin IA y sin internet** (reglas en español); el interruptor «🤖 Usar IA» activa la IA configurada si la persona lo quiere.
 
-La ventanilla tiene dos modos: **una pregunta a la vez** (por defecto) y **varias preguntas a la vez**, donde marcas las que quieras, ves todas sus respuestas abajo y armas el informe solo con ellas con un clic. En cada respuesta puedes **cambiar el tipo de gráfico** (columnas, barras, línea, área, dona, mapa de árbol, embudo o solo tabla; el Word/PDF usa el mismo) y **agregarlo al Dashboard**.
+La ventanilla tiene dos modos: **una pregunta a la vez** (por defecto) y **varias preguntas a la vez**, donde marcas las que quieras, ves todas sus respuestas abajo y armas el informe solo con ellas con un clic. En cada respuesta puedes **cambiar el tipo de gráfico** (columnas, barras, línea, área, dona, mapa de árbol, embudo o solo tabla; el Word/PDF usa el mismo) y **agregarlo al Dashboard**. Todos los gráficos traen un título que se entiende solo y el nombre de cada eje.
 
 Cada pregunta trae «para qué sirve», la respuesta en una frase, el gráfico, la tabla y el SQL que la calcula. Las marcadas
 entran al **Informe** (pantalla, Word, PDF y Markdown) en un capítulo «Preguntas clave de negocio».
@@ -266,6 +272,7 @@ AppDatos/
 │   ├── periodos.py        # comparación entre periodos
 │   ├── nl.py              # preguntas en español → SQL
 │   ├── preguntas.py       # preguntas clave de negocio sugeridas al cargar
+│   ├── explicacion.py     # explicación en texto de cualquier dataset
 │   ├── plantillas.py      # plantillas por tipo de archivo
 │   ├── privacidad.py      # detector de datos personales
 │   ├── verificacion.py    # cifra de la IA vs cifra de control (A/B con y sin semántica)

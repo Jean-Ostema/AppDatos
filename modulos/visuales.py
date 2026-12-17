@@ -233,6 +233,16 @@ def figura(df: pd.DataFrame, v: dict, alto: int = 360):
         geo = mapas.detectar(g)
         return "plotly", gr.mapa_puntos(g, geo["lat"], geo["lon"], v.get("valor"), geo.get("ciudad"), titulo, alto=alto + 40)
     gr._base(fig, alto, titulo, leyenda=bool(ley))
+    eje_n = f"{v['eje']} (por {v.get('periodo', 'Mes').lower()})" if v.get("eje") in columnas_fecha(df) else v.get("eje")
+    if tipo == "📶 Barras horizontales":
+        fig.update_xaxes(title_text=etq)
+        fig.update_yaxes(title_text=eje_n)
+    elif tipo in ("📊 Columnas", "🧱 Columnas apiladas", "📈 Líneas", "🏔️ Área"):
+        fig.update_xaxes(title_text=eje_n)
+        fig.update_yaxes(title_text=etq)
+    elif tipo == "🟦 Matriz de calor":
+        fig.update_xaxes(title_text=eje_n)
+        fig.update_yaxes(title_text=ley)
     return "plotly", fig
 
 

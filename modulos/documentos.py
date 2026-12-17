@@ -146,13 +146,16 @@ def graf_pregunta(g: dict | None) -> bytes | None:
         if g["tipo"] == "variacion":
             ax.axvline(0, color="#6b7280", lw=0.8)
             ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:.0f}%"))
+    horiz = g["tipo"] not in ("linea", "barras_v")
+    ax.set_xlabel(g.get("eje_val", "") if horiz else g.get("eje_cat", ""), fontsize=8, color="#4b5563")
+    ax.set_ylabel(g.get("eje_cat", "") if horiz else g.get("eje_val", ""), fontsize=8, color="#4b5563")
     _estilo(ax, g["titulo"])
     return _png(fig)
 
 
 # ─────────────── Contenido común ───────────────
 def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", autor="", titulo=None, df=None,
-          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None):
+          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None, explicacion=None):
     """Prepara textos, tablas e imágenes para ambos formatos."""
     q = a["calidad"]
     res = t["resumen"]
@@ -181,7 +184,7 @@ def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", aut
                 hallazgos=[(e, _limpio(x)) for e, x in a["hallazgos"]], recomendaciones=a["recomendaciones"],
                 tabla=tabla_metricas_fmt(a["tabla"]), perfil=perfil_fmt(a["perfil"]), segmento=a["segmento"],
                 validaciones=val, veredicto=ver, imgs=imgs, comparacion=comparacion, comp_img=comp_img,
-                bitacora=[(p, d, n) for p, d, n in t["bitacora"] if p != "Tipos"], resumen=res, aprobacion=aprobacion,
+                bitacora=[(p, d, n) for p, d, n in t["bitacora"] if p != "Tipos"], resumen=res, aprobacion=aprobacion, explicacion=[_limpio(x) for x in (explicacion or [])],
                 preguntas=[dict(pregunta=x["pregunta"], por_que=x["por_que"], respuesta=_limpio(x["respuesta"]),
                                 tabla=x["tabla"], img=graf_pregunta(x.get("grafico"))) for x in (preguntas or [])])
 
@@ -276,6 +279,10 @@ def a_word(c: dict) -> bytes:
         p = doc.add_paragraph()
         p.add_run("Contexto de negocio: ").bold = True
         p.add_run(c["contexto"].strip())
+    if c.get("explicacion"):
+        titulo("De qué se trata el dataset", 2)
+        for x in c["explicacion"]:
+            doc.add_paragraph(x)
     t = doc.add_table(rows=2, cols=4)
     t.style = "Table Grid"
     for i, (l, val) in enumerate(c["kpis"]):
@@ -482,6 +489,11 @@ def a_pdf(c: dict) -> bytes:
         pdf.set_font("dv", "", 9.5)
         pdf.multi_cell(ancho, 5.5, "Contexto de negocio: " + c["contexto"].strip(), fill=True, **NL)
         pdf.ln(2)
+    if c.get("explicacion"):
+        h2("De qué se trata el dataset")
+        for x in c["explicacion"]:
+            parrafo(x, 9)
+        pdf.add_page()
     w = ancho / 4
     y0 = pdf.get_y()
     for i, (l, val) in enumerate(c["kpis"]):

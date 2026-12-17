@@ -406,31 +406,55 @@ def a_markdown(items: list[dict]) -> str:
     return "\n".join(out)
 
 
+_NOMBRES = {"combinacion": "Combinación", "periodo": "Mes", "mes": "Mes del año", "registros": "Cantidad de registros",
+            "participacion": "Participación", "variacion": "Variación"}
+
+
+def _nombre(c) -> str:
+    c = str(c)
+    if c in _NOMBRES:
+        return _NOMBRES[c]
+    if c.startswith("promedio_"):
+        return "Promedio de " + c[len("promedio_"):]
+    return c[:1].upper() + c[1:]
+
+
 def datos_grafico(p: dict, res: pd.DataFrame) -> dict | None:
-    """Qué dibujar para una respuesta: {tipo: barras|linea|variacion, etiquetas, valores, titulo, porcentaje}."""
+    """Qué dibujar para una respuesta: {tipo, etiquetas, valores, titulo, eje_cat, eje_val, porcentaje}.
+    Siempre trae un título que se entiende solo y el nombre de cada eje."""
     if res is None or res.empty or p.get("grafico") in ("kpi", "tabla"):
         return None
     if p["id"] == "eta":
         return dict(tipo="barras", etiquetas=res["Variable"].tolist(), valores=res["η²"].tolist(),
-                    titulo=f"Qué tanto separa cada variable a los grupos de {p['segmento']} (η²)", porcentaje=False)
+                    titulo=f"Qué tanto separa cada variable a los grupos de {p['segmento']}", eje_cat="Variable",
+                    eje_val="η² (0 = no separa · 1 = separa por completo)", porcentaje=False)
     if p["id"] == "tendencia_mes":
+        col = res.columns[-1]
         return dict(tipo="linea", etiquetas=res["periodo"].astype(str).tolist(), valores=res.iloc[:, -1].tolist(),
-                    titulo=f"{res.columns[-1]} por mes", porcentaje=False)
+                    titulo=f"Evolución mensual de {col}", eje_cat="Mes (año-mes)", eje_val=_nombre(col), porcentaje=False)
     if p["id"] == "estacionalidad":
+        col = res.columns[-1]
         return dict(tipo="barras_v", etiquetas=[_MESES[int(i) - 1][:3].capitalize() for i in res["mes"]],
-                    valores=res.iloc[:, -1].tolist(), titulo=f"{res.columns[-1]} por mes del año", porcentaje=False)
+                    valores=res.iloc[:, -1].tolist(), titulo=f"{_nombre(col)} según el mes del año (todos los años sumados)",
+                    eje_cat="Mes del año", eje_val=_nombre(col), porcentaje=False)
     if p["id"].startswith("crecimiento_"):
         v = res.dropna(subset=["variacion"])
         return dict(tipo="variacion", etiquetas=v.iloc[:, 0].astype(str).tolist(), valores=v["variacion"].tolist(),
-                    titulo=f"Variación {p['anios'][0]} → {p['anios'][1]}", porcentaje=True)
+                    titulo=f"Variación de {p.get('metrica') or 'registros'} por {p['dim']}: {p['anios'][0]} → {p['anios'][1]}",
+                    eje_cat=_nombre(p["dim"]), eje_val=f"Variación % ({p['anios'][1]} vs {p['anios'][0]})", porcentaje=True)
     num = [c for c in res.columns if pd.api.types.is_numeric_dtype(res[c]) and c not in ("participacion", "registros")]
-    if res.shape[1] >= 2 and num and not pd.api.types.is_numeric_dtype(res[res.columns[0]]) and len(res) <= 40:
+    cat = res.columns[0]
+    if res.shape[1] >= 2 and num and not pd.api.types.is_numeric_dtype(res[cat]) and len(res) <= 40:
         c = num[0]
-        return dict(tipo="barras", etiquetas=res.iloc[:, 0].astype(str).tolist(), valores=res[c].tolist(), titulo=str(c),
+        titulo = f"{_nombre(c)} por {_nombre(cat).lower() if cat == 'combinacion' else cat}"
+        if p["id"].startswith("top_"):
+            titulo = f"Los 10 {cat} con más {c}"
+        return dict(tipo="barras", etiquetas=res[cat].astype(str).tolist(), valores=res[c].tolist(), titulo=titulo,
+                    eje_cat=_nombre(cat), eje_val=_nombre(c), porcentaje=False)
+    if res.shape[1] >= 2 and "registros" in res.columns and not pd.api.types.is_numeric_dtype(res[cat]):
+        return dict(tipo="barras", etiquetas=res[cat].astype(str).tolist(), valores=res["registros"].tolist(),
+                    titulo=f"Cantidad de registros por {cat}", eje_cat=_nombre(cat), eje_val="Cantidad de registros",
                     porcentaje=False)
-    if res.shape[1] >= 2 and "registros" in res.columns and not pd.api.types.is_numeric_dtype(res[res.columns[0]]):
-        return dict(tipo="barras", etiquetas=res.iloc[:, 0].astype(str).tolist(), valores=res["registros"].tolist(),
-                    titulo="Registros", porcentaje=False)
     return None
 
 

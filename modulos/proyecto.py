@@ -23,7 +23,7 @@ VERSION = 1
 EXTENSION = "appdatos"
 # Claves de la sesión que se guardan tal cual (tabla -> …). Todas son JSON.
 CLAVES_SESION = ("metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
-                 "detalles", "auditoria", "aprobacion", "baterias", "visuales", "preguntas_sel", "preguntas_propias")
+                 "detalles", "auditoria", "aprobacion", "baterias", "visuales", "preguntas_sel", "preguntas_propias", "pq_graficos")
 CLAVES_TABLA = ("fuente", "detalle", "requeridas", "plantilla", "pasos", "bytes", "conocidas")
 
 

@@ -84,6 +84,8 @@ aportan para decidir, ya respondidas con los datos limpios:
 
 Arriba está la ventanilla **🗒️ Pregúntale a tus datos**: una lista de preguntas clicables y un espacio para escribir la tuya; la respuesta aparece ahí mismo. Funciona **sin IA y sin internet** (reglas en español); el interruptor «🤖 Usar IA» activa la IA configurada si la persona lo quiere.
 
+La ventanilla tiene dos modos: **una pregunta a la vez** (por defecto) y **varias preguntas a la vez**, donde marcas las que quieras, ves todas sus respuestas abajo y armas el informe solo con ellas con un clic. En cada respuesta puedes **cambiar el tipo de gráfico** (columnas, barras, línea, área, dona, mapa de árbol, embudo o solo tabla; el Word/PDF usa el mismo) y **agregarlo al Dashboard**.
+
 Cada pregunta trae «para qué sirve», la respuesta en una frase, el gráfico, la tabla y el SQL que la calcula. Las marcadas
 entran al **Informe** (pantalla, Word, PDF y Markdown) en un capítulo «Preguntas clave de negocio».
 

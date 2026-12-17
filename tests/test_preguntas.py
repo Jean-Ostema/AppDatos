@@ -73,3 +73,29 @@ def test_informe_word_y_pdf_con_preguntas(ventas):
     assert documentos.a_word(cont)[:2] == b"PK"
     assert documentos.a_pdf(cont)[:4] == b"%PDF"
     assert "Preguntas clave de negocio" in pq.a_markdown(elegidas)
+
+
+@pytest.mark.parametrize("tipo", __import__("modulos.graficos", fromlist=["x"]).TIPOS_RESPUESTA)
+def test_todos_los_tipos_de_grafico(ventas, tipo):
+    from modulos import graficos as gr
+    _, df, _, _ = ventas
+    for p in pq.sugerir(df, "ventas"):
+        r = pq.responder(p, df, "ventas")
+        g = pq.datos_grafico(p, r["tabla"])
+        fig = gr.grafico_respuesta(g, tipo)
+        assert (fig is None) == (g is None or tipo == "📋 Solo tabla")
+        if g:
+            assert documentos.graf_pregunta({**g, "elegido": tipo})[:4] == b"\x89PNG"
+
+
+def test_respuesta_al_dashboard(ventas):
+    from modulos import visuales
+    _, df, _, _ = ventas
+    n = 0
+    for p in pq.sugerir(df, "ventas"):
+        v = pq.a_visual(p, df, "📊 Columnas")
+        if v:
+            n += 1
+            assert visuales.valido(df, visuales.nuevo(**v)) is None, p["pregunta"]
+            assert visuales.figura(df, visuales.nuevo(**v))[0] != "vacio"
+    assert n >= 4

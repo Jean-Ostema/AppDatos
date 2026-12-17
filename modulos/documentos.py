@@ -153,9 +153,78 @@ def graf_pregunta(g: dict | None) -> bytes | None:
     return _png(fig)
 
 
+# ─────────────── Marca de la empresa (logo, color oficial, área) ───────────────
+COLOR_DATALAB = "#0F3D91"
+
+
+def _hex_ok(color) -> str:
+    c = str(color or "").strip().lstrip("#")
+    return "#" + c.upper() if re.fullmatch(r"[0-9a-fA-F]{6}", c) else COLOR_DATALAB
+
+
+def _rgb(color) -> tuple:
+    c = _hex_ok(color).lstrip("#")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _tinte(color, f=0.88) -> tuple:
+    """Mezcla el color con blanco (f = cuánto blanco): sirve para fondos suaves de tablas y tarjetas."""
+    return tuple(round(v + (255 - v) * f) for v in _rgb(color))
+
+
+def _hex(rgb) -> str:
+    return "".join(f"{v:02X}" for v in rgb)
+
+
+def _claro(color) -> bool:
+    r, g, b = _rgb(color)
+    return 0.299 * r + 0.587 * g + 0.114 * b > 170
+
+
+def _sobre(color) -> tuple:
+    """Color de texto legible encima del color de la marca (blanco o casi negro)."""
+    return (31, 41, 55) if _claro(color) else (255, 255, 255)
+
+
+def _titulos(color) -> tuple:
+    """Color de títulos sobre fondo blanco: si el color de la marca es muy claro, se oscurece para que se lea."""
+    if not _claro(color):
+        return _rgb(color)
+    return tuple(round(v * 0.55) for v in _rgb(color))
+
+
+def logo_png(datos) -> bytes | None:
+    """Normaliza el logo subido (PNG, JPG, WEBP…) a PNG de hasta 800 px. None si no es una imagen válida."""
+    if not datos:
+        return None
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(datos))
+        im.load()
+        if im.mode not in ("RGB", "RGBA"):
+            im = im.convert("RGBA")
+        im.thumbnail((800, 800))
+        buf = io.BytesIO()
+        im.save(buf, format="PNG")
+        return buf.getvalue()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _proporcion(png: bytes) -> float:
+    from PIL import Image
+    im = Image.open(io.BytesIO(png))
+    return im.width / max(im.height, 1)
+
+
+def marca_normal(marca: dict | None) -> dict:
+    marca = marca or {}
+    return dict(logo=logo_png(marca.get("logo")), color=_hex_ok(marca.get("color")), area=str(marca.get("area") or "").strip())
+
+
 # ─────────────── Contenido común ───────────────
 def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", autor="", titulo=None, df=None,
-          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None, explicacion=None):
+          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None, explicacion=None, marca=None):
     """Prepara textos, tablas e imágenes para ambos formatos."""
     q = a["calidad"]
     res = t["resumen"]
@@ -179,7 +248,7 @@ def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", aut
             ("Segmentos", str(len(a["composicion"])) if a["segmento"] else "—"),
             ("Pares |r| ≥ 0,7", str(len(a["fuertes"]))), ("Valores atípicos", pct(q["p_atipicos"])),
             ("Veredicto de datos", ver["estado"])]
-    return dict(titulo=titulo or f"Informe ejecutivo · {nombre}", nombre=nombre, fuente=t["fuente"], empresa=empresa,
+    return dict(marca=marca_normal(marca), titulo=titulo or f"Informe ejecutivo · {nombre}", nombre=nombre, fuente=t["fuente"], empresa=empresa,
                 autor=autor, fecha=dt.datetime.now().strftime("%d-%m-%Y %H:%M"), contexto=contexto, kpis=kpis,
                 hallazgos=[(e, _limpio(x)) for e, x in a["hallazgos"]], recomendaciones=a["recomendaciones"],
                 tabla=tabla_metricas_fmt(a["tabla"]), perfil=perfil_fmt(a["perfil"]), segmento=a["segmento"],
@@ -204,7 +273,20 @@ def a_word(c: dict) -> bytes:
     estilo = doc.styles["Normal"]
     estilo.font.name = "Calibri"
     estilo.font.size = Pt(10.5)
-    azul = RGBColor(0x0F, 0x3D, 0x91)
+    mc = c.get("marca") or marca_normal(None)
+    azul = RGBColor(*_titulos(mc["color"]))
+    tinte_cab, tinte_kpi = _hex(_tinte(mc["color"], 0.85)), _hex(_tinte(mc["color"], 0.93))
+    # encabezado con el logo de la empresa en todas las páginas menos la portada
+    sec.different_first_page_header_footer = True
+    cab = sec.header.paragraphs[0]
+    cab.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    if mc["logo"]:
+        cab.add_run().add_picture(io.BytesIO(mc["logo"]), height=Cm(1.0))
+    texto_cab = " · ".join(x for x in (c.get("empresa", ""), mc["area"]) if x)
+    if texto_cab:
+        r_cab = cab.add_run(("   " if mc["logo"] else "") + texto_cab)
+        r_cab.font.size = Pt(8)
+        r_cab.font.color.rgb = RGBColor(0x6B, 0x72, 0x80)
 
     def sombrear(celda, color):
         tcPr = celda._tc.get_or_add_tcPr()
@@ -229,7 +311,7 @@ def a_word(c: dict) -> bytes:
         for i, col in enumerate(df.columns):
             cel = t.rows[0].cells[i]
             cel.text = str(col)
-            sombrear(cel, "E8EFFB")
+            sombrear(cel, tinte_cab)
             for p in cel.paragraphs:
                 for r in p.runs:
                     r.font.bold = True
@@ -244,7 +326,12 @@ def a_word(c: dict) -> bytes:
         doc.add_paragraph()
 
     # Portada
-    for _ in range(6):
+    for _ in range(2 if mc["logo"] else 6):
+        doc.add_paragraph()
+    if mc["logo"]:
+        prop = _proporcion(mc["logo"])
+        doc.add_picture(io.BytesIO(mc["logo"]), width=Cm(min(7.0, 3.5 * prop)))
+        doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
         doc.add_paragraph()
     if c["empresa"]:
         p = doc.add_paragraph(c["empresa"].upper())
@@ -256,6 +343,15 @@ def a_word(c: dict) -> bytes:
     p.runs[0].font.size = Pt(26)
     p.runs[0].font.bold = True
     p.runs[0].font.color.rgb = azul
+    if mc["area"]:
+        p = doc.add_paragraph(f"Área: {mc['area']}")
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.runs[0].font.size = Pt(13)
+        p.runs[0].font.bold = True
+    linea = doc.add_paragraph()
+    linea.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_l = linea.add_run("━" * 18)
+    r_l.font.color.rgb = RGBColor(*_rgb(mc["color"]))
     p = doc.add_paragraph(f"Fuente: {c['fuente']}")
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p = doc.add_paragraph(f"Generado el {c['fecha']}" + (f" · Preparado por {c['autor']}" if c["autor"] else ""))
@@ -294,7 +390,7 @@ def a_word(c: dict) -> bytes:
         r1.font.color.rgb = azul
         r2 = cel.paragraphs[0].add_run(l)
         r2.font.size = Pt(8)
-        sombrear(cel, "F5F8FF")
+        sombrear(cel, tinte_kpi)
     doc.add_paragraph()
     titulo("Hallazgos clave", 2)
     for e, x in c["hallazgos"]:
@@ -385,8 +481,29 @@ def a_pdf(c: dict) -> bytes:
     from fpdf.enums import XPos, YPos
 
     reg, neg = _fuente_unicode()
+    mc = c.get("marca") or marca_normal(None)
+    color, color_t, sobre = _rgb(mc["color"]), _titulos(mc["color"]), _sobre(mc["color"])
+    pie = " · ".join(x for x in (c.get("empresa", ""), mc["area"]) if x)
 
     class PDF(FPDF):
+        def header(self):
+            if self.page_no() == 1:
+                return
+            if mc["logo"]:
+                alto_l = 8
+                ancho_l = min(alto_l * _proporcion(mc["logo"]), 40)
+                self.image(io.BytesIO(mc["logo"]), x=self.w - 18 - ancho_l, y=4.5, w=ancho_l, h=ancho_l / _proporcion(mc["logo"]))
+            if pie:
+                self.set_xy(18, 6)
+                self.set_font("dv", size=7)
+                self.set_text_color(120, 120, 120)
+                self.cell(100, 5, pie)
+            self.set_draw_color(*color)
+            self.set_line_width(0.6)
+            self.line(18, 13.5, self.w - 18, 13.5)
+            self.set_line_width(0.2)
+            self.set_y(17)
+
         def footer(self):
             if self.page_no() == 1:
                 return
@@ -406,7 +523,7 @@ def a_pdf(c: dict) -> bytes:
     def h1(txt):
         pdf.ln(3)
         pdf.set_font("dv", "B", 15)
-        pdf.set_text_color(15, 61, 145)
+        pdf.set_text_color(*color_t)
         pdf.multi_cell(ancho, 8, txt, **NL)
         pdf.set_draw_color(220, 226, 236)
         pdf.line(18, pdf.get_y(), 18 + ancho, pdf.get_y())
@@ -416,7 +533,7 @@ def a_pdf(c: dict) -> bytes:
     def h2(txt):
         pdf.ln(2)
         pdf.set_font("dv", "B", 11.5)
-        pdf.set_text_color(15, 61, 145)
+        pdf.set_text_color(*color_t)
         pdf.multi_cell(ancho, 6.5, txt, **NL)
         pdf.set_text_color(31, 41, 55)
 
@@ -430,7 +547,7 @@ def a_pdf(c: dict) -> bytes:
             return
         pdf.set_font("dv", "", tam)
         with pdf.table(width=ancho, line_height=4.2, text_align="LEFT", col_widths=anchos,
-                       headings_style=__import__("fpdf").FontFace(emphasis="BOLD", fill_color=(232, 239, 251)),
+                       headings_style=__import__("fpdf").FontFace(emphasis="BOLD", fill_color=_tinte(mc["color"], 0.85)),
                        borders_layout="HORIZONTAL_LINES") as t:
             fila = t.row()
             for col in df.columns:
@@ -453,16 +570,28 @@ def a_pdf(c: dict) -> bytes:
 
     # Portada
     pdf.add_page()
-    pdf.set_fill_color(15, 61, 145)
+    pdf.set_fill_color(*color)
     pdf.rect(0, 0, pdf.w, 95, "F")
-    pdf.set_y(34)
-    pdf.set_text_color(220, 230, 250)
+    y_txt = 34
+    if mc["logo"]:  # logo sobre una tarjeta blanca, para que se vea bien con cualquier color de marca
+        prop = _proporcion(mc["logo"])
+        alto_l = 20 if prop < 3 else 14
+        ancho_l = min(alto_l * prop, 80)
+        alto_l = ancho_l / prop
+        pdf.set_fill_color(255, 255, 255)
+        pdf.rect((pdf.w - ancho_l) / 2 - 5, 10, ancho_l + 10, alto_l + 8, "F", round_corners=True, corner_radius=3)
+        pdf.image(io.BytesIO(mc["logo"]), x=(pdf.w - ancho_l) / 2, y=14, w=ancho_l, h=alto_l)
+        y_txt = max(34, 14 + alto_l + 12)
+    pdf.set_y(y_txt)
+    pdf.set_text_color(*sobre)
     pdf.set_font("dv", "", 11)
     if c["empresa"]:
         pdf.multi_cell(ancho, 6, c["empresa"].upper(), align="C", **NL)
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("dv", "B", 22)
+    pdf.set_font("dv", "B", 22 if len(c["titulo"]) <= 60 else 17)
     pdf.multi_cell(ancho, 11, c["titulo"], align="C", **NL)
+    if mc["area"]:
+        pdf.set_font("dv", "", 12)
+        pdf.multi_cell(ancho, 7, f"Área: {mc['area']}", align="C", **NL)
     pdf.set_y(110)
     pdf.set_text_color(31, 41, 55)
     pdf.set_font("dv", "", 10.5)
@@ -485,7 +614,7 @@ def a_pdf(c: dict) -> bytes:
     pdf.add_page()
     h1("Resumen ejecutivo")
     if c["contexto"].strip():
-        pdf.set_fill_color(238, 244, 255)
+        pdf.set_fill_color(*_tinte(mc["color"], 0.92))
         pdf.set_font("dv", "", 9.5)
         pdf.multi_cell(ancho, 5.5, "Contexto de negocio: " + c["contexto"].strip(), fill=True, **NL)
         pdf.ln(2)
@@ -499,11 +628,11 @@ def a_pdf(c: dict) -> bytes:
     for i, (l, val) in enumerate(c["kpis"]):
         x = 18 + (i % 4) * w
         y = y0 + (i // 4) * 17
-        pdf.set_fill_color(245, 248, 255)
+        pdf.set_fill_color(*_tinte(mc["color"], 0.93))
         pdf.rect(x + 0.8, y, w - 1.6, 15.5, "F")
         pdf.set_xy(x + 2.5, y + 1.5)
         pdf.set_font("dv", "B", 12 if len(str(val)) <= 14 else 8.5)
-        pdf.set_text_color(15, 61, 145)
+        pdf.set_text_color(*color_t)
         pdf.cell(w - 5, 6.5, str(val))
         pdf.set_xy(x + 2.5, y + 8.5)
         pdf.set_font("dv", "", 7.5)
@@ -574,3 +703,203 @@ def a_pdf(c: dict) -> bytes:
             "Verifica las cifras clave con una fuente independiente antes de decidir.", 7.5)
     return bytes(pdf.output())
 
+
+
+# ─────────────── PowerPoint (editable) ───────────────
+def a_ppt(c: dict) -> bytes:
+    """Presentación 16:9 editable: cada texto, tabla y gráfico se puede mover o cambiar en PowerPoint."""
+    from pptx import Presentation
+    from pptx.dml.color import RGBColor
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+    from pptx.util import Inches, Pt
+
+    mc = c.get("marca") or marca_normal(None)
+    COLOR, TIT, SOBRE = RGBColor(*_rgb(mc["color"])), RGBColor(*_titulos(mc["color"])), RGBColor(*_sobre(mc["color"]))
+    TINTE, TINTE2 = RGBColor(*_tinte(mc["color"], 0.93)), RGBColor(*_tinte(mc["color"], 0.85))
+    GRIS, TEXTO = RGBColor(0x6B, 0x72, 0x80), RGBColor(0x1F, 0x29, 0x37)
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    W, H = 13.333, 7.5
+    vacia = prs.slide_layouts[6]
+    pie = " · ".join(x for x in (c.get("empresa", ""), mc["area"], c["fecha"][:10]) if x)
+
+    def caja(sl, x, y, w, h, texto="", tam=14, color=TEXTO, negrita=False, alinear=PP_ALIGN.LEFT, ancla=MSO_ANCHOR.TOP):
+        tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.vertical_anchor = ancla
+        p = tf.paragraphs[0]
+        p.alignment = alinear
+        r = p.add_run()
+        r.text = texto
+        r.font.size, r.font.bold, r.font.color.rgb = Pt(tam), negrita, color
+        return tf
+
+    def parrafos(tf, lineas, tam=14, vineta="•  ", espacio=6):
+        primero = not tf.paragraphs[0].runs or not tf.paragraphs[0].runs[0].text
+        for i, txt in enumerate(lineas):
+            p = tf.paragraphs[0] if (primero and i == 0) else tf.add_paragraph()
+            p.space_after = Pt(espacio)
+            if isinstance(txt, tuple):           # (negrita, normal)
+                r = p.add_run()
+                r.text = vineta + txt[0]
+                r.font.size, r.font.bold, r.font.color.rgb = Pt(tam), True, TIT
+                r = p.add_run()
+                r.text = " " + txt[1]
+            else:
+                r = p.add_run()
+                r.text = vineta + txt
+            r.font.size, r.font.color.rgb = Pt(tam), TEXTO
+
+    def rect(sl, x, y, w, h, color, forma=MSO_SHAPE.RECTANGLE):
+        s = sl.shapes.add_shape(forma, Inches(x), Inches(y), Inches(w), Inches(h))
+        s.fill.solid()
+        s.fill.fore_color.rgb = color
+        s.line.fill.background()
+        s.shadow.inherit = False
+        return s
+
+    def imagen(sl, png, x, y, w, h):
+        """Pone una imagen dentro de la caja (x, y, w, h) sin deformarla, centrada."""
+        prop = _proporcion(png)
+        ww, hh = (w, w / prop) if w / prop <= h else (h * prop, h)
+        sl.shapes.add_picture(io.BytesIO(png), Inches(x + (w - ww) / 2), Inches(y + (h - hh) / 2), Inches(ww), Inches(hh))
+
+    n_diap = [0]
+
+    def diapositiva(titulo, subtitulo=None):
+        sl = prs.slides.add_slide(vacia)
+        n_diap[0] += 1
+        rect(sl, 0, 0, W, 0.12, COLOR)
+        caja(sl, 0.6, 0.35, 10.4, 0.8, titulo, 26 if len(titulo) <= 60 else 20, TIT, True, ancla=MSO_ANCHOR.MIDDLE)
+        if subtitulo:
+            caja(sl, 0.6, 1.1, 10.4, 0.45, subtitulo, 13, GRIS)
+        if mc["logo"]:
+            imagen(sl, mc["logo"], 11.2, 0.3, 1.6, 0.85)
+        caja(sl, 0.6, 7.0, 9, 0.35, pie, 10, GRIS)
+        caja(sl, 11.5, 7.0, 1.2, 0.35, str(n_diap[0] + 1), 10, GRIS, alinear=PP_ALIGN.RIGHT)
+        return sl
+
+    def tabla(sl, df, x, y, w, max_filas=12, max_cols=8, tam=11):
+        if df is None or df.empty:
+            return
+        df = df.iloc[:max_filas, :max_cols]
+        filas, cols = len(df) + 1, len(df.columns)
+        alto = min(0.36 * filas, 5.4)
+        t = sl.shapes.add_table(filas, cols, Inches(x), Inches(y), Inches(w), Inches(alto)).table
+        for j, col in enumerate(df.columns):
+            cel = t.cell(0, j)
+            cel.text = str(col)
+            cel.fill.solid()
+            cel.fill.fore_color.rgb = COLOR
+            for p in cel.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.size, r.font.bold, r.font.color.rgb = Pt(tam), True, SOBRE
+        for i, (_, fila) in enumerate(df.iterrows(), 1):
+            for j, v in enumerate(fila.tolist()):
+                cel = t.cell(i, j)
+                cel.text = fmt(v) if isinstance(v, float) else str(v)
+                cel.fill.solid()
+                cel.fill.fore_color.rgb = TINTE if i % 2 else RGBColor(0xFF, 0xFF, 0xFF)
+                for p in cel.text_frame.paragraphs:
+                    for r in p.runs:
+                        r.font.size, r.font.color.rgb = Pt(tam - 1), TEXTO
+
+    def en_grupos(lista, n):
+        return [lista[i:i + n] for i in range(0, len(lista), n)] or [[]]
+
+    # 1. Portada
+    sl = prs.slides.add_slide(vacia)
+    rect(sl, 0, 0, 7.6, H, COLOR)
+    y = 1.6
+    if c.get("empresa"):
+        caja(sl, 0.7, y, 6.4, 0.5, c["empresa"].upper(), 16, SOBRE, True)
+        y += 0.6
+    caja(sl, 0.7, y, 6.4, 2.2, c["titulo"], 34 if len(c["titulo"]) <= 45 else 26, SOBRE, True)
+    y += 2.4
+    if mc["area"]:
+        caja(sl, 0.7, y, 6.4, 0.5, f"Área: {mc['area']}", 18, SOBRE)
+        y += 0.6
+    caja(sl, 0.7, y, 6.4, 0.9, f"Generado el {c['fecha']}" + (f"\nPreparado por {c['autor']}" if c.get("autor") else ""), 13, SOBRE)
+    if mc["logo"]:
+        imagen(sl, mc["logo"], 8.4, 1.6, 4.2, 2.4)
+    v = c["veredicto"]
+    caja(sl, 8.2, 4.5, 4.6, 0.5, f"Calidad de los datos: {v['estado']} · {v['puntaje']:.0f}/100", 15,
+         RGBColor(*_rgb(v["color"])), True, PP_ALIGN.CENTER)
+    if c.get("aprobacion"):
+        caja(sl, 8.2, 5.1, 4.6, 0.9, c["aprobacion"], 12, RGBColor(0x13, 0x79, 0x4A) if c["aprobacion"].startswith("APROBADO")
+             else RGBColor(0x94, 0x62, 0x00), True, PP_ALIGN.CENTER)
+    caja(sl, 8.2, 6.3, 4.6, 0.5, f"Fuente: {c['fuente']}", 11, GRIS, alinear=PP_ALIGN.CENTER)
+
+    # 2. Resumen: KPIs
+    sl = diapositiva("Resumen ejecutivo", ("Contexto: " + c["contexto"].strip())[:180] if c["contexto"].strip() else None)
+    for i, (l, val) in enumerate(c["kpis"]):
+        x, y = 0.6 + (i % 4) * 3.05, 1.9 + (i // 4) * 1.75
+        rect(sl, x, y, 2.85, 1.5, TINTE, MSO_SHAPE.ROUNDED_RECTANGLE)
+        rect(sl, x, y, 0.09, 1.5, COLOR)
+        caja(sl, x + 0.25, y + 0.15, 2.5, 0.7, str(val), 26 if len(str(val)) <= 10 else 16, TIT, True)
+        caja(sl, x + 0.25, y + 0.85, 2.5, 0.5, l, 12, GRIS)
+    if c["hallazgos"]:
+        tf = caja(sl, 0.6, 5.5, 12.1, 1.3, "", 13)
+        parrafos(tf, [c["hallazgos"][0][1][:220]], 14, "💡  ")
+
+    # 3. De qué se trata
+    if c.get("explicacion"):
+        sl = diapositiva("De qué se trata el dataset")
+        tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 15)
+        parrafos(tf, c["explicacion"][:5], 15 if sum(len(x) for x in c["explicacion"][:5]) < 900 else 12, "", 10)
+
+    # 4. Hallazgos
+    for k, grupo in enumerate(en_grupos(c["hallazgos"], 6)):
+        if not grupo:
+            break
+        sl = diapositiva("Hallazgos clave" + (f" ({k + 1})" if len(c["hallazgos"]) > 6 else ""))
+        tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 16)
+        parrafos(tf, [(f"[{e}]", x[:300]) for e, x in grupo], 16, "", 12)
+
+    # 5. Comparación
+    if c.get("comparacion"):
+        sl = diapositiva("Comparación entre periodos")
+        tf = caja(sl, 0.6, 1.6, 4.6, 5.2, "", 14)
+        parrafos(tf, [_limpio(c["comparacion"]["resultado"]["texto"])[:600]], 14, "")
+        if c.get("comp_img"):
+            imagen(sl, c["comp_img"], 5.5, 1.5, 7.3, 5.3)
+
+    # 6. Preguntas clave
+    for i, x in enumerate(c.get("preguntas") or [], 1):
+        sl = diapositiva(f"{i}. {x['pregunta']}", "Para qué sirve: " + x["por_que"][:160])
+        tf = caja(sl, 0.6, 1.8, 4.6, 5.0, "", 15)
+        parrafos(tf, [("Respuesta:", x["respuesta"][:600])], 15 if len(x["respuesta"]) < 350 else 12, "")
+        if x["img"]:
+            imagen(sl, x["img"], 5.5, 1.7, 7.3, 5.1)
+        elif x["tabla"] is not None and len(x["tabla"]):
+            tabla(sl, x["tabla"], 5.5, 1.8, 7.3, 10, 6)
+
+    # 7. Gráficos
+    for nombre_g, img in c["imgs"]:
+        sl = diapositiva(f"Gráficos · {nombre_g}")
+        imagen(sl, img, 1.2, 1.5, 10.9, 5.3)
+
+    # 8. Tabla de métricas
+    if c["tabla"] is not None and not c["tabla"].empty:
+        sl = diapositiva("Tabla de métricas", "Primeras filas; el detalle completo está en el Word y el PDF.")
+        tabla(sl, c["tabla"], 0.6, 1.7, 12.1)
+
+    # 9. Recomendaciones
+    for k, grupo in enumerate(en_grupos(c["recomendaciones"], 5)):
+        if not grupo:
+            break
+        sl = diapositiva("Conclusiones y recomendaciones" + (f" ({k + 1})" if len(c["recomendaciones"]) > 5 else ""))
+        tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 16)
+        parrafos(tf, [_limpio(r)[:300] for r in grupo], 16, "✔  ", 12)
+
+    # 10. Calidad de datos
+    sl = diapositiva("Validación y calidad de datos",
+                     f"{v['estado']} · índice {v['indice']:.0f}/100 · {v['errores']} errores y {v['advertencias']} advertencias")
+    tabla(sl, pd.DataFrame([{"Nivel": r["nivel"].capitalize(), "Regla": r["regla"], "Detalle": r["detalle"][:120]}
+                            for r in c["validaciones"]]), 0.6, 1.7, 12.1, 10, 3, 11)
+
+    buf = io.BytesIO()
+    prs.save(buf)
+    return buf.getvalue()

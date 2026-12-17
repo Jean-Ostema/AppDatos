@@ -164,3 +164,49 @@ def test_graficos_nuevos_en_mis_graficos(ventas, tipo):
     assert visuales.valido(df, v) is None
     clase, fig = visuales.figura(df, v)
     assert clase == "plotly" and fig.layout.title.text
+
+
+@pytest.mark.parametrize("color", ["#C8102E", "#FFD100", "no-es-color"])
+def test_informe_con_marca_de_la_empresa_en_word_pptx_y_pdf(ventas, color, tmp_path):
+    """Logo, color oficial y área llegan al Word, al PowerPoint editable y al PDF (con colores claros u oscuros)."""
+    import io
+    import os
+
+    from docx import Document
+    from PIL import Image
+    from pptx import Presentation
+    t, df, bit, res = ventas
+    a = analizar(df, res)
+    val = validar(df, t["df"], res)
+    ver = veredicto(val, res, df)
+    logo = io.BytesIO()
+    Image.new("RGBA", (300, 100), (200, 16, 46, 255)).save(logo, format="PNG")
+    elegidas = []
+    for p in pq.sugerir(df, "ventas")[:3]:
+        r = pq.responder(p, df, "ventas")
+        elegidas.append(dict(pregunta=p["pregunta"], por_que=p["por_que"], respuesta=r["respuesta"],
+                             tabla=pq.tabla_presentable(r["tabla"]), grafico=pq.datos_grafico(p, r["tabla"])))
+    cont = documentos.armar("ventas", dict(fuente="v.csv", resumen=res, bitacora=bit), a, val, ver, contexto="Revisión mensual",
+                            empresa="Comercial Andes", autor="Ana", df=df, preguntas=elegidas,
+                            explicacion=["Este dataset trata de ventas."],
+                            marca=dict(logo=logo.getvalue(), color=color, area="Gerencia Comercial"))
+    assert cont["marca"]["logo"] and cont["marca"]["area"] == "Gerencia Comercial"
+    assert cont["marca"]["color"] == (color.upper() if color.startswith("#") else documentos.COLOR_DATALAB)
+    w, pp, pdf = documentos.a_word(cont), documentos.a_ppt(cont), documentos.a_pdf(cont)
+    assert pdf[:4] == b"%PDF"
+    d = Document(io.BytesIO(w))
+    assert any("Gerencia Comercial" in p.text for p in d.paragraphs)
+    assert len(d.inline_shapes) >= 2           # logo en la portada + gráficos
+    prs = Presentation(io.BytesIO(pp))
+    textos = " ".join(sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame)
+    assert "Área: Gerencia Comercial" in textos and "Comercial Andes".upper() in textos
+    assert len(prs.slides) >= 8
+    assert sum(1 for sh in prs.slides[1].shapes if sh.shape_type == 13) >= 1   # el logo va en cada diapositiva
+    if os.environ.get("GUARDAR_MUESTRAS"):
+        for ext, b in (("docx", w), ("pptx", pp), ("pdf", pdf)):
+            (__import__("pathlib").Path("/tmp/muestras") / f"marca_{color.strip('#')}.{ext}").write_bytes(b)
+
+
+def test_logo_invalido_no_rompe_el_informe():
+    assert documentos.logo_png(b"no soy una imagen") is None
+    assert documentos.marca_normal({"logo": b"xx", "color": "#abc"})["color"] == documentos.COLOR_DATALAB

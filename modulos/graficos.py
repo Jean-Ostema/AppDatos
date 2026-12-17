@@ -262,3 +262,22 @@ def mapa_puntos(df: pd.DataFrame, lat: str, lon: str, valor: str | None = None, 
     fig.update_geos(fitbounds="locations")
     fig.update_layout(margin=dict(l=0, r=0, t=44 if titulo else 0, b=0))
     return fig
+
+
+def grafico_pregunta(g: dict | None, alto=None):
+    """Gráfico de una pregunta clave (ver preguntas.datos_grafico)."""
+    if not g:
+        return None
+    if g["tipo"] == "linea":
+        return linea_tiempo(pd.DataFrame({"x": g["etiquetas"], "y": g["valores"]}), "x", "y", g["titulo"])
+    if g["tipo"] == "barras_v":
+        fig = go.Figure(go.Bar(x=g["etiquetas"], y=g["valores"], marker_color=AZUL, hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"))
+        return _base(fig, alto or 300, g["titulo"])
+    if g["tipo"] == "variacion":
+        v = g["valores"]
+        fig = go.Figure(go.Bar(y=g["etiquetas"][::-1], x=[x * 100 for x in v][::-1], orientation="h",
+                               marker_color=["#1a8f5a" if x >= 0 else "#c53030" for x in v][::-1],
+                               text=[f"{x * 100:+.1f}%".replace(".", ",") for x in v][::-1], textposition="outside",
+                               cliponaxis=False, hovertemplate="%{y}<br>%{x:.1f}%<extra></extra>"))
+        return _base(fig, alto or max(220, 26 * len(v) + 60), g["titulo"])
+    return barras_h(g["etiquetas"], g["valores"], g["titulo"], alto=alto, formato="%{x:,.2f}")

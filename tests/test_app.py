@@ -5,7 +5,8 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-PAGINAS = ["🏠  Inicio y carga", "📋  Detalles del dataset", "🧹  Limpieza", "🔧  Transformar", "🛡️  Validación", "🔎  Explorar", "💬  Consultas",
+PAGINAS = ["🏠  Inicio y carga", "📋  Detalles del dataset", "🧹  Limpieza", "🔧  Transformar", "🛡️  Validación", "🔎  Explorar",
+           "💡  Preguntas clave", "💬  Consultas",
            "📈  Comparar periodos", "✅  Verificación", "🔒  Controles de riesgo", "📄  Informe", "📊  Dashboard",
            "⚙️  Plantillas y ajustes"]
 DEMO = "sales_data_sample.csv"
@@ -209,3 +210,30 @@ def test_mis_graficos_en_dashboard_y_proyecto(app):
     sesion = {k: app.session_state[k] for k in proyecto.CLAVES_SESION if k in app.session_state}
     p = proyecto.abrir(proyecto.guardar(app.session_state["tablas"], sesion, "sales_data_sample"))
     assert p["sesion"]["visuales"]["sales_data_sample"][0]["tipo"] == "🔢 Tarjeta (KPI)"
+
+
+def test_preguntas_clave_en_pantalla_y_en_el_informe(app):
+    """Al cargar, la app propone preguntas clave; se pueden desmarcar, agregar propias y llegan al informe."""
+    ss = app.session_state
+    ss["activa"] = "ventas_tienda_con_errores"
+    ss["pagina"] = "🏠  Inicio y carga"
+    app.run()
+    assert any("Preguntas clave para" in m.value for m in app.markdown)
+    ss["pagina"] = "💡  Preguntas clave"
+    app.run()
+    assert not app.exception
+    cajas = [c for c in app.checkbox if c.key and c.key.startswith("pq_inc_ventas_tienda_con_errores_")]
+    assert len(cajas) >= 6 and all(c.value for c in cajas)
+    cajas[0].uncheck()
+    app.run()
+    assert len(ss["preguntas_sel"]["ventas_tienda_con_errores"]) == len(cajas) - 1
+    app.text_input[0].input("Total de Venta por ciudad")
+    app.button[[b.label for b in app.button].index("➕ Responder y agregar")].click()
+    app.run()
+    assert not app.exception
+    assert ss["preguntas_propias"]["ventas_tienda_con_errores"][0]["pregunta"] == "Total de Venta por ciudad"
+    ss["pagina"] = "📄  Informe"
+    app.run()
+    assert not app.exception
+    assert any("Preguntas clave de negocio (" in m.value for m in app.markdown)
+    assert any("Total de Venta por ciudad" in m.value for m in app.markdown)

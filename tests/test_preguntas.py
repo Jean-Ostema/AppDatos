@@ -1,0 +1,75 @@
+"""Preguntas clave de negocio: se proponen solas al cargar, se responden con los datos y llegan al informe."""
+import pytest
+
+from conftest import EJEMPLOS, cargar
+from modulos import documentos
+from modulos import preguntas as pq
+from modulos.analisis import analizar
+from modulos.validaciones import validar, veredicto
+
+
+@pytest.fixture(scope="module")
+def sales():
+    return cargar("sales_data_sample.csv", (EJEMPLOS / "sales_data_sample.csv").read_bytes())
+
+
+def test_ventas_trae_preguntas_de_todas_las_familias(ventas):
+    _, df, _, _ = ventas
+    items = pq.sugerir(df, "ventas")
+    cats = {p["categoria"] for p in items}
+    assert {"Panorama", "Dónde está el valor", "Concentración y riesgo", "Tendencia", "Alertas"} <= cats
+    for p in items:
+        r = pq.responder(p, df, "ventas")
+        assert r["error"] is None, (p["pregunta"], r["error"])
+        assert r["respuesta"], p["pregunta"]
+
+
+def test_aporte_cuadra_con_los_datos(ventas):
+    _, df, _, _ = ventas
+    p = next(x for x in pq.sugerir(df, "ventas") if x["id"] == "aporte_categoria")
+    r = pq.responder(p, df, "ventas")
+    lider = df.groupby("categoria")["Venta"].sum().idxmax()
+    assert r["tabla"].iloc[0]["categoria"] == lider
+    assert r["tabla"]["participacion"].sum() == pytest.approx(1.0)
+    assert lider in r["respuesta"]
+
+
+def test_dataset_no_comercial_usa_promedios(wine):
+    _, df, _, _ = wine
+    items = pq.sugerir(df, "wine")
+    assert all("suma" not in p["pregunta"].lower() for p in items)
+    assert any(p["id"] == "eta" for p in items)
+    assert all(pq.responder(p, df, "wine")["error"] is None for p in items)
+
+
+def test_crecimiento_y_estacionalidad(sales):
+    _, df, _, _ = sales
+    ids = {p["id"] for p in pq.sugerir(df, "s")}
+    assert {"tendencia_mes", "estacionalidad"} <= ids and any(i.startswith("crecimiento_") for i in ids)
+
+
+def test_pregunta_propia_y_solo_lectura(ventas):
+    _, df, _, _ = ventas
+    p = pq.propia("Total de venta por categoría", 'SELECT categoria, SUM("Venta") AS venta FROM ventas GROUP BY 1')
+    r = pq.responder(p, df, "ventas")
+    assert r["error"] is None and "categoria" in r["tabla"].columns
+    malo = pq.responder(pq.propia("borrar", "DELETE FROM ventas"), df, "ventas")
+    assert malo["error"]
+
+
+def test_informe_word_y_pdf_con_preguntas(ventas):
+    t, df, bit, res = ventas
+    a = analizar(df, res)
+    val = validar(df, t["df"], res)
+    ver = veredicto(val, res, df)
+    elegidas = []
+    for p in pq.sugerir(df, "ventas"):
+        r = pq.responder(p, df, "ventas")
+        elegidas.append(dict(pregunta=p["pregunta"], por_que=p["por_que"], respuesta=r["respuesta"],
+                             tabla=pq.tabla_presentable(r["tabla"]), grafico=pq.datos_grafico(p, r["tabla"])))
+    tt = dict(fuente="ventas.csv", resumen=res, bitacora=bit)
+    cont = documentos.armar("ventas", tt, a, val, ver, df=df, preguntas=elegidas)
+    assert len(cont["preguntas"]) == len(elegidas) and any(x["img"] for x in cont["preguntas"])
+    assert documentos.a_word(cont)[:2] == b"PK"
+    assert documentos.a_pdf(cont)[:4] == b"%PDF"
+    assert "Preguntas clave de negocio" in pq.a_markdown(elegidas)

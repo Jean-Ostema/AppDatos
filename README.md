@@ -27,6 +27,7 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 | 📋 Detalles del dataset | La «ficha» de cada tabla: descripción, fuente, licencia, dueño, frecuencia, qué representa cada fila, limitaciones; tamaño, periodo, completitud y datos personales (calculados); **diccionario de datos** con descripción, tipo, rol, ejemplo, distintos, faltantes y rango por columna; y el recorrido carga → limpieza → transformación. Descarga en Excel o Markdown. |
 | 🧹 Limpieza | Bitácora de todo lo que se corrigió y reglas editables: duplicados (fila completa o por columnas clave), faltantes (mediana, promedio, cero, moda, «Sin dato», valor anterior o eliminar fila), por tipo y por columna. Descarga los datos limpios en CSV o Excel. |
 | 🔎 Explorar | Vista de columnas al estilo Kaggle: Detalle (tarjetas con histograma), Compacto (tabla resumen + 20 filas) y Columna (estadísticas). |
+| 💡 Preguntas clave | Al cargar un archivo, la app **propone sola las preguntas de negocio** que ese dataset puede responder (panorama, dónde está el valor, concentración y riesgo, tendencia, relaciones y alertas), las **responde** con gráfico y tabla, explica **para qué sirve** cada una y deja elegir cuáles van al informe. También puedes **agregar tus propias preguntas**. |
 | 💬 Consultas | **Preguntas en español** («¿cuánto vendimos por categoría en 2025?») convertidas a SQL, constructor sin código (cálculo, agrupar, filtrar, evolución en el tiempo), editor SQL de solo lectura sobre todas las tablas y modelo semántico con métricas oficiales (fórmula, regla, dueño y versión). |
 | 📄 Informe | Resumen ejecutivo automático: métricas, hallazgos (Contexto, Fortaleza, Oportunidad, Riesgo), comparación entre periodos, tabla de métricas, perfil de segmentos, validación y recomendaciones. Descarga en **Word, PDF** (con portada y gráficos) o Markdown. |
 | ✅ Verificación | Las 3 preguntas de verificación: cifra de la herramienta frente a una **cifra de control con SQL escrito a mano (sin IA)**, con ✔/✘ y sello (métrica, filtros, fuente, dueño, versión). Además el experimento del Lab 3: **A con modelo semántico** vs **B sin modelo semántico**, con **% de acierto**, cómo entendió cada pregunta (métrica · filtros) y el **tipo de error** (métrica, filtro o cálculo). Trae las **baterías de los Labs 2 y 3** listas para cargar; «SIN RESPUESTA» como control comprueba que la app se niegue. Exporta la evidencia en JSON y la tabla de resultados en CSV. **Comparar modelos de IA:** corre las mismas preguntas con dos modelos y con las reglas locales y muestra % de acierto y tiempo de cada uno. |
@@ -68,6 +69,21 @@ Pearson con |r| ≥ 0,7 · CV = desviación / promedio · asimetría > 1.
 En **Informe** escribe el contexto de negocio. La casilla «Los segmentos se pueden comparar como mejores o peores»
 viene desmarcada: así la app **no** recomienda usar un segmento como *benchmark* de otros cuando son categorías
 naturales (por ejemplo, variedades de uva). Márcala solo para sucursales, vendedores, etc.
+
+## Preguntas clave de negocio
+
+Apenas se carga un archivo, la página **💡 Preguntas clave** (y un resumen en Inicio) muestra las preguntas que más valor
+aportan para decidir, ya respondidas con los datos limpios:
+
+- **Panorama:** total, promedio y tamaño del negocio (o valores típicos si los datos no son montos).
+- **Dónde está el valor:** qué grupo aporta más, ticket promedio por grupo y combinaciones ganadoras.
+- **Concentración y riesgo:** cuánto dependen los resultados de los 10 principales clientes, productos o países.
+- **Tendencia:** evolución mes a mes, temporada alta y qué grupo creció o cayó entre los dos últimos años.
+- **Relaciones:** qué variables se mueven juntas (pista para probar, no causa).
+- **Alertas:** registros fuera de lo normal y estados problemáticos (cancelados, pendientes).
+
+Cada pregunta trae «para qué sirve», la respuesta en una frase, el gráfico, la tabla y el SQL que la calcula. Las marcadas
+entran al **Informe** (pantalla, Word, PDF y Markdown) en un capítulo «Preguntas clave de negocio».
 
 ## Preguntas en lenguaje natural
 
@@ -245,6 +261,7 @@ AppDatos/
 │   ├── validaciones.py    # reglas antes de entregar el informe
 │   ├── periodos.py        # comparación entre periodos
 │   ├── nl.py              # preguntas en español → SQL
+│   ├── preguntas.py       # preguntas clave de negocio sugeridas al cargar
 │   ├── plantillas.py      # plantillas por tipo de archivo
 │   ├── privacidad.py      # detector de datos personales
 │   ├── verificacion.py    # cifra de la IA vs cifra de control (A/B con y sin semántica)

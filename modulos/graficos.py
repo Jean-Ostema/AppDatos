@@ -281,3 +281,60 @@ def grafico_pregunta(g: dict | None, alto=None):
                                cliponaxis=False, hovertemplate="%{y}<br>%{x:.1f}%<extra></extra>"))
         return _base(fig, alto or max(220, 26 * len(v) + 60), g["titulo"])
     return barras_h(g["etiquetas"], g["valores"], g["titulo"], alto=alto, formato="%{x:,.2f}")
+
+
+TIPOS_RESPUESTA = ["✨ Automático", "📊 Columnas", "📶 Barras horizontales", "📈 Línea", "🏔️ Área", "🍩 Dona", "🧩 Mapa de árbol",
+                   "🔻 Embudo", "📋 Solo tabla"]
+
+
+def tipo_auto(g: dict | None) -> str:
+    if not g:
+        return "📋 Solo tabla"
+    return {"linea": "📈 Línea", "barras_v": "📊 Columnas", "variacion": "📶 Barras horizontales"}.get(g["tipo"], "📶 Barras horizontales")
+
+
+def grafico_respuesta(g: dict | None, tipo: str = "✨ Automático", alto=None):
+    """Gráfico de una respuesta en el tipo que elija la persona, siempre con etiquetas de datos."""
+    if not g or tipo == "📋 Solo tabla":
+        return None
+    if tipo == "✨ Automático":
+        return grafico_pregunta(g, alto)
+    et, va = [str(e) for e in g["etiquetas"]], list(g["valores"])
+    pct_ = g["tipo"] == "variacion"
+    txt = [(f"{v * 100:+.1f}%".replace(".", ",") if pct_ else _n(v)) if pd.notna(v) else "" for v in va]
+    if tipo == "📊 Columnas":
+        fig = go.Figure(go.Bar(x=et, y=va, text=txt, textposition="outside", cliponaxis=False,
+                               marker_color=[("#1a8f5a" if v >= 0 else "#c53030") for v in va] if pct_ else AZUL,
+                               hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"))
+        return _base(fig, alto or 340, g["titulo"])
+    if tipo == "📶 Barras horizontales":
+        if pct_:
+            return grafico_pregunta(g, alto)
+        return barras_h(et, va, g["titulo"], alto=alto, formato="%{x:,.2f}")
+    if tipo in ("📈 Línea", "🏔️ Área"):
+        fig = go.Figure(go.Scatter(x=et, y=va, mode="lines+markers+text", text=txt if len(va) <= 24 else None,
+                                   textposition="top center", line=dict(color=AZUL, width=2.5, shape="spline", smoothing=0.6),
+                                   fill="tozeroy" if tipo == "🏔️ Área" else None, fillcolor="rgba(37,125,224,.15)",
+                                   marker=dict(size=7, color=AZUL), hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"))
+        return _base(fig, alto or 340, g["titulo"])
+    positivos = [(e, v) for e, v in zip(et, va) if pd.notna(v) and v > 0]
+    if not positivos:
+        return grafico_pregunta(g, alto)
+    e2, v2 = [e for e, _ in positivos], [v for _, v in positivos]
+    colores = [SERIES[i % len(SERIES)] for i in range(len(e2))]
+    if tipo == "🍩 Dona":
+        fig = go.Figure(go.Pie(labels=e2, values=v2, hole=0.55, sort=False, textinfo="label+percent",
+                               marker=dict(colors=colores, line=dict(color=SEPARADOR, width=2)),
+                               hovertemplate="%{label}<br>%{value:,.2f} (%{percent})<extra></extra>"))
+        return _base(fig, alto or 380, g["titulo"], leyenda=len(e2) <= 8)
+    if tipo == "🧩 Mapa de árbol":
+        fig = go.Figure(go.Treemap(labels=e2, parents=[""] * len(e2), values=v2, marker=dict(colors=colores),
+                                   texttemplate="<b>%{label}</b><br>%{value:,.0f}<br>%{percentRoot:.1%}",
+                                   hovertemplate="%{label}<br>%{value:,.2f}<extra></extra>"))
+        return _base(fig, alto or 380, g["titulo"])
+    if tipo == "🔻 Embudo":
+        orden = sorted(zip(e2, v2), key=lambda x: -x[1])
+        fig = go.Figure(go.Funnel(y=[e for e, _ in orden], x=[v for _, v in orden], textinfo="value+percent initial",
+                                  marker=dict(color=[SERIES[i % len(SERIES)] for i in range(len(orden))])))
+        return _base(fig, alto or max(300, 34 * len(orden) + 60), g["titulo"])
+    return grafico_pregunta(g, alto)

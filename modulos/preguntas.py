@@ -171,7 +171,7 @@ def sugerir(df: pd.DataFrame, tabla: str, maximo: int = 12) -> list[dict]:
                           "Muestra si el negocio crece, se estanca o cae, y cuál fue el mejor y el peor mes.",
                           f"SELECT strftime(date_trunc('month', {F}), '%Y-%m') AS periodo, {valor} AS {_q(etiqueta)} "
                           f"FROM {T} WHERE {F} IS NOT NULL GROUP BY 1 ORDER BY 1", "linea", "tendencia_mes",
-                          metrica=etiqueta))
+                          metrica=etiqueta, fecha=f, sumable=sumable))
         if meses >= 12:
             out.append(_p("Tendencia", f"¿Hay temporada alta? ¿Qué meses del año concentran más {etiqueta}?",
                           "Sirve para planificar stock, personal y campañas antes de la temporada alta.",
@@ -466,3 +466,27 @@ def lista_rapida(df: pd.DataFrame, maximo: int = 8) -> list[str]:
         out.append(f"¿Cuántos registros hay por {s}?")
     out.append("¿Cuántos registros hay?")
     return list(dict.fromkeys(out))[:maximo]
+
+
+_TIPO_VISUAL = {"📊 Columnas": "📊 Columnas", "📶 Barras horizontales": "📶 Barras horizontales", "📈 Línea": "📈 Líneas",
+                "🏔️ Área": "🏔️ Área", "🍩 Dona": "🍩 Dona", "📋 Solo tabla": "📋 Tabla / matriz"}
+
+
+def a_visual(p: dict, df: pd.DataFrame, tipo: str | None = None) -> dict | None:
+    """Campos para llevar la respuesta al Dashboard como gráfico propio (visuales.nuevo). None si no se puede."""
+    k = p["id"]
+    m = p.get("metrica")
+    m = m if m in df.columns else None
+    if k == "tendencia_mes" and p.get("fecha"):
+        base = dict(tipo="📈 Líneas", eje=p["fecha"], periodo="Mes", valor=m,
+                    calculo=("Suma" if p.get("sumable", True) else "Promedio") if m else "Conteo de filas")
+    elif p.get("dim") in df.columns and (k.startswith(("aporte_", "ticket_", "top_", "estado_"))):
+        base = dict(tipo="📶 Barras horizontales" if k.startswith("top_") else "📊 Columnas", eje=p["dim"], valor=m,
+                    calculo="Promedio" if k.startswith("ticket_") else ("Suma" if m else "Conteo de filas"),
+                    top=10 if k.startswith("top_") else 12)
+    else:
+        return None
+    if tipo in _TIPO_VISUAL and not (k == "tendencia_mes" and tipo == "🍩 Dona"):
+        base["tipo"] = _TIPO_VISUAL[tipo]
+    base["titulo"] = p["pregunta"]
+    return base

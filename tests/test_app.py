@@ -243,3 +243,51 @@ def test_preguntas_clave_en_pantalla_y_en_el_informe(app):
     assert not app.exception
     assert any("Preguntas clave de negocio (" in m.value for m in app.markdown)
     assert any("Total de Venta por ciudad" in m.value for m in app.markdown)
+
+
+def test_preguntas_varias_a_la_vez_arman_el_informe(app):
+    """Modo «varias a la vez»: se marcan preguntas, las respuestas salen abajo y el informe queda solo con ellas."""
+    ss = app.session_state
+    n = "sales_data_sample"
+    ss["activa"] = n
+    ss["pagina"] = "💡  Preguntas clave"
+    app.run()
+    app.radio(key=f"pq_modo_{n}").set_value("☑️ Varias preguntas a la vez (para armar el informe)")
+    app.run()
+    assert not app.exception
+    clave = [c for c in app.checkbox if c.key and c.key.startswith(f"pq_multi_{n}_")]
+    rapida = [c for c in app.checkbox if c.key and c.key.startswith(f"pq_multi_r_{n}_")]
+    assert len(clave) >= 6 and rapida
+    clave[0].check()
+    clave[2].check()
+    rapida[0].check()
+    app.run()
+    assert not app.exception
+    assert any("Respuestas (3)" in m.value for m in app.markdown)
+    app.button(key=f"pq_multi_inf_{n}").click()
+    app.run()
+    assert not app.exception
+    assert ss["pagina"] == "📄  Informe"
+    assert len(ss["preguntas_sel"][n]) == 3
+    assert any("Preguntas clave de negocio (3)" in m.value for m in app.markdown)
+
+
+def test_cambiar_grafico_y_llevarlo_al_dashboard(app):
+    ss = app.session_state
+    n = "ventas_tienda_con_errores"
+    ss["activa"] = n
+    ss["pagina"] = "💡  Preguntas clave"
+    app.run()
+    sel = next(s for s in app.selectbox if s.key and s.key.startswith(f"pq_tipo_{n}_aporte_"))
+    sel.set_value("🧩 Mapa de árbol")
+    app.run()
+    assert not app.exception
+    pid = sel.key.split(f"pq_tipo_{n}_", 1)[1]
+    assert ss["pq_graficos"][n][pid] == "🧩 Mapa de árbol"
+    antes = len(ss["visuales"].get(n, []))
+    app.button(key=f"pq_dash_{n}_{pid}").click()
+    app.run()
+    assert not app.exception and len(ss["visuales"][n]) == antes + 1
+    ss["pagina"] = "📊  Dashboard"
+    app.run()
+    assert not app.exception

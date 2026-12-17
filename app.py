@@ -236,6 +236,7 @@ ss.setdefault("aclaraciones", {})      # (tabla, pregunta) -> {valor: columna el
 ss.setdefault("baterias", {})
 ss.setdefault("preguntas_sel", {})     # tabla -> ids de preguntas clave que van al informe
 ss.setdefault("preguntas_propias", {})  # tabla -> preguntas escritas por la persona [{pregunta, sql}]
+ss.setdefault("pq_graficos", {})        # tabla -> {id de pregunta: tipo de gráfico elegido}
 ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
 P_INICIO, P_LIMPIEZA, P_VALIDACION, P_EXPLORAR = "🏠  Inicio y carga", "🧹  Limpieza", "🛡️  Validación", "🔎  Explorar"
@@ -490,7 +491,7 @@ def abrir_proyecto(datos: bytes, archivo: str):
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
               "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
-              "comparacion_modelos", "preguntas_sel", "preguntas_propias"):
+              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
         if v is not None:
@@ -719,8 +720,11 @@ def preguntas_elegidas(nombre):
 
 
 def preguntas_para_documento(nombre):
-    return [dict(pregunta=p["pregunta"], por_que=p["por_que"], respuesta=p["respuesta"],
-                 tabla=pq.tabla_presentable(p["tabla"]), grafico=p["grafico_datos"]) for p in preguntas_elegidas(nombre)]
+    tipos = ss.get("pq_graficos", {}).get(nombre, {})
+    return [dict(pregunta=p["pregunta"], por_que=p["por_que"], respuesta=p["respuesta"], tabla=pq.tabla_presentable(p["tabla"]),
+                 grafico=None if not p["grafico_datos"] or tipos.get(p["id"]) == "📋 Solo tabla"
+                 else {**p["grafico_datos"], "elegido": tipos.get(p["id"], "")})
+            for p in preguntas_elegidas(nombre)]
 
 
 def csv_bytes(df):
@@ -1614,7 +1618,26 @@ elif pagina == P_PREGUNTAS:
     def _mostrar(p, k):
         """Respuesta de una pregunta: frase, gráfico y tabla (o KPIs)."""
         st.markdown(f"💡 **Respuesta:** {p['respuesta']}")
-        fig = gr.grafico_pregunta(p["grafico_datos"])
+        elegidos = ss.pq_graficos.setdefault(nombre, {})
+        fig = None
+        if p["grafico_datos"]:
+            o1, o2, o3 = st.columns([1.6, 1.4, 2])
+            clave_g = f"pq_tipo_{k}"
+            if clave_g not in ss:
+                ss[clave_g] = elegidos.get(p["id"], "✨ Automático")
+            tipo_g = o1.selectbox("Tipo de gráfico", gr.TIPOS_RESPUESTA, key=clave_g,
+                                  help="Cambia cómo se ve la respuesta. El informe Word/PDF usa el mismo tipo.")
+            elegidos[p["id"]] = tipo_g
+            fig = gr.grafico_respuesta(p["grafico_datos"], tipo_g)
+            vis = pq.a_visual(p, df, tipo_g)
+            if vis:
+                ya_vis = any(x.get("titulo") == vis["titulo"] for x in ss.visuales.get(nombre, []))
+                o2.write("")
+                if o2.button("✔ Ya está en el Dashboard" if ya_vis else "➕ Agregar al Dashboard", key=f"pq_dash_{k}",
+                             disabled=ya_vis, width="stretch"):
+                    ss.visuales.setdefault(nombre, []).append(visuales.nuevo(**vis))
+                    st.toast("Gráfico agregado a tu Dashboard (sección «Mis gráficos»).", icon="📊")
+                    st.rerun()
         if fig is not None:
             g1, g2 = st.columns([3, 2])
             g1.plotly_chart(fig, width="stretch", key=f"pq_fig_{k}")
@@ -1650,51 +1673,107 @@ elif pagina == P_PREGUNTAS:
         elif usar_ia_pq:
             k2.caption(f"Motor: IA ({cfg_pq.get('LLM_MODEL', '')}) + reglas")
         rapidas = [q_ for q_ in pq.lista_rapida(df) if q_ not in {p["pregunta"] for p in items}]
-        l1, l2 = st.columns(2)
-        with l1:
-            st.markdown("**Preguntas clave de negocio**")
-            for i, p in enumerate(ok_items):
-                st.button(f"{i + 1}. {p['pregunta']}", key=f"pq_lista_{nombre}_{p['id']}", type="tertiary",
-                          on_click=_poner, args=(p["pregunta"],))
-        with l2:
-            st.markdown("**Otras preguntas que puedes hacer**")
-            for j, q_ in enumerate(rapidas):
-                st.button(f"• {q_}", key=f"pq_rapida_{nombre}_{j}", type="tertiary", on_click=_poner, args=(q_,))
-        t1, t2 = st.columns([5, 1])
-        texto = t1.text_input("Tu pregunta", key=clave_txt, placeholder="Escribe o pega aquí tu pregunta. Ej.: Total de venta por región",
-                              label_visibility="collapsed")
-        t2.button("🔎 Responder", type="primary", width="stretch", key=f"pq_ok_{nombre}")
-        texto = (texto or "").strip()
-        if texto:
-            conocida = next((p for p in ok_items if p["pregunta"].lower() == texto.lower()), None)
-            if conocida:
-                st.markdown(f"**{conocida['pregunta']}**  \n<span style='font-size:.85rem;color:#6b7280'>Para qué sirve: "
-                            f"{conocida['por_que']}</span>", unsafe_allow_html=True)
-                _mostrar(conocida, f"vent_{nombre}_{conocida['id']}")
-            else:
-                with st.spinner("Interpretando…"):
-                    r = nl.responder(texto, df, nombre, ss.metricas, usar_ia_pq, ss.diccionario.get(nombre), ss.terminos)
-                if r["bloqueo"] or not r["sql"]:
-                    st.warning(r["aviso"] or "No pude entender la pregunta. Prueba nombrando una columna, por ejemplo "
-                               "«Total de venta por región» o elige una de la lista.")
+        modo_pq = st.radio("Modo", ["🔹 Una pregunta a la vez", "☑️ Varias preguntas a la vez (para armar el informe)"],
+                           horizontal=True, key=f"pq_modo_{nombre}", label_visibility="collapsed")
+        if modo_pq.startswith("🔹"):
+            l1, l2 = st.columns(2)
+            with l1:
+                st.markdown("**Preguntas clave de negocio**")
+                for i, p in enumerate(ok_items):
+                    st.button(f"{i + 1}. {p['pregunta']}", key=f"pq_lista_{nombre}_{p['id']}", type="tertiary",
+                              on_click=_poner, args=(p["pregunta"],))
+            with l2:
+                st.markdown("**Otras preguntas que puedes hacer**")
+                for j, q_ in enumerate(rapidas):
+                    st.button(f"• {q_}", key=f"pq_rapida_{nombre}_{j}", type="tertiary", on_click=_poner, args=(q_,))
+            t1, t2 = st.columns([5, 1])
+            texto = t1.text_input("Tu pregunta", key=clave_txt, placeholder="Escribe o pega aquí tu pregunta. Ej.: Total de venta por región",
+                                  label_visibility="collapsed")
+            t2.button("🔎 Responder", type="primary", width="stretch", key=f"pq_ok_{nombre}")
+            texto = (texto or "").strip()
+            if texto:
+                conocida = next((p for p in ok_items if p["pregunta"].lower() == texto.lower()), None)
+                if conocida:
+                    st.markdown(f"**{conocida['pregunta']}**  \n<span style='font-size:.85rem;color:#6b7280'>Para qué sirve: "
+                                f"{conocida['por_que']}</span>", unsafe_allow_html=True)
+                    _mostrar(conocida, f"vent_{nombre}_{conocida['id']}")
                 else:
-                    if r["aviso"]:
-                        st.caption("ℹ️ " + r["aviso"])
-                    st.caption(f"Respondida con: {'🤖 IA' if r['motor'] == 'IA' else '📏 reglas en español (sin IA)'}")
-                    nueva = pq.propia(texto, r["sql"])
-                    res = pq.responder(nueva, df, nombre)
-                    if res["error"]:
-                        st.error(f"No se pudo responder: {res['error']}")
+                    with st.spinner("Interpretando…"):
+                        r = nl.responder(texto, df, nombre, ss.metricas, usar_ia_pq, ss.diccionario.get(nombre), ss.terminos)
+                    if r["bloqueo"] or not r["sql"]:
+                        st.warning(r["aviso"] or "No pude entender la pregunta. Prueba nombrando una columna, por ejemplo "
+                                   "«Total de venta por región» o elige una de la lista.")
                     else:
-                        _mostrar({**nueva, **res, "grafico_datos": pq.datos_grafico(nueva, res["tabla"])}, f"vent_{nombre}_{nueva['id']}")
-                        ya = any(x["pregunta"].lower() == texto.lower() for x in ss.preguntas_propias.get(nombre, []))
-                        if st.button("✔ Ya está en tu lista y en el informe" if ya else "➕ Agregar a mi lista y al informe",
-                                     key=f"pq_add_{nombre}", disabled=ya):
-                            ss.preguntas_propias[nombre] = ss.preguntas_propias.get(nombre, []) + [dict(pregunta=texto, sql=r["sql"])]
-                            if ss.preguntas_sel.get(nombre) is not None:
-                                ss.preguntas_sel[nombre] = sorted(set(ss.preguntas_sel[nombre]) | {nueva["id"]})
-                            gobierno.registrar(ss.auditoria, gobierno.entrada("Preguntas clave", nombre, texto, r["motor"], r["sql"]))
-                            st.rerun()
+                        if r["aviso"]:
+                            st.caption("ℹ️ " + r["aviso"])
+                        st.caption(f"Respondida con: {'🤖 IA' if r['motor'] == 'IA' else '📏 reglas en español (sin IA)'}")
+                        nueva = pq.propia(texto, r["sql"])
+                        res = pq.responder(nueva, df, nombre)
+                        if res["error"]:
+                            st.error(f"No se pudo responder: {res['error']}")
+                        else:
+                            _mostrar({**nueva, **res, "grafico_datos": pq.datos_grafico(nueva, res["tabla"])}, f"vent_{nombre}_{nueva['id']}")
+                            ya = any(x["pregunta"].lower() == texto.lower() for x in ss.preguntas_propias.get(nombre, []))
+                            if st.button("✔ Ya está en tu lista y en el informe" if ya else "➕ Agregar a mi lista y al informe",
+                                         key=f"pq_add_{nombre}", disabled=ya):
+                                ss.preguntas_propias[nombre] = ss.preguntas_propias.get(nombre, []) + [dict(pregunta=texto, sql=r["sql"])]
+                                if ss.preguntas_sel.get(nombre) is not None:
+                                    ss.preguntas_sel[nombre] = sorted(set(ss.preguntas_sel[nombre]) | {nueva["id"]})
+                                gobierno.registrar(ss.auditoria, gobierno.entrada("Preguntas clave", nombre, texto, r["motor"], r["sql"]))
+                                st.rerun()
+        else:
+            st.caption("Marca todas las preguntas que quieras: sus respuestas aparecen abajo, una tras otra, y con un clic "
+                       "armas el informe solo con ellas. La lista se arma sola según el dataset cargado.")
+            claves_m = [(f"pq_multi_{nombre}_{p['id']}", p) for p in ok_items]
+            claves_r = [(f"pq_multi_r_{nombre}_{j}", q_) for j, q_ in enumerate(rapidas)]
+
+            def _todas(valor):
+                for k_, _ in claves_m + claves_r:
+                    ss[k_] = valor
+
+            a1, a2, _ = st.columns([1, 1, 3])
+            a1.button("☑ Marcar todas", key=f"pq_multi_all_{nombre}", width="stretch", on_click=_todas, args=(True,))
+            a2.button("☐ Desmarcar todas", key=f"pq_multi_none_{nombre}", width="stretch", on_click=_todas, args=(False,))
+            m1, m2 = st.columns(2)
+            with m1:
+                st.markdown("**Preguntas clave de negocio**")
+                for i, (k_, p) in enumerate(claves_m):
+                    st.checkbox(f"{i + 1}. {p['pregunta']}", key=k_)
+            with m2:
+                st.markdown("**Otras preguntas que puedes hacer**")
+                for k_, q_ in claves_r:
+                    st.checkbox(q_, key=k_)
+            elegidas_m = [p for k_, p in claves_m if ss.get(k_)]
+            textos_r = [q_ for k_, q_ in claves_r if ss.get(k_)]
+            respuestas_r = []
+            for q_ in textos_r:
+                r = nl.responder(q_, df, nombre, ss.metricas, usar_ia_pq, ss.diccionario.get(nombre), ss.terminos)
+                if r["sql"] and not r["bloqueo"]:
+                    nueva = pq.propia(q_, r["sql"])
+                    res = pq.responder(nueva, df, nombre)
+                    if not res["error"]:
+                        respuestas_r.append(({**nueva, **res, "grafico_datos": pq.datos_grafico(nueva, res["tabla"])}, r))
+            total_m = len(elegidas_m) + len(respuestas_r)
+            if not total_m:
+                st.info("Marca una o más preguntas para ver sus respuestas aquí.")
+            else:
+                def _armar(n, ids, nuevas):
+                    propias_ = ss.preguntas_propias.get(n, [])
+                    conocidas_ = {x["pregunta"].lower() for x in propias_}
+                    ss.preguntas_propias[n] = propias_ + [x for x in nuevas if x["pregunta"].lower() not in conocidas_]
+                    ss.preguntas_sel[n] = sorted(set(ids))
+                    ss.pagina = P_INFORME
+
+                ids_inf = [p["id"] for p in elegidas_m] + [p["id"] for p, _ in respuestas_r]
+                nuevas_inf = [dict(pregunta=p["pregunta"], sql=p["sql"]) for p, _ in respuestas_r]
+                st.button(f"📄 Armar el informe con estas {total_m} preguntas", type="primary", key=f"pq_multi_inf_{nombre}",
+                          on_click=_armar, args=(nombre, ids_inf, nuevas_inf))
+                st.markdown(f"##### Respuestas ({total_m})")
+                for i, p in enumerate(elegidas_m + [p for p, _ in respuestas_r], 1):
+                    with st.container(border=True):
+                        st.markdown(f"**{i}. {p['pregunta']}**  \n<span style='font-size:.85rem;color:#6b7280'>"
+                                    f"Para qué sirve: {p['por_que']}</span>", unsafe_allow_html=True)
+                        _mostrar(p, f"multi_{nombre}_{p['id']}")
 
     st.markdown("#### 📋 Todas las respuestas")
 
@@ -2624,9 +2703,17 @@ elif pagina == P_INFORME:
     pq_inf = preguntas_elegidas(nombre)
     st.markdown(f"##### 💡 Preguntas clave de negocio ({len(pq_inf)})")
     if pq_inf:
+        tipos_inf = ss.pq_graficos.get(nombre, {})
         for i, p in enumerate(pq_inf, 1):
             st.markdown(f'<div class="hallazgo"><b>{i}. {lectura_md(p["pregunta"])}</b><br>{lectura_md(p["respuesta"])}</div>',
                         unsafe_allow_html=True)
+            fig_inf = gr.grafico_respuesta(p["grafico_datos"], tipos_inf.get(p["id"], "✨ Automático"), alto=300)
+            if fig_inf is not None:
+                i1, i2 = st.columns([3, 2])
+                i1.plotly_chart(fig_inf, width="stretch", key=f"inf_pq_{nombre}_{p['id']}")
+                i2.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch", height=min(300, 38 + 35 * len(p["tabla"])))
+            elif len(p["tabla"]):
+                st.dataframe(pq.tabla_presentable(p["tabla"]), hide_index=True, width="stretch")
     else:
         st.caption("No marcaste preguntas para el informe.")
     st.button("✏️ Elegir o agregar preguntas", key=f"inf_ir_pq_{nombre}", on_click=ir_a, args=(P_PREGUNTAS,))
@@ -2695,7 +2782,8 @@ elif pagina == P_INFORME:
         autor = e2.text_input("Preparado por", key="autor_inf")
         titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")
         firma = (nombre, seg, comparables, ctx, empresa, autor, titulo_inf, len(df), json.dumps(t["resumen"]["despues"]),
-                 gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf))
+                 gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf),
+                 json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True))
         listo = ss.docs.get(nombre, {}).get("firma") == firma
         b1, b2, b3, b4 = st.columns(4)
         if b1.button("⚙️ Preparar Word y PDF", type="primary", width="stretch", disabled=listo):

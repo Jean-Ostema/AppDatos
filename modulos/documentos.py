@@ -112,6 +112,18 @@ def graf_pregunta(g: dict | None) -> bytes | None:
     if not g or not g["valores"]:
         return None
     et, va = [str(e)[:28] for e in g["etiquetas"]], list(g["valores"])
+    eleccion = g.get("elegido") or ""
+    if eleccion in ("📈 Línea", "🏔️ Área") and g["tipo"] != "variacion":
+        g = {**g, "tipo": "linea"}
+    elif eleccion == "📊 Columnas" and g["tipo"] != "variacion" and len(va) <= 24:
+        g = {**g, "tipo": "barras_v"}
+    elif eleccion in ("🍩 Dona", "🧩 Mapa de árbol") and all(pd.notna(v) and v > 0 for v in va) and len(va) <= 10:
+        fig, ax = plt.subplots(figsize=(6.2, 3.4))
+        ax.pie(va, labels=et, autopct="%1.1f%%", startangle=90, counterclock=False,
+               colors=[SERIES[i % len(SERIES)] for i in range(len(va))], wedgeprops=dict(width=0.45, edgecolor="white"),
+               textprops=dict(fontsize=7.5))
+        ax.set_title(g["titulo"], fontsize=10, color="#1f2937", loc="left")
+        return _png(fig)
     if g["tipo"] == "linea":
         fig, ax = plt.subplots(figsize=(6.2, 2.8))
         ax.plot(range(len(va)), va, color=AZUL, marker="o", ms=3)
@@ -119,12 +131,16 @@ def graf_pregunta(g: dict | None) -> bytes | None:
         ax.set_xticks(range(0, len(et), paso), et[::paso], rotation=45, ha="right", fontsize=7)
     elif g["tipo"] == "barras_v":
         fig, ax = plt.subplots(figsize=(6.2, 2.8))
-        ax.bar(et, va, color=AZUL)
+        barras = ax.bar(et, va, color=AZUL)
+        ax.bar_label(barras, labels=[fmt(v) for v in va], fontsize=6, padding=1, color="#374151", rotation=90 if len(va) > 8 else 0)
+        ax.tick_params(axis="x", labelrotation=45 if len(et) > 8 else 0, labelsize=7)
     else:
         et, va = et[:15], va[:15]
         fig, ax = plt.subplots(figsize=(6.2, 0.32 * len(et) + 1))
         colores = [("#1a8f5a" if v >= 0 else "#c53030") for v in va] if g["tipo"] == "variacion" else AZUL
-        ax.barh(range(len(va)), [v * 100 for v in va] if g["tipo"] == "variacion" else va, color=colores)
+        barras = ax.barh(range(len(va)), [v * 100 for v in va] if g["tipo"] == "variacion" else va, color=colores)
+        ax.bar_label(barras, labels=[(f"{v * 100:+.1f}%" if g["tipo"] == "variacion" else fmt(v)) for v in va], fontsize=6.5,
+                     padding=2, color="#374151")
         ax.set_yticks(range(len(et)), et, fontsize=7.5)
         ax.invert_yaxis()
         if g["tipo"] == "variacion":

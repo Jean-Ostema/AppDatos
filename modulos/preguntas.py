@@ -432,3 +432,37 @@ def datos_grafico(p: dict, res: pd.DataFrame) -> dict | None:
         return dict(tipo="barras", etiquetas=res.iloc[:, 0].astype(str).tolist(), valores=res["registros"].tolist(),
                     titulo="Registros", porcentaje=False)
     return None
+
+
+def lista_rapida(df: pd.DataFrame, maximo: int = 8) -> list[str]:
+    """Preguntas cortas en español que el motor de «Preguntar» sabe responder, armadas con las columnas de este dataset."""
+    if df is None or df.empty:
+        return []
+    todos = candidatas_segmento(df)
+    segs = [s for s in todos if tipo_columna(df[s]) == "texto"]
+    seg_pref = mejor_segmento(df)
+    segs = sorted(segs, key=lambda c: (c != seg_pref, df[c].nunique()))
+    ms = metricas(df, excluir=todos)
+    m, sumable = metrica_principal(df, ms, seg_pref)
+    ents = entidades(df, excluir=segs)
+    fechas = columnas_fecha(df)
+    out = []
+    if m:
+        grupos = segs or ([seg_pref] if seg_pref else [])
+        for s in grupos[:3]:
+            out.append(f"Total de {m} por {s}" if sumable else f"Promedio de {m} por {s}")
+        for e in ents[:2]:
+            out.append(f"Top 5 {e} por {m}")
+        if fechas and sumable:
+            out.append(f"{m} por mes")
+        if not grupos:
+            out.append(f"{'Total' if sumable else 'Promedio'} de {m}")
+        if grupos:
+            out.append(f"Promedio de {m} por {grupos[0]}" if sumable else f"Máximo de {m} por {grupos[0]}")
+        otras = [x for x in ms if x != m]
+        if otras and grupos:
+            out.append(f"Promedio de {otras[0]} por {grupos[0]}")
+    for s in segs[:2]:
+        out.append(f"¿Cuántos registros hay por {s}?")
+    out.append("¿Cuántos registros hay?")
+    return list(dict.fromkeys(out))[:maximo]

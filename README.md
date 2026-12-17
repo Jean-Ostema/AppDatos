@@ -82,6 +82,8 @@ aportan para decidir, ya respondidas con los datos limpios:
 - **Relaciones:** qué variables se mueven juntas (pista para probar, no causa).
 - **Alertas:** registros fuera de lo normal y estados problemáticos (cancelados, pendientes).
 
+Arriba está la ventanilla **🗒️ Pregúntale a tus datos**: una lista de preguntas clicables y un espacio para escribir la tuya; la respuesta aparece ahí mismo. Funciona **sin IA y sin internet** (reglas en español); el interruptor «🤖 Usar IA» activa la IA configurada si la persona lo quiere.
+
 Cada pregunta trae «para qué sirve», la respuesta en una frase, el gráfico, la tabla y el SQL que la calcula. Las marcadas
 entran al **Informe** (pantalla, Word, PDF y Markdown) en un capítulo «Preguntas clave de negocio».
 

@@ -332,3 +332,29 @@ def test_titulo_del_grafico_no_queda_bajo_los_botones():
     assert gr._partir_titulo("Corto<br><sup>nota</sup>") == "Corto<br><sup>nota</sup>"
     fig = gr._base(go.Figure(go.Bar(x=["a"], y=[1])), 320, largo)
     assert fig.layout.margin.t >= 66
+
+
+def test_cambiar_tipo_de_los_graficos_automaticos(app):
+    """Cada gráfico automático del Dashboard trae su lista de tipos y funciona con todos."""
+    ss = app.session_state
+    ss["activa"] = "sales_data_sample"
+    ss["pagina"] = "📊  Dashboard"
+    app.run()
+    assert not app.exception
+    listas = {s.key.split("_auto_", 1)[1]: s for s in app.selectbox if s.key and "_auto_" in s.key}
+    assert {"dist_seg", "prom_seg", "hist", "eta", "corr", "disp"} <= set(listas)
+    for clave, sel in listas.items():
+        for op in sel.options[1:]:
+            app.selectbox(key=sel.key).set_value(op)
+            app.run()
+            assert not app.exception, (clave, op)
+        app.selectbox(key=sel.key).set_value(sel.options[0])
+        app.run()
+    # sin segmentar: los gráficos de distribución y de evolución por mes también se pueden cambiar
+    app.selectbox(key="dash_sales_data_sample_seg").set_value("(ninguno)")
+    app.run()
+    for clave in ("dist_met", "mes"):
+        sel = app.selectbox(key=f"dash_sales_data_sample_auto_{clave}")
+        sel.set_value(sel.options[-1])
+        app.run()
+        assert not app.exception

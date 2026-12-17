@@ -435,3 +435,57 @@ def _grafico_respuesta(g: dict, tipo: str, alto=None):
                                   marker=dict(color=[SERIES[i % len(SERIES)] for i in range(len(orden))])))
         return _base(fig, alto or max(300, 34 * len(orden) + 60), g["titulo"])
     return grafico_pregunta(g, alto)
+
+
+# ── Cambiar el tipo de los gráficos automáticos del Dashboard ──────────────────────────────────────────────
+TIPOS_CATEGORIA = TIPOS_RESPUESTA[:-1]          # todos menos «Solo tabla»
+TIPOS_DISTRIBUCION = ["✨ Automático", "📦 Caja y bigotes", "🎻 Violín", "📈 Curva acumulada"]
+TIPOS_DISPERSION = ["✨ Automático", "🌡️ Mapa de densidad"]
+TIPOS_CORRELACION = ["✨ Automático", "📶 Pares más relacionados"]
+
+
+def grafico_distribucion(s: pd.Series, tipo: str, titulo=None, alto=340):
+    """Otra forma de ver la distribución de una columna numérica (el histograma es la automática)."""
+    s = s.dropna()
+    nombre = str(s.name)
+    if tipo == "📦 Caja y bigotes":
+        fig = go.Figure(go.Box(x=s, name=nombre, marker_color=AZUL, boxmean=True, orientation="h"))
+        fig.update_xaxes(title_text=nombre)
+        fig.update_yaxes(showticklabels=False)
+    elif tipo == "🎻 Violín":
+        fig = go.Figure(go.Violin(x=s, name=nombre, line_color=AZUL, box_visible=True, meanline_visible=True,
+                                  orientation="h", points=False))
+        fig.update_xaxes(title_text=nombre)
+        fig.update_yaxes(showticklabels=False)
+    else:  # curva acumulada: qué parte de los registros queda bajo cada valor
+        v = np.sort(s.to_numpy())
+        if len(v) > 2000:
+            v = v[np.linspace(0, len(v) - 1, 2000).astype(int)]
+        fig = go.Figure(go.Scatter(x=v, y=np.linspace(0, 100, len(v)), mode="lines", line=dict(color=AZUL, width=2.5),
+                                   hovertemplate="%{x:,.2f}<br>%{y:.0f}% de los registros<extra></extra>"))
+        fig.update_xaxes(title_text=nombre)
+        fig.update_yaxes(title_text="% de registros (acumulado)", range=[0, 102])
+    return _base(fig, alto, titulo)
+
+
+def densidad_xy(df: pd.DataFrame, x, y, titulo=None, alto=420):
+    """Mapa de densidad: dónde se juntan más registros al cruzar dos columnas numéricas."""
+    d = df[[x, y]].dropna()
+    fig = go.Figure(go.Histogram2d(x=d[x], y=d[y], nbinsx=30, nbinsy=30, colorscale="Blues",
+                                   colorbar=dict(title=dict(text="Registros", font=dict(size=11)), thickness=10),
+                                   hovertemplate=f"{x}: %{{x}}<br>{y}: %{{y}}<br>%{{z}} registros<extra></extra>"))
+    fig.update_xaxes(title_text=x)
+    fig.update_yaxes(title_text=y)
+    return _base(fig, alto, titulo or f"Dónde se concentran los registros: {x} vs {y}")
+
+
+def pares_correlacion(pares, titulo=None, maximo=10):
+    """Barras con los pares de columnas más relacionados (r de Pearson, verde si suben juntas, rojo si no)."""
+    pares = list(pares)[:maximo]
+    et = [f"{a} ↔ {b}" for a, b, _ in pares][::-1]
+    va = [r for _, _, r in pares][::-1]
+    fig = go.Figure(go.Bar(y=et, x=va, orientation="h", marker_color=["#1a8f5a" if r >= 0 else "#c53030" for r in va],
+                           text=[f"{r:+.2f}".replace(".", ",") for r in va], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{y}<br>r = %{x:.2f}<extra></extra>"))
+    fig.update_xaxes(range=[-1.15, 1.15], title_text="Correlación (r)")
+    return _base(fig, max(240, 30 * len(et) + 90), titulo or "Pares de columnas más relacionados")

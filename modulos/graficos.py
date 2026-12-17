@@ -284,7 +284,8 @@ def grafico_pregunta(g: dict | None, alto=None):
 
 
 TIPOS_RESPUESTA = ["✨ Automático", "📊 Columnas", "📶 Barras horizontales", "📈 Línea", "🏔️ Área", "🍩 Dona", "🧩 Mapa de árbol",
-                   "🔻 Embudo", "📋 Solo tabla"]
+                   "☀️ Sunburst", "🔻 Embudo", "🌊 Cascada", "📐 Pareto", "🕸️ Radar", "🍭 Paleta (lollipop)", "🌀 Barras polares",
+                   "📋 Solo tabla"]
 
 
 def tipo_auto(g: dict | None) -> str:
@@ -298,15 +299,15 @@ def _con_ejes(fig, g: dict, tipo: str):
     if fig is None:
         return None
     cat, val = g.get("eje_cat", ""), g.get("eje_val", "")
-    if tipo in ("📶 Barras horizontales",):
+    if tipo in ("📶 Barras horizontales", "🍭 Paleta (lollipop)"):
         fig.update_xaxes(title_text=val)
         fig.update_yaxes(title_text=cat)
-    elif tipo in ("📊 Columnas", "📈 Línea", "🏔️ Área"):
+    elif tipo in ("📊 Columnas", "📈 Línea", "🏔️ Área", "🌊 Cascada", "📐 Pareto"):
         fig.update_xaxes(title_text=cat)
         fig.update_yaxes(title_text=val)
     elif tipo == "🔻 Embudo":
         fig.update_yaxes(title_text=cat)
-    elif tipo in ("🍩 Dona", "🧩 Mapa de árbol"):
+    elif tipo in ("🍩 Dona", "🧩 Mapa de árbol", "☀️ Sunburst", "🕸️ Radar", "🌀 Barras polares"):
         fig.update_layout(title_text=f"{g['titulo']}<br><sup>Cada parte: {cat} · tamaño: {val}</sup>")
     return fig
 
@@ -333,6 +334,39 @@ def _grafico_respuesta(g: dict, tipo: str, alto=None):
                                marker_color=[("#1a8f5a" if v >= 0 else "#c53030") for v in va] if pct_ else AZUL,
                                hovertemplate="%{x}<br>%{y:,.2f}<extra></extra>"))
         return _base(fig, alto or 340, g["titulo"])
+    if tipo == "🌊 Cascada":
+        fig = go.Figure(go.Waterfall(x=et + ([] if pct_ else ["Total"]), y=va + ([] if pct_ else [None]),
+                                     measure=["relative"] * len(va) + ([] if pct_ else ["total"]),
+                                     text=txt + ([] if pct_ else [_n(sum(v for v in va if pd.notna(v)))]), textposition="outside",
+                                     increasing=dict(marker=dict(color="#1a8f5a")), decreasing=dict(marker=dict(color="#c53030")),
+                                     totals=dict(marker=dict(color=AZUL_OSCURO)), connector=dict(line=dict(color=LINEA_EJE))))
+        return _base(fig, alto or 360, g["titulo"])
+    if tipo == "📐 Pareto" and not pct_:
+        orden = sorted([(e, v) for e, v in zip(et, va) if pd.notna(v)], key=lambda x: -x[1])
+        tot = sum(v for _, v in orden) or 1
+        acum, a = [], 0
+        for _, v in orden:
+            a += v
+            acum.append(a / tot * 100)
+        fig = go.Figure()
+        fig.add_bar(x=[e for e, _ in orden], y=[v for _, v in orden], name=g.get("eje_val", "valor"), marker_color=AZUL,
+                    text=[_n(v) for _, v in orden], textposition="outside", cliponaxis=False)
+        fig.add_scatter(x=[e for e, _ in orden], y=acum, yaxis="y2", name="% acumulado", mode="lines+markers+text",
+                        text=[f"{x:.0f}%" for x in acum], textposition="top center", line=dict(color="#f47230", width=2))
+        fig.add_hline(y=80, line_dash="dot", line_color="#c53030", yref="y2")
+        _base(fig, alto or 380, g["titulo"], leyenda=True)
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", range=[0, 105], ticksuffix="%", showgrid=False,
+                                      title_text="% acumulado"))
+        return fig
+    if tipo == "🍭 Paleta (lollipop)":
+        fig = go.Figure()
+        for e_, v_ in zip(et, va):
+            fig.add_shape(type="line", x0=0, x1=v_, y0=e_, y1=e_, line=dict(color=GRIS, width=2))
+        fig.add_scatter(x=va, y=et, mode="markers+text", text=txt, textposition="middle right",
+                        marker=dict(size=14, color=AZUL), hovertemplate="%{y}<br>%{x:,.2f}<extra></extra>", cliponaxis=False)
+        _base(fig, alto or max(240, 28 * len(et) + 80), g["titulo"])
+        fig.update_yaxes(autorange="reversed")
+        return fig
     if tipo == "📶 Barras horizontales":
         if pct_:
             return grafico_pregunta(g, alto)
@@ -353,6 +387,22 @@ def _grafico_respuesta(g: dict, tipo: str, alto=None):
                                marker=dict(colors=colores, line=dict(color=SEPARADOR, width=2)),
                                hovertemplate="%{label}<br>%{value:,.2f} (%{percent})<extra></extra>"))
         return _base(fig, alto or 380, g["titulo"], leyenda=len(e2) <= 8)
+    if tipo == "🕸️ Radar":
+        fig = go.Figure(go.Scatterpolar(r=v2 + v2[:1], theta=e2 + e2[:1], fill="toself", line=dict(color=AZUL),
+                                        text=[_n(v) for v in v2 + v2[:1]], hovertemplate="%{theta}<br>%{r:,.2f}<extra></extra>"))
+        _base(fig, alto or 400, g["titulo"])
+        fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)", radialaxis=dict(gridcolor=GRILLA)))
+        return fig
+    if tipo == "🌀 Barras polares":
+        fig = go.Figure(go.Barpolar(r=v2, theta=e2, marker_color=colores, hovertemplate="%{theta}<br>%{r:,.2f}<extra></extra>"))
+        _base(fig, alto or 400, g["titulo"])
+        fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)"))
+        return fig
+    if tipo == "☀️ Sunburst":
+        fig = go.Figure(go.Sunburst(labels=e2, parents=[""] * len(e2), values=v2, marker=dict(colors=colores),
+                                    texttemplate="<b>%{label}</b><br>%{percentRoot:.1%}",
+                                    hovertemplate="%{label}<br>%{value:,.2f}<extra></extra>"))
+        return _base(fig, alto or 400, g["titulo"])
     if tipo == "🧩 Mapa de árbol":
         fig = go.Figure(go.Treemap(labels=e2, parents=[""] * len(e2), values=v2, marker=dict(colors=colores),
                                    texttemplate="<b>%{label}</b><br>%{value:,.0f}<br>%{percentRoot:.1%}",

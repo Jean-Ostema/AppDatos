@@ -137,3 +137,30 @@ def test_informe_incluye_explicacion(ventas):
                             explicacion=ex.explicar(df, "ventas", res)["parrafos"])
     assert cont["explicacion"] and "**" not in cont["explicacion"][0]
     assert documentos.a_word(cont)[:2] == b"PK" and documentos.a_pdf(cont)[:4] == b"%PDF"
+
+
+CASOS_NUEVOS = {
+    "⏱️ Velocímetro": dict(valor="Venta", calculo="Promedio"),
+    "🌊 Cascada": dict(eje="categoria", valor="Venta"),
+    "📐 Pareto": dict(eje="cliente", valor="Venta"),
+    "🔻 Embudo": dict(eje="estado", calculo="Conteo de filas"),
+    "🧩 Mapa de árbol": dict(eje="categoria", valor="Venta", leyenda="territorio"),
+    "☀️ Sunburst": dict(eje="territorio", valor="Venta", leyenda="categoria"),
+    "🕸️ Radar": dict(eje="categoria", valor="Venta", leyenda="territorio"),
+    "🍭 Paleta (lollipop)": dict(eje="cliente", valor="Venta"),
+    "🌀 Barras polares": dict(eje="categoria", valor="Venta"),
+    "🔀 Sankey (flujos)": dict(eje="territorio", valor="Venta", leyenda="categoria"),
+    "🫧 Burbujas": dict(eje="cantidad", valor="Venta", tamano="Precio unitario", leyenda="categoria"),
+    "📦 Caja y bigotes": dict(valor="Venta", grupo="categoria"),
+    "🎻 Violín": dict(valor="Venta"),
+}
+
+
+@pytest.mark.parametrize("tipo", list(CASOS_NUEVOS))
+def test_graficos_nuevos_en_mis_graficos(ventas, tipo):
+    from modulos import visuales
+    _, df, _, _ = ventas
+    v = visuales.nuevo(tipo, **CASOS_NUEVOS[tipo])
+    assert visuales.valido(df, v) is None
+    clase, fig = visuales.figura(df, v)
+    assert clase == "plotly" and fig.layout.title.text

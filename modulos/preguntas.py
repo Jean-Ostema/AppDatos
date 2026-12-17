@@ -493,7 +493,9 @@ def lista_rapida(df: pd.DataFrame, maximo: int = 8) -> list[str]:
 
 
 _TIPO_VISUAL = {"📊 Columnas": "📊 Columnas", "📶 Barras horizontales": "📶 Barras horizontales", "📈 Línea": "📈 Líneas",
-                "🏔️ Área": "🏔️ Área", "🍩 Dona": "🍩 Dona", "📋 Solo tabla": "📋 Tabla / matriz"}
+                "🏔️ Área": "🏔️ Área", "🍩 Dona": "🍩 Dona", "📋 Solo tabla": "📋 Tabla / matriz",
+                "🧩 Mapa de árbol": "🧩 Mapa de árbol", "🔻 Embudo": "🔻 Embudo", "🌊 Cascada": "🌊 Cascada", "📐 Pareto": "📐 Pareto",
+                "🕸️ Radar": "🕸️ Radar", "🍭 Paleta (lollipop)": "🍭 Paleta (lollipop)", "🌀 Barras polares": "🌀 Barras polares"}
 
 
 def a_visual(p: dict, df: pd.DataFrame, tipo: str | None = None) -> dict | None:

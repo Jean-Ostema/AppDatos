@@ -219,6 +219,7 @@ def test_preguntas_clave_en_pantalla_y_en_el_informe(app):
     ss["pagina"] = "🏠  Inicio y carga"
     app.run()
     assert any("Preguntas clave para" in m.value for m in app.markdown)
+    assert any("De qué se trata" in m.value for m in app.markdown)
     ss["pagina"] = "💡  Preguntas clave"
     app.run()
     assert not app.exception

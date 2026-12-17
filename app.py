@@ -17,7 +17,7 @@ import streamlit as st
 
 from modulos import analisis as an
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
-                     validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq)
+                     validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
 
@@ -707,6 +707,12 @@ def _preguntas_cache(df, nombre, propias_json):
     return out
 
 
+def explicacion_de(nombre):
+    t = ss.tablas[nombre]
+    return explicacion.explicar(t["limpia"], nombre, t.get("resumen"), ss.detalles.get(nombre),
+                                [p["pregunta"] for p in preguntas_de(nombre) if not p["error"]])
+
+
 def preguntas_de(nombre):
     """Preguntas clave del dataset (sugeridas + propias) con su respuesta ya calculada."""
     return _preguntas_cache(ss.tablas[nombre]["limpia"], nombre, json.dumps(ss.preguntas_propias.get(nombre, [])))
@@ -867,6 +873,15 @@ if pagina == P_INICIO:
     for m in ss.mensajes:
         st.success(m)
     ss.mensajes = []
+
+    if ss.activa in ss.tablas:
+        exp_ = explicacion_de(ss.activa)
+        with st.container(border=True):
+            st.markdown(f"### 📖 {exp_['titulo']}")
+            fila_kpis(exp_["datos"])
+            st.markdown("\n\n".join(exp_["parrafos"]))
+            st.caption("Explicación escrita sola a partir de las columnas y los valores del archivo (sin IA). "
+                       "Puedes completarla en «Detalles del dataset».")
 
     izq, der = st.columns([3, 2], gap="large")
     with izq:
@@ -1053,6 +1068,8 @@ elif pagina == P_DETALLES:
         st.stop()
     nombre = selector_tabla("sel_detalles")
     t = ss.tablas[nombre]
+    with st.expander(f"📖 {explicacion_de(nombre)['titulo']}", expanded=True):
+        st.markdown("\n\n".join(explicacion_de(nombre)["parrafos"]))
     info = ss.detalles.setdefault(nombre, {})
     h = detalles.hechos(t)
     fila_kpis([
@@ -2789,7 +2806,8 @@ elif pagina == P_INFORME:
         if b1.button("⚙️ Preparar Word y PDF", type="primary", width="stretch", disabled=listo):
             with st.spinner("Armando el informe con gráficos…"):
                 cont = documentos.armar(nombre, t, a, val, ver, comparacion, ctx, empresa, autor, titulo_inf, df,
-                                        gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre))
+                                        gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre),
+                                        explicacion_de(nombre)["parrafos"])
                 ss.docs[nombre] = dict(firma=firma, word=documentos.a_word(cont), pdf=documentos.a_pdf(cont))
             st.rerun()
         docs = ss.docs.get(nombre) if listo else None

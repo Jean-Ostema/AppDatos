@@ -302,3 +302,33 @@ def test_manual_de_usuario_descargable(app):
     app.run()
     assert not app.exception
     assert any("Primera vez en DataLab" in m.value for m in app.markdown)
+
+
+def test_cambiar_tipo_de_grafico_en_el_dashboard(app):
+    """Cada gráfico del Dashboard trae su lista de tipos y cambia ahí mismo, sin perder campos."""
+    from modulos import visuales
+    ss = app.session_state
+    ss["activa"] = "sales_data_sample"
+    v = visuales.nuevo("📊 Columnas", eje="PRODUCTLINE", valor="SALES", titulo="Venta por línea")
+    ss["visuales"] = {"sales_data_sample": [v]}
+    ss["pagina"] = "📊  Dashboard"
+    app.run()
+    sel = app.selectbox(key=f"tipo_rap_{v['id']}")
+    assert "🍩 Dona" in sel.options and "🔢 Tarjeta (KPI)" in sel.options and "🔵 Dispersión" not in sel.options
+    sel.set_value("🍩 Dona")
+    app.run()
+    assert not app.exception
+    w = ss["visuales"]["sales_data_sample"][0]
+    assert w["tipo"] == "🍩 Dona" and w["eje"] == "PRODUCTLINE" and w["valor"] == "SALES"
+
+
+def test_titulo_del_grafico_no_queda_bajo_los_botones():
+    """El título baja a su propia franja (debajo de zoom/PNG) y los títulos largos se parten en líneas."""
+    import plotly.graph_objects as go
+    from modulos import graficos as gr
+    largo = "¿Qué categoría aporta más Venta y cuánto pesa cada una en el total del periodo?"
+    t = gr._partir_titulo(largo)
+    assert "<br>" in t and all(len(x) <= 52 for x in t.split("<br>"))
+    assert gr._partir_titulo("Corto<br><sup>nota</sup>") == "Corto<br><sup>nota</sup>"
+    fig = gr._base(go.Figure(go.Bar(x=["a"], y=[1])), 320, largo)
+    assert fig.layout.margin.t >= 66

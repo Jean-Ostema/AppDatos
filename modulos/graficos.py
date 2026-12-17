@@ -39,9 +39,29 @@ def modo(oscuro: bool):
             "#1f2937", "#6b7280", "#e3e8f1", "#eef0f3", "#eef2f8", "#ffffff", "white")
 
 
+def _partir_titulo(titulo: str, ancho: int = 52) -> str:
+    """Parte en varias líneas un título largo para que no quede cortado en gráficos angostos."""
+    if not titulo:
+        return titulo
+    principal, sep, resto = titulo.partition("<br>")
+    if len(principal) > ancho and "<" not in principal:
+        lineas, actual = [], ""
+        for palabra in principal.split():
+            if actual and len(actual) + 1 + len(palabra) > ancho:
+                lineas.append(actual)
+                actual = palabra
+            else:
+                actual = f"{actual} {palabra}".strip()
+        lineas.append(actual)
+        principal = "<br>".join(lineas)
+    return principal + sep + resto
+
+
 def _base(fig: go.Figure, alto=320, titulo=None, leyenda=False):
+    titulo = _partir_titulo(titulo)
+    lineas = titulo.count("<br>") if titulo else 0
     fig.update_layout(
-        height=alto, margin=dict(l=8, r=8, t=(66 if "<br>" in titulo else 44) if titulo else 12, b=8),
+        height=alto + 20 * max(lineas - 1, 0), margin=dict(l=8, r=8, t=(44 + 22 * lineas) if titulo else 12, b=8),
         title=dict(text=titulo, font=dict(size=15, color=TEXTO), x=0, xanchor="left") if titulo else None,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, Segoe UI, Helvetica, Arial, sans-serif", color=TEXTO, size=12),
@@ -50,6 +70,7 @@ def _base(fig: go.Figure, alto=320, titulo=None, leyenda=False):
         bargap=0.25,
         separators=",.",          # formato chileno: 1.234.567,89
         barcornerradius=4,
+        modebar=dict(bgcolor="rgba(0,0,0,0)", color=TEXTO_2, activecolor=AZUL),
     )
     fig.update_xaxes(showgrid=False, linecolor=LINEA_EJE, tickfont=dict(color=TEXTO_2), title_font=dict(color=TEXTO_2))
     fig.update_yaxes(gridcolor=GRILLA, zeroline=False, tickfont=dict(color=TEXTO_2), title_font=dict(color=TEXTO_2))

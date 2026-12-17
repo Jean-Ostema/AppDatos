@@ -1113,8 +1113,23 @@ if pagina == P_INICIO:
             st.caption('`""` representa la celda vacía. Las opciones se aplican a los archivos que cargues después.')
 
     with der:
-        st.markdown("### 🗄️ Conectar una base de datos")
-        with st.container(border=True):
+        st.markdown("### 🧪 Prueba con datos de ejemplo")
+        ejemplos = [("🍷 Vinos (análisis químico)", "Wine dataset.csv"),
+                    ("🛒 Ventas con errores (para ver la limpieza)", "Ventas tienda (con errores).csv"),
+                    ("🗄️ Base SQLite de la tienda (2 tablas)", "tienda.db"),
+                    ("📦 Sample Sales de Kaggle (ventas 2003-2005)", "sales_data_sample.csv"),
+                    ("👥 Clientes (términos de negocio)", "clientes_lab3.csv"),
+                    ("📍 Sucursales con coordenadas (ejemplo ficticio de mapa)", "sucursales_chile.csv")]
+        for etiqueta, archivo in ejemplos:
+            ruta = EJEMPLOS / archivo
+            if ruta.exists() and st.button(etiqueta, width="stretch", key=f"ej_{archivo}"):
+                agregar_tablas(carga.leer_archivo(archivo, ruta.read_bytes(), lista_faltantes()))
+                st.rerun()
+        st.caption("¿Primera vez? Pulsa un ejemplo para ver la app funcionando en segundos. Sample Sales es el dataset "
+                   "público de Kaggle; al cargarlo, la app aplica sola su plantilla (métricas oficiales y verificaciones).")
+
+
+        with st.expander("🗄️ Conectar una base de datos (opcional, para el equipo de TI)"):
             st.caption("PostgreSQL, MySQL, SQL Server o SQLite. Ejemplos de dirección:  \n"
                        "`postgresql+psycopg2://usuario:clave@servidor:5432/base`  \n"
                        "`mysql+pymysql://usuario:clave@servidor:3306/base`  \n"
@@ -1143,21 +1158,6 @@ if pagina == P_INICIO:
                     except Exception as e:  # noqa: BLE001
                         st.error(f"No se pudo cargar: {e}")
 
-        st.markdown("### 🧪 Datos de ejemplo")
-        ejemplos = [("🍷 Vinos (análisis químico)", "Wine dataset.csv"),
-                    ("🛒 Ventas con errores (para ver la limpieza)", "Ventas tienda (con errores).csv"),
-                    ("🗄️ Base SQLite de la tienda (2 tablas)", "tienda.db"),
-                    ("📦 Sample Sales de Kaggle (ventas 2003-2005)", "sales_data_sample.csv"),
-                    ("👥 Clientes (términos de negocio)", "clientes_lab3.csv"),
-                    ("📍 Sucursales con coordenadas (ejemplo ficticio de mapa)", "sucursales_chile.csv")]
-        for etiqueta, archivo in ejemplos:
-            ruta = EJEMPLOS / archivo
-            if ruta.exists() and st.button(etiqueta, width="stretch", key=f"ej_{archivo}"):
-                agregar_tablas(carga.leer_archivo(archivo, ruta.read_bytes(), lista_faltantes()))
-                st.rerun()
-        st.caption("Sample Sales Data es el dataset público de Kaggle (kaggle.com/datasets/kyanyoga/sample-sales-data). "
-                   "Al cargarlo, la app aplica sola su plantilla: métricas oficiales, diccionario de valores "
-                   "y las 3 preguntas de verificación.")
 
     st.markdown("### 📚 Tus archivos")
     if not ss.tablas:

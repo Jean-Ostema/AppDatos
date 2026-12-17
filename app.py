@@ -23,6 +23,7 @@ from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, 
 
 CARPETA = Path(__file__).parent
 EJEMPLOS = CARPETA / "datos_ejemplo"
+MANUAL = CARPETA / "static" / "manual"
 
 st.set_page_config(page_title="DataLab · Datos confiables", page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
                    layout="wide",
@@ -563,8 +564,14 @@ def editor_visual(nombre, df, vid=None):
         with b:
             v["valor"] = elegir("Eje Y (número)", [x for x in c["numeros"] if x != v["eje"]], v0.get("valor"), "y")
         v["leyenda"] = elegir("Color por (opcional)", c["categorias"], v0.get("leyenda"), "ley", "(ninguno)")
+        if t.get("burbuja"):
+            v["tamano"] = elegir("Tamaño de la burbuja (número)", [x for x in c["numeros"] if x not in (v["eje"], v["valor"])],
+                                 v0.get("tamano"), "tam", "(igual para todas)")
     elif t.get("solo_columna"):
         v["valor"] = elegir("Número", c["numeros"], v0.get("valor"), "val")
+        if t.get("dist"):
+            v["grupo"] = elegir("Comparar por (opcional)", [x for x in c["categorias"] if df[x].nunique() <= 20],
+                                v0.get("grupo"), "grp", "(sin grupos)")
     else:
         if t.get("eje"):
             with a:
@@ -584,6 +591,9 @@ def editor_visual(nombre, df, vid=None):
                                     v0.get("valor"), "val")
             else:
                 v["valor"] = None
+        if t.get("gauge"):
+            meta_ = st.number_input("Meta (opcional, 0 = automática)", value=float(v0.get("meta") or 0), key=f"{k}_meta")
+            v["meta"] = meta_ or None
         if t.get("leyenda") in ("sí", "opcional"):
             ops_ley = [x for x in c["categorias"] if x != v.get("eje")]
             v["leyenda"] = elegir("Leyenda (segunda categoría)" + ("" if t["leyenda"] == "sí" else ", opcional"), ops_ley,
@@ -733,6 +743,18 @@ def preguntas_para_documento(nombre):
             for p in preguntas_elegidas(nombre)]
 
 
+def botones_manual(clave, horizontal=True):
+    """Descarga del manual de usuario (PDF y Word) para entender y usar la app."""
+    archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataLab.pdf", "application/pdf"),
+                ("📘 Manual en Word", "Manual_de_usuario_DataLab.docx",
+                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
+    cols = st.columns(len(archivos)) if horizontal else [st.container() for _ in archivos]
+    for col, (etq, arch, tipo) in zip(cols, archivos):
+        ruta = MANUAL / arch
+        if ruta.exists():
+            col.download_button(etq, ruta.read_bytes(), arch, tipo, width="stretch", key=f"man_{clave}_{arch}")
+
+
 def csv_bytes(df):
     return df.to_csv(index=False).encode("utf-8-sig")
 
@@ -853,6 +875,9 @@ with st.sidebar:
             st.button("📂 Abrir proyecto", width="stretch", key="btn_abrir_proyecto", on_click=_abrir_proyecto_cb, args=(arch_p,))
         if ss.get("error_proyecto"):
             st.error(ss.pop("error_proyecto"))
+    with st.popover("📘  Manual de usuario", width="stretch"):
+        st.caption("Cómo funciona DataLab y cómo usar cada página, paso a paso.")
+        botones_manual("lat", horizontal=False)
     st.divider()
     st.markdown('<div class="privado">🔒 Tus datos se procesan solo en este computador. A la IA nunca se envían filas.</div>',
                 unsafe_allow_html=True)
@@ -3048,3 +3073,12 @@ elif pagina == P_DASHBOARD:
 # ─────────────────────────── Pie de página ───────────────────────────
 st.markdown('<div class="pie"><span>DataLab — carga, limpia, transforma, consulta e informa con cifras trazables</span>'
             '<span>Solo lectura · métricas oficiales con dueño · registro de auditoría</span></div>', unsafe_allow_html=True)
+
+# ═════════════════════════════ PIE DE PÁGINA: MANUAL DE USUARIO ═════════════════════════════
+st.divider()
+with st.container(border=True):
+    pie1, pie2 = st.columns([2, 2])
+    pie1.markdown("**📘 ¿Primera vez en DataLab?** Descarga el manual de usuario: explica cómo funciona la app y cómo usar "
+                  "cada página, paso a paso.")
+    with pie2:
+        botones_manual("pie")

@@ -178,6 +178,10 @@ avisa que la cifra de control corresponde a la definición original.
 
 ## Mis gráficos (como en Power BI)
 
+Tipos disponibles: columnas, barras, apiladas, líneas, área, dona, dispersión, burbujas, histograma, caja y bigotes, violín,
+matriz de calor, mapa, tarjeta (KPI), velocímetro con meta, cascada, Pareto (80/20), embudo, mapa de árbol, sunburst, radar,
+paleta (lollipop), barras polares, Sankey (flujos) y tabla/matriz.
+
 En el **Dashboard**, sección «🧩 Mis gráficos», pulsa **➕ Agregar gráfico** y elige el tipo: columnas, barras horizontales,
 columnas apiladas, líneas, área, dona, dispersión, histograma, matriz de calor, mapa, tarjeta (KPI) o tabla/matriz.
 Luego eliges el eje (categoría o fecha, agrupada por año, trimestre, mes, semana o día), el cálculo (suma, promedio,
@@ -239,6 +243,11 @@ limpieza, transformaciones y plantilla, y avisa cuántas filas cambiaron. Hay bo
 
 Los CSV de más de 20 MB se leen con DuckDB (un millón de filas se lee y limpia en unos 10 segundos). Los gráficos usan
 intervalos precalculados y la dispersión dibuja una muestra de 5.000 puntos (la correlación usa todos los datos).
+
+## Manual de usuario
+
+El manual (PDF y Word) se descarga desde el menú lateral («📘 Manual de usuario») y desde el pie de cada página.
+Los archivos están en `static/manual/`.
 
 ## Pruebas automáticas
 

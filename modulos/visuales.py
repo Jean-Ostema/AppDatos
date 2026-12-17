@@ -32,6 +32,29 @@ TIPOS = {
     "🟦 Matriz de calor":       dict(eje=True, valor=True, leyenda="sí", ayuda="Cruza dos categorías; el color indica el valor."),
     "🌍 Mapa":                  dict(valor=True, mapa=True, leyenda="no", ayuda="Valor por país o puntos por coordenadas."),
     "🔢 Tarjeta (KPI)":         dict(valor=True, leyenda="no", ayuda="Un solo número grande, como en Power BI."),
+    "⏱️ Velocímetro":           dict(valor=True, leyenda="no", gauge=True,
+                                     ayuda="Un número contra una meta, como el velocímetro de un auto."),
+    "🌊 Cascada":               dict(eje=True, valor=True, leyenda="no",
+                                     ayuda="Cómo cada categoría suma (o resta) hasta llegar al total."),
+    "📐 Pareto":                dict(eje=True, valor=True, leyenda="no",
+                                     ayuda="Barras de mayor a menor y la línea del % acumulado: qué pocos explican la mayoría (80/20)."),
+    "🔻 Embudo":                dict(eje=True, valor=True, leyenda="no", ayuda="Etapas que se van achicando (por ejemplo, de visitas a ventas)."),
+    "🧩 Mapa de árbol":         dict(eje=True, valor=True, leyenda="opcional",
+                                     ayuda="Rectángulos del tamaño de cada valor; con leyenda, agrupados por ella."),
+    "☀️ Sunburst":              dict(eje=True, valor=True, leyenda="sí",
+                                     ayuda="Anillos: el centro es el eje y el anillo de afuera la leyenda (jerarquía)."),
+    "🕸️ Radar":                 dict(eje=True, valor=True, leyenda="opcional",
+                                     ayuda="Compara varias categorías en forma de telaraña; con leyenda, una figura por grupo."),
+    "🍭 Paleta (lollipop)":     dict(eje=True, valor=True, leyenda="no", ayuda="Como barras, pero más limpio: un punto por categoría."),
+    "🌀 Barras polares":        dict(eje=True, valor=True, leyenda="no", ayuda="Barras en círculo: llamativo para pocas categorías."),
+    "🔀 Sankey (flujos)":       dict(eje=True, valor=True, leyenda="sí",
+                                     ayuda="Flujos desde el eje hacia la leyenda (por ejemplo, de región a producto)."),
+    "🫧 Burbujas":              dict(xy=True, leyenda="opcional", burbuja=True,
+                                     ayuda="Como dispersión, pero el tamaño de cada punto muestra un tercer número."),
+    "📦 Caja y bigotes":        dict(valor=True, solo_columna=True, dist=True, leyenda="no",
+                                     ayuda="Mediana, cuartiles y atípicos de un número; puedes compararlo por grupo."),
+    "🎻 Violín":                dict(valor=True, solo_columna=True, dist=True, leyenda="no",
+                                     ayuda="Como la caja, pero muestra la forma completa de la distribución por grupo."),
     "📋 Tabla / matriz":        dict(eje=True, valor=True, leyenda="opcional", ayuda="Los números en una tabla; con leyenda se arma una matriz."),
 }
 
@@ -105,11 +128,12 @@ def calcular(df: pd.DataFrame, v: dict) -> pd.DataFrame:
     d = aplicar_filtros(df, v.get("filtros"))
     t = TIPOS[v["tipo"]]
     if t.get("xy"):
-        cols = [c for c in (v.get("eje"), v.get("valor"), v.get("leyenda")) if c]
+        cols = list(dict.fromkeys(c for c in (v.get("eje"), v.get("valor"), v.get("leyenda"), v.get("tamano")) if c))
         return d[cols].dropna(subset=[v["eje"], v["valor"]])
     if t.get("solo_columna") or not t.get("eje") and not t.get("mapa"):
         if t.get("solo_columna"):
-            return d[[v["valor"]]].dropna()
+            cols = list(dict.fromkeys(c for c in (v.get("grupo") if t.get("dist") else None, v["valor"]) if c))
+            return d[cols].dropna()
         calc = CALCULOS.get(v.get("calculo") or "Suma", "sum")
         val = len(d) if calc == "size" or not v.get("valor") else d[v["valor"]].agg(calc)
         return pd.DataFrame({"valor": [val], "filas": [len(d)]})
@@ -162,6 +186,9 @@ def figura(df: pd.DataFrame, v: dict, alto: int = 360):
 
     if tipo == "🔢 Tarjeta (KPI)":
         return "tarjeta", dict(valor=g["valor"].iloc[0], filas=int(g["filas"].iloc[0]), etiqueta=titulo)
+    especial = _figura_extra(df, v, g, titulo, etq, alto)
+    if especial is not None:
+        return "plotly", especial
     if tipo == "📋 Tabla / matriz":
         if ley:
             m = g.pivot_table(index=v["eje"], columns=ley, values="valor", aggfunc="sum", sort=False)
@@ -244,6 +271,150 @@ def figura(df: pd.DataFrame, v: dict, alto: int = 360):
         fig.update_xaxes(title_text=eje_n)
         fig.update_yaxes(title_text=ley)
     return "plotly", fig
+
+
+EXTRA = ("⏱️ Velocímetro", "🌊 Cascada", "📐 Pareto", "🔻 Embudo", "🧩 Mapa de árbol", "☀️ Sunburst", "🕸️ Radar",
+         "🍭 Paleta (lollipop)", "🌀 Barras polares", "🔀 Sankey (flujos)", "🫧 Burbujas", "📦 Caja y bigotes", "🎻 Violín")
+
+
+def _figura_extra(df: pd.DataFrame, v: dict, g: pd.DataFrame, titulo: str, etq: str, alto: int):
+    """Tipos de gráfico avanzados. Devuelve la figura o None si el tipo no es de esta lista."""
+    tipo = v["tipo"]
+    if tipo not in EXTRA:
+        return None
+    eje, ley = v.get("eje"), v.get("leyenda")
+    colores = gr.SERIES
+
+    def ejes(fig, x, y):
+        fig.update_xaxes(title_text=x)
+        fig.update_yaxes(title_text=y)
+        return fig
+
+    if tipo == "⏱️ Velocímetro":
+        val = float(g["valor"].iloc[0])
+        meta = v.get("meta")
+        if not meta:
+            col = v.get("valor")
+            meta = float(df[col].max()) if (col and v.get("calculo") in ("Promedio", "Mediana", "Mínimo", "Máximo")) else abs(val) * 1.25 or 1
+        fig = go.Figure(go.Indicator(mode="gauge+number+delta", value=val, number=dict(valueformat=",.2f"),
+                                     delta=dict(reference=float(meta), valueformat=",.2f"),
+                                     gauge=dict(axis=dict(range=[0, max(float(meta), val) * 1.05]), bar=dict(color=gr.AZUL),
+                                                steps=[dict(range=[0, float(meta) * 0.6], color="#fde2e1"),
+                                                       dict(range=[float(meta) * 0.6, float(meta) * 0.9], color="#fef3c7"),
+                                                       dict(range=[float(meta) * 0.9, max(float(meta), val) * 1.05], color="#dcfce7")],
+                                                threshold=dict(line=dict(color="#c53030", width=3), value=float(meta)))))
+        return gr._base(fig, alto, f"{titulo}<br><sup>Meta: {fmt(float(meta))}</sup>")
+    if tipo == "🫧 Burbujas":
+        d = g if len(g) <= 3000 else g.sample(3000, random_state=0)
+        tam = v.get("tamano")
+        size = (d[tam].abs() / max(d[tam].abs().max(), 1e-9) * 45 + 6) if tam and tam in d else 12
+        fig = go.Figure()
+        grupos = [(None, d)] if not ley else list(d.groupby(d[ley].astype(str)))
+        for i, (n_, sub) in enumerate(grupos):
+            sz = size if isinstance(size, int) else size.loc[sub.index]
+            fig.add_scatter(x=sub[eje], y=sub[v["valor"]], mode="markers", name=str(n_) if ley else "filas",
+                            marker=dict(size=sz, color=colores[i % len(colores)], opacity=0.6, line=dict(color=gr.SEPARADOR, width=1)),
+                            hovertemplate=f"{eje}: %{{x:,.2f}}<br>{v['valor']}: %{{y:,.2f}}<extra></extra>")
+        gr._base(fig, alto, titulo + (f"<br><sup>Tamaño de la burbuja: {tam}</sup>" if tam else ""), leyenda=bool(ley))
+        return ejes(fig, eje, v["valor"])
+    if tipo in ("📦 Caja y bigotes", "🎻 Violín"):
+        col, grupo = v["valor"], v.get("grupo")
+        fig = go.Figure()
+        grupos = [(col, g)] if not grupo else list(g.groupby(g[grupo].astype(str)))
+        for i, (n_, sub) in enumerate(grupos):
+            c_ = colores[i % len(colores)]
+            if tipo == "📦 Caja y bigotes":
+                fig.add_box(y=sub[col], name=str(n_), marker_color=c_, boxmean=True)
+            else:
+                fig.add_violin(y=sub[col], name=str(n_), line_color=c_, box_visible=True, meanline_visible=True)
+        gr._base(fig, alto, titulo)
+        return ejes(fig, grupo or "", col)
+    if g.empty or not eje:
+        return None
+    et, va = g[eje].astype(str).tolist(), g["valor"].tolist()
+    txt = [gr._n(x) for x in va]
+    if tipo == "🌊 Cascada":
+        fig = go.Figure(go.Waterfall(x=et + ["Total"], y=va + [None], measure=["relative"] * len(va) + ["total"],
+                                     text=txt + [gr._n(sum(va))], textposition="outside",
+                                     connector=dict(line=dict(color=gr.LINEA_EJE)),
+                                     increasing=dict(marker=dict(color="#1a8f5a")), decreasing=dict(marker=dict(color="#c53030")),
+                                     totals=dict(marker=dict(color=gr.AZUL_OSCURO))))
+        gr._base(fig, alto, titulo)
+        return ejes(fig, eje, etq)
+    if tipo == "📐 Pareto":
+        o = g.sort_values("valor", ascending=False)
+        acum = o["valor"].cumsum() / o["valor"].sum() * 100
+        fig = go.Figure()
+        fig.add_bar(x=o[eje].astype(str), y=o["valor"], name=etq, marker_color=gr.AZUL, text=[gr._n(x) for x in o["valor"]],
+                    textposition="outside", cliponaxis=False)
+        fig.add_scatter(x=o[eje].astype(str), y=acum, name="% acumulado", yaxis="y2", mode="lines+markers+text",
+                        text=[f"{x:.0f}%" for x in acum], textposition="top center", line=dict(color="#f47230", width=2))
+        fig.add_hline(y=80, line_dash="dot", line_color="#c53030", yref="y2")
+        gr._base(fig, alto, titulo, leyenda=True)
+        fig.update_layout(yaxis2=dict(overlaying="y", side="right", range=[0, 105], ticksuffix="%", showgrid=False,
+                                      title_text="% acumulado"))
+        return ejes(fig, eje, etq)
+    if tipo == "🔻 Embudo":
+        o = g.sort_values("valor", ascending=False)
+        fig = go.Figure(go.Funnel(y=o[eje].astype(str), x=o["valor"], textinfo="value+percent initial",
+                                  marker=dict(color=[colores[i % len(colores)] for i in range(len(o))])))
+        gr._base(fig, alto, titulo)
+        fig.update_yaxes(title_text=eje)
+        return fig
+    if tipo in ("🧩 Mapa de árbol", "☀️ Sunburst"):
+        gg = g[g["valor"] > 0]
+        if ley and ley in gg:
+            padres = gg.groupby(ley)["valor"].sum()
+            ids = [f"{a}|{b}" for a, b in zip(gg[ley].astype(str), gg[eje].astype(str))] + [str(x) for x in padres.index]
+            labels = gg[eje].astype(str).tolist() + [str(x) for x in padres.index]
+            parents = gg[ley].astype(str).tolist() + [""] * len(padres)
+            vals = gg["valor"].tolist() + padres.tolist()
+            kw = dict(ids=ids, labels=labels, parents=parents, values=vals, branchvalues="total")
+        else:
+            kw = dict(labels=gg[eje].astype(str), parents=[""] * len(gg), values=gg["valor"])
+        traza = go.Treemap if tipo == "🧩 Mapa de árbol" else go.Sunburst
+        fig = go.Figure(traza(**kw, texttemplate="<b>%{label}</b><br>%{value:,.0f}<br>%{percentRoot:.1%}",
+                              marker=dict(colors=[colores[i % len(colores)] for i in range(len(kw["labels"]))]),
+                              hovertemplate="%{label}<br>%{value:,.2f}<extra></extra>"))
+        return gr._base(fig, alto + 40, f"{titulo}<br><sup>Tamaño: {etq}</sup>")
+    if tipo == "🕸️ Radar":
+        fig = go.Figure()
+        grupos = [(None, g)] if not ley else list(g.groupby(ley, sort=False))
+        for i, (n_, sub) in enumerate(grupos):
+            r = sub["valor"].tolist()
+            th = sub[eje].astype(str).tolist()
+            fig.add_scatterpolar(r=r + r[:1], theta=th + th[:1], fill="toself", name=str(n_) if ley else etq,
+                                 line=dict(color=colores[i % len(colores)]), opacity=0.75)
+        gr._base(fig, alto + 40, f"{titulo}<br><sup>Cada punta: {eje} · distancia al centro: {etq}</sup>", leyenda=bool(ley))
+        fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)", radialaxis=dict(gridcolor=gr.GRILLA)))
+        return fig
+    if tipo == "🍭 Paleta (lollipop)":
+        fig = go.Figure()
+        for e_, v_ in zip(et, va):
+            fig.add_shape(type="line", x0=0, x1=v_, y0=e_, y1=e_, line=dict(color=gr.GRIS, width=2))
+        fig.add_scatter(x=va, y=et, mode="markers+text", text=txt, textposition="middle right",
+                        marker=dict(size=14, color=gr.AZUL), hovertemplate="%{y}<br>%{x:,.2f}<extra></extra>")
+        gr._base(fig, max(alto, 26 * len(et) + 80), titulo)
+        fig.update_yaxes(autorange="reversed")
+        return ejes(fig, etq, eje)
+    if tipo == "🌀 Barras polares":
+        fig = go.Figure(go.Barpolar(r=va, theta=et, marker_color=[colores[i % len(colores)] for i in range(len(et))],
+                                    hovertemplate="%{theta}<br>%{r:,.2f}<extra></extra>"))
+        gr._base(fig, alto + 40, f"{titulo}<br><sup>Largo de cada barra: {etq}</sup>")
+        fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)"))
+        return fig
+    if tipo == "🔀 Sankey (flujos)":
+        gg = g[g["valor"] > 0]
+        izq = gg[eje].astype(str).unique().tolist()
+        der = gg[ley].astype(str).unique().tolist()
+        nodos = [f"{x}" for x in izq] + [f"{x} " for x in der]
+        idx = {n_: i for i, n_ in enumerate(nodos)}
+        fig = go.Figure(go.Sankey(node=dict(label=nodos, pad=14, thickness=16,
+                                            color=[colores[i % len(colores)] for i in range(len(nodos))]),
+                                  link=dict(source=[idx[str(a)] for a in gg[eje]], target=[idx[f"{b} "] for b in gg[ley]],
+                                            value=gg["valor"].tolist(), color="rgba(37,125,224,.25)")))
+        return gr._base(fig, alto + 60, f"{titulo}<br><sup>Izquierda: {eje} · derecha: {ley} · grosor: {etq}</sup>")
+    return None
 
 
 def valido(df: pd.DataFrame, v: dict) -> str | None:

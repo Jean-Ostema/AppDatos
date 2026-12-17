@@ -292,3 +292,13 @@ def test_cambiar_grafico_y_llevarlo_al_dashboard(app):
     ss["pagina"] = "📊  Dashboard"
     app.run()
     assert not app.exception
+
+
+def test_manual_de_usuario_descargable(app):
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "static" / "manual"
+    assert (raiz / "Manual_de_usuario_DataLab.pdf").stat().st_size > 10_000
+    app.session_state["pagina"] = "🏠  Inicio y carga"
+    app.run()
+    assert not app.exception
+    assert any("Primera vez en DataLab" in m.value for m in app.markdown)

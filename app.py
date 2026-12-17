@@ -2972,36 +2972,60 @@ elif pagina == P_DASHBOARD:
     st.write("")
     mis_graficos(nombre, df_full)
     st.markdown("#### 📈 Gráficos automáticos")
+    st.caption("Si no te gusta un gráfico automático, cámbialo con la lista que tiene arriba.")
+
+    def tipo_auto_de(clave, opciones):
+        return st.selectbox("Tipo de gráfico", opciones, key=f"{k}_auto_{clave}", label_visibility="collapsed",
+                            help="Cambia el tipo de este gráfico automático. «Automático» vuelve al original.")
+
+    def categoria_cambiable(clave, fig_auto, etiquetas, valores, titulo, eje_cat, eje_val, tipo_g="barras"):
+        tipo = tipo_auto_de(clave, gr.TIPOS_CATEGORIA)
+        if tipo != "✨ Automático":
+            g_ = {"tipo": tipo_g, "etiquetas": [str(e) for e in etiquetas], "valores": [float(v) for v in valores],
+                  "titulo": titulo, "eje_cat": eje_cat, "eje_val": eje_val, "porcentaje": False}
+            fig_auto = gr.grafico_respuesta(g_, tipo) or fig_auto
+        st.plotly_chart(fig_auto, width="stretch")
+
+    def distribucion_cambiable(clave, serie, titulo):
+        tipo = tipo_auto_de(clave, gr.TIPOS_DISTRIBUCION)
+        st.plotly_chart(gr.histograma(serie, titulo) if tipo == "✨ Automático" else gr.grafico_distribucion(serie, tipo, titulo),
+                        width="stretch")
 
     if met:
         r1a, r1b = st.columns(2, gap="medium")
         with r1a, st.container(border=True):
             if seg:
                 comp = df_full[seg].astype(str).value_counts().sort_index()
-                st.plotly_chart(gr.dona(comp.values, comp.index.tolist(), f"Distribución por {seg}", colores), width="stretch")
+                tit = f"Distribución por {seg}"
+                categoria_cambiable("dist_seg", gr.dona(comp.values, comp.index.tolist(), tit, colores), comp.index, comp.values,
+                                    tit, seg, "Registros")
             else:
-                st.plotly_chart(gr.histograma(df[met], f"Distribución de {met}"), width="stretch")
+                distribucion_cambiable("dist_met", df[met], f"Distribución de {met}")
         with r1b, st.container(border=True):
             if seg:
                 g = df_full.groupby(df_full[seg].astype(str))[met].mean().reset_index()
-                st.plotly_chart(gr.barras_segmento(g, seg, met, df_full[met].mean(), f"Promedio de {met} por {seg}", colores),
-                                width="stretch")
+                tit = f"Promedio de {met} por {seg}"
+                categoria_cambiable("prom_seg", gr.barras_segmento(g, seg, met, df_full[met].mean(), tit, colores), g[seg], g[met],
+                                    tit, seg, f"Promedio de {met}", "barras_v")
             else:
                 fechas = an.columnas_fecha(df)
                 if fechas:
                     tt = df.groupby(df[fechas[0]].dt.to_period("M").astype(str))[met].sum().reset_index()
-                    st.plotly_chart(gr.linea_tiempo(tt, fechas[0], met, f"{met} por mes (suma)"), width="stretch")
+                    tit = f"{met} por mes (suma)"
+                    categoria_cambiable("mes", gr.linea_tiempo(tt, fechas[0], met, tit), tt[fechas[0]], tt[met], tit, "Mes",
+                                        f"Suma de {met}", "linea")
                 else:
                     st.plotly_chart(gr.mini_histograma(df[met], "número", 340), width="stretch")
 
         r2a, r2b = st.columns(2, gap="medium")
         with r2a, st.container(border=True):
-            st.plotly_chart(gr.histograma(df[met], f"Histograma de {met} (20 intervalos)"), width="stretch")
+            distribucion_cambiable("hist", df[met], f"Histograma de {met} (20 intervalos)")
         with r2b, st.container(border=True):
             if seg:
                 tm = a_full["tabla"].dropna(subset=["η²"])
-                st.plotly_chart(gr.barras_h(tm["Métrica"].tolist(), tm["η²"].tolist(), "Qué diferencia a los segmentos (η²)",
-                                            resaltar=met), width="stretch")
+                tit = "Qué diferencia a los segmentos (η²)"
+                categoria_cambiable("eta", gr.barras_h(tm["Métrica"].tolist(), tm["η²"].tolist(), tit, resaltar=met),
+                                    tm["Métrica"], tm["η²"], tit, "Métrica", "η² (0 a 1)")
             else:
                 st.markdown("**Elige “Segmentar por” para ver qué variables diferencian los grupos (η²).**")
 
@@ -3010,20 +3034,25 @@ elif pagina == P_DASHBOARD:
             with st.container(border=True):
                 fc = fechas[0]
                 tt = df.groupby(df[fc].dt.to_period("M").astype(str))[met].sum().reset_index()
-                st.plotly_chart(gr.linea_tiempo(tt, fc, met, f"{met} por mes (suma){' · ' + filtro if filtro != 'Todos' else ''}"),
-                                width="stretch")
+                tit = f"{met} por mes (suma){' · ' + filtro if filtro != 'Todos' else ''}"
+                categoria_cambiable("mes_seg", gr.linea_tiempo(tt, fc, met, tit), tt[fc], tt[met], tit, "Mes", f"Suma de {met}",
+                                    "linea")
 
         if len(ms_validas) >= 2:
             r3a, r3b = st.columns([1, 1], gap="medium")
             r, pares = an.correlaciones(df, ms_validas)
             with r3a, st.container(border=True):
-                st.plotly_chart(gr.heatmap_corr(r, "Matriz de correlación (Pearson)"), width="stretch")
+                tipo_c = tipo_auto_de("corr", gr.TIPOS_CORRELACION)
+                st.plotly_chart(gr.heatmap_corr(r, "Matriz de correlación (Pearson)") if tipo_c == "✨ Automático" or not pares
+                                else gr.pares_correlacion(pares), width="stretch")
             with r3b, st.container(border=True):
                 px_def, py_def = (pares[0][0], pares[0][1]) if pares else (ms_validas[0], ms_validas[1])
+                tipo_d = tipo_auto_de("disp", gr.TIPOS_DISPERSION)
                 d1, d2 = st.columns(2)
                 x = d1.selectbox("Eje X", ms_validas, index=ms_validas.index(px_def), key=f"{k}_x")
                 y = d2.selectbox("Eje Y", ms_validas, index=ms_validas.index(py_def), key=f"{k}_y")
-                st.plotly_chart(gr.dispersion(df, x, y, seg if seg and df_full[seg].nunique() <= 8 else None), width="stretch")
+                st.plotly_chart(gr.dispersion(df, x, y, seg if seg and df_full[seg].nunique() <= 8 else None)
+                                if tipo_d == "✨ Automático" else gr.densidad_xy(df, x, y), width="stretch")
 
     # Mapa: aparece solo si la tabla tiene ubicación (país, estado de EE. UU. o latitud/longitud)
     geo = mapas.detectar(df_full)

@@ -192,6 +192,11 @@ fila o la fila completa, y se guarda con el proyecto. Los gráficos automáticos
 Arriba de cada gráfico hay una **lista de tipos** para cambiarlo ahí mismo (por ejemplo de columnas a dona, embudo o
 tarjeta) sin volver a elegir los campos: solo aparecen los tipos que sirven con esos campos.
 
+Los **gráficos automáticos** del Dashboard también traen su lista arriba: los de categorías (distribución por segmento,
+promedio por segmento, η², evolución por mes) pasan a columnas, barras, línea, área, dona, mapa de árbol, embudo, cascada,
+Pareto, radar y más; los histogramas a caja y bigotes, violín o curva acumulada; la matriz de correlación a «pares más
+relacionados» y la dispersión a mapa de densidad. «✨ Automático» vuelve al gráfico original.
+
 En todos los gráficos de la app, los botones de Plotly (zoom, descargar PNG en alta resolución, restablecer) quedan en
 una franja propia arriba a la derecha y **nunca tapan el título**; los títulos largos se parten en dos líneas.
 

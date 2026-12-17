@@ -358,3 +358,25 @@ def test_cambiar_tipo_de_los_graficos_automaticos(app):
         sel.set_value(sel.options[-1])
         app.run()
         assert not app.exception
+
+
+def test_marca_de_la_empresa_visible_en_menu_e_informe(app):
+    """El logo y el color se pueden poner desde el menú lateral (cualquier página) y arriba del Informe, aun sin datos."""
+    import io
+
+    from PIL import Image
+    app.session_state["pagina"] = "📊  Dashboard"
+    app.run()
+    assert not app.exception
+    app.text_input(key="marca_area").input("Finanzas")
+    app.color_picker(key="marca_color").pick("#C8102E")
+    app.run()
+    assert app.session_state["marca"]["area"] == "Finanzas" and app.session_state["marca"]["color"].upper() == "#C8102E"
+    app.session_state["pagina"] = "📄  Informe"
+    app.run()
+    assert not app.exception
+    assert any("Marca de tu empresa" in e.label for e in app.expander)
+    assert app.text_input(key="marca_area").value == "Finanzas"
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 20), "red").save(buf, format="PNG")
+    assert app.session_state["marca"].get("logo") is None and buf.getvalue()

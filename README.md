@@ -331,7 +331,7 @@ o quítalos de la versión comercial.
 
 ## Marca de tu empresa e informe en PowerPoint
 
-En **📄 Informe**, sección «🏢 Marca de tu empresa», pones el nombre de la empresa, el **área que presenta** el informe,
+En el menú lateral, botón **🏢 Logo y color de tu empresa** (o arriba de la página **📄 Informe**), pones el nombre de la empresa, el **área que presenta** el informe,
 el **color oficial** y subes el **logo** (PNG o JPG). Todo se guarda con el proyecto. Al pulsar **⚙️ Preparar archivos**
 salen tres descargas con el logo, el color y el área:
 

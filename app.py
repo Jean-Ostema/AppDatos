@@ -175,6 +175,9 @@ footer { visibility: hidden; }
         font-size: 1.22rem; font-weight: 700; color: var(--tinta); }
 [data-testid="stFileUploaderDropzoneInstructions"]::after { content: "CSV · Excel · JSON · Parquet · SQLite  —  hasta 1 GB por archivo"; display: block;
         font-size: .86rem; color: #64748b; margin-top: 4px; }
+.st-key-marca_logo_up [data-testid="stFileUploaderDropzoneInstructions"]::before { content: "🖼️  Arrastra aquí el logo"; font-size: 1rem; }
+.st-key-marca_logo_up [data-testid="stFileUploaderDropzoneInstructions"]::after { content: "PNG o JPG · ideal con fondo transparente"; }
+.st-key-marca_logo_up [data-testid="stFileUploaderDropzone"] { padding: 10px !important; min-height: 0 !important; }
 [data-testid="stFileUploaderDropzone"] button { background: linear-gradient(180deg,#3b82f6,#2563eb) !important; border: 0 !important;
         padding: 8px 22px !important; box-shadow: 0 4px 12px rgba(37,99,235,.25); }
 [data-testid="stFileUploaderDropzone"] button p { font-size: 0 !important; }
@@ -819,6 +822,35 @@ def preguntas_para_documento(nombre):
             for p in preguntas_elegidas(nombre)]
 
 
+def editor_marca(compacto=False):
+    """Logo, color oficial, empresa y área: se aplican al Word, al PowerPoint y al PDF, y se guardan con el proyecto."""
+    mk = ss.marca
+    if not compacto:
+        st.caption("El logo, el color oficial, el nombre de la empresa y el área se aplican al Word, al PowerPoint y al PDF. "
+                   "Se guardan con el proyecto.")
+    cols = [st.container()] * 3 if compacto else st.columns([1.4, 1.4, 0.6], vertical_alignment="bottom")
+    mk["empresa"] = cols[0].text_input("Nombre de la empresa", value=mk.get("empresa", ""), key="marca_empresa",
+                                       placeholder="Ej.: Comercial Andes S.A.")
+    mk["area"] = cols[1].text_input("Área que presenta el informe", value=mk.get("area", ""), key="marca_area",
+                                    placeholder="Ej.: Gerencia Comercial, Finanzas, Operaciones")
+    mk["color"] = cols[2].color_picker("Color oficial", value=mk.get("color") or documentos.COLOR_DATALAB, key="marca_color")
+    g1, g2 = (st.container(), st.container()) if compacto else st.columns([1.4, 2], vertical_alignment="center")
+    subido = g1.file_uploader("Logo de la empresa (PNG o JPG)", type=["png", "jpg", "jpeg", "webp"], key="marca_logo_up")
+    if subido is not None:
+        png = documentos.logo_png(subido.getvalue())
+        if png is None:
+            g1.error("No pude leer esa imagen. Prueba con un PNG o JPG.")
+        elif mk.get("logo") != base64.b64encode(png).decode():
+            mk["logo"] = base64.b64encode(png).decode()
+    if mk.get("logo"):
+        v1, v2 = g2.columns([1, 1], vertical_alignment="center")
+        v1.image(base64.b64decode(mk["logo"]), width=140)
+        if v2.button("Quitar logo", key="marca_quitar"):
+            mk.pop("logo", None)
+            st.session_state.pop("marca_logo_up", None)
+            st.rerun()
+
+
 def botones_manual(clave, horizontal=True):
     """Descarga del manual de usuario (PDF y Word) para entender y usar la app."""
     archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataLab.pdf", "application/pdf"),
@@ -951,6 +983,12 @@ with st.sidebar:
             st.button("📂 Abrir proyecto", width="stretch", key="btn_abrir_proyecto", on_click=_abrir_proyecto_cb, args=(arch_p,))
         if ss.get("error_proyecto"):
             st.error(ss.pop("error_proyecto"))
+    with st.popover("🏢  Logo y color de tu empresa", width="stretch"):
+        if ss.pagina == P_INFORME:
+            st.caption("Está arriba en esta página, en «🏢 Marca de tu empresa».")
+        else:
+            st.caption("Se aplican al informe en Word, PowerPoint y PDF.")
+            editor_marca(compacto=True)
     with st.popover("📘  Manual de usuario", width="stretch"):
         st.caption("Cómo funciona DataLab y cómo usar cada página, paso a paso.")
         botones_manual("lat", horizontal=False)
@@ -2754,6 +2792,8 @@ elif pagina == P_AJUSTES:
 # ═════════════════════════════ INFORME ═════════════════════════════
 elif pagina == P_INFORME:
     encabezado("📄 Informe ejecutivo", "Se escribe solo a partir de los datos limpios. Agrega el contexto de negocio para que las recomendaciones tengan sentido.")
+    with st.expander("🏢 Marca de tu empresa: logo, color oficial y área", expanded=not ss.marca.get("logo")):
+        editor_marca()
     if not ss.tablas:
         sin_datos()
         st.stop()
@@ -2893,34 +2933,11 @@ elif pagina == P_INFORME:
         with st.expander(f"Historial de aprobación ({len(ap['historial'])})"):
             st.dataframe(pd.DataFrame(ap["historial"], columns=["Fecha", "Estado", "Quién", "Rol", "Comentario"]),
                          hide_index=True, width="stretch")
-    st.markdown("#### 🏢 Marca de tu empresa")
-    with st.container(border=True):
-        st.caption("El logo, el color oficial y el área se aplican al Word, al PowerPoint y al PDF. Se guardan con el proyecto.")
-        mk = ss.marca
-        n1, n2, n3 = st.columns([1.4, 1.4, 0.6], vertical_alignment="bottom")
-        empresa = n1.text_input("Nombre de la empresa (portada)", key="empresa_inf")
-        mk["area"] = n2.text_input("Área que presenta el informe", value=mk.get("area", ""), key="marca_area",
-                                   placeholder="Ej.: Gerencia Comercial, Finanzas, Operaciones")
-        mk["color"] = n3.color_picker("Color oficial", value=mk.get("color") or documentos.COLOR_DATALAB, key="marca_color")
-        g1, g2 = st.columns([1.4, 2], vertical_alignment="center")
-        subido = g1.file_uploader("Logo de la empresa (PNG o JPG)", type=["png", "jpg", "jpeg", "webp"], key="marca_logo_up")
-        if subido is not None:
-            png = documentos.logo_png(subido.getvalue())
-            if png is None:
-                g1.error("No pude leer esa imagen. Prueba con un PNG o JPG.")
-            elif mk.get("logo") != base64.b64encode(png).decode():
-                mk["logo"] = base64.b64encode(png).decode()
-        if mk.get("logo"):
-            v1, v2 = g2.columns([1, 1], vertical_alignment="center")
-            v1.image(base64.b64decode(mk["logo"]), width=160)
-            if v2.button("Quitar logo", key="marca_quitar"):
-                mk.pop("logo", None)
-                st.session_state.pop("marca_logo_up", None)
-                st.rerun()
     marca_doc = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None,
                      color=ss.marca.get("color"), area=ss.marca.get("area", ""))
     st.markdown("#### 📥 Descargar el informe")
     with st.container(border=True):
+        empresa = ss.marca.get("empresa", "")
         e2, e3 = st.columns([1, 2])
         autor = e2.text_input("Preparado por", key="autor_inf")
         titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")

@@ -33,7 +33,7 @@ nav a:hover { color:#fff; }
 .btn.sec { border:1px solid rgba(255,255,255,.35); color:#fff; margin-left:10px; }
 .nota { font-size:.84rem; color:#a9bbdf; margin-top:14px; }
 .hero video, .hero img { width:100%; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.35); background:#0b1f44; }
-section { padding:72px 0; }
+section { padding:72px 0; scroll-margin-top:64px; }
 section.gris { background:var(--fondo); }
 h2 { font-size:1.9rem; margin:0 0 10px; }
 .sub { color:var(--suave); margin:0 0 36px; max-width:720px; }
@@ -73,11 +73,39 @@ form.tarjeta button { margin-top:16px; border:0; cursor:pointer; font:inherit; f
 .redes a svg { width:18px; height:18px; fill:currentColor; }
 footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 #form-ok { color:#047857; font-weight:600; margin-top:12px; }
+/* Planes y contratación */
+.ciclo { display:inline-flex; background:#e8edf6; border-radius:999px; padding:4px; margin:0 0 28px; }
+.ciclo button { border:0; background:transparent; padding:8px 18px; border-radius:999px; font:600 .92rem inherit; color:var(--suave); cursor:pointer; }
+.ciclo button[aria-pressed="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.ciclo .ahorro { color:#047857; font-size:.8rem; margin-left:4px; }
+.plan { display:flex; flex-direction:column; position:relative; padding:28px; }
+.plan.destacado { border:2px solid var(--azul); box-shadow:0 18px 40px rgba(37,99,235,.14); }
+.plan .insignia { position:absolute; top:-13px; left:24px; background:var(--azul); color:#fff; font-size:.75rem; font-weight:700; padding:4px 12px; border-radius:999px; letter-spacing:.3px; }
+.plan .precio { font-size:2.2rem; letter-spacing:-.02em; }
+.plan .precio small { font-size:.95rem; font-weight:600; color:var(--suave); }
+.plan ul { list-style:none; padding:0; margin:18px 0 22px; flex:1; }
+.plan li { padding:6px 0 6px 28px; position:relative; color:var(--texto); }
+.plan li::before { content:"✓"; position:absolute; left:0; top:6px; width:20px; height:20px; border-radius:50%; background:#dbeafe; color:var(--azul2); font-size:.75rem; font-weight:800; display:grid; place-items:center; }
+.plan .btn { text-align:center; }
+.plan .btn.borde { border:1px solid var(--borde); color:var(--texto); margin-top:10px; background:#fff; }
+.plan .btn.borde:hover { border-color:var(--azul); color:var(--azul2); }
+.confianza { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:28px; }
+.confianza div { display:flex; gap:10px; align-items:flex-start; font-size:.9rem; color:var(--suave); }
+.confianza b { display:block; color:var(--texto); font-size:.95rem; }
+.confianza .i { font-size:1.3rem; line-height:1; }
+.comprar { counter-reset:p; margin-top:36px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.comprar .tarjeta { background:var(--fondo); border-style:dashed; }
+.btn.chico { padding:8px 14px; font-size:.9rem; }
+.wa-flotante { position:fixed; right:20px; bottom:20px; z-index:9; width:56px; height:56px; border-radius:50%; background:#25d366; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.25); }
+.wa-flotante svg { width:30px; height:30px; fill:#fff; }
 [hidden] { display:none !important; }
 @media (max-width: 860px) {
-  .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2 { grid-template-columns:1fr; }
+  .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2, .comprar { grid-template-columns:1fr; }
+  .confianza { grid-template-columns:1fr 1fr; }
   .hero h1 { font-size:2rem; }
   nav a.menu { display:none; }
+  nav { gap:10px; } .idiomas { margin-left:0; } .idiomas button { padding:3px 6px; }
+  .btn.sec { margin-left:0; margin-top:10px; }
 }
 </style>
 </head>
@@ -92,6 +120,7 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
     <a class="menu" href="#privacidad" data-t="nav_priv">Privacidad</a>
     <a class="menu" href="#descargar" data-t="nav_desc">Descargar</a>
     <a class="menu" href="#contacto" data-t="nav_cont">Contacto</a>
+    <a class="btn prim chico" href="#planes" data-t="btn_contratar_nav">Contratar</a>
     <span class="idiomas" role="group" aria-label="Idioma">
       <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
     </span>
@@ -104,8 +133,8 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
     <h1 data-t="titulo">Tus datos limpios, tu dashboard y tu informe en minutos</h1>
     <p data-t="bajada">Sube un Excel, un CSV o conecta tu base de datos. DataLab corrige faltantes y duplicados, arma el dashboard, pronostica tus ventas y te entrega el informe en Word, PDF y PowerPoint. Sin fórmulas y sin programar.</p>
     <a class="btn prim enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
-    <a class="btn sec" href="#demo" data-t="btn_demo">▶ Ver demo</a>
-    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> · <span class="version"></span></div>
+    <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
+    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">sin tarjeta</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a> · <span class="version"></span></div>
   </div>
   <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
 </div></div>
@@ -139,6 +168,26 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   <div class="detalle" id="lista-detalle"></div>
 </div></section>
 
+<section id="planes"><div class="cont">
+  <h2 data-t="pl_titulo">Planes por empresa</h2>
+  <p class="sub"><span data-t="pl_sub">Precio por empresa, no por persona. Empieza con la prueba gratis de</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p>
+  <div class="ciclo" id="ciclo" role="group" aria-label="Ciclo de pago" hidden>
+    <button data-ciclo="mes" aria-pressed="true" data-t="ciclo_mes">Mensual</button><button data-ciclo="anio" aria-pressed="false"><span data-t="ciclo_anio">Anual</span><span class="ahorro" id="ahorro"></span></button>
+  </div>
+  <div class="planes" id="lista-planes"></div>
+  <div class="confianza">
+    <div><span class="i">🔒</span><span><b data-t="cf1">Pago seguro</b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></span></div>
+    <div><span class="i">🧾</span><span><b data-t="cf2">Factura para tu empresa</b><span data-t="cf2d">Pídela al pagar y te la enviamos por correo.</span></span></div>
+    <div><span class="i">🤝</span><span><b data-t="cf3">Te ayudamos a empezar</b><span data-t="cf3d">Instalación y primer informe acompañados, en tu idioma.</span></span></div>
+    <div><span class="i">↩️</span><span><b data-t="cf4">Sin permanencia</b><span data-t="cf4d">Mensual sin contrato: dejas de pagar cuando quieras.</span></span></div>
+  </div>
+  <div class="comprar">
+    <div class="tarjeta paso"><h3 data-t="cp1">Elige tu plan y paga</h3><p data-t="cp1d">Con el botón «Contratar». Tarda menos de dos minutos.</p></div>
+    <div class="tarjeta paso"><h3 data-t="cp2">Recibe tu clave de licencia</h3><p data-t="cp2d">Te llega por correo, normalmente el mismo día hábil.</p></div>
+    <div class="tarjeta paso"><h3 data-t="cp3">Pégala en DataLab</h3><p data-t="cp3d">En «Licencia y planes». Tus datos y ajustes de la prueba se mantienen.</p></div>
+  </div>
+</div></section>
+
 <section id="descargar" class="gris"><div class="cont">
   <h2 data-t="d_titulo">Instala DataLab en Windows con un clic</h2>
   <p class="sub" data-t="d_sub">No necesitas instalar Python ni nada más. No pide permisos de administrador.</p>
@@ -151,13 +200,7 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
 </div></section>
 
-<section id="planes"><div class="cont">
-  <h2 data-t="pl_titulo">Planes por empresa</h2>
-  <p class="sub"><span data-t="pl_sub">Precio por empresa, no por persona. Empieza con la prueba gratis de</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p>
-  <div class="planes" id="lista-planes"></div>
-</div></section>
-
-<section id="privacidad" class="gris"><div class="cont">
+<section id="privacidad"><div class="cont">
   <h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
   <p class="sub" data-t="pr_sub">DataLab procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p>
   <div class="privacidad">
@@ -167,12 +210,12 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   <p style="margin-top:20px"><a href="privacidad.html" data-t="pr_link">Lee la política de privacidad completa</a></p>
 </div></section>
 
-<section id="preguntas" hidden><div class="cont faq">
+<section id="preguntas" class="gris" hidden><div class="cont faq">
   <h2 data-t="fq_titulo">Preguntas frecuentes</h2>
   <div id="lista-preguntas"></div>
 </div></section>
 
-<section id="contacto" class="gris"><div class="cont">
+<section id="contacto"><div class="cont">
   <h2 data-t="co_titulo">¿Hablamos?</h2>
   <p class="sub" id="contacto-texto" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
   <div class="contacto">
@@ -199,6 +242,7 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   </div>
 </div></section>
 
+<a class="wa-flotante" id="wa-flotante" target="_blank" rel="noopener" aria-label="WhatsApp" hidden></a>
 <footer><div class="cont">
   <div>© <span id="anio"></span> DataLab · <span class="version"></span></div>
   <div class="redes" id="redes-pie"></div>
@@ -207,7 +251,13 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 
 <script>
 const T = {
-  en: { nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
+  en: { btn_contratar_nav:"Buy now", btn_planes:"See plans and pricing", sin_tarjeta:"no credit card", ciclo_mes:"Monthly", ciclo_anio:"Yearly",
+    msj_wa:"Hi, I would like to know more about DataLab.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Most popular", al_mes:"/month", al_anio:"/year",
+    equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataLab {n} plan ({c}).",
+    cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
+    cf3:"We help you get started", cf3d:"Guided installation and first report, in your language.", cf4:"No lock-in", cf4d:"Monthly with no contract: stop paying whenever you want.",
+    cp1:"Choose your plan and pay", cp1d:"With the “Buy” button. Takes less than two minutes.", cp2:"Get your license key", cp2d:"It arrives by email, usually the same business day.",
+    cp3:"Paste it into DataLab", cp3d:"In “License and plans”. Your trial data and settings are kept.", mensual:"monthly", anual:"yearly", nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
     titulo:"Clean data, a dashboard and a report in minutes",
     bajada:"Upload an Excel or CSV file, or connect your database. DataLab fixes missing values and duplicates, builds the dashboard, forecasts your sales and delivers the report in Word, PDF and PowerPoint. No formulas, no code.",
     btn_desc:"⬇ Download for Windows", btn_demo:"▶ Watch demo", nota_prueba:"Free trial",
@@ -235,7 +285,13 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
+  pt: { btn_contratar_nav:"Contratar", btn_planes:"Ver planos e preços", sin_tarjeta:"sem cartão", ciclo_mes:"Mensal", ciclo_anio:"Anual",
+    msj_wa:"Olá, quero saber mais sobre o DataLab.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Mais escolhido", al_mes:"/mês", al_anio:"/ano",
+    equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataLab ({c}).",
+    cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
+    cf3:"Ajudamos você a começar", cf3d:"Instalação e primeiro relatório acompanhados, no seu idioma.", cf4:"Sem fidelidade", cf4d:"Mensal sem contrato: pare de pagar quando quiser.",
+    cp1:"Escolha seu plano e pague", cp1d:"Com o botão “Contratar”. Leva menos de dois minutos.", cp2:"Receba sua chave de licença", cp2d:"Chega por e-mail, normalmente no mesmo dia útil.",
+    cp3:"Cole no DataLab", cp3d:"Em “Licença e planos”. Seus dados e ajustes do teste continuam.", mensual:"mensal", anual:"anual", nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
     titulo:"Dados limpos, dashboard e relatório em minutos",
     bajada:"Envie um Excel ou CSV, ou conecte seu banco de dados. O DataLab corrige valores faltantes e duplicados, monta o dashboard, prevê suas vendas e entrega o relatório em Word, PDF e PowerPoint. Sem fórmulas e sem programar.",
     btn_desc:"⬇ Baixar para Windows", btn_demo:"▶ Ver demonstração", nota_prueba:"Teste grátis",
@@ -263,7 +319,9 @@ const T = {
     fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
     fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário", nota_es:"Conteúdo em espanhol",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
+  es: { msj_wa:"Hola, quiero saber más de DataLab.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año",
+    equivale:"Equivale a {p} al mes", a_convenir:"A convenir", cotizar:"Pedir cotización", msj_contratar:"Hola, quiero contratar el plan {n} de DataLab ({c}).",
+    mensual:"mensual", anual:"anual", fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
     fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
     correo:"Correo", telefono:"Teléfono", direccion:"Dirección", horario:"Horario", nota_es:"", mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
 };
@@ -287,20 +345,52 @@ function dibujar() {
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
   document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = P.descarga; });
-  const lista = document.getElementById("lista-planes");
-  lista.replaceChildren();
-  (P.planes || []).forEach(pl => {
-    const c = el("div", null, "tarjeta plan");
-    c.append(el("h3", pl.nombre));
-    const pm = precio(pl.precio_mes);
-    c.append(el("div", pm ? pm : t("pronto"), "precio"));
-    if (pm) c.append(el("div", t("mes"), "nota"));
-    if (precio(pl.precio_anio)) c.append(el("div", t("anio").replace("{p}", precio(pl.precio_anio)), "nota"));
-    const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
-    lista.append(c);
-  });
+  dibujarPlanes();
   dibujarExtras();
 }
+
+let ciclo = "mes";
+function enlaceContratar(pl, cic) {
+  // 1) enlace de pago del plan (Mercado Pago, Flow, Stripe…); 2) WhatsApp; 3) correo; 4) formulario de contacto
+  const pago = enlaceSeguro(cic === "anio" ? (pl.pago_anio || pl.pago_mes) : (pl.pago_mes || pl.pago_anio));
+  if (/^https:\/\//i.test(pago)) return { href: pago, externo: true };
+  const s = P.soporte || {}, wa = String(s.whatsapp || "").replace(/\D/g, "");
+  const msj = t("msj_contratar").replace("{n}", pl.nombre).replace("{c}", t(cic === "anio" ? "anual" : "mensual"));
+  if (wa) return { href: "https://wa.me/" + wa + "?text=" + encodeURIComponent(msj), externo: true };
+  if (s.correo) return { href: "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataLab: " + pl.nombre) + "&body=" + encodeURIComponent(msj) };
+  return { href: "#contacto", motivo: msj };
+}
+function dibujarPlanes() {
+  const planes = P.planes || [], lista = document.getElementById("lista-planes");
+  const ambos = planes.some(pl => pl.precio_mes) && planes.some(pl => pl.precio_anio);
+  document.getElementById("ciclo").hidden = !ambos;
+  if (!ambos) ciclo = planes.some(pl => pl.precio_mes) || !planes.some(pl => pl.precio_anio) ? "mes" : "anio";
+  document.querySelectorAll("#ciclo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ciclo === ciclo));
+  const ahorros = planes.filter(pl => pl.precio_mes && pl.precio_anio).map(pl => 1 - pl.precio_anio / (12 * pl.precio_mes));
+  const ah = ahorros.length ? Math.round(Math.max(...ahorros) * 100) : 0;
+  document.getElementById("ahorro").textContent = ah > 0 ? " · " + t("ahorra").replace("{p}", ah) : "";
+  lista.replaceChildren();
+  planes.forEach(pl => {
+    const c = el("div", null, "tarjeta plan" + (pl.destacado ? " destacado" : ""));
+    if (pl.destacado) c.append(el("span", t("destacado"), "insignia"));
+    c.append(el("h3", pl.nombre));
+    const v = ciclo === "anio" ? pl.precio_anio : pl.precio_mes, pv = precio(v);
+    const caja = el("div", null, "precio");
+    if (pv) { caja.append(document.createTextNode(pv + " "), el("small", t(ciclo === "anio" ? "al_anio" : "al_mes"))); }
+    else caja.textContent = (pl.precio_mes || pl.precio_anio) ? t("a_convenir") : t("pronto");
+    c.append(caja);
+    if (ciclo === "anio" && pl.precio_anio) c.append(el("div", t("equivale").replace("{p}", precio(pl.precio_anio / 12)), "nota"));
+    else if (ciclo === "mes" && pl.precio_anio && !ambos) c.append(el("div", t("anio").replace("{p}", precio(pl.precio_anio)), "nota"));
+    const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
+    const e = enlaceContratar(pl, ciclo), b = el("a", pv ? t("contratar").replace("{n}", pl.nombre) : t("cotizar"), "btn prim");
+    b.href = e.href; if (e.externo) { b.target = "_blank"; b.rel = "noopener"; }
+    if (e.motivo) b.addEventListener("click", () => { const m = document.getElementById("fc-mensaje"); if (m && !m.value) m.value = e.motivo; });
+    c.append(b);
+    const pr = el("a", t("probar").replace("{d}", P.prueba_dias || 14), "btn borde"); pr.href = "#descargar"; c.append(pr);
+    lista.append(c);
+  });
+}
+document.querySelectorAll("#ciclo button").forEach(b => b.addEventListener("click", () => { ciclo = b.dataset.ciclo; if (P) dibujarPlanes(); }));
 
 const REDES = {
   facebook: ["Facebook", "M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"],
@@ -310,6 +400,7 @@ const REDES = {
   linkedin: ["LinkedIn", "M6.9 21H3.4V9.1h3.5zM5.1 7.5a2 2 0 1 1 2-2 2 2 0 0 1-2 2zM21 21h-3.5v-5.8c0-1.4 0-3.2-1.9-3.2s-2.2 1.5-2.2 3.1V21H9.9V9.1h3.4v1.6a3.7 3.7 0 0 1 3.3-1.8c3.5 0 4.2 2.3 4.2 5.4z"],
   x: ["X", "M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.2L1.7 3H8l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"]
 };
+const WA_ICONO = "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z";
 function enlaceSeguro(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https:\/\//i.test(u) || /^http:\/\//i.test(u) ? u : ""; }
 function icono(d) { const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; }
 function dibujarRedes(caja) {
@@ -342,6 +433,9 @@ function dibujarExtras() {
   const wa = String(s.whatsapp || "").replace(/\D/g, "");
   if (s.correo) fila("correo", s.correo, "mailto:" + s.correo);
   if (wa) fila("WhatsApp", s.whatsapp, "https://wa.me/" + wa);
+  const flo = document.getElementById("wa-flotante");
+  flo.hidden = !wa;
+  if (wa) { flo.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(t("msj_wa")); if (!flo.firstChild) flo.append(icono(WA_ICONO)); }
   if (s.telefono) fila("telefono", s.telefono, "tel:" + String(s.telefono).replace(/[^\d+]/g, ""));
   if (s.direccion) fila("direccion", s.direccion);
   if (s.horario) fila("horario", s.horario);

@@ -52,6 +52,26 @@ def enlace_whatsapp(numero: str, texto: str = "") -> str:
     return f"https://wa.me/{digitos}" + (f"?text={quote(texto)}" if texto else "")
 
 
+def enlace_contratar(plan: dict, ciclo: str = "mes", texto: str = "") -> str:
+    """Adónde lleva el botón «Contratar» de un plan: su enlace de pago (Mercado Pago, Flow, Stripe…) si el dueño lo
+    pegó en el Panel; si no, WhatsApp o el correo de soporte con el mensaje listo; si no, la página de planes."""
+    otro = "pago_mes" if ciclo == "anio" else "pago_anio"
+    for k in (f"pago_{ciclo}", otro):
+        u = str(plan.get(k) or "").strip()
+        if u.lower().startswith("https://"):
+            return u
+    p = producto()
+    s = p.get("soporte") or {}
+    texto = texto or f"Hola, quiero contratar el plan {plan.get('nombre', '')} de DataLab."
+    wa = enlace_whatsapp(s.get("whatsapp", ""), texto)
+    if wa:
+        return wa
+    if s.get("correo"):
+        from urllib.parse import quote
+        return f"mailto:{s['correo']}?subject={quote('Contratar DataLab ' + str(plan.get('nombre', '')))}&body={quote(texto)}"
+    return (p.get("web") or "").rstrip("/") + "/#planes" if p.get("web") else ""
+
+
 # ─────────────────────────── Ed25519 (solo lo necesario) ───────────────────────────
 _P = 2 ** 255 - 19
 _L = 2 ** 252 + 27742317777372353535851937790883648493

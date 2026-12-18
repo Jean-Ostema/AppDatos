@@ -226,6 +226,8 @@ def guardar_producto(datos: dict) -> None:
         for k in ("precio_mes", "precio_anio"):
             if p.get(k) in ("", 0):
                 p[k] = None
+        for k in ("pago_mes", "pago_anio"):
+            p[k] = str(p.get(k) or "").strip()
     _escribir_json(ruta_doc("docs/producto.json"), datos)
 
 
@@ -616,3 +618,50 @@ def exportar_clientes_csv() -> bytes:
     w.writeheader()
     w.writerows(filas)
     return buf.getvalue().encode("utf-8-sig")
+
+
+# ─────────────────────────── ¿Listo para vender? ───────────────────────────
+def enlace_valido(u: str) -> bool:
+    u = str(u or "").strip().lower()
+    return u.startswith("https://") and "." in u[8:] and " " not in u
+
+
+def lista_para_vender(prod: dict | None = None) -> list[dict]:
+    """Lo que hace falta para que alguien pueda contratar DataLab sin escribirte primero.
+
+    Cada punto: {'ok': bool, 'tarea': texto, 'detalle': por qué importa, 'donde': página del panel}.
+    """
+    prod = producto() if prod is None else prod
+    planes = prod.get("planes", [])
+    con_precio = [p for p in planes if p.get("precio_mes") or p.get("precio_anio")]
+    con_pago = [p for p in con_precio
+                if enlace_valido(p.get("pago_mes")) or enlace_valido(p.get("pago_anio"))]
+    s = prod.get("soporte") or {}
+    redes = prod.get("redes") or {}
+    return [
+        {"ok": bool(con_precio) and len(con_precio) == len(planes), "donde": "web",
+         "tarea": "Poner precio a cada plan",
+         "detalle": "Sin precio la web muestra «Precio pronto» y nadie compra sin saber cuánto cuesta."},
+        {"ok": bool(con_precio) and len(con_pago) == len(con_precio), "donde": "web",
+         "tarea": "Pegar el enlace de pago de cada plan",
+         "detalle": "Crea un enlace de pago en Mercado Pago, Flow o Stripe y pégalo en el plan: el botón «Contratar» "
+                    "de la web y de la app lleva directo a pagar."},
+        {"ok": bool(s.get("correo") or s.get("whatsapp")), "donde": "web",
+         "tarea": "Completar el correo o WhatsApp de soporte",
+         "detalle": "Es lo primero que busca un cliente antes de pagar."},
+        {"ok": enlace_valido((prod.get("contacto") or {}).get("formulario")), "donde": "web",
+         "tarea": "Conectar el formulario de contacto a tu correo",
+         "detalle": "Con Formspree los mensajes de la web te llegan solos, aunque la persona no tenga correo configurado."},
+        {"ok": any(str(v or "").strip() for v in redes.values()), "donde": "web",
+         "tarea": "Agregar al menos una red social",
+         "detalle": "Da confianza: muestra que hay una empresa real detrás."},
+        {"ok": hay_llave(), "donde": "lic",
+         "tarea": "Tener la llave para emitir licencias en este computador",
+         "detalle": "Sin la llave no puedes entregar la clave a quien paga."},
+        {"ok": bool(prod.get("cobro_activo")), "donde": "app",
+         "tarea": "Encender el cobro de licencias en la app",
+         "detalle": "Mientras esté apagado, todos usan la app gratis aunque termine la prueba."},
+        {"ok": bool(token()), "donde": "pub",
+         "tarea": "Conectar GitHub para publicar",
+         "detalle": "Así los cambios que haces aquí llegan a la página web."},
+    ]

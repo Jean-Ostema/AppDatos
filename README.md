@@ -355,7 +355,7 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 
 - **Página web del producto:** la carpeta `docs/` (`index.html`, en español, inglés y portugués, con video, funciones,
   descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
-  en https://jean-ostema.github.io/appdatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
+  en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
   mientras estén vacíos en `producto.json`.
 - **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
   privacidad») y en la web (`privacidad.html`, `terminos.html`).

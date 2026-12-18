@@ -296,8 +296,9 @@ FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_DASHBOARD, "Dashboard
          (P_CONSEJOS, "Recomendaciones"), (P_CIERRE, "Cierre de mes"), (P_INFORME, "Informe")]
 
 
-def paginas_visibles(completo: bool) -> list[str]:
-    return [p for p in PAGINAS if completo or p not in AVANZADAS]
+def paginas_visibles(completo: bool, con_chile: bool = True) -> list[str]:
+    """Páginas del menú. «Chile» aparece solo si algún archivo trae RUT, regiones de Chile o el registro del SII."""
+    return [p for p in PAGINAS if (completo or p not in AVANZADAS) and (con_chile or p != P_CHILE)]
 
 
 def css_menu(paginas: list[str]) -> str:
@@ -957,6 +958,29 @@ def mostrar_consejo(i, r):
             st.markdown(f"**Cuánto podría aportar:** {r['impacto']}")
 
 
+def datos_chile(nombre) -> dict:
+    """Qué datos chilenos trae la tabla (RUT, regiones, registro del SII). Se calcula una vez por versión de la tabla."""
+    df_ = ss.tablas[nombre]["limpia"]
+    firma = (len(df_), tuple(map(str, df_.columns)))
+    memo = ss.setdefault("_chile", {})
+    if memo.get(nombre, {}).get("firma") != firma:
+        try:
+            memo[nombre] = dict(firma=firma, rut=chile.columnas_rut(df_), region=chile.columnas_region(df_),
+                                sii=chile.es_rcv(df_))
+        except Exception:  # noqa: BLE001
+            memo[nombre] = dict(firma=firma, rut=[], region=[], sii=False)
+    return memo[nombre]
+
+
+def tablas_chilenas() -> list[str]:
+    out = []
+    for n in ss.get("tablas", {}):
+        d_ = datos_chile(n)
+        if d_["rut"] or d_["region"] or d_["sii"]:
+            out.append(n)
+    return out
+
+
 def editor_marca(compacto=False):
     """Logo, color oficial, empresa y área: se aplican al Word, al PowerPoint y al PDF, y se guardan con el proyecto."""
     mk = ss.marca
@@ -1092,7 +1116,10 @@ with st.sidebar:
         ss.pagina = P_INICIO
     if ss.pagina in AVANZADAS:
         ss.menu_completo = True
-    visibles = paginas_visibles(ss.menu_completo)
+    con_chile = bool(tablas_chilenas())
+    if ss.pagina == P_CHILE and not con_chile:
+        ss.pagina = P_INICIO
+    visibles = paginas_visibles(ss.menu_completo, con_chile)
     st.markdown(css_menu(visibles), unsafe_allow_html=True)
     st.radio("Menú", visibles, key="pagina", label_visibility="collapsed")
     def _menu_simple():
@@ -3357,121 +3384,129 @@ elif pagina == P_CIERRE:
 
 # ═════════════════════════════ CHILE ═════════════════════════════
 elif pagina == P_CHILE:
-    encabezado("🇨🇱 Chile: RUT, pesos, UF, regiones y SII", "Herramientas hechas para empresas chilenas: revisa RUT, convierte "
-                                                           "montos a UF, ordena las regiones y revisa el Registro de Compras y Ventas del SII.")
-    if not ss.tablas:
-        sin_datos()
-        st.caption("Para probar, carga el ejemplo «🇨🇱 Registro de Compras y Ventas del SII» en Inicio.")
+    encabezado("🇨🇱 Chile: RUT, pesos, UF, regiones y SII", "Herramientas para datos de empresas chilenas. Esta página aparece "
+                                                           "solo cuando un archivo trae RUT, regiones de Chile o el Registro "
+                                                           "de Compras y Ventas del SII.")
+    chilenas = tablas_chilenas()
+    if not chilenas:
+        st.info("Ninguno de tus archivos trae RUT, regiones de Chile ni el registro del SII.")
         st.stop()
-    nombre = selector_tabla("sel_chile")
+    nombre = st.selectbox("Archivo / tabla", chilenas, index=chilenas.index(ss.activa) if ss.activa in chilenas else 0,
+                          key="sel_chile")
+    ss.activa = nombre
     t = ss.tablas[nombre]
     df = t["limpia"]
-    ruts_ = chile.columnas_rut(df)
-    regs_ = chile.columnas_region(df)
-    es_sii = chile.es_rcv(df)
-    tab_sii, tab_rut, tab_uf, tab_reg = st.tabs(["🧾 Boletas y facturas (SII)", "🪪 RUT", "💲 Pesos y UF", "🗺️ Regiones"])
-    with tab_sii:
-        if not es_sii:
-            st.info("Esta tabla no parece un Registro de Compras y Ventas (RCV) del SII. Descárgalo en sii.cl → Servicios online → "
-                    "Factura electrónica → Registro de Compras y Ventas → Descargar detalles, y cárgalo en Inicio. "
-                    "Debe traer columnas como «Tipo Doc», «Rut cliente», «Folio», «Monto Neto», «Monto IVA» y «Monto total».")
-        else:
-            r_sii = chile.revisar_sii(df)
-            tot_ = r_sii["totales"]
-            fila_kpis([(f"{tot_['documentos']:,}".replace(",", "."), "Documentos"), (chile.clp(tot_["neto"]), "Neto"),
-                       (chile.clp(tot_["iva"]), "IVA débito (19 %)"), (chile.clp(tot_["total"]), "Total"),
-                       (str(tot_["notas_credito"]), "Notas de crédito (restan)")])
-            st.write("")
-            problemas_ = sum(o_["n"] for o_ in r_sii["observaciones"])
-            if problemas_:
-                st.warning(f"Se encontraron {problemas_} documento(s) para revisar antes de declarar.")
+    dc_ = datos_chile(nombre)
+    ruts_, regs_, es_sii = dc_["rut"], dc_["region"], dc_["sii"]
+    claves_ = (["sii"] if es_sii else []) + (["rut"] if ruts_ else []) + ["uf"] + (["reg"] if regs_ else [])
+    nombres_ = {"sii": "🧾 Boletas y facturas (SII)", "rut": "🪪 RUT", "uf": "💲 Pesos y UF", "reg": "🗺️ Regiones"}
+    pestanas = dict(zip(claves_, st.tabs([nombres_[k_] for k_ in claves_])))
+    if "sii" in pestanas:
+        with pestanas["sii"]:
+            if not es_sii:
+                st.info("Esta tabla no parece un Registro de Compras y Ventas (RCV) del SII. Descárgalo en sii.cl → Servicios online → "
+                        "Factura electrónica → Registro de Compras y Ventas → Descargar detalles, y cárgalo en Inicio. "
+                        "Debe traer columnas como «Tipo Doc», «Rut cliente», «Folio», «Monto Neto», «Monto IVA» y «Monto total».")
             else:
-                st.success("Todo cuadra: IVA, totales, RUT y folios.")
-            st.dataframe(pd.DataFrame([{"Revisión": o_["regla"], "Documentos": o_["n"], "Qué significa": o_["detalle"],
-                                        "Estado": "✔" if o_["n"] == 0 else "⚠ Revisar"} for o_ in r_sii["observaciones"]]),
-                         hide_index=True, width="stretch")
-            if len(r_sii["problemas"]):
-                with st.expander(f"Ver los {len(r_sii['problemas'])} documento(s) con problemas"):
-                    st.dataframe(r_sii["problemas"], hide_index=True, width="stretch")
-            s1, s2 = st.columns(2, gap="medium")
-            with s1:
-                st.markdown("##### Por tipo de documento")
-                pt_ = r_sii["por_tipo"].copy()
-                for k_ in ("Neto", "IVA", "Exento", "Total"):
-                    pt_[k_] = pt_[k_].map(chile.clp)
-                st.dataframe(pt_, hide_index=True, width="stretch")
-            with s2:
+                r_sii = chile.revisar_sii(df)
+                tot_ = r_sii["totales"]
+                fila_kpis([(f"{tot_['documentos']:,}".replace(",", "."), "Documentos"), (chile.clp(tot_["neto"]), "Neto"),
+                           (chile.clp(tot_["iva"]), "IVA débito (19 %)"), (chile.clp(tot_["total"]), "Total"),
+                           (str(tot_["notas_credito"]), "Notas de crédito (restan)")])
+                st.write("")
+                problemas_ = sum(o_["n"] for o_ in r_sii["observaciones"])
+                if problemas_:
+                    st.warning(f"Se encontraron {problemas_} documento(s) para revisar antes de declarar.")
+                else:
+                    st.success("Todo cuadra: IVA, totales, RUT y folios.")
+                st.dataframe(pd.DataFrame([{"Revisión": o_["regla"], "Documentos": o_["n"], "Qué significa": o_["detalle"],
+                                            "Estado": "✔" if o_["n"] == 0 else "⚠ Revisar"} for o_ in r_sii["observaciones"]]),
+                             hide_index=True, width="stretch")
+                if len(r_sii["problemas"]):
+                    with st.expander(f"Ver los {len(r_sii['problemas'])} documento(s) con problemas"):
+                        st.dataframe(r_sii["problemas"], hide_index=True, width="stretch")
+                s1, s2 = st.columns(2, gap="medium")
+                with s1:
+                    st.markdown("##### Por tipo de documento")
+                    pt_ = r_sii["por_tipo"].copy()
+                    for k_ in ("Neto", "IVA", "Exento", "Total"):
+                        pt_[k_] = pt_[k_].map(chile.clp)
+                    st.dataframe(pt_, hide_index=True, width="stretch")
+                with s2:
+                    if r_sii["por_mes"] is not None:
+                        pm_ = r_sii["por_mes"]
+                        st.plotly_chart(gr.barras_segmento(pm_.rename(columns={"Mes": "mes"}), "mes", "Total", pm_["Total"].mean(),
+                                                           "Total facturado por mes (con IVA, menos notas de crédito)",
+                                                           {m_: gr.AZUL for m_ in pm_["Mes"]}), width="stretch")
+                hojas_ = {"Resumen por tipo": r_sii["por_tipo"], "Revisión": pd.DataFrame(r_sii["observaciones"]),
+                          "Documentos a revisar": r_sii["problemas"]}
                 if r_sii["por_mes"] is not None:
-                    pm_ = r_sii["por_mes"]
-                    st.plotly_chart(gr.barras_segmento(pm_.rename(columns={"Mes": "mes"}), "mes", "Total", pm_["Total"].mean(),
-                                                       "Total facturado por mes (con IVA, menos notas de crédito)",
-                                                       {m_: gr.AZUL for m_ in pm_["Mes"]}), width="stretch")
-            hojas_ = {"Resumen por tipo": r_sii["por_tipo"], "Revisión": pd.DataFrame(r_sii["observaciones"]),
-                      "Documentos a revisar": r_sii["problemas"]}
-            if r_sii["por_mes"] is not None:
-                hojas_["Por mes"] = r_sii["por_mes"]
-            st.download_button("⬇️ Descargar revisión SII (Excel)", excel_bytes(hojas_), f"revision_sii_{nombre}.xlsx",
-                               width="stretch")
-            st.caption("Revisa: IVA = 19 % del neto (salvo documentos exentos), neto + IVA + exento = total, dígito verificador "
-                       "del RUT (las boletas a público con 66.666.666-6 no se marcan), y folios repetidos. Las notas de crédito "
-                       "(tipo 61) se restan. Es una ayuda para revisar: la declaración la hace tu contador.")
-    with tab_rut:
-        if not ruts_:
-            st.info("No se encontró una columna con RUT (formato 12.345.678-5 o 12345678-5).")
-        for c_r in ruts_:
-            rr_ = chile.revisar_ruts(df[c_r])
-            st.markdown(f"**{c_r}**: {rr_['validos']:,} válidos · {rr_['invalidos']:,} con dígito verificador incorrecto · "
-                        f"{rr_['vacios']:,} vacíos".replace(",", "."))
-            if rr_["ejemplos"]:
-                st.caption("RUT inválidos: " + ", ".join(map(str, rr_["ejemplos"][:12])))
-        st.markdown("**Probar un RUT**")
-        rut_p = st.text_input("RUT", placeholder="12.345.678-5", key="chile_rut_prueba", label_visibility="collapsed")
-        if rut_p:
-            if chile.valido(rut_p):
-                st.success(f"✔ {chile.formatear(rut_p)} es válido.")
-            elif chile.partes(rut_p):
-                st.error(f"✘ El dígito verificador correcto es {chile.dv(chile.partes(rut_p)[0])}.")
+                    hojas_["Por mes"] = r_sii["por_mes"]
+                st.download_button("⬇️ Descargar revisión SII (Excel)", excel_bytes(hojas_), f"revision_sii_{nombre}.xlsx",
+                                   width="stretch")
+                st.caption("Revisa: IVA = 19 % del neto (salvo documentos exentos), neto + IVA + exento = total, dígito verificador "
+                           "del RUT (las boletas a público con 66.666.666-6 no se marcan), y folios repetidos. Las notas de crédito "
+                           "(tipo 61) se restan. Es una ayuda para revisar: la declaración la hace tu contador.")
+    if "rut" in pestanas:
+        with pestanas["rut"]:
+            if not ruts_:
+                st.info("No se encontró una columna con RUT (formato 12.345.678-5 o 12345678-5).")
+            for c_r in ruts_:
+                rr_ = chile.revisar_ruts(df[c_r])
+                st.markdown(f"**{c_r}**: {rr_['validos']:,} válidos · {rr_['invalidos']:,} con dígito verificador incorrecto · "
+                            f"{rr_['vacios']:,} vacíos".replace(",", "."))
+                if rr_["ejemplos"]:
+                    st.caption("RUT inválidos: " + ", ".join(map(str, rr_["ejemplos"][:12])))
+            st.markdown("**Probar un RUT**")
+            rut_p = st.text_input("RUT", placeholder="12.345.678-5", key="chile_rut_prueba", label_visibility="collapsed")
+            if rut_p:
+                if chile.valido(rut_p):
+                    st.success(f"✔ {chile.formatear(rut_p)} es válido.")
+                elif chile.partes(rut_p):
+                    st.error(f"✘ El dígito verificador correcto es {chile.dv(chile.partes(rut_p)[0])}.")
+                else:
+                    st.error("✘ No tiene formato de RUT.")
+    if "uf" in pestanas:
+        with pestanas["uf"]:
+            st.caption("La UF cambia todos los días. Escribe el valor o tráelo de internet (mindicador.cl publica el valor del "
+                       "Banco Central). Si no hay internet, se usa el que escribas.")
+            u1, u2 = st.columns([1, 1])
+            ss.setdefault("valor_uf", 39500.0)
+            if u2.button("🌐 Traer la UF de hoy", width="stretch"):
+                r_uf = chile.uf_del_dia()
+                if r_uf:
+                    ss.valor_uf = r_uf[0]
+                    st.success(f"UF del {r_uf[1]}: {chile.clp(r_uf[0])}")
+                else:
+                    st.warning("No se pudo conectar. Escribe el valor a mano.")
+            valor_uf = u1.number_input("Valor de la UF (pesos)", min_value=1.0, step=1.0, key="valor_uf")
+            montos_c = an.metricas(df)
+            sel_uf = st.multiselect("Montos en pesos para pasar a UF", montos_c,
+                                    default=[m_ for m_ in montos_c if al._MONTOS[0].search(m_) or "monto" in m_.lower()][:2],
+                                    key=f"chile_uf_{nombre}")
+            if sel_uf:
+                vista_ = pd.DataFrame({**{f"{m_} (CLP)": df[m_].head(10).map(chile.clp) for m_ in sel_uf},
+                                       **{f"{m_} (UF)": chile.a_uf(df[m_].head(10), valor_uf).map(chile.uf_txt) for m_ in sel_uf}})
+                st.dataframe(vista_, hide_index=True, width="stretch")
+                st.caption(f"Total: " + " · ".join(f"{m_}: {chile.clp(df[m_].sum())} = {chile.uf_txt(df[m_].sum() / valor_uf)}"
+                                                   for m_ in sel_uf))
+    if "reg" in pestanas:
+        with pestanas["reg"]:
+            if not regs_:
+                st.info("No se encontró una columna con regiones de Chile.")
             else:
-                st.error("✘ No tiene formato de RUT.")
-    with tab_uf:
-        st.caption("La UF cambia todos los días. Escribe el valor o tráelo de internet (mindicador.cl publica el valor del "
-                   "Banco Central). Si no hay internet, se usa el que escribas.")
-        u1, u2 = st.columns([1, 1])
-        ss.setdefault("valor_uf", 39500.0)
-        if u2.button("🌐 Traer la UF de hoy", width="stretch"):
-            r_uf = chile.uf_del_dia()
-            if r_uf:
-                ss.valor_uf = r_uf[0]
-                st.success(f"UF del {r_uf[1]}: {chile.clp(r_uf[0])}")
-            else:
-                st.warning("No se pudo conectar. Escribe el valor a mano.")
-        valor_uf = u1.number_input("Valor de la UF (pesos)", min_value=1.0, step=1.0, key="valor_uf")
-        montos_c = an.metricas(df)
-        sel_uf = st.multiselect("Montos en pesos para pasar a UF", montos_c,
-                                default=[m_ for m_ in montos_c if al._MONTOS[0].search(m_) or "monto" in m_.lower()][:2],
-                                key=f"chile_uf_{nombre}")
-        if sel_uf:
-            vista_ = pd.DataFrame({**{f"{m_} (CLP)": df[m_].head(10).map(chile.clp) for m_ in sel_uf},
-                                   **{f"{m_} (UF)": chile.a_uf(df[m_].head(10), valor_uf).map(chile.uf_txt) for m_ in sel_uf}})
-            st.dataframe(vista_, hide_index=True, width="stretch")
-            st.caption(f"Total: " + " · ".join(f"{m_}: {chile.clp(df[m_].sum())} = {chile.uf_txt(df[m_].sum() / valor_uf)}"
-                                               for m_ in sel_uf))
-    with tab_reg:
-        if not regs_:
-            st.info("No se encontró una columna con regiones de Chile.")
-        else:
-            c_reg = st.selectbox("Columna de región", regs_, key=f"chile_reg_{nombre}")
-            ofi_ = df[c_reg].map(chile.region)
-            no_ = df[c_reg][ofi_.isna() & df[c_reg].notna()].astype(str).unique()
-            ms_r = an.metricas(df)
-            med_r = st.selectbox("Qué sumar", ["Número de registros"] + ms_r, index=1 if ms_r else 0, key=f"chile_regm_{nombre}")
-            g_r = (df.assign(_r=ofi_).groupby("_r")[med_r].sum() if med_r != "Número de registros"
-                   else df.assign(_r=ofi_).groupby("_r").size())
-            g_r = g_r.sort_index(key=lambda i_: i_.map(chile.orden_region))
-            st.plotly_chart(gr.barras_h(list(g_r.index), list(g_r.values), f"{med_r} por región (de norte a sur)",
-                                        formato="%{x:,.0f}", alto=max(320, 30 * len(g_r))), width="stretch")
-            if len(no_):
-                st.caption("No reconocidas: " + ", ".join(no_[:15]))
+                c_reg = st.selectbox("Columna de región", regs_, key=f"chile_reg_{nombre}")
+                ofi_ = df[c_reg].map(chile.region)
+                no_ = df[c_reg][ofi_.isna() & df[c_reg].notna()].astype(str).unique()
+                ms_r = an.metricas(df)
+                med_r = st.selectbox("Qué sumar", ["Número de registros"] + ms_r, index=1 if ms_r else 0, key=f"chile_regm_{nombre}")
+                g_r = (df.assign(_r=ofi_).groupby("_r")[med_r].sum() if med_r != "Número de registros"
+                       else df.assign(_r=ofi_).groupby("_r").size())
+                g_r = g_r.sort_index(key=lambda i_: i_.map(chile.orden_region))
+                st.plotly_chart(gr.barras_h(list(g_r.index), list(g_r.values), f"{med_r} por región (de norte a sur)",
+                                            formato="%{x:,.0f}", alto=max(320, 30 * len(g_r))), width="stretch")
+                if len(no_):
+                    st.caption("No reconocidas: " + ", ".join(no_[:15]))
     st.divider()
     st.markdown("#### ✅ Aplicar los arreglos a una tabla nueva")
     st.caption("Crea una copia de la tabla con: RUT con formato y columna «válido», región con nombre oficial y montos en UF. "

@@ -17,6 +17,7 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 | 📤 **Dashboard en un solo archivo HTML**: se abre sin internet, sin instalar nada y sin licencias | Botón arriba del Dashboard |
 | 🧭 **Menú simple** con nombres claros; las herramientas avanzadas aparecen con «Ver todas las herramientas» | Barra lateral |
 | 💾 **Instalador de un clic para Windows** (trae Python incluido) | `instalador/` y GitHub Actions → «Instalador de Windows» |
+| 🍎 **Instalador para Mac** (Apple Silicon e Intel, trae Python incluido) | `instalador/mac/` y GitHub Actions → «Instalador de Mac» |
 
 ## Funciones para empresas
 
@@ -64,6 +65,31 @@ https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instala
 
 **Publicar una versión:** cambia `version` en `docs/producto.json`, escribe las novedades en `docs/novedades.md` y crea la
 etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y publica el instalador en Releases.
+
+## Instalador para Mac (sin Python)
+
+El flujo «Instalador de Mac» de GitHub Actions arma dos instaladores, uno por tipo de Mac, con `instalador/mac/preparar_mac.sh`:
+
+- `DataLab_Mac_AppleSilicon.dmg` para Mac con chip Apple (M1, M2, M3, M4…).
+- `DataLab_Mac_Intel.dmg` para Mac con procesador Intel.
+
+Cada uno trae `DataLab.app` con su propio Python (python-build-standalone 3.13) y las librerías de `requirements.txt`.
+La persona abre el .dmg y arrastra DataLab a Aplicaciones. Al abrir DataLab se abre una ventana de Terminal y el navegador
+en `http://127.0.0.1:8501`; para cerrar DataLab se cierra esa ventana. La app se copia a
+`~/Library/Application Support/DataLab/app` (ahí quedan plantillas y registros) y la licencia queda en `~/.datalab`, así
+que contratar y activar la clave funciona igual que en Windows. Requisitos: macOS 12 o superior.
+
+Cada vez que se arma, el flujo **lo prueba en un Mac real de cada tipo**: monta el .dmg, copia DataLab a Aplicaciones, lo abre,
+comprueba que la app responde y dibuja la página de inicio sin errores.
+
+**Sin firma de Apple (por ahora):** la primera vez el Mac dice que no puede verificar DataLab. La persona va a Ajustes del
+Sistema → Privacidad y seguridad → «Abrir igualmente» (en macOS 14 o anterior: clic derecho → Abrir). El .dmg trae un
+`Léeme.txt` con estos pasos. Para que abra sin aviso hace falta la cuenta Apple Developer (99 USD al año) y agregar la
+firma y la notarización al flujo.
+
+**Enlaces fijos de descarga** (se publican junto al de Windows al crear la etiqueta `v…`):
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg
 
 ## Cómo abrirla
 
@@ -408,7 +434,13 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 - **Página web del producto:** la carpeta `docs/` (`index.html`, en español, inglés y portugués, con video, funciones,
   descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
   en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
-  mientras estén vacíos en `producto.json`.
+  mientras estén vacíos en `producto.json`. La portada incluye cifras clave, «Para quién es», una tabla «Antes y
+  después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
+  un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
+  sigue la preferencia del sistema.
+- **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
+  portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
+  (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
 - **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
   privacidad») y en la web (`privacidad.html`, `terminos.html`).
 - **Licencia por empresa con prueba gratis:** está lista pero **apagada** (`"cobro_activo": false`). Al ponerla en `true`
@@ -437,6 +469,8 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
 - **🌐 Página web: datos y contacto:** nombre, lema, correo, WhatsApp, teléfono, dirección, redes sociales (Facebook,
   Instagram, YouTube, TikTok, LinkedIn, X), formulario de contacto, planes y precios, y una franja de aviso arriba de la web.
 - **📖 Página web: contenido:** «Cómo funciona, paso a paso» y las preguntas frecuentes, editables como una tabla.
+- **📰 Artículos y noticias:** escribir, editar, dejar en borrador, destacar y borrar artículos y noticias del blog,
+  en español (obligatorio), inglés y portugués, con vista previa; y los temas para filtrar.
 - **📝 Novedades y textos legales:** novedades, política de privacidad y términos, con vista previa.
 - **🧩 Aplicación:** versión, días de prueba, cobro de licencias encendido/apagado, **aviso dentro de la app** (arriba de
   todas las páginas), y botón para publicar una versión

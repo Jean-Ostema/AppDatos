@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artículos y noticias sobre datos · DataLab</title>
+<meta name="description" content="Guías prácticas sobre limpieza de datos, calidad, dashboards, indicadores, IA y protección de datos, y las novedades de DataLab.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Artículos y noticias sobre datos · DataLab">
+<meta property="og:description" content="Guías prácticas sobre limpieza de datos, calidad, dashboards, indicadores, IA y protección de datos.">
+<meta property="og:image" content="img/dashboard_por_pais.jpg">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.6; }
+a { color:var(--azul2); }
+.cont { max-width:1120px; margin:0 auto; padding:0 24px; }
+header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
+header .cont { display:flex; align-items:center; gap:16px; height:64px; }
+.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
+.marca img { width:34px; height:34px; border-radius:8px; }
+nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
+nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
+nav a:hover, nav a.activo { color:#fff; }
+.idiomas { display:flex; gap:4px; margin-left:8px; }
+.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
+.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
+.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font-size:1rem; }
+.btn.prim { background:var(--azul); color:#fff; } .btn.prim:hover { background:var(--azul2); }
+.btn.chico { padding:8px 14px; font-size:.9rem; }
+.btn.blanco { background:#fff; color:var(--noche); }
+.btn.borde { border:1px solid rgba(255,255,255,.4); color:#fff; margin-left:10px; }
+.portada { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:56px 0 48px; }
+.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; text-transform:uppercase; }
+.portada h1 { font-size:2.4rem; line-height:1.15; margin:10px 0 12px; }
+.portada p { color:#cfdaf0; font-size:1.08rem; margin:0; max-width:720px; }
+.filtros { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:28px 0 8px; }
+.pestanas { display:inline-flex; background:#e3e9f4; border-radius:999px; padding:4px; }
+.pestanas button { border:0; background:transparent; padding:8px 16px; border-radius:999px; font:600 .92rem inherit; color:var(--suave); cursor:pointer; }
+.pestanas button[aria-pressed="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.buscar { margin-left:auto; padding:10px 14px; border:1px solid var(--borde); border-radius:999px; font:inherit; min-width:240px; background:#fff; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 26px; }
+.chips button { border:1px solid var(--borde); background:#fff; border-radius:999px; padding:6px 12px; font:600 .85rem inherit; color:var(--suave); cursor:pointer; }
+.chips button[aria-pressed="true"] { border-color:var(--azul); color:var(--azul2); background:#eff6ff; }
+.lista { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; padding-bottom:64px; }
+.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; text-decoration:none; color:inherit; transition:box-shadow .15s, transform .15s; }
+.tarjeta:hover { box-shadow:0 14px 34px rgba(15,23,42,.10); transform:translateY(-2px); }
+.tarjeta .tapa { height:130px; display:grid; place-items:center; font-size:3rem; background:linear-gradient(135deg,#dbeafe,#eef2ff); background-size:cover; background-position:center; }
+.tarjeta.noticia .tapa { background:linear-gradient(135deg,#fef3c7,#ffedd5); }
+.tarjeta .cuerpo { padding:18px 20px 20px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.8rem; color:var(--suave); }
+.insignia { font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#dbeafe; color:var(--azul2); letter-spacing:.2px; }
+.insignia.noticia { background:#fef3c7; color:#92400e; }
+.tarjeta h3 { margin:0; font-size:1.1rem; line-height:1.35; }
+.tarjeta p { margin:0; color:var(--suave); font-size:.94rem; }
+.tarjeta .leer { margin-top:auto; font-weight:700; color:var(--azul2); font-size:.92rem; }
+.lista .grande { grid-column:1 / -1; flex-direction:row; }
+.lista .grande .tapa { height:auto; min-height:220px; flex:0 0 42%; font-size:5rem; }
+.lista .grande .cuerpo { padding:30px 34px; justify-content:center; }
+.lista .grande h3 { font-size:1.6rem; }
+.vacio { grid-column:1 / -1; text-align:center; color:var(--suave); padding:40px 0; }
+/* Artículo */
+.articulo { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:32px; padding:36px 0 64px; align-items:start; }
+.migas { font-size:.88rem; color:var(--suave); margin-bottom:10px; }
+.migas a { color:var(--suave); }
+article { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:36px 44px; }
+article h1 { font-size:2.1rem; line-height:1.2; margin:12px 0 10px; letter-spacing:-.01em; }
+article .bajada { font-size:1.12rem; color:var(--suave); margin:0 0 18px; }
+article .texto { font-size:1.04rem; }
+article .texto h2 { font-size:1.35rem; margin:30px 0 8px; }
+article .texto h3 { font-size:1.12rem; margin:22px 0 6px; }
+article .texto li { margin:6px 0; }
+article .texto p { margin:0 0 14px; }
+.aviso-idioma { background:#fef3c7; color:#78350f; border-radius:10px; padding:8px 12px; font-size:.88rem; margin-bottom:14px; }
+.compartir { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:28px; padding-top:20px; border-top:1px solid var(--borde); font-size:.9rem; color:var(--suave); }
+.compartir a, .compartir button { border:1px solid var(--borde); background:#fff; border-radius:999px; padding:6px 12px; font:600 .85rem inherit; color:var(--texto); text-decoration:none; cursor:pointer; }
+aside .caja { background:var(--noche); color:#e6ecf8; border-radius:16px; padding:24px; position:sticky; top:84px; }
+aside .caja h3 { margin:0 0 8px; color:#fff; }
+aside .caja p { color:#cfdaf0; font-size:.94rem; margin:0 0 16px; }
+aside .caja .btn { display:block; text-align:center; margin-top:8px; }
+aside .caja .btn.borde { margin-left:0; }
+.relacionados { margin-top:36px; }
+.relacionados h2 { font-size:1.3rem; }
+.relacionados .lista { grid-template-columns:repeat(3,1fr); padding-bottom:0; }
+footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
+footer a { color:#c7d4ee; }
+footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
+.menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
+[hidden] { display:none !important; }
+@media (max-width: 900px) {
+  .lista, .relacionados .lista { grid-template-columns:1fr; }
+  .lista .grande { flex-direction:column; } .lista .grande .tapa { min-height:140px; }
+  .articulo { grid-template-columns:1fr; } article { padding:24px 20px; } article h1 { font-size:1.6rem; }
+  .portada h1 { font-size:1.8rem; } .buscar { margin-left:0; min-width:0; width:100%; }
+  .menu-boton { display:inline-block; }
+  nav a.menu { display:none; }
+  header.abierto nav { position:absolute; top:64px; left:0; right:0; background:var(--noche); flex-direction:column; align-items:flex-start; padding:12px 24px 18px; gap:12px; }
+  header.abierto nav a.menu { display:block; }
+  header.abierto .menu-boton { margin-left:auto; }
+  nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
+  .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
+  nav { gap:10px; } .idiomas { margin-left:0; }
+}
+</style>
+</head>
+<body>
+<header id="cabecera"><div class="cont">
+  <a class="marca" href="./"><img src="img/logo.png" alt="">DataLab</a>
+  <nav>
+    <a class="menu" href="./#funciones" data-t="nav_func">Funciones</a>
+    <a class="menu" href="./#planes" data-t="nav_planes">Planes</a>
+    <a class="menu activo" href="blog.html" data-t="nav_blog">Blog</a>
+    <a class="menu" href="./#contacto" data-t="nav_cont">Contacto</a>
+    <a class="btn prim chico" href="./#planes" data-t="btn_contratar_nav">Contratar</a>
+    <span class="idiomas" role="group" aria-label="Idioma">
+      <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
+    </span>
+  </nav>
+  <button class="boton-tema" type="button" aria-label="Modo noche">🌙</button>
+  <button class="menu-boton" id="menu-boton" aria-label="Menú" aria-expanded="false">☰</button>
+</div></header>
+
+<main id="vista-lista">
+  <div class="portada"><div class="cont">
+    <div class="eti" data-t="eti">Blog de DataLab</div>
+    <h1 data-t="titulo">Artículos y noticias sobre datos</h1>
+    <p data-t="bajada">Guías prácticas para limpiar tus datos, medir su calidad, armar dashboards que se entienden y decidir con cifras confiables. Más las noticias que importan a quien trabaja con datos.</p>
+  </div></div>
+  <div class="cont">
+    <div class="filtros">
+      <div class="pestanas" role="group" aria-label="Tipo">
+        <button data-tipo="" aria-pressed="true" data-t="todo">Todo</button><button data-tipo="articulo" aria-pressed="false" data-t="articulos">Artículos</button><button data-tipo="noticia" aria-pressed="false" data-t="noticias">Noticias</button>
+      </div>
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar…" aria-label="Buscar">
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="lista" id="lista"><p class="vacio" data-t="cargando">Cargando…</p></div>
+  </div>
+</main>
+
+<main id="vista-articulo" hidden>
+  <div class="cont articulo">
+    <div>
+      <div class="migas"><a href="blog.html" data-t="volver">← Todos los artículos</a></div>
+      <article>
+        <div class="meta" id="a-meta"></div>
+        <h1 id="a-titulo"></h1>
+        <p class="bajada" id="a-resumen"></p>
+        <div class="aviso-idioma" id="a-idioma" hidden></div>
+        <div class="texto" id="a-texto"></div>
+        <div class="compartir" id="a-compartir">
+          <span data-t="compartir">Compartir:</span>
+          <a id="c-linkedin" target="_blank" rel="noopener">LinkedIn</a>
+          <a id="c-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="c-x" target="_blank" rel="noopener">X</a>
+          <a id="c-facebook" target="_blank" rel="noopener">Facebook</a>
+          <button id="c-copiar" type="button" data-t="copiar">Copiar enlace</button>
+        </div>
+      </article>
+      <div class="relacionados" id="relacionados" hidden>
+        <h2 data-t="relacionados">También te puede interesar</h2>
+        <div class="lista" id="lista-rel"></div>
+      </div>
+    </div>
+    <aside><div class="caja">
+      <div class="eti" data-t="cta_eti">Prueba DataLab</div>
+      <h3 data-t="cta_titulo">Limpia tus datos y arma tu informe en minutos</h3>
+      <p data-t="cta_texto">Carga un Excel o tu base de datos: DataLab corrige faltantes y duplicados, arma el dashboard y te entrega el informe. Tus datos no salen de tu computador.</p>
+      <a class="btn prim enlace-descarga" href="./#descargar" data-t="cta_descargar">⬇ Probar gratis</a>
+      <a class="btn borde" href="./#planes" data-t="cta_planes">Ver planes y precios</a>
+    </div></aside>
+  </div>
+</main>
+
+<footer><div class="cont">
+  <div>© <span id="anio"></span> DataLab</div>
+  <div><a href="./" data-t="inicio">Inicio</a> · <a href="blog.html" data-t="nav_blog">Blog</a> · <a href="./#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="privacidad">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+</div></footer>
+
+<script>
+const T = {
+  en: { nav_func:"Features", nav_planes:"Plans", nav_blog:"Blog", nav_cont:"Contact", btn_contratar_nav:"Buy now", eti:"DataLab blog",
+    titulo:"Articles and news about data", bajada:"Practical guides to clean your data, measure its quality, build dashboards people understand and decide with figures you can trust. Plus the news that matters to anyone who works with data.",
+    todo:"All", articulos:"Articles", noticias:"News", cargando:"Loading…", buscar:"Search…", todas:"All topics", volver:"← All articles", compartir:"Share:", copiar:"Copy link", copiado:"Link copied",
+    relacionados:"You may also like", cta_eti:"Try DataLab", cta_titulo:"Clean your data and build your report in minutes",
+    cta_texto:"Load an Excel file or your database: DataLab fixes missing values and duplicates, builds the dashboard and delivers the report. Your data never leaves your computer.",
+    cta_descargar:"⬇ Try it free", cta_planes:"See plans and pricing", inicio:"Home", privacidad:"Privacy", terminos:"Terms of use",
+    articulo:"Article", noticia:"News", min:"{n} min read", leer:"Read more →", sin_resultados:"No articles match your search.",
+    solo_es:"This article is only available in Spanish for now.", no_existe:"This article does not exist or is no longer published.", destacado:"Featured" },
+  pt: { nav_func:"Funções", nav_planes:"Planos", nav_blog:"Blog", nav_cont:"Contato", btn_contratar_nav:"Contratar", eti:"Blog do DataLab",
+    titulo:"Artigos e notícias sobre dados", bajada:"Guias práticos para limpar seus dados, medir sua qualidade, montar dashboards que se entendem e decidir com números confiáveis. Além das notícias que importam a quem trabalha com dados.",
+    todo:"Tudo", articulos:"Artigos", noticias:"Notícias", cargando:"Carregando…", buscar:"Buscar…", todas:"Todos os temas", volver:"← Todos os artigos", compartir:"Compartilhar:", copiar:"Copiar link", copiado:"Link copiado",
+    relacionados:"Você também pode gostar", cta_eti:"Teste o DataLab", cta_titulo:"Limpe seus dados e monte seu relatório em minutos",
+    cta_texto:"Carregue um Excel ou seu banco de dados: o DataLab corrige faltantes e duplicados, monta o dashboard e entrega o relatório. Seus dados não saem do seu computador.",
+    cta_descargar:"⬇ Testar grátis", cta_planes:"Ver planos e preços", inicio:"Início", privacidad:"Privacidade", terminos:"Termos de uso",
+    articulo:"Artigo", noticia:"Notícia", min:"{n} min de leitura", leer:"Ler mais →", sin_resultados:"Nenhum artigo corresponde à busca.",
+    solo_es:"Este artigo está disponível apenas em espanhol por enquanto.", no_existe:"Este artigo não existe ou não está mais publicado.", destacado:"Destaque" },
+  es: { buscar:"Buscar…", todas:"Todos los temas", copiado:"Enlace copiado", articulo:"Artículo", noticia:"Noticia", min:"{n} min de lectura", leer:"Leer más →",
+    sin_resultados:"No hay artículos que coincidan con la búsqueda.", solo_es:"", no_existe:"Este artículo no existe o ya no está publicado.", destacado:"Destacado" }
+};
+const ES = {};
+document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
+let idioma = "es", D = null, tipo = "", cat = "";
+const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+const LOCALE = { es: "es-CL", en: "en-US", pt: "pt-BR" };
+
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+// Markdown sencillo: ## títulos, listas, **negrita**, *cursiva* y [enlaces](https://…). Todo se escapa antes.
+function linea(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function md(txt) {
+  return String(txt || "").replace(/\r\n/g, "\n").trim().split(/\n\s*\n/).map(b => {
+    const l = b.split("\n");
+    const h = /^(#{2,4})\s+(.*)$/.exec(l[0]);
+    if (h && l.length === 1) { const n = Math.min(h[1].length, 3); return "<h" + n + ">" + linea(h[2]) + "</h" + n + ">"; }
+    if (l.every(x => /^\s*(-|\*|\d+\.)\s/.test(x) || /^\s{2,}\S/.test(x))) {
+      const items = []; l.forEach(x => /^\s*(-|\*|\d+\.)\s/.test(x) ? items.push(x.replace(/^\s*(-|\*|\d+\.)\s/, "")) : items[items.length - 1] += " " + x.trim());
+      const tag = /^\s*\d+\./.test(l[0]) ? "ol" : "ul";
+      return "<" + tag + ">" + items.map(i => "<li>" + linea(i) + "</li>").join("") + "</" + tag + ">";
+    }
+    return "<p>" + linea(l.join(" ")) + "</p>";
+  }).join("");
+}
+// Texto en el idioma elegido; si ese idioma no tiene título, se muestra en español
+function texto(a) { const x = a[idioma] || {}; return x.titulo ? { ...x, traducido: true } : { ...(a.es || {}), traducido: idioma === "es" }; }
+function fecha(f) { try { return new Date(f + "T12:00:00").toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return f; } }
+function minutos(s) { return Math.max(1, Math.ceil(String(s || "").split(/\s+/).length / 200)); }
+function nombreCat(k) { const c = (D.categorias || {})[k]; return c ? (c[idioma] || c.es || k) : k; }
+function imagenSegura(u) { u = String(u || "").trim(); return /^https:\/\/[^\s"'()]+$/i.test(u) || /^img\/[\w./-]+$/.test(u) ? u : ""; }
+function publicados() {
+  return (D.articulos || []).filter(a => a.publicado !== false && a.id && (a.es || {}).titulo)
+    .sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+}
+function tarjeta(a, grande) {
+  const x = texto(a), c = el("a", null, "tarjeta " + (a.tipo === "noticia" ? "noticia" : "") + (grande ? " grande" : ""));
+  c.href = "blog.html?a=" + encodeURIComponent(a.id);
+  const tapa = el("div", null, "tapa"), img = imagenSegura(a.imagen);
+  if (img) tapa.style.backgroundImage = "url('" + img + "')"; else tapa.textContent = a.icono || (a.tipo === "noticia" ? "📰" : "📘");
+  const cu = el("div", null, "cuerpo"), m = el("div", null, "meta");
+  m.append(el("span", t(a.tipo === "noticia" ? "noticia" : "articulo"), "insignia" + (a.tipo === "noticia" ? " noticia" : "")),
+           el("span", nombreCat(a.categoria)), el("span", "· " + fecha(a.fecha)));
+  cu.append(m, el("h3", x.titulo), el("p", x.resumen || ""), el("span", t("leer"), "leer"));
+  c.append(tapa, cu);
+  return c;
+}
+function dibujarLista() {
+  const q = document.getElementById("buscar").value.trim().toLowerCase();
+  const todos = publicados();
+  // Temas: solo los que tienen artículos
+  const chips = document.getElementById("chips"); chips.replaceChildren();
+  const usados = [...new Set(todos.filter(a => !tipo || a.tipo === tipo).map(a => a.categoria))];
+  if (cat && !usados.includes(cat)) cat = "";
+  [""].concat(usados).forEach(k => {
+    const b = el("button", k ? nombreCat(k) : t("todas")); b.setAttribute("aria-pressed", k === cat);
+    b.addEventListener("click", () => { cat = k; dibujarLista(); }); chips.append(b);
+  });
+  const lista = document.getElementById("lista"); lista.replaceChildren();
+  const vis = todos.filter(a => (!tipo || a.tipo === tipo) && (!cat || a.categoria === cat) &&
+    (!q || [texto(a).titulo, texto(a).resumen, texto(a).cuerpo, nombreCat(a.categoria)].join(" ").toLowerCase().includes(q)));
+  if (!vis.length) { lista.append(el("p", t("sin_resultados"), "vacio")); return; }
+  const sinFiltro = !tipo && !cat && !q;
+  const destacado = sinFiltro ? (vis.find(a => a.destacado) || vis[0]) : null;
+  if (destacado) lista.append(tarjeta(destacado, true));
+  vis.filter(a => a !== destacado).forEach(a => lista.append(tarjeta(a)));
+}
+function dibujarArticulo(id) {
+  const a = publicados().find(x => x.id === id);
+  if (!a) {
+    document.getElementById("a-titulo").textContent = t("no_existe");
+    ["a-meta", "a-resumen", "a-texto"].forEach(k => document.getElementById(k).replaceChildren());
+    document.getElementById("a-compartir").hidden = document.getElementById("relacionados").hidden = true;
+    return;
+  }
+  const x = texto(a);
+  document.title = x.titulo + " · DataLab";
+  const meta = document.querySelector('meta[name="description"]'); if (meta) meta.content = x.resumen || "";
+  const m = document.getElementById("a-meta"); m.replaceChildren();
+  m.append(el("span", t(a.tipo === "noticia" ? "noticia" : "articulo"), "insignia" + (a.tipo === "noticia" ? " noticia" : "")),
+           el("span", nombreCat(a.categoria)), el("span", "· " + fecha(a.fecha)), el("span", "· " + t("min").replace("{n}", minutos(x.cuerpo))),
+           el("span", a.autor ? "· " + a.autor : ""));
+  document.getElementById("a-titulo").textContent = x.titulo;
+  document.getElementById("a-resumen").textContent = x.resumen || "";
+  const av = document.getElementById("a-idioma"); av.textContent = t("solo_es"); av.hidden = x.traducido || !t("solo_es");
+  document.getElementById("a-texto").innerHTML = md(x.cuerpo);
+  const url = location.origin + location.pathname + "?a=" + encodeURIComponent(a.id), u = encodeURIComponent(url), tit = encodeURIComponent(x.titulo);
+  document.getElementById("c-linkedin").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + u;
+  document.getElementById("c-whatsapp").href = "https://wa.me/?text=" + tit + "%20" + u;
+  document.getElementById("c-x").href = "https://twitter.com/intent/tweet?text=" + tit + "&url=" + u;
+  document.getElementById("c-facebook").href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+  document.getElementById("c-copiar").onclick = ev => { try { navigator.clipboard.writeText(url); ev.target.textContent = t("copiado"); } catch (e) {} };
+  const rel = publicados().filter(y => y.id !== a.id).sort((p, q) => (q.categoria === a.categoria) - (p.categoria === a.categoria)).slice(0, 3);
+  const lr = document.getElementById("lista-rel"); lr.replaceChildren(); rel.forEach(y => lr.append(tarjeta(y)));
+  document.getElementById("relacionados").hidden = !rel.length;
+}
+function dibujar() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.getElementById("buscar").placeholder = t("buscar");
+  document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  if (!D) return;
+  const id = new URLSearchParams(location.search).get("a");
+  document.getElementById("vista-lista").hidden = !!id;
+  document.getElementById("vista-articulo").hidden = !id;
+  if (id) dibujarArticulo(id); else dibujarLista();
+}
+document.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => {
+  tipo = b.dataset.tipo; document.querySelectorAll(".pestanas button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (D) dibujarLista();
+}));
+document.getElementById("buscar").addEventListener("input", () => { if (D) dibujarLista(); });
+document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
+  idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
+}));
+document.getElementById("menu-boton").addEventListener("click", ev => {
+  const h = document.getElementById("cabecera"); h.classList.toggle("abierto"); ev.currentTarget.setAttribute("aria-expanded", h.classList.contains("abierto"));
+});
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+document.getElementById("anio").textContent = new Date().getFullYear();
+dibujar();
+fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { D = j; dibujar(); })
+  .catch(() => { document.getElementById("lista").replaceChildren(el("p", "No se pudieron cargar los artículos.", "vacio")); });
+fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
+  if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = p.descarga; });
+}).catch(() => {});
+</script>
+</body>
+</html>

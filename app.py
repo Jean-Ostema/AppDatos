@@ -17,6 +17,7 @@ import pandas as pd
 import streamlit as st
 
 from modulos import analisis as an
+from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
@@ -73,19 +74,6 @@ footer { visibility: hidden; }
 [data-testid="stSidebar"] [role="radiogroup"] > div:hover { background: rgba(255,255,255,.07); }
 [data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] { background: rgba(96,165,250,.18); box-shadow: inset 3px 0 0 #60a5fa; }
 [data-testid="stSidebar"] [role="radiogroup"] > div[data-selected="true"] p { color:#fff; font-weight:700; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1),
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7),
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11),
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14) { margin-top: 24px; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1)::before,
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7)::before,
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11)::before,
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14)::before {
-        position:absolute; top:-20px; left:12px; font-size:.66rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1)::before { content:"DATOS"; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(7)::before { content:"ANÁLISIS"; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(11)::before { content:"GOBIERNO Y ENTREGA"; }
-[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(14)::before { content:"CONFIGURACIÓN"; }
 [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.10); margin: 14px 0; }
 .mis-datos { font-size:.68rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; margin: 2px 0 8px 2px; }
 .tabla-lat { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 10px;
@@ -238,7 +226,10 @@ ss.setdefault("procesados", set())     # ids de archivos ya cargados
 ss.setdefault("uploader_key", 0)
 ss.setdefault("metricas", [])          # modelo semántico
 ss.setdefault("contexto", {})
-ss.setdefault("pagina", "🏠  Inicio y carga")
+ss.setdefault("pagina", "🏠  Inicio")
+ss.setdefault("menu_completo", False)
+ss["_captura"] = None                    # solo el Dashboard lo activa (para descargarlo en un archivo HTML)
+ss.setdefault("negocio", {})          # tabla -> columnas de fecha, monto, segmento y cliente elegidas
 ss.setdefault("faltantes_txt", ", ".join(f'"{v}"' if v == "" else v for v in carga.FALTANTES_DEFECTO))
 ss.setdefault("mensajes", [])
 ss.setdefault("plantilla_carga", "Automática (si coincide)")
@@ -261,21 +252,45 @@ ss.setdefault("marca", {})              # marca de la empresa para los informes:
 ss.setdefault("pq_graficos", {})        # tabla -> {id de pregunta: tipo de gráfico elegido}
 ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
-P_INICIO, P_LIMPIEZA, P_VALIDACION, P_EXPLORAR = "🏠  Inicio y carga", "🧹  Limpieza", "🛡️  Validación", "🔎  Explorar"
-P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Consultas", "📈  Comparar periodos", "📄  Informe",
+# Nombres del menú en lenguaje simple (sin palabras técnicas)
+P_INICIO, P_LIMPIEZA, P_VALIDACION, P_EXPLORAR = "🏠  Inicio", "🧹  Limpieza", "🛡️  Revisión de calidad", "🔎  Explorar columnas"
+P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Pregúntale a tus datos", "📈  Comparar periodos", "📄  Informe",
                                                               "📊  Dashboard", "⚙️  Plantillas y ajustes")
-P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Transformar", "✅  Verificación", "🔒  Controles de riesgo"
-P_DETALLES = "📋  Detalles del dataset"
+P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Preparar columnas", "✅  Comprobar cifras", "🔒  Seguridad"
+P_DETALLES = "📋  Ficha de los datos"
 P_PREGUNTAS = "💡  Preguntas clave"
-# Grupos del menú (los títulos DATOS / ANÁLISIS / GOBIERNO Y ENTREGA / CONFIGURACIÓN se dibujan con CSS en las posiciones 1, 7, 11 y 14)
-PAGINAS = [P_INICIO, P_DETALLES, P_LIMPIEZA, P_TRANSFORMAR, P_VALIDACION, P_EXPLORAR,
-           P_PREGUNTAS, P_CONSULTAS, P_PERIODOS, P_DASHBOARD,
-           P_VERIF, P_RIESGOS, P_INFORME,
-           P_AJUSTES]
-GRUPO = {**{p: "Datos" for p in PAGINAS[:6]}, **{p: "Análisis" for p in PAGINAS[6:10]},
-         **{p: "Gobierno y entrega" for p in PAGINAS[10:13]}, P_AJUSTES: "Configuración"}
-FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_TRANSFORMAR, "Transformación"), (P_VALIDACION, "Validación"),
-         (P_PREGUNTAS, "Preguntas clave"), (P_CONSULTAS, "Consultas"), (P_VERIF, "Verificación"), (P_INFORME, "Informe")]
+P_PRONOSTICO, P_CONSEJOS, P_CIERRE, P_CHILE = ("🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes",
+                                               "🇨🇱  Chile: RUT, UF y SII")
+# Menú por grupos. Las páginas marcadas con True son avanzadas: aparecen con «Ver todas las herramientas».
+MENU = [("DATOS", [(P_INICIO, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_DETALLES, True), (P_TRANSFORMAR, True),
+                   (P_VALIDACION, True), (P_EXPLORAR, True)]),
+        ("ANÁLISIS", [(P_DASHBOARD, False), (P_PREGUNTAS, False), (P_CONSULTAS, False), (P_PRONOSTICO, False),
+                      (P_PERIODOS, True)]),
+        ("RESULTADOS", [(P_CONSEJOS, False), (P_CIERRE, False), (P_INFORME, False), (P_VERIF, True), (P_RIESGOS, True)]),
+        ("CONFIGURACIÓN", [(P_AJUSTES, True)])]
+PAGINAS = [p for _, ps in MENU for p, _ in ps]
+AVANZADAS = {p for _, ps in MENU for p, av in ps if av}
+GRUPO = {p: g.capitalize() for g, ps in MENU for p, _ in ps}
+FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_DASHBOARD, "Dashboard"), (P_PRONOSTICO, "Pronóstico"),
+         (P_CONSEJOS, "Recomendaciones"), (P_CIERRE, "Cierre de mes"), (P_INFORME, "Informe")]
+
+
+def paginas_visibles(completo: bool) -> list[str]:
+    return [p for p in PAGINAS if completo or p not in AVANZADAS]
+
+
+def css_menu(paginas: list[str]) -> str:
+    """Títulos de grupo (DATOS, ANÁLISIS…) sobre la primera página visible de cada grupo."""
+    reglas = []
+    for g, ps in MENU:
+        vis = [p for p, _ in ps if p in paginas]
+        if not vis:
+            continue
+        n = paginas.index(vis[0]) + 1
+        sel = f'[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child({n})'
+        reglas.append(f'{sel} {{ margin-top: 24px; }} {sel}::before {{ content:"{g}"; position:absolute; top:-20px; left:12px; '
+                      'font-size:.66rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; }')
+    return "<style>" + "\n".join(reglas) + "</style>"
 
 
 # Los originales se guardan una sola vez: Streamlit vuelve a ejecutar este archivo en cada clic y, sin esto,
@@ -309,6 +324,9 @@ def _plotly_ordenado(fig, *args, **kwargs):
     el título baja a una franja propia, debajo de los botones."""
     kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
     _bajar_titulo(fig)
+    cap_ = st.session_state.get("_captura")
+    if cap_ is not None and hasattr(fig, "to_dict"):     # el Dashboard guarda sus gráficos para el archivo HTML
+        cap_.append(fig)
     return _plotly_original(fig, *args, **kwargs)
 
 
@@ -337,6 +355,9 @@ def _plotly_dg_ordenado(self, fig, *args, **kwargs):
     """Lo mismo para gráficos dibujados en columnas o contenedores (col.plotly_chart)."""
     kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
     _bajar_titulo(fig)
+    cap_ = st.session_state.get("_captura")
+    if cap_ is not None and hasattr(fig, "to_dict"):     # el Dashboard guarda sus gráficos para el archivo HTML
+        cap_.append(fig)
     return _plotly_dg_original(self, fig, *args, **kwargs)
 
 
@@ -372,7 +393,10 @@ def encabezado(titulo, sub=""):
         chip = (f'<div class="activa-chip">📄 <b>{activa}</b> · {len(d_):,} filas · {d_.shape[1]} columnas</div>').replace(",", ".")
     hay = bool(ss.get("tablas"))
     t_act = ss.tablas.get(activa) if hay and activa in ss.tablas else None
-    hecho = {P_INICIO: hay, P_LIMPIEZA: hay, P_VALIDACION: hay,
+    hecho = {P_INICIO: hay, P_LIMPIEZA: hay, P_VALIDACION: hay, P_DASHBOARD: hay,
+             P_PRONOSTICO: bool(activa and ss.get("pron_visto", {}).get(activa)),
+             P_CONSEJOS: bool(activa and ss.get("consejos_visto", {}).get(activa)),
+             P_CIERRE: bool(activa and ss.get("cierre_visto", {}).get(activa)),
              P_TRANSFORMAR: bool(t_act and t_act.get("pasos")),
              P_CONSULTAS: any(e["origen"] in ("Preguntar", "SQL manual") for e in ss.get("auditoria", [])),
              P_VERIF: bool(ss.get("verif_res", {}).get(activa)),
@@ -562,7 +586,7 @@ def abrir_proyecto(datos: bytes, archivo: str):
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
               "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
-              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos", "marca"):
+              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos", "marca", "negocio"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
         if v is not None:
@@ -716,9 +740,8 @@ def mis_graficos(nombre, df):
     if c2.button("➕ Agregar gráfico", type="primary", width="stretch", key=f"add_vis_{nombre}"):
         editor_visual(nombre, df)
     if not lista:
-        st.markdown('<div class="vacio" style="padding:22px">Todavía no agregas gráficos. Pulsa <b>➕ Agregar gráfico</b> y '
-                    'elige entre columnas, barras, líneas, área, dona, dispersión, histograma, matriz de calor, mapa, '
-                    'tarjeta o tabla.</div>', unsafe_allow_html=True)
+        st.caption("Todavía no agregas gráficos propios. Pulsa **➕ Agregar gráfico** y elige entre columnas, barras, líneas, "
+                   "área, dona, dispersión, histograma, matriz de calor, mapa, tarjeta o tabla.")
         return
     fila = []
     def pintar(grupo):
@@ -822,6 +845,97 @@ def preguntas_para_documento(nombre):
             for p in preguntas_elegidas(nombre)]
 
 
+# ─────────────── Negocio: columnas, pronóstico, alertas y recomendaciones ───────────────
+def columnas_negocio(nombre) -> dict:
+    """Fecha, monto, segmento y cliente de la tabla: los que eligió la persona o, si no, los que adivina la app."""
+    df_ = ss.tablas[nombre]["limpia"]
+    auto = al.elegir_columnas(df_)
+    elegidas = ss.negocio.get(nombre) or {}
+    return {k: (elegidas[k] if k in elegidas and (elegidas[k] is None or elegidas[k] in df_.columns) else v)
+            for k, v in auto.items()}
+
+
+def selector_negocio(nombre, clave, expandido=False) -> dict:
+    """Permite cambiar qué columnas son la fecha, el monto, el grupo y el cliente. Se guarda con el proyecto."""
+    df_ = ss.tablas[nombre]["limpia"]
+    cols = columnas_negocio(nombre)
+    fechas_ = an.columnas_fecha(df_)
+    montos_ = an.metricas(df_)
+    textos_ = [c for c in df_.columns if not pd.api.types.is_numeric_dtype(df_[c]) and c not in fechas_]
+    with st.expander("⚙️ Columnas que se usan (cámbialas si la app eligió mal)", expanded=expandido or not (cols["fecha"] and cols["monto"])):
+        c1, c2, c3, c4 = st.columns(4)
+
+        def caja(col, etiqueta, opciones, actual, k):
+            ops = ["(ninguna)"] + list(opciones)
+            v = col.selectbox(etiqueta, ops, index=ops.index(actual) if actual in ops else 0, key=f"{clave}_{k}_{nombre}")
+            return None if v == "(ninguna)" else v
+        nuevo = dict(fecha=caja(c1, "📅 Fecha", fechas_, cols["fecha"], "f"),
+                     monto=caja(c2, "💰 Monto (lo que se suma)", montos_, cols["monto"], "m"),
+                     segmento=caja(c3, "🗂️ Agrupar por (producto, categoría, zona…)", textos_ + [c for c in df_.columns if c not in textos_ and c not in fechas_ and c not in montos_], cols["segmento"], "s"),
+                     cliente=caja(c4, "👤 Cliente", textos_, cols["cliente"], "c"))
+    if nuevo != cols:
+        ss.negocio[nombre] = nuevo
+    return nuevo
+
+
+@st.cache_data(show_spinner=False, max_entries=30)
+def _pron_cache(df_, fecha, monto, calculo, meses, metodo):
+    serie_, nota_ = pr.serie_mensual(df_, fecha, monto, calculo)
+    return pr.pronosticar(serie_, meses, metodo), nota_
+
+
+def pronostico_de(nombre, cols=None, meses=3, metodo=None, calculo="Suma"):
+    cols = cols or columnas_negocio(nombre)
+    if not cols.get("fecha"):
+        return None, ""
+    df_ = ss.tablas[nombre]["limpia"]
+    usar = [cols["fecha"]] + ([cols["monto"]] if cols.get("monto") else [])
+    return _pron_cache(df_[usar], cols["fecha"], cols.get("monto"), calculo if cols.get("monto") else "Cantidad de registros",
+                       meses, metodo)
+
+
+@st.cache_data(show_spinner=False, max_entries=30)
+def _alertas_cache(df_, cols_json, resumen_json, pron_ok):
+    cols_ = json.loads(cols_json)
+    res_ = json.loads(resumen_json)
+    pron_ = None
+    if pron_ok and cols_.get("fecha") and cols_.get("monto"):
+        serie_, _ = pr.serie_mensual(df_, cols_["fecha"], cols_["monto"])
+        pron_ = pr.pronosticar(serie_, 3)
+    return al.generar(df_, cols_, res_, pron=pron_), rc.generar(df_, cols_, res_, pron_)
+
+
+def alertas_y_consejos(nombre):
+    """(alertas, recomendaciones) de la tabla, con las columnas elegidas."""
+    cols = columnas_negocio(nombre)
+    t_ = ss.tablas[nombre]
+    return _alertas_cache(t_["limpia"], json.dumps(cols), json.dumps(t_["resumen"], default=str), True)
+
+
+def cifras_de(nombre, cols=None):
+    """Cifras clave verificadas por dos caminos (sello ✔)."""
+    cols = cols or columnas_negocio(nombre)
+    df_ = ss.tablas[nombre]["limpia"]
+    return cifras.cifras_tabla(df_, nombre, cols.get("monto"))
+
+
+def mostrar_alertas(lista, maximo=None):
+    for a_ in lista[:maximo]:
+        st.markdown(al.html(a_), unsafe_allow_html=True)
+
+
+def mostrar_consejo(i, r):
+    with st.container(border=True):
+        st.markdown(f'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+                    f'<b style="font-size:1.05rem">{i}. {r["icono"]} {r["titulo"]}</b>'
+                    f'<span style="font-size:.8rem;color:{r["color"]};font-weight:700">Prioridad {r["prioridad"]} · '
+                    f'{r["area"]} · {r["plazo"]}</span></div>', unsafe_allow_html=True)
+        st.markdown(f"**Por qué:** {r['por_que']}")
+        st.markdown("**Qué hacer:**\n" + "\n".join(f"- {x}" for x in r["que_hacer"]))
+        if r["impacto"]:
+            st.markdown(f"**Cuánto podría aportar:** {r['impacto']}")
+
+
 def editor_marca(compacto=False):
     """Logo, color oficial, empresa y área: se aplican al Word, al PowerPoint y al PDF, y se guardan con el proyecto."""
     mk = ss.marca
@@ -889,7 +1003,7 @@ def selector_tabla(clave, etiqueta="Archivo / tabla"):
 
 def sin_datos():
     st.markdown('<div class="vacio"><h3>Todavía no hay datos cargados</h3>'
-                '<p>Ve a <b>Inicio y carga</b> para subir un archivo, conectar una base de datos o usar un ejemplo.</p></div>',
+                '<p>Ve a <b>Inicio</b> para subir un archivo, conectar una base de datos o usar un ejemplo.</p></div>',
                 unsafe_allow_html=True)
     st.button("Ir a cargar datos", type="primary", on_click=ir_a, args=(P_INICIO,))
 
@@ -953,7 +1067,19 @@ with st.sidebar:
 .st-key-rerun_tema {{ display:none !important; }}
 </style>""", unsafe_allow_javascript=True)
     st.button("tema", key="rerun_tema")          # oculto: el botón día/noche lo pulsa para refrescar los colores
-    st.radio("Menú", PAGINAS, key="pagina", label_visibility="collapsed")
+    if ss.pagina not in PAGINAS:              # nombre antiguo de una página (versiones anteriores)
+        ss.pagina = P_INICIO
+    if ss.pagina in AVANZADAS:
+        ss.menu_completo = True
+    visibles = paginas_visibles(ss.menu_completo)
+    st.markdown(css_menu(visibles), unsafe_allow_html=True)
+    st.radio("Menú", visibles, key="pagina", label_visibility="collapsed")
+    def _menu_simple():
+        if not ss.menu_completo and ss.pagina in AVANZADAS:      # al esconder las avanzadas, vuelve a una página visible
+            ss.pagina = P_DASHBOARD if ss.tablas else P_INICIO
+    st.toggle("Ver todas las herramientas", key="menu_completo", on_change=_menu_simple,
+              help="Muestra también las páginas avanzadas: ficha de los datos, preparar columnas, revisión de calidad, "
+                   "explorar columnas, comparar periodos, comprobar cifras, seguridad y plantillas.")
     st.divider()
     if ss.tablas:
         st.markdown(f'<div class="mis-datos">TUS DATOS · {len(ss.tablas)}</div>', unsafe_allow_html=True)
@@ -964,7 +1090,7 @@ with st.sidebar:
                         .replace(",", "."), unsafe_allow_html=True)
         st.button("➕  Agregar archivo", width="stretch", on_click=ir_a, args=(P_INICIO,))
     else:
-        st.markdown('<div class="privado">Aún no hay datos. Empieza en <b>Inicio y carga</b>.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="privado">Aún no hay datos. Empieza en <b>Inicio</b>.</div>', unsafe_allow_html=True)
     if ss.conexiones:
         sincronizar_nube()
     with st.popover("💾  Proyecto: guardar o abrir", width="stretch"):
@@ -1020,7 +1146,7 @@ if pagina == P_INICIO:
             fila_kpis(exp_["datos"])
             st.markdown("\n\n".join(exp_["parrafos"]))
             st.caption("Explicación escrita sola a partir de las columnas y los valores del archivo (sin IA). "
-                       "Puedes completarla en «Detalles del dataset».")
+                       "Puedes completarla en «Ficha de los datos».")
 
     izq, der = st.columns([3, 2], gap="large")
     with izq:
@@ -1119,7 +1245,8 @@ if pagina == P_INICIO:
                     ("🗄️ Base SQLite de la tienda (2 tablas)", "tienda.db"),
                     ("📦 Sample Sales de Kaggle (ventas 2003-2005)", "sales_data_sample.csv"),
                     ("👥 Clientes (términos de negocio)", "clientes_lab3.csv"),
-                    ("📍 Sucursales con coordenadas (ejemplo ficticio de mapa)", "sucursales_chile.csv")]
+                    ("📍 Sucursales con coordenadas (ejemplo ficticio de mapa)", "sucursales_chile.csv"),
+                    ("🇨🇱 Registro de Compras y Ventas del SII (ficticio)", "RCV ventas SII (ejemplo).csv")]
         for etiqueta, archivo in ejemplos:
             ruta = EJEMPLOS / archivo
             if ruta.exists() and st.button(etiqueta, width="stretch", key=f"ej_{archivo}"):
@@ -1200,7 +1327,7 @@ if pagina == P_INICIO:
 
 # ═════════════════════════════ DETALLES DEL DATASET ═════════════════════════════
 elif pagina == P_DETALLES:
-    encabezado("📋 Detalles del dataset", "Qué es cada tabla: descripción, fuente, licencia, dueño, periodo, diccionario de columnas "
+    encabezado("📋 Ficha de los datos", "Qué es cada tabla: descripción, fuente, licencia, dueño, periodo, diccionario de columnas "
                "y el recorrido completo de los datos (carga → limpieza → transformación).")
     if not ss.tablas:
         sin_datos()
@@ -1373,7 +1500,7 @@ elif pagina == P_LIMPIEZA:
 
 # ═════════════════════════════ TRANSFORMAR ═════════════════════════════
 elif pagina == P_TRANSFORMAR:
-    encabezado("🔧 Transformar", "Después de limpiar: crea columnas calculadas, filtra, saca partes de la fecha, arma tramos, agrupa "
+    encabezado("🔧 Preparar columnas", "Después de limpiar: crea columnas calculadas, filtra, saca partes de la fecha, arma tramos, agrupa "
                "categorías o crea tablas nuevas (resúmenes, uniones y archivos apilados). Los pasos se guardan en la plantilla "
                "y se repiten solos el próximo mes.")
     if not ss.tablas:
@@ -1662,7 +1789,7 @@ elif pagina == P_TRANSFORMAR:
 
 # ═════════════════════════════ VALIDACIÓN ═════════════════════════════
 elif pagina == P_VALIDACION:
-    encabezado("🛡️ Validación antes del informe", "Revisa si los datos sirven antes de entregar cifras: fechas, montos, totales, claves, faltantes y valores extremos.")
+    encabezado("🛡️ Revisión de calidad", "Revisa si los datos sirven antes de entregar cifras: fechas, montos, totales, claves, faltantes y valores extremos.")
     if not ss.tablas:
         sin_datos()
         st.stop()
@@ -1979,7 +2106,7 @@ elif pagina == P_PREGUNTAS:
 
 # ═════════════════════════════ CONSULTAS ═════════════════════════════
 elif pagina == P_CONSULTAS:
-    encabezado("💬 Consultas", "Pregunta a tus datos sin código, con SQL, o con métricas oficiales del modelo semántico.")
+    encabezado("💬 Pregúntale a tus datos", "Pregunta a tus datos sin código, con SQL, o con métricas oficiales del modelo semántico.")
     if not ss.tablas:
         sin_datos()
         st.stop()
@@ -2475,7 +2602,7 @@ elif pagina == P_PERIODOS:
 
 # ═════════════════════════════ VERIFICACIÓN ═════════════════════════════
 elif pagina == P_VERIF:
-    encabezado("✅ Verificación", "Preguntas de verificación: la cifra de la herramienta frente a una cifra de control calculada SIN IA. "
+    encabezado("✅ Comprobar cifras", "Preguntas de verificación: la cifra de la herramienta frente a una cifra de control calculada SIN IA. "
                "Además compara con modelo semántico (A) y sin él (B).")
     if not ss.tablas:
         sin_datos()
@@ -2653,7 +2780,7 @@ elif pagina == P_VERIF:
 
 # ═════════════════════════════ CONTROLES DE RIESGO ═════════════════════════════
 elif pagina == P_RIESGOS:
-    encabezado("🔒 Controles de riesgo", "Cómo la herramienta controla cada riesgo, con pruebas que se ejecutan en vivo sobre tus datos: "
+    encabezado("🔒 Seguridad y controles de riesgo", "Cómo la herramienta controla cada riesgo, con pruebas que se ejecutan en vivo sobre tus datos: "
                "datos personales, exactitud, seguridad, sesgo, dependencia del proveedor y responsables.")
     if not ss.tablas:
         sin_datos()
@@ -2835,7 +2962,7 @@ elif pagina == P_INFORME:
                                titulo_serie=f"{principal} por {nivel_c} (suma)")
     st.markdown(f"""<div class="tarjeta" style="border-left:8px solid {ver['color']};padding:10px 16px">
       <b style="color:{ver['color']}">Datos: {ver['estado']} · {ver['puntaje']:.0f}/100</b> — {ver['texto']}
-      {'Revisa la página <b>Validación</b>.' if ver['errores'] or ver['advertencias'] else ''}</div>""", unsafe_allow_html=True)
+      {'Revisa la página <b>Revisión de calidad</b>.' if ver['errores'] or ver['advertencias'] else ''}</div>""", unsafe_allow_html=True)
     st.markdown(f"#### Informe ejecutivo · {nombre}")
     st.caption(f"Generado el {pd.Timestamp.now():%d-%m-%Y %H:%M} · Fuente: {t['fuente']}")
     fila_kpis([
@@ -2858,6 +2985,24 @@ elif pagina == P_INFORME:
         st.markdown("##### ✅ Conclusiones y recomendaciones")
         for i, r in enumerate(a["recomendaciones"], 1):
             st.markdown(f"{i}. {r}")
+    alertas_inf, consejos_inf = alertas_y_consejos(nombre)
+    cols_inf = columnas_negocio(nombre)
+    pron_inf, _ = pronostico_de(nombre, cols_inf) if cols_inf.get("fecha") and cols_inf.get("monto") else (None, "")
+    cifras_inf = cifras.cifras_tabla(df, nombre, cols_inf.get("monto"))
+    with g1:
+        st.markdown(f"##### 🚨 Alertas ({len(alertas_inf)})")
+        mostrar_alertas(alertas_inf, 5)
+        if pron_inf:
+            st.markdown("##### 🔮 Pronóstico")
+            st.markdown(" ".join(pr.texto(pron_inf, cols_inf["monto"])[:2]))
+        st.markdown(f"##### 🎯 Recomendaciones para vender más ({len(consejos_inf)})")
+        for r_ in consejos_inf[:3]:
+            st.markdown(f"- {r_['icono']} **{r_['titulo']}** — {r_['que_hacer'][0]}")
+        st.button("Ver todas las recomendaciones", key=f"inf_ir_rec_{nombre}", on_click=ir_a, args=(P_CONSEJOS,))
+        st.markdown("##### ✔ Cifras verificadas")
+        st.caption("Cada cifra se calculó dos veces (la app y una consulta SQL de control). En el Word, el PDF y el "
+                   "PowerPoint llevan ✔ y su código de verificación.")
+        st.dataframe(cifras.tabla(cifras_inf).drop(columns=["Cálculo de control (SQL)"]), hide_index=True, width="stretch")
     pq_inf = preguntas_elegidas(nombre)
     st.markdown(f"##### 💡 Preguntas clave de negocio ({len(pq_inf)})")
     if pq_inf:
@@ -2943,14 +3088,20 @@ elif pagina == P_INFORME:
         titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")
         firma = (nombre, seg, comparables, ctx, empresa, autor, titulo_inf, len(df), json.dumps(t["resumen"]["despues"]),
                  gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf),
-                 json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True), json.dumps(ss.marca, sort_keys=True))
+                 json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True), json.dumps(ss.marca, sort_keys=True),
+                 json.dumps(cols_inf), len(consejos_inf), len(alertas_inf))
         listo = ss.docs.get(nombre, {}).get("firma") == firma
         b1, b2, b5, b3, b4 = st.columns(5)
         if b1.button("⚙️ Preparar archivos", help="Arma el Word, el PowerPoint y el PDF con tu logo y tu color", type="primary", width="stretch", disabled=listo):
             with st.spinner("Armando el informe con gráficos…"):
                 cont = documentos.armar(nombre, t, a, val, ver, comparacion, ctx, empresa, autor, titulo_inf, df,
                                         gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre),
-                                        explicacion_de(nombre)["parrafos"], marca_doc)
+                                        explicacion_de(nombre)["parrafos"], marca_doc, alertas=alertas_inf,
+                                        pronostico=dict(textos=pr.texto(pron_inf, cols_inf["monto"]), tabla=pron_inf["tabla"].assign(
+                                            **{k_: pron_inf["tabla"][k_].map(lambda v_: an.fmt(v_, 0)) for k_ in
+                                               ("Pronóstico", "Mínimo probable", "Máximo probable")}),
+                                            img=documentos.graf_pronostico(pron_inf, f"Pronóstico de {cols_inf['monto']}"))
+                                        if pron_inf else None, consejos=consejos_inf, cifras=cifras_inf)
                 try:
                     ppt = documentos.a_ppt(cont)
                 except ImportError:   # falta la librería python-pptx (se instala sola al abrir la app con iniciar.bat)
@@ -2970,15 +3121,357 @@ elif pagina == P_INFORME:
         md = informe.generar_markdown(nombre, t["fuente"], a, t["bitacora"], t["resumen"], ctx) + "\n\n" + pq.a_markdown(pq_inf)
         b4.download_button("⬇️ Markdown (.md)", md.encode("utf-8"), f"informe_{nombre}.md", "text/markdown", width="stretch")
         st.caption("Word y PowerPoint se pueden editar; el PDF no. Los tres llevan el logo, el color y el área de tu empresa. "
-                   "Incluyen portada, KPIs, hallazgos, preguntas clave de negocio, comparación entre periodos, gráficos, tablas, validación y la "
+                   "Incluyen portada, KPIs con sello ✔, hallazgos, alertas, pronóstico, recomendaciones para vender más, preguntas "
+                   "clave de negocio, comparación entre periodos, gráficos, tablas, cifras verificadas, validación y la "
                    "bitácora de limpieza." + ("" if listo else " Pulsa «Preparar» después de cada cambio."))
 
-# ═════════════════════════════ DASHBOARD ═════════════════════════════
-elif pagina == P_DASHBOARD:
-    encabezado("📊 Dashboard", "Todos tus archivos de un vistazo y el detalle interactivo del que elijas.")
+# ═════════════════════════════ PRONÓSTICO ═════════════════════════════
+elif pagina == P_PRONOSTICO:
+    encabezado("🔮 Pronóstico", "Cuánto se espera en los próximos meses (por ejemplo, las ventas). La app prueba varios métodos, "
+                               "esconde los últimos meses para ver cuál acierta mejor y usa ese.")
     if not ss.tablas:
         sin_datos()
         st.stop()
+    nombre = selector_tabla("sel_pron")
+    cols_p = selector_negocio(nombre, "pron")
+    if not cols_p["fecha"]:
+        st.warning("Esta tabla no tiene una columna de fecha. El pronóstico necesita fechas para saber cómo cambian los "
+                   "números mes a mes.")
+        st.stop()
+    o1, o2, o3 = st.columns([1, 1, 1.4])
+    meses_p = o1.slider("Meses a pronosticar", 1, 12, 3, key=f"pron_meses_{nombre}")
+    calculo_p = o2.selectbox("Cálculo", ["Suma", "Promedio", "Cantidad de registros"], key=f"pron_calc_{nombre}",
+                             help="Suma: ventas del mes. Promedio: monto promedio por registro. Cantidad: número de ventas.")
+    metodos_p = ["✨ Automático (el que mejor acierta)"] + list(pr.METODOS)
+    metodo_p = o3.selectbox("Método", metodos_p, key=f"pron_met_{nombre}")
+    res_p, nota_p = pronostico_de(nombre, cols_p, meses_p, None if metodo_p.startswith("✨") else metodo_p, calculo_p)
+    if not res_p:
+        st.info(f"Hacen falta al menos {pr.MIN_MESES} meses de datos para pronosticar con confianza.")
+        st.stop()
+    ss.setdefault("pron_visto", {})[nombre] = True
+    que_p = cols_p["monto"] if calculo_p != "Cantidad de registros" and cols_p["monto"] else "registros"
+    color_conf = {"alta": "#13794a", "media": "#946200", "baja": "#b42324"}[res_p["confianza"]]
+    fila_kpis([(an.fmt(res_p["pronostico"][0], 0), f"Esperado en {pr.nombre_mes(res_p['futuro'][0])}",
+                f"entre {an.fmt(res_p['bajo'][0], 0)} y {an.fmt(res_p['alto'][0], 0)}"),
+               (an.fmt(float(np.sum(res_p["pronostico"])), 0), f"Total próximos {meses_p} meses"),
+               (res_p["confianza"].capitalize(), "Confiabilidad", f"error al probar: {an.pct(res_p['error'])}"),
+               (str(len(res_p["historia"])), "Meses de historia")])
+    st.plotly_chart(pr.figura(res_p, f"{calculo_p} de {que_p} por mes y pronóstico", que_p, 420), width="stretch")
+    p1, p2 = st.columns([3, 2], gap="large")
+    with p1:
+        st.markdown("##### 📝 En palabras simples")
+        st.markdown(f'<div class="tarjeta" style="border-left:8px solid {color_conf};padding:10px 16px">'
+                    + "<br><br>".join(lectura_md(x) for x in pr.texto(res_p, que_p)) + "</div>", unsafe_allow_html=True)
+        if nota_p:
+            st.caption("ℹ️ " + nota_p)
+    with p2:
+        st.markdown("##### 📅 Mes a mes")
+        st.dataframe(res_p["tabla"], hide_index=True, width="stretch")
+        st.download_button("⬇️ Descargar pronóstico (Excel)", excel_bytes({"Pronóstico": res_p["tabla"],
+                           "Historia": res_p["historia"].rename(que_p).rename_axis("Mes").reset_index().astype({"Mes": str})}),
+                           f"pronostico_{nombre}.xlsx", width="stretch")
+    with st.expander("🔬 Cómo se eligió el método (prueba con meses escondidos)"):
+        st.caption(f"Se escondieron los últimos {res_p['meses_prueba']} meses, cada método los pronosticó sin verlos y se midió "
+                   "cuánto se equivocó (error = diferencia total ÷ valor real). Gana el de menor error.")
+        st.dataframe(pd.DataFrame([{"Método": r_["metodo"], "Error al probar": an.pct(r_["error"]),
+                                    "Elegido": "✔" if r_["metodo"] == res_p["metodo"] else ""} for r_ in res_p["pruebas"]]),
+                     hide_index=True, width="stretch")
+    if cols_p.get("segmento"):
+        with st.expander(f"🗂️ Pronóstico por {cols_p['segmento']} (próximo mes)"):
+            df_p = ss.tablas[nombre]["limpia"]
+            filas_p = []
+            for v_ in df_p[cols_p["segmento"]].dropna().astype(str).value_counts().index[:15]:
+                sub_ = df_p[df_p[cols_p["segmento"]].astype(str) == v_]
+                r_, _ = _pron_cache(sub_[[cols_p["fecha"]] + ([cols_p["monto"]] if cols_p["monto"] else [])], cols_p["fecha"],
+                                    cols_p["monto"], calculo_p if cols_p["monto"] else "Cantidad de registros", 1, None)
+                if r_:
+                    filas_p.append({cols_p["segmento"]: v_, "Último mes": float(r_["historia"].iloc[-1]),
+                                    "Próximo mes": float(r_["pronostico"][0]),
+                                    "Cambio": an.pct(r_["pronostico"][0] / r_["historia"].iloc[-1] - 1) if r_["historia"].iloc[-1] else "—",
+                                    "Confiabilidad": r_["confianza"]})
+            if filas_p:
+                st.dataframe(pd.DataFrame(filas_p), hide_index=True, width="stretch")
+            else:
+                st.caption("Los grupos no tienen suficientes meses de historia.")
+    st.caption("El pronóstico es una estimación basada en el pasado: no sabe de promociones, cambios de precio ni eventos "
+               "nuevos. Úsalo para planificar (stock, metas, caja), no como cifra verificada.")
+
+# ═════════════════════════════ RECOMENDACIONES ═════════════════════════════
+elif pagina == P_CONSEJOS:
+    encabezado("🎯 Recomendaciones para vender más", "Consejos concretos sacados de tus datos: qué hacer este mes, el próximo "
+                                                     "y el próximo año. Cada uno dice por qué, qué hacer y cuánto podría aportar.")
+    if not ss.tablas:
+        sin_datos()
+        st.stop()
+    nombre = selector_tabla("sel_consejos")
+    selector_negocio(nombre, "rec")
+    alertas_c, consejos_c = alertas_y_consejos(nombre)
+    ss.setdefault("consejos_visto", {})[nombre] = True
+    n_alta = sum(r_["prioridad"] == "Alta" for r_ in consejos_c)
+    fila_kpis([(str(len(consejos_c)), "Recomendaciones"), (str(n_alta), "De prioridad alta"),
+               (str(sum(r_["plazo"] == "Este mes" for r_ in consejos_c)), "Para este mes"),
+               (str(sum(a_["nivel"] == "rojo" for a_ in alertas_c)), "Alertas rojas")])
+    st.write("")
+    areas_c = sorted({r_["area"] for r_ in consejos_c})
+    f1, f2 = st.columns([2, 1])
+    ver_areas = f1.multiselect("Mostrar áreas", areas_c, default=areas_c, key=f"rec_areas_{nombre}")
+    ver_plazo = f2.selectbox("Cuándo", ["Todas", "Este mes", "Próximo mes", "Próximo año"], key=f"rec_plazo_{nombre}")
+    lista_c = [r_ for r_ in consejos_c if r_["area"] in ver_areas and (ver_plazo == "Todas" or r_["plazo"] == ver_plazo
+                                                                         or (ver_plazo == "Próximo año" and r_["plazo"].startswith("Antes")))]
+    for i_, r_ in enumerate(lista_c, 1):
+        mostrar_consejo(i_, r_)
+    if not lista_c:
+        st.info("No hay recomendaciones con esos filtros.")
+    with st.expander(f"🚨 Alertas que originan estas recomendaciones ({len(alertas_c)})"):
+        mostrar_alertas(alertas_c)
+    st.markdown("#### 📥 Descargar las recomendaciones")
+    marca_c = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None, color=ss.marca.get("color"),
+                   area=ss.marca.get("area", ""))
+    tit_c = f"Recomendaciones para vender más · {nombre}"
+    sub_c = (f"{ss.marca.get('empresa', '') + ' · ' if ss.marca.get('empresa') else ''}Fuente: {ss.tablas[nombre]['fuente']} · "
+             f"generado el {pd.Timestamp.now():%d-%m-%Y %H:%M}")
+    d1, d2, d3 = st.columns(3)
+    d1.download_button("⬇️ PDF", data=lambda: rc.a_pdf(consejos_c, tit_c, sub_c, marca_c), file_name=f"recomendaciones_{nombre}.pdf",
+                       mime="application/pdf", type="primary", width="stretch", key=f"rec_pdf_{nombre}")
+    d2.download_button("⬇️ Word (.docx)", data=lambda: rc.a_word(consejos_c, tit_c, sub_c, marca_c),
+                       file_name=f"recomendaciones_{nombre}.docx", width="stretch", key=f"rec_docx_{nombre}",
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    d3.download_button("⬇️ Markdown (.md)", rc.a_markdown(consejos_c, tit_c).encode("utf-8"), f"recomendaciones_{nombre}.md",
+                       "text/markdown", width="stretch", key=f"rec_md_{nombre}")
+    st.caption("Las recomendaciones también van en el informe (Word, PDF y PowerPoint). Se calculan solo con tus datos, "
+               "sin IA: muestran dónde está la oportunidad, la decisión es tuya.")
+
+# ═════════════════════════════ CIERRE DE MES ═════════════════════════════
+elif pagina == P_CIERRE:
+    encabezado("📅 Cierre de mes en 5 minutos", "Elige el mes y la app revisa todo: total verificado, comparación con el mes "
+                                                "anterior y el año pasado, quién sube y quién baja, clientes que dejaron de "
+                                                "comprar, alertas y pronóstico. Descarga el paquete para gerencia.")
+    if not ss.tablas:
+        sin_datos()
+        st.stop()
+    nombre = selector_tabla("sel_cierre")
+    cols_c = selector_negocio(nombre, "cie")
+    if not (cols_c["fecha"] and cols_c["monto"]):
+        st.warning("Para cerrar el mes la tabla necesita una columna de fecha y una de montos. Elígelas arriba.")
+        st.stop()
+    t = ss.tablas[nombre]
+    df = t["limpia"]
+    meses_c = cierre.meses(df, cols_c["fecha"])
+    if not meses_c:
+        st.warning("La columna de fecha no tiene fechas válidas.")
+        st.stop()
+    sugerido = al.ultimo_mes_completo(df, cols_c["fecha"])
+    mes_c = st.selectbox("Mes a cerrar", meses_c, index=meses_c.index(sugerido) if sugerido in meses_c else 0,
+                         format_func=lambda p_: pr.nombre_mes(p_).capitalize(), key=f"cie_mes_{nombre}")
+    c_ = cierre.calcular(df, nombre, cols_c["fecha"], cols_c["monto"], mes_c, cols_c["segmento"], cols_c["cliente"], t["resumen"])
+    ss.setdefault("cierre_visto", {})[nombre] = True
+    pasos_html = "".join(f'<span class="p {"hecho" if ok_ else ""}" title="{det_}">{"✓" if ok_ else "⚠"} {p_}'
+                         f'{" · " + det_ if det_ else ""}</span>' for p_, ok_, det_ in c_["pasos"])
+    st.markdown(f'<div class="flujo">{pasos_html}</div>', unsafe_allow_html=True)
+    st.caption(f"⏱️ Revisado en {c_['segundos']:.1f} segundos.")
+
+    def _var_txt(v_):
+        return "—" if v_ is None else ("+" if v_ >= 0 else "−") + an.pct(abs(v_))
+    fila_kpis([(c_["total"]["texto"] + (" ✔" if c_["total"]["ok"] else " ⚠"), f"Total de {cols_c['monto']} · {c_['nombre_mes']}",
+                f"código {c_['total']['codigo']}"),
+               (_var_txt(c_["var_mes"]), "vs. mes anterior", f"{pr.nombre_mes(mes_c - 1)}: {c_['anterior']['texto']}"),
+               (_var_txt(c_["var_anio"]), "vs. mismo mes del año pasado", f"{pr.nombre_mes(mes_c - 12)}: {c_['anio_ant']['texto']}"),
+               (c_["registros"]["texto"] + " ✔", "Registros del mes", f"promedio {c_['promedio']['texto']}")])
+    st.write("")
+    k1, k2 = st.columns([3, 2], gap="large")
+    with k1:
+        st.markdown("##### 📝 Resumen del cierre")
+        st.markdown("\n".join(f"- {x}" for x in cierre.resumen_texto(c_)))
+        st.markdown("##### 🚨 Alertas del mes")
+        mostrar_alertas(c_["alertas"])
+    with k2:
+        if c_["por_segmento"] is not None:
+            st.markdown(f"##### 🗂️ Por {cols_c['segmento']}")
+            ps_ = c_["por_segmento"].copy()
+            ps_["Variación %"] = ps_["Variación %"].map(lambda v_: an.pct(v_) if v_ is not None and not pd.isna(v_) else "—")
+            ps_["Participación"] = ps_["Participación"].map(lambda v_: an.pct(v_) if not pd.isna(v_) else "—")
+            st.dataframe(ps_, hide_index=True, width="stretch", height=min(420, 38 + 35 * len(ps_)))
+        if c_["top_clientes"] is not None and len(c_["top_clientes"]):
+            st.markdown("##### 👤 Principales clientes del mes")
+            st.dataframe(c_["top_clientes"], hide_index=True, width="stretch", height=min(390, 38 + 35 * len(c_["top_clientes"])))
+    if c_["pronostico"]:
+        st.plotly_chart(pr.figura(c_["pronostico"], f"Historia hasta {c_['nombre_mes']} y pronóstico", cols_c["monto"], 320),
+                        width="stretch")
+    with st.expander("✔ Cifras verificadas (cómo se comprobó cada número)"):
+        st.caption("Cada cifra se calculó dos veces por caminos independientes: con la app y con una consulta SQL de control. "
+                   "Si coinciden lleva ✔. El código de verificación cambia si alguien modifica el número después.")
+        st.dataframe(cifras.tabla(c_["cifras"]), hide_index=True, width="stretch")
+    st.markdown("#### 📦 Paquete de cierre para gerencia")
+    marca_cie = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None, color=ss.marca.get("color"),
+                     area=ss.marca.get("area", ""))
+    f_c = pd.to_datetime(df[cols_c["fecha"]], errors="coerce").dt.to_period("M")
+    df_mes_c = df[f_c == mes_c]
+    base_n = f"cierre_{nombre}_{mes_c}"
+
+    def _paquete():
+        pdf_ = cierre.pdf(c_, marca_cie, ss.marca.get("empresa", ""))
+        xls_ = cierre.excel(c_, df_mes_c)
+        figs_ = [pr.figura(c_["pronostico"], "Pronóstico", cols_c["monto"], 340)] if c_["pronostico"] else []
+        html_ = tablero_html.armar(f"Cierre de {c_['nombre_mes']} · {nombre}", f"Fuente: {t['fuente']}",
+                                   [(c_["total"]["texto"] + " ✔", f"Total de {cols_c['monto']}"),
+                                    (_var_txt(c_["var_mes"]), "vs. mes anterior"),
+                                    (_var_txt(c_["var_anio"]), "vs. mismo mes año pasado"),
+                                    (c_["registros"]["texto"] + " ✔", "Registros")],
+                                   [(None, f_) for f_ in figs_], c_["alertas"], cierre.resumen_texto(c_), dict(ss.marca),
+                                   f"Tabla «{nombre}» · cierre generado el {c_['generado']}", c_["cifras"]).encode("utf-8")
+        _, cons_ = alertas_y_consejos(nombre)
+        return cierre.paquete({f"{base_n}.pdf": pdf_, f"{base_n}.xlsx": xls_, f"{base_n}_dashboard.html": html_,
+                               f"{base_n}_recomendaciones.pdf": rc.a_pdf(cons_, f"Recomendaciones · {c_['nombre_mes']}",
+                                                                          "", marca_cie)})
+    b1, b2, b3 = st.columns(3)
+    b1.download_button("📦 Descargar todo (ZIP)", data=_paquete, file_name=f"{base_n}.zip", mime="application/zip",
+                       type="primary", width="stretch", key=f"cie_zip_{nombre}")
+    b2.download_button("⬇️ Solo el PDF", data=lambda: cierre.pdf(c_, marca_cie, ss.marca.get("empresa", "")),
+                       file_name=f"{base_n}.pdf", mime="application/pdf", width="stretch", key=f"cie_pdf_{nombre}")
+    b3.download_button("⬇️ Solo el Excel", data=lambda: cierre.excel(c_, df_mes_c), file_name=f"{base_n}.xlsx",
+                       width="stretch", key=f"cie_xls_{nombre}")
+    st.caption("El ZIP trae: PDF de 1-2 páginas para gerencia, Excel con el resumen, las cifras verificadas, el detalle por "
+               "grupo, los clientes, las alertas, el pronóstico y las filas del mes, el dashboard en un archivo y las "
+               "recomendaciones.")
+
+# ═════════════════════════════ CHILE ═════════════════════════════
+elif pagina == P_CHILE:
+    encabezado("🇨🇱 Chile: RUT, pesos, UF, regiones y SII", "Herramientas hechas para empresas chilenas: revisa RUT, convierte "
+                                                           "montos a UF, ordena las regiones y revisa el Registro de Compras y Ventas del SII.")
+    if not ss.tablas:
+        sin_datos()
+        st.caption("Para probar, carga el ejemplo «🇨🇱 Registro de Compras y Ventas del SII» en Inicio.")
+        st.stop()
+    nombre = selector_tabla("sel_chile")
+    t = ss.tablas[nombre]
+    df = t["limpia"]
+    ruts_ = chile.columnas_rut(df)
+    regs_ = chile.columnas_region(df)
+    es_sii = chile.es_rcv(df)
+    tab_sii, tab_rut, tab_uf, tab_reg = st.tabs(["🧾 Boletas y facturas (SII)", "🪪 RUT", "💲 Pesos y UF", "🗺️ Regiones"])
+    with tab_sii:
+        if not es_sii:
+            st.info("Esta tabla no parece un Registro de Compras y Ventas (RCV) del SII. Descárgalo en sii.cl → Servicios online → "
+                    "Factura electrónica → Registro de Compras y Ventas → Descargar detalles, y cárgalo en Inicio. "
+                    "Debe traer columnas como «Tipo Doc», «Rut cliente», «Folio», «Monto Neto», «Monto IVA» y «Monto total».")
+        else:
+            r_sii = chile.revisar_sii(df)
+            tot_ = r_sii["totales"]
+            fila_kpis([(f"{tot_['documentos']:,}".replace(",", "."), "Documentos"), (chile.clp(tot_["neto"]), "Neto"),
+                       (chile.clp(tot_["iva"]), "IVA débito (19 %)"), (chile.clp(tot_["total"]), "Total"),
+                       (str(tot_["notas_credito"]), "Notas de crédito (restan)")])
+            st.write("")
+            problemas_ = sum(o_["n"] for o_ in r_sii["observaciones"])
+            if problemas_:
+                st.warning(f"Se encontraron {problemas_} documento(s) para revisar antes de declarar.")
+            else:
+                st.success("Todo cuadra: IVA, totales, RUT y folios.")
+            st.dataframe(pd.DataFrame([{"Revisión": o_["regla"], "Documentos": o_["n"], "Qué significa": o_["detalle"],
+                                        "Estado": "✔" if o_["n"] == 0 else "⚠ Revisar"} for o_ in r_sii["observaciones"]]),
+                         hide_index=True, width="stretch")
+            if len(r_sii["problemas"]):
+                with st.expander(f"Ver los {len(r_sii['problemas'])} documento(s) con problemas"):
+                    st.dataframe(r_sii["problemas"], hide_index=True, width="stretch")
+            s1, s2 = st.columns(2, gap="medium")
+            with s1:
+                st.markdown("##### Por tipo de documento")
+                pt_ = r_sii["por_tipo"].copy()
+                for k_ in ("Neto", "IVA", "Exento", "Total"):
+                    pt_[k_] = pt_[k_].map(chile.clp)
+                st.dataframe(pt_, hide_index=True, width="stretch")
+            with s2:
+                if r_sii["por_mes"] is not None:
+                    pm_ = r_sii["por_mes"]
+                    st.plotly_chart(gr.barras_segmento(pm_.rename(columns={"Mes": "mes"}), "mes", "Total", pm_["Total"].mean(),
+                                                       "Total facturado por mes (con IVA, menos notas de crédito)",
+                                                       {m_: gr.AZUL for m_ in pm_["Mes"]}), width="stretch")
+            hojas_ = {"Resumen por tipo": r_sii["por_tipo"], "Revisión": pd.DataFrame(r_sii["observaciones"]),
+                      "Documentos a revisar": r_sii["problemas"]}
+            if r_sii["por_mes"] is not None:
+                hojas_["Por mes"] = r_sii["por_mes"]
+            st.download_button("⬇️ Descargar revisión SII (Excel)", excel_bytes(hojas_), f"revision_sii_{nombre}.xlsx",
+                               width="stretch")
+            st.caption("Revisa: IVA = 19 % del neto (salvo documentos exentos), neto + IVA + exento = total, dígito verificador "
+                       "del RUT (las boletas a público con 66.666.666-6 no se marcan), y folios repetidos. Las notas de crédito "
+                       "(tipo 61) se restan. Es una ayuda para revisar: la declaración la hace tu contador.")
+    with tab_rut:
+        if not ruts_:
+            st.info("No se encontró una columna con RUT (formato 12.345.678-5 o 12345678-5).")
+        for c_r in ruts_:
+            rr_ = chile.revisar_ruts(df[c_r])
+            st.markdown(f"**{c_r}**: {rr_['validos']:,} válidos · {rr_['invalidos']:,} con dígito verificador incorrecto · "
+                        f"{rr_['vacios']:,} vacíos".replace(",", "."))
+            if rr_["ejemplos"]:
+                st.caption("RUT inválidos: " + ", ".join(map(str, rr_["ejemplos"][:12])))
+        st.markdown("**Probar un RUT**")
+        rut_p = st.text_input("RUT", placeholder="12.345.678-5", key="chile_rut_prueba", label_visibility="collapsed")
+        if rut_p:
+            if chile.valido(rut_p):
+                st.success(f"✔ {chile.formatear(rut_p)} es válido.")
+            elif chile.partes(rut_p):
+                st.error(f"✘ El dígito verificador correcto es {chile.dv(chile.partes(rut_p)[0])}.")
+            else:
+                st.error("✘ No tiene formato de RUT.")
+    with tab_uf:
+        st.caption("La UF cambia todos los días. Escribe el valor o tráelo de internet (mindicador.cl publica el valor del "
+                   "Banco Central). Si no hay internet, se usa el que escribas.")
+        u1, u2 = st.columns([1, 1])
+        ss.setdefault("valor_uf", 39500.0)
+        if u2.button("🌐 Traer la UF de hoy", width="stretch"):
+            r_uf = chile.uf_del_dia()
+            if r_uf:
+                ss.valor_uf = r_uf[0]
+                st.success(f"UF del {r_uf[1]}: {chile.clp(r_uf[0])}")
+            else:
+                st.warning("No se pudo conectar. Escribe el valor a mano.")
+        valor_uf = u1.number_input("Valor de la UF (pesos)", min_value=1.0, step=1.0, key="valor_uf")
+        montos_c = an.metricas(df)
+        sel_uf = st.multiselect("Montos en pesos para pasar a UF", montos_c,
+                                default=[m_ for m_ in montos_c if al._MONTOS[0].search(m_) or "monto" in m_.lower()][:2],
+                                key=f"chile_uf_{nombre}")
+        if sel_uf:
+            vista_ = pd.DataFrame({**{f"{m_} (CLP)": df[m_].head(10).map(chile.clp) for m_ in sel_uf},
+                                   **{f"{m_} (UF)": chile.a_uf(df[m_].head(10), valor_uf).map(chile.uf_txt) for m_ in sel_uf}})
+            st.dataframe(vista_, hide_index=True, width="stretch")
+            st.caption(f"Total: " + " · ".join(f"{m_}: {chile.clp(df[m_].sum())} = {chile.uf_txt(df[m_].sum() / valor_uf)}"
+                                               for m_ in sel_uf))
+    with tab_reg:
+        if not regs_:
+            st.info("No se encontró una columna con regiones de Chile.")
+        else:
+            c_reg = st.selectbox("Columna de región", regs_, key=f"chile_reg_{nombre}")
+            ofi_ = df[c_reg].map(chile.region)
+            no_ = df[c_reg][ofi_.isna() & df[c_reg].notna()].astype(str).unique()
+            ms_r = an.metricas(df)
+            med_r = st.selectbox("Qué sumar", ["Número de registros"] + ms_r, index=1 if ms_r else 0, key=f"chile_regm_{nombre}")
+            g_r = (df.assign(_r=ofi_).groupby("_r")[med_r].sum() if med_r != "Número de registros"
+                   else df.assign(_r=ofi_).groupby("_r").size())
+            g_r = g_r.sort_index(key=lambda i_: i_.map(chile.orden_region))
+            st.plotly_chart(gr.barras_h(list(g_r.index), list(g_r.values), f"{med_r} por región (de norte a sur)",
+                                        formato="%{x:,.0f}", alto=max(320, 30 * len(g_r))), width="stretch")
+            if len(no_):
+                st.caption("No reconocidas: " + ", ".join(no_[:15]))
+    st.divider()
+    st.markdown("#### ✅ Aplicar los arreglos a una tabla nueva")
+    st.caption("Crea una copia de la tabla con: RUT con formato y columna «válido», región con nombre oficial y montos en UF. "
+               "La tabla original no cambia.")
+    if st.button("Crear tabla con formato chileno", type="primary", key=f"chile_aplicar_{nombre}",
+                 disabled=not (ruts_ or regs_ or ss.get(f"chile_uf_{nombre}"))):
+        nuevo_df = chile.arreglar(df, ruts_, regs_, ss.get(f"chile_uf_{nombre}") or [], ss.get("valor_uf"))
+        nuevos_ = agregar_tablas([dict(nombre=f"{nombre}_cl", df=nuevo_df, fuente=t["fuente"], detalle="formato chileno",
+                                       sin_plantilla=True)])
+        ss.mensajes.append(f"🇨🇱 Tabla «{nuevos_[0]}» creada con formato chileno.")
+        st.rerun()
+
+# ═════════════════════════════ DASHBOARD ═════════════════════════════
+elif pagina == P_DASHBOARD:
+    encabezado("📊 Dashboard", "Los gráficos se arman solos al cargar los datos. Cambia el tipo de cada gráfico, agrega los tuyos "
+                               "y descárgalo como un solo archivo para compartirlo.")
+    if not ss.tablas:
+        sin_datos()
+        st.stop()
+    ss["_captura"] = []
+    zona_descarga = st.container()
 
     # Resumen de todos los archivos
     filas = []
@@ -3070,10 +3563,17 @@ elif pagina == P_DASHBOARD:
         fila_kpis([(an.fmt(len(df)), "Registros"), (an.pct(q["completitud"]), "Completitud original"),
                    (f"{q['indice']:.0f}", "Índice de calidad /100")])
         st.info("Esta tabla no tiene columnas numéricas para graficar métricas. Usa Explorar o Consultas.")
+    alertas_d, _ = alertas_y_consejos(nombre)
+    cols_neg = columnas_negocio(nombre)
+    with st.expander(f"🚨 Alertas ({len(alertas_d)})", expanded=any(a_["nivel"] in ("rojo", "amarillo") for a_ in alertas_d)):
+        mostrar_alertas(alertas_d, 4)
+        if len(alertas_d) > 4:
+            st.caption(f"Hay {len(alertas_d) - 4} alertas más en «Cierre de mes». Los consejos para actuar están en «Recomendaciones».")
+        st.button("🎯 Ver recomendaciones para vender más", key=f"dash_ir_consejos_{nombre}", on_click=ir_a, args=(P_CONSEJOS,))
     st.write("")
-    mis_graficos(nombre, df_full)
     st.markdown("#### 📈 Gráficos automáticos")
-    st.caption("Si no te gusta un gráfico automático, cámbialo con la lista que tiene arriba.")
+    st.caption("Se arman solos con tus datos. Si no te gusta un gráfico, cámbialo con la lista que tiene arriba. "
+               "Más abajo, en «Mis gráficos», puedes agregar los tuyos.")
 
     def tipo_auto_de(clave, opciones):
         return st.selectbox("Tipo de gráfico", opciones, key=f"{k}_auto_{clave}", label_visibility="collapsed",
@@ -3147,6 +3647,19 @@ elif pagina == P_DASHBOARD:
                 tit = f"{met} por mes (suma){' · ' + filtro if filtro != 'Todos' else ''}"
                 categoria_cambiable("mes_seg", gr.linea_tiempo(tt, fc, met, tit), tt[fc], tt[met], tit, "Mes", f"Suma de {met}",
                                     "linea")
+
+        if cols_neg.get("fecha") and cols_neg.get("monto"):
+            pron_d, _ = pronostico_de(nombre, cols_neg)
+            if pron_d:
+                with st.container(border=True):
+                    p1_, p2_ = st.columns([2.2, 1], gap="medium")
+                    p1_.plotly_chart(pr.figura(pron_d, f"🔮 Pronóstico de {cols_neg['monto']} (próximos 3 meses)",
+                                               cols_neg["monto"], 340), width="stretch")
+                    with p2_:
+                        st.markdown("##### 🔮 Qué se espera")
+                        st.markdown(pr.resumen_corto(pron_d, cols_neg["monto"]))
+                        st.caption(f"Método: {pron_d['metodo']}. El detalle está en la página «Pronóstico».")
+                        st.button("Ver el pronóstico completo", key=f"dash_ir_pron_{nombre}", on_click=ir_a, args=(P_PRONOSTICO,))
 
         if len(ms_validas) >= 2:
             r3a, r3b = st.columns([1, 1], gap="medium")
@@ -3240,8 +3753,29 @@ elif pagina == P_DASHBOARD:
         for et, tx in a_full["hallazgos"][:5]:
             st.markdown(f'<div class="hallazgo"><span class="tag" style="background:{colores_tag[et]}">{et}</span>'
                         f'{_re.sub(r"[*][*](.+?)[*][*]", r"<b>\1</b>", tx)}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="sello">🔖 Fuente: {t["fuente"]} · tabla «{nombre}» (datos limpios) · {an.fmt(len(df))} filas'
-                + (f" · filtro {seg} = {filtro}" if seg and filtro != "Todos" else "") + "</div>", unsafe_allow_html=True)
+    st.write("")
+    mis_graficos(nombre, df_full)
+    sello_d = (f'Fuente: {t["fuente"]} · tabla «{nombre}» (datos limpios) · {an.fmt(len(df))} filas'
+               + (f" · filtro {seg} = {filtro}" if seg and filtro != "Todos" else ""))
+    st.markdown(f'<div class="sello">🔖 {sello_d}</div>', unsafe_allow_html=True)
+    figs_d = ss.pop("_captura", None) or []
+    ss["_captura"] = None
+    kpis_d = [(an.fmt(len(df)), "Registros" + (f" · {filtro}" if filtro != "Todos" else ""))]
+    cifras_d = cifras_de(nombre, cols_neg)
+    for c_ in cifras_d[1:]:
+        kpis_d.append((c_["texto"] + " ✔", c_["etiqueta"]))
+    kpis_d += [(an.pct(q["completitud"]), "Completitud original"), (f"{q['indice']:.0f}/100", "Índice de calidad")]
+    marca_html = dict(ss.marca)
+    with zona_descarga:
+        z1, z2 = st.columns([3, 1.3], vertical_alignment="center")
+        z1.caption("📤 **Compártelo sin licencias:** descarga este dashboard como un solo archivo. Se abre con doble clic en "
+                   "cualquier navegador, sin internet, sin instalar nada y sin cuentas. Lleva los gráficos interactivos, "
+                   "las alertas y las cifras verificadas.")
+        z2.download_button("⬇️ Descargar dashboard (.html)", type="primary", width="stretch", key=f"dash_html_{nombre}",
+                           file_name=f"dashboard_{nombre}.html", mime="text/html",
+                           data=lambda: tablero_html.armar(f"Dashboard · {nombre}", f"Fuente: {t['fuente']}", kpis_d,
+                                                           [(None, f_) for f_ in figs_d], alertas_d, None, marca_html,
+                                                           sello_d, cifras_d).encode("utf-8"))
 
 # ─────────────────────────── Pie de página ───────────────────────────
 st.markdown('<div class="pie"><span>DataLab — carga, limpia, transforma, consulta e informa con cifras trazables</span>'

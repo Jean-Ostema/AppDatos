@@ -5,10 +5,10 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-PAGINAS = ["🏠  Inicio y carga", "📋  Detalles del dataset", "🧹  Limpieza", "🔧  Transformar", "🛡️  Validación", "🔎  Explorar",
-           "💡  Preguntas clave", "💬  Consultas",
-           "📈  Comparar periodos", "✅  Verificación", "🔒  Controles de riesgo", "📄  Informe", "📊  Dashboard",
-           "⚙️  Plantillas y ajustes"]
+PAGINAS = ["🏠  Inicio", "📋  Ficha de los datos", "🧹  Limpieza", "🔧  Preparar columnas", "🛡️  Revisión de calidad", "🔎  Explorar columnas",
+           "💡  Preguntas clave", "💬  Pregúntale a tus datos",
+           "📈  Comparar periodos", "✅  Comprobar cifras", "🔒  Seguridad", "📄  Informe", "📊  Dashboard",
+           "⚙️  Plantillas y ajustes", "🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes", "🇨🇱  Chile: RUT, UF y SII"]
 DEMO = "sales_data_sample.csv"
 
 
@@ -20,6 +20,8 @@ def app():
         at.button(key=k).click()
         at.run()
         assert not at.exception
+    at.session_state["menu_completo"] = True        # las pruebas recorren también las páginas avanzadas
+    at.run()
     return at
 
 
@@ -42,7 +44,7 @@ def test_plantilla_del_caso_se_aplica_sola(app):
 def test_flujo_verificar_y_transformar(app):
     nombre = "sales_data_sample"
     app.session_state["activa"] = nombre
-    app.session_state["pagina"] = "✅  Verificación"
+    app.session_state["pagina"] = "✅  Comprobar cifras"
     app.run()
     next(b for b in app.button if "Ejecutar verificación" in b.label).click()
     app.run()
@@ -53,7 +55,7 @@ def test_flujo_verificar_y_transformar(app):
     # Transformar: un paso sobre la tabla y una tabla nueva resumida
     t = app.session_state["tablas"][nombre]
     t["pasos"] = [dict(tipo="partes_fecha", columna="ORDERDATE", partes=["año", "trimestre"])]
-    app.session_state["pagina"] = "🔧  Transformar"
+    app.session_state["pagina"] = "🔧  Preparar columnas"
     app.run()
     assert not app.exception
     app.text_input(key=f"tx_{nombre}_calcular_nombre").input("doble").run()
@@ -85,7 +87,7 @@ def test_baterias_terminos_y_solo_lectura_en_pantalla(app):
     assert app.session_state["tablas"][nombre]["bytes"] > 400_000                     # tamaño del archivo (Lab 1)
     assert {x["nombre"] for x in app.session_state["terminos"]} >= {"pedidos grandes", "temporada alta"}
     # Verificación: cargar la batería del entregable del Lab 2 y ejecutarla
-    app.session_state["pagina"] = "✅  Verificación"
+    app.session_state["pagina"] = "✅  Comprobar cifras"
     app.run()
     bat = "Lab 2 · entregable (6 preguntas + venta bruta + fuera del modelo)"
     app.selectbox(key=f"bat_{nombre}").select(bat).run()
@@ -97,7 +99,7 @@ def test_baterias_terminos_y_solo_lectura_en_pantalla(app):
     res = app.session_state["verif_res"][nombre]
     assert all(r["A"]["ok"] for r in res), [(r["pregunta"], r["A"]["error"]) for r in res if not r["A"]["ok"]]
     # Preguntar: un pedido de borrar se cancela y muestra cuántas filas afectaría
-    app.session_state["pagina"] = "💬  Consultas"
+    app.session_state["pagina"] = "💬  Pregúntale a tus datos"
     app.run()
     app.text_input(key=f"preg_{nombre}").input("Elimina los pedidos cancelados").run()
     assert not app.exception
@@ -110,7 +112,7 @@ def test_baterias_terminos_y_solo_lectura_en_pantalla(app):
 def test_lectura_ambiguedad_auditoria_y_aprobacion(app):
     nombre = "sales_data_sample"
     app.session_state["activa"] = nombre
-    app.session_state["pagina"] = "💬  Consultas"
+    app.session_state["pagina"] = "💬  Pregúntale a tus datos"
     app.run()
     # Respuesta con lectura accionable
     app.text_input(key=f"preg_{nombre}").input("venta por territorio en 2004").run()
@@ -130,7 +132,7 @@ def test_lectura_ambiguedad_auditoria_y_aprobacion(app):
     assert not app.exception
     assert any("BORRADOR" in str(m.value) for m in app.markdown)
     # Controles de riesgo muestra el registro; Detalles y Dashboard muestran la métrica principal frente a la línea base
-    for pagina in ("🔒  Controles de riesgo", "📋  Detalles del dataset", "📊  Dashboard"):
+    for pagina in ("🔒  Seguridad", "📋  Ficha de los datos", "📊  Dashboard"):
         app.session_state["pagina"] = pagina
         app.run()
         assert not app.exception, pagina
@@ -138,7 +140,7 @@ def test_lectura_ambiguedad_auditoria_y_aprobacion(app):
 
 
 def test_ejemplo_clientes_lab3(app):
-    app.session_state["pagina"] = "🏠  Inicio y carga"
+    app.session_state["pagina"] = "🏠  Inicio"
     app.run()
     next(b for b in app.button if "Clientes (términos" in b.label).click()
     app.run()
@@ -146,7 +148,7 @@ def test_ejemplo_clientes_lab3(app):
     t = app.session_state["tablas"]["clientes_lab3"]
     assert t["plantilla"] == "Clientes (Lab 3)" and "nombre" in t["limpia"].columns
     app.session_state["activa"] = "clientes_lab3"
-    app.session_state["pagina"] = "💬  Consultas"
+    app.session_state["pagina"] = "💬  Pregúntale a tus datos"
     app.run()
     app.text_input(key="preg_clientes_lab3").input("Lista las cuentas en riesgo").run()
     assert not app.exception and not app.error
@@ -184,7 +186,9 @@ def test_mapa_y_comparar_modelos_en_pantalla():
     at.run()
     assert not at.exception
     assert any("mapa" in m.value.lower() for m in at.markdown), "falta la sección del mapa"
-    at.session_state["pagina"] = "✅  Verificación"
+    at.session_state["menu_completo"] = True
+    at.run()
+    at.session_state["pagina"] = "✅  Comprobar cifras"
     at.run()
     assert not at.exception
     btn = next(b for b in at.button if "Comparar con las preguntas" in b.label)
@@ -216,7 +220,7 @@ def test_preguntas_clave_en_pantalla_y_en_el_informe(app):
     """Al cargar, la app propone preguntas clave; se pueden desmarcar, agregar propias y llegan al informe."""
     ss = app.session_state
     ss["activa"] = "ventas_tienda_con_errores"
-    ss["pagina"] = "🏠  Inicio y carga"
+    ss["pagina"] = "🏠  Inicio"
     app.run()
     assert any("Preguntas clave para" in m.value for m in app.markdown)
     assert any("De qué se trata" in m.value for m in app.markdown)
@@ -298,7 +302,7 @@ def test_manual_de_usuario_descargable(app):
     from pathlib import Path
     raiz = Path(__file__).resolve().parent.parent / "static" / "manual"
     assert (raiz / "Manual_de_usuario_DataLab.pdf").stat().st_size > 10_000
-    app.session_state["pagina"] = "🏠  Inicio y carga"
+    app.session_state["pagina"] = "🏠  Inicio"
     app.run()
     assert not app.exception
     assert any("Primera vez en DataLab" in m.value for m in app.markdown)
@@ -406,3 +410,26 @@ def test_segmentar_dashboard_por_pais(app):
     app.selectbox(key="dash_sales_data_sample_filtro").set_value("France")
     app.run()
     assert not app.exception
+
+
+def test_paginas_nuevas_de_negocio(app):
+    """Pronóstico, recomendaciones y cierre de mes con el ejemplo de ventas; el menú simple esconde lo avanzado."""
+    ss = app.session_state
+    ss["activa"] = "sales_data_sample"
+    ss["pagina"] = "📅  Cierre de mes"
+    ss["menu_completo"] = False
+    app.run()
+    assert not app.exception and not app.error
+    assert any("Descargar todo" in b.label for b in app.get("download_button"))
+    opciones = app.sidebar.radio[0].options
+    assert "🔧  Preparar columnas" not in opciones and "🎯  Recomendaciones" in opciones
+    ss["menu_completo"] = True
+    app.run()
+    assert not app.exception and "🔧  Preparar columnas" in app.sidebar.radio[0].options
+    ss["pagina"] = "📄  Informe"
+    app.run()
+    next(b for b in app.button if "Preparar archivos" in b.label).click()
+    app.run()
+    assert not app.exception
+    docs = ss["docs"]["sales_data_sample"]
+    assert docs["pdf"].startswith(b"%PDF") and docs["word"][:2] == b"PK"

@@ -4,9 +4,30 @@ Aplicación de escritorio (Python + Streamlit) para **cargar archivos o una base
 (faltantes, duplicados, tipos, espacios), **transformarlos**, **hacer consultas**, generar un **informe ejecutivo** y ver un **dashboard**.
 Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 
+## Novedades de la versión 2.0 (para vender a empresas)
+
+| Qué | Dónde |
+|---|---|
+| 🔮 **Pronóstico** de los próximos meses con rango probable y confiabilidad (elige solo el método que mejor acierta) | Página «Pronóstico», Dashboard e Informe |
+| 🎯 **Recomendaciones para vender más**: por qué, qué hacer, cuánto podría aportar y cuándo; se descargan en PDF, Word o Markdown | Página «Recomendaciones» e Informe |
+| 🚨 **Alertas en lenguaje simple** (bajas, clientes que dejaron de comprar, dependencia de un cliente, montos raros, calidad) | Dashboard, Cierre de mes e Informe |
+| 📅 **Cierre de mes en 5 minutos**: total verificado, comparación, quién sube y baja, alertas, pronóstico y paquete ZIP (PDF + Excel + dashboard + recomendaciones) | Página «Cierre de mes» |
+| ✔ **Sello «cifra verificada»**: cada cifra clave se calcula con la app y con SQL de control; lleva código de verificación | Informe (Word, PDF, PowerPoint), Cierre, Dashboard |
+| 🇨🇱 **Chile**: RUT (dígito verificador), pesos y UF del día, 16 regiones, revisión del Registro de Compras y Ventas del SII | Página «Chile: RUT, UF y SII» |
+| 📤 **Dashboard en un solo archivo HTML**: se abre sin internet, sin instalar nada y sin licencias | Botón arriba del Dashboard |
+| 🧭 **Menú simple** con nombres claros; las herramientas avanzadas aparecen con «Ver todas las herramientas» | Barra lateral |
+| 💾 **Instalador de un clic para Windows** (trae Python incluido) | `instalador/` y GitHub Actions → «Instalador de Windows» |
+
+## Instalador de un clic (Windows, sin Python)
+
+El instalador `DataLab_Instalador.exe` se arma solo en GitHub Actions (flujo «Instalador de Windows»): descarga el Python
+oficial embebido, instala las librerías de `requirements.txt` y empaqueta todo con Inno Setup. Se descarga desde la pestaña
+**Actions** (artefacto) o, al publicar una etiqueta `v2.0.0`, desde **Releases**. Instala para el usuario actual (no pide
+permisos de administrador), crea el ícono en el escritorio y en el menú Inicio, y se desinstala desde Configuración → Aplicaciones.
+
 ## Cómo abrirla
 
-1. Instala Python 3.10 o superior desde python.org (en Windows marca **"Add python.exe to PATH"**).
+1. Instala Python 3.12 o superior desde python.org (en Windows marca **"Add python.exe to PATH"**).
 2. Descomprime la carpeta `AppDatos` donde quieras.
 3. Doble clic en el lanzador:
    - **Windows:** `iniciar.bat`

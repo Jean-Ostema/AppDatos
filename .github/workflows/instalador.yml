@@ -1,0 +1,43 @@
+# Arma el instalador de Windows de un clic (DataLab_Instalador.exe), con Python incluido.
+# Se descarga desde la pestaña Actions (artefacto) o, si se publica una etiqueta v*, desde Releases.
+name: Instalador de Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["instalador/**", "requirements.txt", ".github/workflows/instalador.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar Python y librerías
+        shell: pwsh
+        run: ./instalador/preparar.ps1
+      - name: Compilar instalador
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          } else { $iscc = $iscc.Source }
+          $v = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "2.0.0" }
+          & $iscc "/DAppVersion=$v" instalador\DataLab.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DataLab_Instalador
+          path: dist/DataLab_Instalador.exe
+      - name: Publicar en Releases (solo con etiqueta)
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes "Instalador de un clic para Windows (no necesita Python)."

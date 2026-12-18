@@ -58,7 +58,7 @@ def evidencia_automatica(tabla: str, df, metricas: list, verif: list | None, cfg
         b = sum(r["B"]["ok"] for r in verif)
         txt_v = f"Preguntas de verificación: con modelo semántico aciertan {a} de {len(verif)}; sin modelo semántico, {b} de {len(verif)}."
     else:
-        txt_v = "Aún no se ejecutan las preguntas de verificación (página Verificación)."
+        txt_v = "Aún no se ejecutan las preguntas de verificación (página Comprobar cifras)."
     ev["exactitud"] = dict(
         evidencia=f"{len(mets)} métricas oficiales con fórmula, regla, dueño y versión: "
                   + (", ".join(f"{m['nombre']} ({m['dueno']})" for m in mets) if mets else "ninguna todavía") + ". "

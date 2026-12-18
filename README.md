@@ -539,3 +539,17 @@ salen tres descargas con el logo, el color y el área:
 
 Si el color es muy claro (por ejemplo amarillo), los textos de la portada se ponen oscuros para que se lean.
 
+
+## DataLab en el teléfono (Android y iPhone)
+
+La web (`docs/`) es también una app instalable (PWA): `docs/manifest.webmanifest`, `docs/sw.js` y la pantalla
+`docs/app/`, que abre la app en línea a pantalla completa. Se activa sola cuando en el panel (Producto → «Enlace de la
+app en línea») hay un enlace https; si está vacío, la sección «Usa DataLab en tu teléfono» no se muestra.
+
+1. Publica `app.py` en línea, por ejemplo en Streamlit Community Cloud (share.streamlit.io → *Create app* → este
+   repositorio, rama `main`, archivo `app.py`). Obtienes un enlace `https://…streamlit.app`.
+2. Pega ese enlace en el panel y guarda. Aparece la sección del teléfono en la web, y quien entra desde un celular ve
+   «📱 Instalar en tu teléfono» en vez de «Descargar para Windows».
+3. En Android, Chrome ofrece «Instalar DataLab»; en iPhone, Safari → Compartir → «Agregar a inicio».
+
+En el teléfono los archivos se procesan en el servidor de la app en línea, no en el equipo: la web lo dice junto a los botones.

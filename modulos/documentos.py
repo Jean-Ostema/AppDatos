@@ -94,6 +94,23 @@ def graf_serie(serie: pd.DataFrame, titulo: str) -> bytes:
     return _png(fig)
 
 
+def graf_pronostico(res: dict, titulo: str) -> bytes:
+    """Historia + pronóstico con su rango probable (para Word, PDF y PowerPoint)."""
+    h = res["historia"]
+    x_h = [p.to_timestamp() for p in h.index]
+    x_f = [p.to_timestamp() for p in res["futuro"]]
+    fig, ax = plt.subplots(figsize=(6.4, 2.8))
+    ax.plot(x_h, h.values, color=AZUL, lw=2, marker="o", ms=3, label="Real")
+    ax.plot([x_h[-1]] + x_f, [h.values[-1]] + list(res["pronostico"]), color="#f47230", lw=2.2, ls="--", marker="o", ms=4,
+            label="Pronóstico")
+    ax.fill_between(x_f, res["bajo"], res["alto"], color="#f47230", alpha=.18, lw=0, label="Rango probable")
+    ax.grid(axis="y", color="#eef0f3")
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: fmt(v, 0)))
+    _estilo(ax, titulo)
+    return _png(fig)
+
+
 def graf_comparacion(tabla: pd.DataFrame, dim: str, actual: str, anterior: str) -> bytes:
     t = tabla.head(10)
     y = np.arange(len(t))
@@ -224,7 +241,10 @@ def marca_normal(marca: dict | None) -> dict:
 
 # ─────────────── Contenido común ───────────────
 def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", autor="", titulo=None, df=None,
-          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None, explicacion=None, marca=None):
+          aprobacion="BORRADOR · no enviar a gerencia sin aprobación", preguntas=None, explicacion=None, marca=None,
+          alertas=None, pronostico=None, consejos=None, cifras=None):
+    """alertas: lista de alertas.generar · pronostico: {"textos": [...], "tabla": df, "img": png} ·
+    consejos: lista de recomendaciones.generar · cifras: lista de cifras.verificar (sello «cifra verificada»)."""
     """Prepara textos, tablas e imágenes para ambos formatos."""
     q = a["calidad"]
     res = t["resumen"]
@@ -248,7 +268,13 @@ def armar(nombre, t, a, val, ver, comparacion=None, contexto="", empresa="", aut
             ("Segmentos", str(len(a["composicion"])) if a["segmento"] else "—"),
             ("Pares |r| ≥ 0,7", str(len(a["fuertes"]))), ("Valores atípicos", pct(q["p_atipicos"])),
             ("Veredicto de datos", ver["estado"])]
-    return dict(marca=marca_normal(marca), titulo=titulo or f"Informe ejecutivo · {nombre}", nombre=nombre, fuente=t["fuente"], empresa=empresa,
+    cifras = list(cifras or [])
+    if cifras:     # el sello ✔ va junto a las cifras que se calcularon por dos caminos
+        ok = {x["etiqueta"]: x for x in cifras}
+        kpis = [(l, f"{v} ✔" if l in ok and ok[l]["ok"] and ok[l]["texto"] == v else v) for l, v in kpis]
+    return dict(alertas=[dict(a, texto=_limpio(a["texto"])) for a in (alertas or [])], pronostico=pronostico,
+                consejos=list(consejos or []), cifras=cifras,
+                marca=marca_normal(marca), titulo=titulo or f"Informe ejecutivo · {nombre}", nombre=nombre, fuente=t["fuente"], empresa=empresa,
                 autor=autor, fecha=dt.datetime.now().strftime("%d-%m-%Y %H:%M"), contexto=contexto, kpis=kpis,
                 hallazgos=[(e, _limpio(x)) for e, x in a["hallazgos"]], recomendaciones=a["recomendaciones"],
                 tabla=tabla_metricas_fmt(a["tabla"]), perfil=perfil_fmt(a["perfil"]), segmento=a["segmento"],
@@ -403,6 +429,37 @@ def a_word(c: dict) -> bytes:
     titulo("Conclusiones y recomendaciones", 2)
     for r in c["recomendaciones"]:
         doc.add_paragraph(_limpio(r), style="List Number")
+    if c.get("alertas"):
+        titulo("Alertas", 2)
+        for a_ in c["alertas"]:
+            p = doc.add_paragraph(style="List Bullet")
+            p.add_run(f"{a_['titulo']}. ").bold = True
+            p.add_run(a_["texto"] + (f" Qué hacer: {a_['accion']}" if a_["accion"] else ""))
+    if c.get("pronostico"):
+        titulo("Pronóstico", 2)
+        for x in c["pronostico"]["textos"]:
+            doc.add_paragraph(_limpio(x))
+        if c["pronostico"].get("img"):
+            doc.add_picture(io.BytesIO(c["pronostico"]["img"]), width=Cm(15))
+            doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if c["pronostico"].get("tabla") is not None:
+            tabla_df(c["pronostico"]["tabla"])
+    if c.get("consejos"):
+        doc.add_page_break()
+        titulo("Recomendaciones para vender más")
+        for i, r in enumerate(c["consejos"], 1):
+            titulo(f"{i}. {r['titulo']}", 2)
+            p = doc.add_paragraph()
+            p.add_run(f"Prioridad {r['prioridad']} · {r['area']} · {r['plazo']}").italic = True
+            p = doc.add_paragraph()
+            p.add_run("Por qué: ").bold = True
+            p.add_run(r["por_que"])
+            for x in r["que_hacer"]:
+                doc.add_paragraph(x, style="List Bullet")
+            if r["impacto"]:
+                p = doc.add_paragraph()
+                p.add_run("Cuánto podría aportar: ").bold = True
+                p.add_run(r["impacto"])
 
     # Preguntas clave de negocio
     if c.get("preguntas"):
@@ -461,6 +518,12 @@ def a_word(c: dict) -> bytes:
                       f"Después: {fmt(d_['filas'])} filas, {fmt(d_['faltantes'])} faltantes y {fmt(d_['duplicados'])} duplicados.")
     for p_, d, n in c["bitacora"]:
         doc.add_paragraph(f"{p_}: {d}", style="List Bullet")
+    if c.get("cifras"):
+        titulo("Cifras verificadas", 2)
+        doc.add_paragraph("Cada cifra con ✔ se calculó dos veces por caminos independientes: la app y una consulta SQL de "
+                          "control escrita a mano. Los dos resultados coinciden. El código cambia si alguien modifica el número.")
+        tabla_df(pd.DataFrame([{"Cifra": x["etiqueta"], "Valor": x["texto"], "Estado": "✔ Verificada" if x["ok"] else "⚠ Revisar",
+                                "Código": x["codigo"]} for x in c["cifras"]]))
     p = doc.add_paragraph("Cifras calculadas sobre los datos limpios (desviación estándar muestral, regla IQR, η², Pearson). "
                           "Verifica las cifras clave con una fuente independiente antes de decidir.")
     p.runs[0].font.size = Pt(8)
@@ -649,6 +712,33 @@ def a_pdf(c: dict) -> bytes:
     h2("Conclusiones y recomendaciones")
     for i, r in enumerate(c["recomendaciones"], 1):
         parrafo(f"{i}. {_limpio(r)}")
+    if c.get("alertas"):
+        h2("Alertas")
+        for a_ in c["alertas"]:
+            parrafo(f"• {a_['titulo']}. {a_['texto']}" + (f" Qué hacer: {a_['accion']}" if a_["accion"] else ""), 9)
+    if c.get("pronostico"):
+        if pdf.get_y() > pdf.h - 90:
+            pdf.add_page()
+        h2("Pronóstico")
+        for x in c["pronostico"]["textos"]:
+            parrafo(_limpio(x), 9)
+        if c["pronostico"].get("img"):
+            imagen(c["pronostico"]["img"])
+    if c.get("consejos"):
+        pdf.add_page()
+        h1("Recomendaciones para vender más")
+        for i, r in enumerate(c["consejos"], 1):
+            if pdf.get_y() > pdf.h - 55:
+                pdf.add_page()
+            h2(f"{i}. {r['titulo']}")
+            pdf.set_text_color(107, 114, 128)
+            parrafo(f"Prioridad {r['prioridad']} · {r['area']} · {r['plazo']}", 8)
+            pdf.set_text_color(31, 41, 55)
+            parrafo("Por qué: " + r["por_que"], 9)
+            for x in r["que_hacer"]:
+                parrafo("•  " + x, 9)
+            if r["impacto"]:
+                parrafo("Cuánto podría aportar: " + r["impacto"], 9)
 
     if c.get("preguntas"):
         pdf.add_page()
@@ -698,6 +788,12 @@ def a_pdf(c: dict) -> bytes:
             f"Después: {fmt(d_['filas'])} filas, {fmt(d_['faltantes'])} faltantes y {fmt(d_['duplicados'])} duplicados.")
     for p_, d, n in c["bitacora"]:
         parrafo(f"• {p_}: {d}", 8.5)
+    if c.get("cifras"):
+        h2("Cifras verificadas")
+        parrafo("Cada cifra con ✔ se calculó dos veces por caminos independientes: la app y una consulta SQL de control "
+                "escrita a mano. Los dos resultados coinciden. El código cambia si alguien modifica el número.", 8.5)
+        tabla_df(pd.DataFrame([{"Cifra": x["etiqueta"], "Valor": x["texto"], "Estado": "✔ Verificada" if x["ok"] else "⚠ Revisar",
+                                "Código": x["codigo"]} for x in c["cifras"]]), anchos=(46, 22, 18, 14))
     pdf.set_text_color(107, 114, 128)
     parrafo("Cifras calculadas sobre los datos limpios (desviación estándar muestral, regla IQR, η², Pearson). "
             "Verifica las cifras clave con una fuente independiente antes de decidir.", 7.5)
@@ -893,6 +989,30 @@ def a_ppt(c: dict) -> bytes:
         sl = diapositiva("Conclusiones y recomendaciones" + (f" ({k + 1})" if len(c["recomendaciones"]) > 5 else ""))
         tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 16)
         parrafos(tf, [_limpio(r)[:300] for r in grupo], 16, "✔  ", 12)
+
+    # 9b. Alertas y pronóstico
+    if c.get("alertas"):
+        sl = diapositiva("Alertas", "Escritas solas a partir de los datos: qué pasó y qué hacer")
+        tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 15)
+        parrafos(tf, [(a_["titulo"] + ".", (a_["texto"] + (" 👉 " + a_["accion"] if a_["accion"] else ""))[:260])
+                      for a_ in c["alertas"][:5]], 14, "", 10)
+    if c.get("pronostico"):
+        sl = diapositiva("Pronóstico de los próximos meses")
+        tf = caja(sl, 0.6, 1.6, 4.6, 5.2, "", 13)
+        parrafos(tf, [_limpio(x)[:330] for x in c["pronostico"]["textos"][:3]], 13, "", 10)
+        if c["pronostico"].get("img"):
+            imagen(sl, c["pronostico"]["img"], 5.5, 1.5, 7.3, 5.3)
+    for k, grupo in enumerate(en_grupos(c.get("consejos") or [], 3)):
+        if not grupo:
+            break
+        sl = diapositiva("Recomendaciones para vender más" + (f" ({k + 1})" if len(c["consejos"]) > 3 else ""))
+        tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 14)
+        parrafos(tf, [(f"{r['titulo']} ({r['prioridad']}, {r['plazo'].lower()}).",
+                       (r["por_que"] + " Qué hacer: " + " ".join(r["que_hacer"][:2]))[:330]) for r in grupo], 14, "", 12)
+    if c.get("cifras"):
+        sl = diapositiva("Cifras verificadas", "✔ = calculada dos veces (la app y SQL de control) con el mismo resultado")
+        tabla(sl, pd.DataFrame([{"Cifra": x["etiqueta"], "Valor": x["texto"], "Estado": "✔ Verificada" if x["ok"] else "⚠ Revisar",
+                                 "Código": x["codigo"]} for x in c["cifras"]]), 0.6, 1.7, 12.1, 10, 4, 12)
 
     # 10. Calidad de datos
     sl = diapositiva("Validación y calidad de datos",

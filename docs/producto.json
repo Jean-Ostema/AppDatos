@@ -8,7 +8,9 @@
   "soporte": {
     "correo": "",
     "whatsapp": "",
-    "horario": ""
+    "horario": "",
+    "telefono": "",
+    "direccion": ""
   },
   "prueba_dias": 14,
   "moneda": "CLP",
@@ -40,5 +42,128 @@
   "web": "https://jean-ostema.github.io/AppDatos/",
   "descarga": "https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe",
   "app_en_linea": "",
-  "cobro_activo": false
+  "cobro_activo": false,
+  "redes": {
+    "facebook": "",
+    "instagram": "",
+    "youtube": "",
+    "tiktok": "",
+    "linkedin": "",
+    "x": ""
+  },
+  "contacto": {
+    "formulario": "",
+    "texto": "Escríbenos para comprar, pedir una demostración o resolver dudas. Te respondemos en menos de un día hábil.",
+    "motivos": [
+      "Quiero comprar DataLab",
+      "Quiero una demostración",
+      "Tengo una duda",
+      "Soporte técnico",
+      "Otro"
+    ]
+  },
+  "avisos": {
+    "web": "",
+    "app": "",
+    "app_tipo": "info"
+  },
+  "detalle": [
+    {
+      "icono": "📥",
+      "titulo": "1. Cargas tus datos",
+      "texto": "Arrastras un Excel, CSV o JSON, eliges uno de los ejemplos o conectas una base de datos (PostgreSQL, MySQL, SQL Server, SQLite) o un archivo en la nube (Google Sheets, OneDrive, Dropbox).",
+      "puntos": [
+        "Archivos de hasta 1 GB",
+        "Varias hojas o tablas a la vez",
+        "Las bases de datos y la nube se pueden actualizar solas cada hora o cada día"
+      ]
+    },
+    {
+      "icono": "🧹",
+      "titulo": "2. DataLab los limpia",
+      "texto": "Revisa la calidad y corrige lo típico sin que tengas que escribir fórmulas. Cada cambio queda anotado en una bitácora para que sepas qué se hizo.",
+      "puntos": [
+        "Rellena valores faltantes (con la mediana, el valor más común o el que elijas)",
+        "Elimina filas duplicadas",
+        "Corrige fechas, números con puntos y comas, y espacios de más",
+        "Avisa de valores raros y columnas con datos personales"
+      ]
+    },
+    {
+      "icono": "🔧",
+      "titulo": "3. Preparas las columnas",
+      "texto": "Si lo necesitas, cambias nombres, creas columnas nuevas, filtras o unes varias tablas (como las relaciones de Power BI). La app sugiere la columna en común.",
+      "puntos": [
+        "Unir de 2 a 7 tablas",
+        "Columnas calculadas",
+        "Agrupar por mes, trimestre o año"
+      ]
+    },
+    {
+      "icono": "📊",
+      "titulo": "4. Ves el dashboard",
+      "texto": "Los indicadores clave, gráficos y filtros por país, producto o período aparecen solos. Puedes cambiar el tipo de gráfico, armar los tuyos y exportar el dashboard a un archivo HTML que se abre sin internet.",
+      "puntos": [
+        "Mapa de ventas",
+        "Modo día y noche",
+        "Gráficos propios, como en Power BI"
+      ]
+    },
+    {
+      "icono": "💬",
+      "titulo": "5. Le preguntas a tus datos",
+      "texto": "Escribes en tus palabras, por ejemplo «¿cuánto vendimos por mes en 2024?», y DataLab responde con una tabla y un gráfico. La consulta se comprueba para que la cifra sea confiable.",
+      "puntos": [
+        "Funciona sin internet con el motor local",
+        "Opcional: conectar una IA externa con tu propia clave",
+        "Nunca se envían filas de datos a la IA"
+      ]
+    },
+    {
+      "icono": "🔮",
+      "titulo": "6. Pronóstico, alertas y recomendaciones",
+      "texto": "Proyecta los próximos meses con un rango probable, te avisa cuando algo se sale de lo normal (bajas, clientes que dejaron de comprar, montos raros) y te sugiere acciones para vender más.",
+      "puntos": [
+        "Cierre de mes en 5 minutos",
+        "Cifras con sello «verificada»",
+        "Herramientas para Chile: RUT, UF y registro del SII"
+      ]
+    },
+    {
+      "icono": "📄",
+      "titulo": "7. Entregas el informe",
+      "texto": "Con un clic obtienes el informe ejecutivo en Word, PDF o PowerPoint con el logo y los colores de tu empresa. También se puede enviar solo por correo cada día, semana o mes.",
+      "puntos": [
+        "PowerPoint editable",
+        "Envío automático por correo",
+        "Cuentas de usuario para cada persona del equipo"
+      ]
+    }
+  ],
+  "preguntas_frecuentes": [
+    {
+      "pregunta": "¿Necesito saber programar o usar fórmulas?",
+      "respuesta": "No. DataLab está pensado para personas que trabajan con Excel. Todo se hace con botones y en español, inglés o portugués."
+    },
+    {
+      "pregunta": "¿Mis datos se suben a internet?",
+      "respuesta": "No. La versión instalada procesa todo en tu computador. Solo se conecta a internet si tú conectas un archivo en la nube o una IA externa, y aun así nunca se envían filas de datos a la IA."
+    },
+    {
+      "pregunta": "¿En qué computadores funciona?",
+      "respuesta": "En Windows 10 u 11 de 64 bits, con 2 GB libres. El instalador trae todo lo necesario y no pide permisos de administrador."
+    },
+    {
+      "pregunta": "¿Puedo probarlo antes de comprar?",
+      "respuesta": "Sí. Al instalarlo empieza una prueba gratis con todas las funciones."
+    },
+    {
+      "pregunta": "¿Cómo se paga?",
+      "respuesta": "El precio es por empresa, mensual o anual. Al pagar recibes una clave de licencia que se pega en la app. Escríbenos y te enviamos los datos de pago."
+    },
+    {
+      "pregunta": "¿Qué pasa si tengo un problema?",
+      "respuesta": "Escríbenos por el formulario, correo o WhatsApp. Te ayudamos a instalar, cargar tus datos y armar tu primer informe."
+    }
+  ]
 }

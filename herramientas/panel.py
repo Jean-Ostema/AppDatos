@@ -7,6 +7,7 @@
 - Publicar: sube los archivos cambiados a GitHub (rama main) con una clave de acceso de GitHub («token»). GitHub Pages
   actualiza la página web en 1 o 2 minutos.
 - Licencias: emite claves con la llave privada de herramientas/licencias.py y lleva el registro de las emitidas.
+- Clientes y pagos: quién es cliente, qué plan tiene, cuánto paga, hasta cuándo pagó y quién está atrasado.
 
 Todo lo privado (usuarios, token, llave, registro) queda en la carpeta licencias_privado/, que nunca se sube a GitHub.
 """
@@ -34,7 +35,8 @@ from modulos import licencia as L  # noqa: E402
 REPO = "jean-ostema/appdatos"
 RAMA = "main"
 ARCHIVOS_WEB = ["docs/producto.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
-ROLES = {"admin": "Administrador (todo)", "editor": "Editor (solo la página web)"}
+ROLES = {"admin": "Administrador (todo)", "editor": "Editor (solo la página web)",
+         "cobranza": "Ventas y cobranza (clientes, pagos y dashboard)"}
 MAX_INTENTOS, BLOQUEO_MIN = 5, 10
 ITERACIONES = 240_000
 
@@ -415,3 +417,202 @@ def licencias_emitidas(hoy: dt.date | None = None) -> list[dict]:
         estado = "—" if dias is None else ("Vencida" if dias < 0 else ("Vence pronto" if dias <= 30 else "Vigente"))
         filas.append({**f, "dias": dias, "estado": estado})
     return filas[::-1]
+
+
+# ─────────────────────────── Clientes y pagos ───────────────────────────
+ESTADOS_CLIENTE = ["Activo", "En prueba", "Pausado", "Cancelado"]
+CICLOS = {"mensual": 1, "trimestral": 3, "semestral": 6, "anual": 12}
+MEDIOS = ["Transferencia", "Tarjeta", "Efectivo", "PayPal", "Mercado Pago", "Webpay", "Otro"]
+
+
+def _archivo_clientes() -> Path:
+    return carpeta_privada() / "clientes.json"
+
+
+def _datos_clientes() -> dict:
+    d = _leer_json(_archivo_clientes(), {})
+    d.setdefault("clientes", [])
+    d.setdefault("pagos", [])
+    return d
+
+
+def _guardar_clientes(d: dict) -> None:
+    _escribir_json(_archivo_clientes(), d)
+
+
+def clientes() -> list[dict]:
+    return _datos_clientes()["clientes"]
+
+
+def pagos() -> list[dict]:
+    return _datos_clientes()["pagos"]
+
+
+def cliente(cid: str) -> dict | None:
+    return next((c for c in clientes() if c["id"] == cid), None)
+
+
+def guardar_cliente(usuario: str, datos: dict) -> dict:
+    """Crea (sin id) o actualiza (con id) un cliente."""
+    empresa = str(datos.get("empresa", "")).strip()
+    if not empresa:
+        raise ValueError("Escribe el nombre de la empresa.")
+    if datos.get("ciclo", "mensual") not in CICLOS:
+        raise ValueError("Ciclo de pago desconocido.")
+    if datos.get("estado", "Activo") not in ESTADOS_CLIENTE:
+        raise ValueError("Estado desconocido.")
+    try:
+        precio = float(datos.get("precio") or 0)
+        inicio = dt.date.fromisoformat(str(datos.get("inicio") or dt.date.today()))
+    except ValueError as e:
+        raise ValueError("Revisa el precio y la fecha de inicio.") from e
+    if precio < 0:
+        raise ValueError("El precio no puede ser negativo.")
+    d = _datos_clientes()
+    limpio = {"empresa": empresa, "contacto": str(datos.get("contacto", "")).strip(),
+              "correo": str(datos.get("correo", "")).strip(), "telefono": str(datos.get("telefono", "")).strip(),
+              "pais": str(datos.get("pais", "")).strip(), "plan": str(datos.get("plan", "")).strip(),
+              "ciclo": datos.get("ciclo", "mensual"), "precio": precio, "inicio": inicio.isoformat(),
+              "estado": datos.get("estado", "Activo"), "notas": str(datos.get("notas", "")).strip()}
+    if datos.get("id"):
+        c = next((x for x in d["clientes"] if x["id"] == datos["id"]), None)
+        if not c:
+            raise ValueError("Ese cliente ya no existe.")
+        c.update(limpio)
+        anotar(usuario, f"Editó el cliente {empresa}")
+    else:
+        if any(x["empresa"].lower() == empresa.lower() for x in d["clientes"]):
+            raise ValueError(f"Ya existe un cliente llamado «{empresa}».")
+        c = {"id": secrets.token_hex(4), "creado": dt.date.today().isoformat(), **limpio}
+        d["clientes"].append(c)
+        anotar(usuario, f"Agregó el cliente {empresa}")
+    _guardar_clientes(d)
+    return c
+
+
+def borrar_cliente(usuario: str, cid: str) -> None:
+    d = _datos_clientes()
+    c = next((x for x in d["clientes"] if x["id"] == cid), None)
+    if not c:
+        raise ValueError("Ese cliente no existe.")
+    d["clientes"] = [x for x in d["clientes"] if x["id"] != cid]
+    d["pagos"] = [x for x in d["pagos"] if x["cliente_id"] != cid]
+    _guardar_clientes(d)
+    anotar(usuario, f"Borró el cliente {c['empresa']} y sus pagos")
+
+
+def registrar_pago(usuario: str, cid: str, monto: float, fecha: dt.date | str, periodos: int = 1,
+                   medio: str = "Transferencia", nota: str = "") -> dict:
+    """Anota un pago. «periodos» = cuántos períodos del ciclo del cliente cubre (1 mes si es mensual, 1 año si es anual)."""
+    c = cliente(cid)
+    if not c:
+        raise ValueError("Elige un cliente.")
+    try:
+        monto = float(monto)
+        fecha = dt.date.fromisoformat(str(fecha))
+        periodos = int(periodos)
+    except ValueError as e:
+        raise ValueError("Revisa el monto, la fecha y los períodos.") from e
+    if monto <= 0 or periodos < 0:
+        raise ValueError("El monto debe ser mayor que cero.")
+    d = _datos_clientes()
+    pago = {"id": secrets.token_hex(4), "cliente_id": cid, "fecha": fecha.isoformat(), "monto": monto,
+            "meses": periodos * CICLOS[c["ciclo"]], "medio": medio, "nota": nota.strip()}
+    d["pagos"].append(pago)
+    _guardar_clientes(d)
+    anotar(usuario, f"Registró pago de {monto:,.0f} de {c['empresa']}".replace(",", "."))
+    return pago
+
+
+def borrar_pago(usuario: str, pid: str) -> None:
+    d = _datos_clientes()
+    p = next((x for x in d["pagos"] if x["id"] == pid), None)
+    if not p:
+        raise ValueError("Ese pago no existe.")
+    d["pagos"] = [x for x in d["pagos"] if x["id"] != pid]
+    _guardar_clientes(d)
+    c = cliente(p["cliente_id"]) or {"empresa": "?"}
+    anotar(usuario, f"Borró un pago de {c['empresa']} ({p['fecha']})")
+
+
+def estado_de_pago(c: dict, hoy: dt.date | None = None, todos_pagos: list[dict] | None = None) -> dict:
+    """Hasta cuándo pagó el cliente, si está al día o atrasado y cuánto debe."""
+    hoy = hoy or dt.date.today()
+    lista = [p for p in (todos_pagos if todos_pagos is not None else pagos()) if p["cliente_id"] == c["id"]]
+    meses = sum(int(p.get("meses", 0)) for p in lista)
+    inicio = dt.date.fromisoformat(c["inicio"])
+    hasta = sumar_meses(inicio, meses)
+    ciclo = CICLOS.get(c.get("ciclo"), 1)
+    pagado = sum(float(p["monto"]) for p in lista)
+    ultimo = max((p["fecha"] for p in lista), default="")
+    base = {"pagado_hasta": hasta.isoformat(), "total_pagado": pagado, "ultimo_pago": ultimo, "periodos_debe": 0,
+            "deuda": 0.0, "dias": (hasta - hoy).days}
+    if c.get("estado") != "Activo":
+        return {**base, "situacion": c.get("estado", "—")}
+    if hasta > hoy:
+        return {**base, "situacion": "Por vencer" if (hasta - hoy).days <= 7 else "Al día"}
+    debe = 0
+    while sumar_meses(hasta, debe * ciclo) <= hoy:
+        debe += 1
+    return {**base, "situacion": "Atrasado", "periodos_debe": debe, "deuda": debe * float(c.get("precio") or 0)}
+
+
+def resumen_clientes(hoy: dt.date | None = None) -> list[dict]:
+    todos = pagos()
+    return [{**c, **estado_de_pago(c, hoy, todos)} for c in clientes()]
+
+
+def indicadores(hoy: dt.date | None = None) -> dict:
+    hoy = hoy or dt.date.today()
+    filas = resumen_clientes(hoy)
+    activos = [f for f in filas if f["estado"] == "Activo"]
+    mensual = sum(float(f["precio"] or 0) / CICLOS.get(f["ciclo"], 1) for f in activos)
+    pg = pagos()
+    mes = hoy.strftime("%Y-%m")
+    return {
+        "clientes": len(filas),
+        "activos": len(activos),
+        "en_prueba": sum(f["estado"] == "En prueba" for f in filas),
+        "cancelados": sum(f["estado"] == "Cancelado" for f in filas),
+        "al_dia": sum(f["situacion"] == "Al día" for f in activos),
+        "atrasados": sum(f["situacion"] == "Atrasado" for f in activos),
+        "por_vencer": sum(f["situacion"] == "Por vencer" for f in activos),
+        "deuda": sum(f["deuda"] for f in activos),
+        "ingreso_mensual": mensual,
+        "cobrado_mes": sum(float(p["monto"]) for p in pg if p["fecha"].startswith(mes)),
+        "cobrado_anio": sum(float(p["monto"]) for p in pg if p["fecha"].startswith(str(hoy.year))),
+        "cobrado_total": sum(float(p["monto"]) for p in pg),
+    }
+
+
+def ingresos_por_mes(meses: int = 12, hoy: dt.date | None = None) -> list[dict]:
+    hoy = hoy or dt.date.today()
+    inicio = sumar_meses(hoy.replace(day=1), -(meses - 1))
+    claves = [sumar_meses(inicio, i).strftime("%Y-%m") for i in range(meses)]
+    suma = {k: 0.0 for k in claves}
+    for p in pagos():
+        if p["fecha"][:7] in suma:
+            suma[p["fecha"][:7]] += float(p["monto"])
+    return [{"mes": k, "monto": v} for k, v in suma.items()]
+
+
+def mensaje_cobro(f: dict, moneda: str = "CLP") -> str:
+    monto = L.precio(f.get("deuda") or f.get("precio"), moneda)
+    venc = dt.date.fromisoformat(f["pagado_hasta"]).strftime("%d-%m-%Y")
+    saludo = f"Hola {f['contacto']}" if f.get("contacto") else "Hola"
+    if f.get("situacion") == "Atrasado":
+        return (f"{saludo}, te escribimos de DataLab. Tu plan {f.get('plan') or ''} de {f['empresa']} venció el {venc} "
+                f"y queda pendiente {monto}. ¿Nos confirmas el pago? Si ya pagaste, envíanos el comprobante. ¡Gracias!")
+    return (f"{saludo}, te escribimos de DataLab. Te recordamos que tu plan {f.get('plan') or ''} de {f['empresa']} "
+            f"vence el {venc}. El monto es {monto}. ¡Gracias por confiar en nosotros!")
+
+
+def exportar_clientes_csv() -> bytes:
+    filas = resumen_clientes()
+    campos = ["empresa", "contacto", "correo", "telefono", "pais", "plan", "ciclo", "precio", "inicio", "estado",
+              "situacion", "pagado_hasta", "ultimo_pago", "total_pagado", "deuda", "notas"]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, campos, delimiter=";", extrasaction="ignore")
+    w.writeheader()
+    w.writerows(filas)
+    return buf.getvalue().encode("utf-8-sig")

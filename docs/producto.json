@@ -18,24 +18,51 @@
     {
       "id": "pyme",
       "nombre": "Pyme",
-      "precio_mes": null,
-      "precio_anio": null,
+      "precio_mes": 29990,
+      "precio_anio": 299900,
       "usuarios": 3,
+      "pago_mes": "",
+      "pago_anio": "",
+      "destacado": false,
       "incluye": [
         "Hasta 3 computadores",
-        "Limpieza, dashboard, informe y pronóstico"
+        "Limpieza, dashboard, informe y pronóstico",
+        "Manual de usuario paso a paso",
+        "Soporte por correo y WhatsApp (respuesta en 1 día hábil)"
       ]
     },
     {
       "id": "empresa",
       "nombre": "Empresa",
-      "precio_mes": null,
-      "precio_anio": null,
+      "precio_mes": 79990,
+      "precio_anio": 799900,
       "usuarios": 0,
+      "pago_mes": "",
+      "pago_anio": "",
+      "destacado": true,
       "incluye": [
         "Computadores ilimitados en la empresa",
         "Todo lo del plan Pyme",
-        "Informes con la marca de tu empresa"
+        "Informes con la marca de tu empresa",
+        "Soporte técnico prioritario (respuesta el mismo día)",
+        "Sesión de puesta en marcha por videollamada (1 hora)"
+      ]
+    },
+    {
+      "id": "acompanamiento",
+      "nombre": "Empresa + Acompañamiento",
+      "precio_mes": 149990,
+      "precio_anio": 1499900,
+      "usuarios": 0,
+      "pago_mes": "",
+      "pago_anio": "",
+      "destacado": false,
+      "incluye": [
+        "Todo lo del plan Empresa",
+        "Un especialista te acompaña cada mes (2 horas)",
+        "Capacitación para tu equipo",
+        "Ayuda para armar tus dashboards e informes",
+        "Revisión mensual de tus indicadores"
       ]
     }
   ],
@@ -159,7 +186,11 @@
     },
     {
       "pregunta": "¿Cómo se paga?",
-      "respuesta": "El precio es por empresa, mensual o anual. Al pagar recibes una clave de licencia que se pega en la app. Escríbenos y te enviamos los datos de pago."
+      "respuesta": "El precio es por empresa, mensual o anual (el anual trae 2 meses gratis). Pulsas «Contratar» en el plan que quieres, pagas con tarjeta, débito o transferencia y recibes por correo una clave de licencia que se pega en la app."
+    },
+    {
+      "pregunta": "¿Qué plan me conviene?",
+      "respuesta": "Pyme, si son pocas personas y basta con el manual y el soporte por correo o WhatsApp. Empresa, si lo usará todo el equipo y quieres soporte prioritario y una sesión para dejarlo funcionando. Empresa + Acompañamiento, si quieres que un especialista te ayude cada mes a armar tus informes y a capacitar a tu equipo."
     },
     {
       "pregunta": "¿Qué pasa si tengo un problema?",

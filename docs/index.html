@@ -358,7 +358,9 @@ function enlaceContratar(pl, cic) {
   const msj = t("msj_contratar").replace("{n}", pl.nombre).replace("{c}", t(cic === "anio" ? "anual" : "mensual"));
   if (wa) return { href: "https://wa.me/" + wa + "?text=" + encodeURIComponent(msj), externo: true };
   if (s.correo) return { href: "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataLab: " + pl.nombre) + "&body=" + encodeURIComponent(msj) };
-  return { href: "#contacto", motivo: msj };
+  const p = P.contacto || {};
+  if (enlaceSeguro(p.formulario)) return { href: "#contacto", motivo: msj };
+  return { href: "#descargar" };                     // sin canales de contacto todavía: que al menos empiece la prueba
 }
 function dibujarPlanes() {
   const planes = P.planes || [], lista = document.getElementById("lista-planes");

@@ -14,7 +14,8 @@ import urllib.parse
 import urllib.request
 
 LIMITE_MB = 200
-INTERVALOS = {"Solo con el botón": 0, "Cada 1 minuto": 1, "Cada 5 minutos": 5, "Cada 15 minutos": 15, "Cada hora": 60}
+INTERVALOS = {"Solo con el botón": 0, "Cada 1 minuto": 1, "Cada 5 minutos": 5, "Cada 15 minutos": 15, "Cada hora": 60,
+              "Cada 6 horas": 360, "Cada día": 1440}
 
 
 def servicio(url: str) -> str:
@@ -122,3 +123,30 @@ def toca_actualizar(conexion: dict, ahora: dt.datetime | None = None) -> bool:
         return False
     ahora = ahora or dt.datetime.now()
     return ahora - conexion["ultima_revision"] >= dt.timedelta(minutes=minutos)
+
+
+# ─────────── Guardar las conexiones con la sesión (así se reconectan solas al volver a abrir la app) ───────────
+_FECHAS = ("ultima_revision", "ultima_actualizacion")
+
+
+def conexiones_a_json(conexiones: dict) -> dict:
+    out = {}
+    for n, c in conexiones.items():
+        x = {k: (v.isoformat() if isinstance(v, dt.datetime) else v) for k, v in c.items() if k != "historial"}
+        x["historial"] = [[f.isoformat() if isinstance(f, dt.datetime) else f, filas, txt] for f, filas, txt in c.get("historial", [])][-50:]
+        out[n] = x
+    return out
+
+
+def conexiones_desde_json(datos: dict | None) -> dict:
+    out = {}
+    for n, x in (datos or {}).items():
+        try:
+            c = dict(x)
+            for k in _FECHAS:
+                c[k] = dt.datetime.fromisoformat(c[k]) if isinstance(c.get(k), str) else dt.datetime.now()
+            c["historial"] = [(dt.datetime.fromisoformat(f), filas, txt) for f, filas, txt in x.get("historial", [])]
+            out[n] = c
+        except (TypeError, ValueError, KeyError):
+            continue
+    return out

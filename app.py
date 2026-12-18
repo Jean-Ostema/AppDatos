@@ -35,6 +35,7 @@ for _n in sorted(k for k in list(_sys.modules) if k.startswith("modulos.")):
 
 from modulos import analisis as an
 from modulos import sesion
+from modulos import cuentas, correo
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
@@ -243,6 +244,7 @@ if OSCURO:
 
 # ─────────────────────────── Estado de la sesión ───────────────────────────
 ss = st.session_state
+ss.setdefault("usuario", None)          # cuenta con la que se entró (None si DataLab se usa sin cuentas)
 ss.setdefault("tablas", {})            # nombre -> dict(original, limpia, bitacora, resumen, opciones, fuente, detalle)
 ss.setdefault("activa", None)
 ss.setdefault("procesados", set())     # ids de archivos ya cargados
@@ -281,6 +283,7 @@ P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Pregúntale
                                                               "📊  Dashboard", "⚙️  Plantillas y ajustes")
 P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Preparar columnas", "✅  Comprobar cifras", "🔒  Seguridad"
 P_DETALLES = "📋  Ficha de los datos"
+P_ENVIOS, P_CUENTAS = "📬  Envío automático", "👥  Usuarios y accesos"
 P_LICENCIA, P_SOPORTE = "🔑  Licencia y planes", "🛟  Ayuda y privacidad"
 P_PREGUNTAS = "💡  Preguntas clave"
 P_PRONOSTICO, P_CONSEJOS, P_CIERRE, P_CHILE = ("🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes",
@@ -290,8 +293,9 @@ MENU = [("DATOS", [(P_INICIO, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_
                    (P_VALIDACION, True), (P_EXPLORAR, True)]),
         ("ANÁLISIS", [(P_DASHBOARD, False), (P_PREGUNTAS, False), (P_CONSULTAS, False), (P_PRONOSTICO, False),
                       (P_PERIODOS, True)]),
-        ("RESULTADOS", [(P_CONSEJOS, False), (P_CIERRE, False), (P_INFORME, False), (P_VERIF, True), (P_RIESGOS, True)]),
-        ("CONFIGURACIÓN", [(P_AJUSTES, True)] + ([(P_LICENCIA, False)] if comercial.cobro_activo() else [])
+        ("RESULTADOS", [(P_CONSEJOS, False), (P_CIERRE, False), (P_INFORME, False), (P_ENVIOS, False), (P_VERIF, True),
+                        (P_RIESGOS, True)]),
+        ("CONFIGURACIÓN", [(P_CUENTAS, False), (P_AJUSTES, True)] + ([(P_LICENCIA, False)] if comercial.cobro_activo() else [])
                           + [(P_SOPORTE, False)])]
 PAGINAS = [p for _, ps in MENU for p, _ in ps]
 AVANZADAS = {p for _, ps in MENU for p, av in ps if av}
@@ -561,21 +565,43 @@ def conectar_nube(url, cada_min, nombre_deseado=""):
     return nombres
 
 
+def conectar_base(url, consulta, tablas_bd, cada_min):
+    """Conecta una base de datos: carga las tablas (o la consulta) y las deja vigiladas para refrescarlas solas."""
+    leidas = carga.leer_base_externa(url, consulta if consulta else tablas_bd)
+    origenes = [(consulta, None)] if consulta else [(None, t_) for t_ in tablas_bd]
+    huellas = [carga.huella_df(t_["df"]) for t_ in leidas]
+    nombres = agregar_tablas(leidas)
+    ahora = dt.datetime.now()
+    for n, (cons_, tabla_), h in zip(nombres, origenes, huellas):
+        ss.conexiones[n] = dict(tipo="base", url=url, consulta=cons_, tabla_origen=tabla_, servicio=f"Base {carga.motor_legible(url)}",
+                                cada_min=cada_min, huella=h, ultima_revision=ahora, ultima_actualizacion=ahora,
+                                historial=[(ahora, len(ss.tablas[n]["original"]), "conectado")], error=None)
+    return nombres
+
+
 def actualizar_nube(nombre):
-    """Vuelve a descargar el archivo. Si cambió, recarga la tabla (limpieza + transformación + plantilla). Devuelve True si cambió."""
+    """Vuelve a leer el archivo en la nube o la base de datos. Si cambió, recarga la tabla (limpieza + transformación +
+    plantilla). Devuelve True si cambió."""
     c = ss.conexiones[nombre]
     ahora = dt.datetime.now()
     c["ultima_revision"] = ahora
     try:
-        d = nube.descargar(c["url"])
+        if c.get("tipo") == "base":
+            df_b, huella_b = carga.leer_base_conexion(c["url"], c.get("consulta"), c.get("tabla_origen"))
+            d = dict(huella=huella_b)
+        else:
+            d = nube.descargar(c["url"])
     except Exception as e:  # noqa: BLE001
-        c["error"] = f"{ahora:%H:%M} · no se pudo descargar: {e}"
+        c["error"] = f"{ahora:%H:%M} · no se pudo leer: {e}"
         return False
     c["error"] = None
     if d["huella"] == c["huella"]:
         return False
-    leidas = carga.leer_archivo(c["archivo"], d["datos"], lista_faltantes())
-    nueva = leidas[c["indice"]] if c["indice"] < len(leidas) else leidas[0]
+    if c.get("tipo") == "base":
+        nueva = dict(df=df_b, bytes=None)
+    else:
+        leidas = carga.leer_archivo(c["archivo"], d["datos"], lista_faltantes())
+        nueva = leidas[c["indice"]] if c["indice"] < len(leidas) else leidas[0]
     t = ss.tablas[nombre]
     antes = len(t["original"])
     t["original"] = nueva["df"]
@@ -1059,27 +1085,132 @@ def sin_datos():
 
 def _cada_cuanto():
     mins = [c["cada_min"] for c in ss.conexiones.values() if c.get("cada_min")]
-    return f"{min(30, 60 * min(mins))}s" if mins else None
+    if envios_activos():
+        mins.append(0.5)
+    return f"{min(30, int(60 * min(mins)))}s" if mins else None
+
+
+def envios_activos():
+    return [e for e in correo.cargar(ss.get("usuario")).get("envios", []) if e.get("activo", True)] if ss.tablas else []
+
+
+# ─────────────── Informe para el envío automático por correo ───────────────
+def contenido_informe(nombre, autor="", titulo=None):
+    """Arma el informe de una tabla con las mismas opciones que la página Informe (segmento, contexto, marca)."""
+    t = ss.tablas[nombre]
+    df = t["limpia"]
+    seg = ss.segmento_pref.get(nombre) or an.mejor_segmento(df)
+    seg = seg if seg in an.candidatas_segmento(df) else None
+    comparables, ctx = ss.comparables.get(nombre, False), ss.contexto.get(nombre, "")
+    a = analisis_de(nombre, seg, comparables)
+    val = validacion_de(nombre)
+    ver = validaciones.veredicto(val, t["resumen"], df)
+    comparacion = None
+    fechas_ = an.columnas_fecha(df)
+    if fechas_ and not a["tabla"].empty:
+        principal = next((m for m in a["metricas"] if validaciones._TOTAL.search(m)), a["tabla"]["Métrica"].iloc[0])
+        nivel_c, res_c = periodos.comparacion_automatica(df, fechas_[0], principal, seg)
+        if res_c:
+            comparacion = dict(resultado=res_c, dimension=seg, serie=periodos.serie(df, fechas_[0], principal, "Suma", nivel_c),
+                               titulo_serie=f"{principal} por {nivel_c} (suma)")
+    alertas_, consejos_ = alertas_y_consejos(nombre)
+    cols_ = columnas_negocio(nombre)
+    pron_, _ = pronostico_de(nombre, cols_) if cols_.get("fecha") and cols_.get("monto") else (None, "")
+    marca_doc = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None,
+                     color=ss.marca.get("color"), area=ss.marca.get("area", ""))
+    return documentos.armar(
+        nombre, t, a, val, ver, comparacion, ctx, ss.marca.get("empresa", ""), autor, titulo or f"Informe ejecutivo · {nombre}", df,
+        gobierno.sello(ss.aprobacion.get(nombre)), preguntas_para_documento(nombre), explicacion_de(nombre)["parrafos"], marca_doc,
+        alertas=alertas_, consejos=consejos_, cifras=cifras.cifras_tabla(df, nombre, cols_.get("monto")),
+        pronostico=dict(textos=pr.texto(pron_, cols_["monto"]), tabla=pron_["tabla"].assign(
+            **{k_: pron_["tabla"][k_].map(lambda v_: an.fmt(v_, 0)) for k_ in ("Pronóstico", "Mínimo probable", "Máximo probable")}),
+            img=documentos.graf_pronostico(pron_, f"Pronóstico de {cols_['monto']}")) if pron_ else None)
+
+
+def adjuntos_informe(nombre, formatos):
+    """[(archivo, bytes, tipo)] del informe de una tabla en los formatos pedidos."""
+    base_ = carga.nombre_tabla(nombre) or "informe"
+    fecha_ = f"{dt.datetime.now():%Y-%m-%d}"
+    cont = contenido_informe(nombre) if set(formatos) - {"Excel (datos limpios)"} else None
+    out = []
+    if "PDF" in formatos:
+        out.append((f"informe_{base_}_{fecha_}.pdf", documentos.a_pdf(cont), "application/pdf"))
+    if "Word" in formatos:
+        out.append((f"informe_{base_}_{fecha_}.docx", documentos.a_word(cont),
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+    if "PowerPoint" in formatos:
+        out.append((f"informe_{base_}_{fecha_}.pptx", documentos.a_ppt(cont),
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
+    if "Excel (datos limpios)" in formatos:
+        out.append((f"datos_{base_}_{fecha_}.xlsx", excel_bytes({"datos": ss.tablas[nombre]["limpia"]}),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    return out
+
+
+def enviar_informe(envio, smtp):
+    """Actualiza la tabla si está conectada, arma el informe y lo envía. Devuelve (ok, detalle)."""
+    nombre = envio["tabla"]
+    if nombre not in ss.tablas:
+        return False, f"La tabla «{nombre}» no está abierta en DataLab."
+    if nombre in ss.conexiones:
+        actualizar_nube(nombre)
+    try:
+        msg = correo.armar(smtp, envio, adjuntos_informe(nombre, envio["formatos"]))
+        correo.enviar(smtp, msg)
+    except Exception as e:  # noqa: BLE001
+        return False, correo.error_legible(e)
+    return True, f"{len(envio['para'])} destinatario(s) · {len(ss.tablas[nombre]['limpia']):,} filas".replace(",", ".")
+
+
+def revisar_envios():
+    """Envía los informes programados a los que ya les tocó. Devuelve cuántos se enviaron."""
+    cuenta = ss.get("usuario")
+    conf = correo.cargar(cuenta)
+    pendientes = [e for e in conf["envios"] if correo.toca(e) and e["tabla"] in ss.tablas]
+    enviados = 0
+    for e in pendientes:
+        conf = correo.cargar(cuenta)                       # otra pestaña pudo enviarlo recién
+        e = next((x for x in conf["envios"] if x["id"] == e["id"]), None)
+        if not e or not correo.toca(e):
+            continue
+        e["reintentar"] = (dt.datetime.now() + dt.timedelta(minutes=10)).isoformat(timespec="seconds")   # reserva el envío
+        correo.guardar(cuenta, conf)
+        ok, detalle = enviar_informe(e, conf["smtp"])
+        correo.anotar(e, ok, detalle)
+        correo.guardar(cuenta, conf)
+        enviados += ok
+        ss.mensajes.append(f"📬 Informe de «{e['tabla']}» enviado a {', '.join(e['para'])}." if ok
+                           else f"⚠️ No se pudo enviar el informe de «{e['tabla']}»: {detalle}")
+    return enviados
 
 
 @st.fragment(run_every=_cada_cuanto())
 def sincronizar_nube():
-    """Revisa en segundo plano los archivos en la nube; si alguno cambió, refresca toda la app."""
+    """Revisa en segundo plano los archivos en la nube y las bases conectadas (si alguno cambió, refresca toda la app)
+    y envía los informes programados por correo."""
     cambio = False
     for n, c in list(ss.conexiones.items()):
         if n in ss.tablas and nube.toca_actualizar(c):
             cambio |= actualizar_nube(n)
-    activos = sum(1 for c in ss.conexiones.values() if c.get("cada_min"))
-    ultima = max(c["ultima_revision"] for c in ss.conexiones.values())
-    st.markdown(f"☁️ **{len(ss.conexiones)} en la nube** · {activos} con actualización automática  \n"
-                f"<span style='font-size:.78rem;opacity:.8'>Última revisión {ultima:%H:%M:%S}</span>", unsafe_allow_html=True)
+    cambio |= bool(revisar_envios())
+    if ss.conexiones:
+        activos = sum(1 for c in ss.conexiones.values() if c.get("cada_min"))
+        ultima = max(c["ultima_revision"] for c in ss.conexiones.values())
+        st.markdown(f"🔄 **{len(ss.conexiones)} conectada(s)** · {activos} con actualización automática  \n"
+                    f"<span style='font-size:.78rem;opacity:.8'>Última revisión {ultima:%H:%M:%S}</span>", unsafe_allow_html=True)
+    n_env = len(envios_activos())
+    if n_env:
+        st.markdown(f"📬 **{n_env} envío(s) por correo** programado(s)")
     if cambio:
         st.rerun(scope="app")
 
 
 # ─────────────── Mantener los datos al recargar la página (F5) ───────────────
 def _sesion_id():
-    """Identificador de este navegador (cookie). Si no hay, se crea uno nuevo y se guarda en la cookie."""
+    """Identificador de este navegador (cookie). Si no hay, se crea uno nuevo y se guarda en la cookie.
+    Con cuentas de usuario, cada cuenta tiene su propio identificador: sus datos no se mezclan con los de otra."""
+    if ss.get("usuario"):
+        return cuentas.id_sesion(ss.usuario)
     if not ss.get("_sid"):
         try:
             c_ = st.context.cookies.get(sesion.COOKIE)
@@ -1091,7 +1222,8 @@ def _sesion_id():
 
 
 def _estado_pantalla():
-    return dict(pagina=ss.get("pagina"), activa=ss.get("activa"), menu_completo=bool(ss.get("menu_completo")))
+    return dict(pagina=ss.get("pagina"), activa=ss.get("activa"), menu_completo=bool(ss.get("menu_completo")),
+                conexiones=nube.conexiones_a_json(ss.get("conexiones") or {}))
 
 
 def guardar_sesion():
@@ -1123,7 +1255,7 @@ def recuperar_sesion():
         return
     ss["_recuperada"] = True
     sid = _sesion_id()
-    if ss.tablas or not ss.get("_sid_cookie"):
+    if ss.tablas or not (ss.get("_sid_cookie") or ss.get("usuario")):
         return
     try:
         sesion.limpiar_viejos()
@@ -1136,6 +1268,7 @@ def recuperar_sesion():
         ss.mensajes.append(f"🔄 Recuperamos tus datos: {len(ss.tablas)} tabla(s), tal como las dejaste.")
         if extra_.get("activa") in ss.tablas:
             ss.activa = extra_["activa"]
+        ss.conexiones = {n_: c_ for n_, c_ in nube.conexiones_desde_json(extra_.get("conexiones")).items() if n_ in ss.tablas}
         if extra_.get("pagina") in PAGINAS:
             ss.pagina = extra_["pagina"]
             ss.menu_completo = bool(extra_.get("menu_completo")) or extra_["pagina"] in AVANZADAS
@@ -1155,6 +1288,68 @@ def olvidar_datos():
     ss.mensajes.append("🗑️ Se cerraron tus datos y se borró la copia guardada. Puedes cargar otros cuando quieras.")
 
 
+# ─────────────── Cuentas de usuario: ingreso con usuario y contraseña ───────────────
+def _llave_cookie():
+    try:
+        v_ = st.context.cookies.get(cuentas.COOKIE)
+    except Exception:  # noqa: BLE001
+        return None
+    return v_ if isinstance(v_, str) else None
+
+
+def entrar_como(usuario, llave):
+    """Deja a la persona dentro de la app con su cuenta y prepara sus datos guardados."""
+    ss.usuario, ss["_llave"], ss["_cookie_ingreso"] = cuentas.normalizar(usuario), llave, llave
+    ss["_recuperada"], ss["_firma_guardada"], ss["_pantalla_guardada"] = False, None, None
+
+
+def cerrar_sesion():
+    """Sale de la cuenta: borra la llave, la cookie y todo lo que estaba abierto en esta pestaña."""
+    guardar_sesion()
+    cuentas.cerrar_ingreso(ss.get("_llave"))
+    for k_ in list(ss.keys()):
+        del ss[k_]
+    ss["_cookie_ingreso"] = ""
+    ss["_salio"] = True
+
+
+def pantalla_ingreso():
+    _, centro, _ = st.columns([1, 1.2, 1])
+    with centro:
+        st.markdown('<div class="hero" style="text-align:center"><div class="eti">DATALAB · DATOS CONFIABLES</div>'
+                    '<h1>Ingresa a tu cuenta</h1><p>Cada persona ve solo sus propios datos, informes y envíos.</p></div>',
+                    unsafe_allow_html=True)
+        with st.form("form_ingreso"):
+            u_ = st.text_input("Usuario", key="ing_usuario", autocomplete="username")
+            c_ = st.text_input("Contraseña", type="password", key="ing_clave", autocomplete="current-password")
+            if st.form_submit_button("Entrar", type="primary", width="stretch"):
+                ok_, msg_ = cuentas.verificar(u_, c_)
+                if ok_:
+                    entrar_como(u_, cuentas.abrir_ingreso(u_))
+                    st.rerun()
+                st.error(msg_)
+        st.caption("¿Olvidaste tu contraseña? Pide al administrador de DataLab que te asigne una nueva en «Usuarios y accesos».")
+
+
+if ss.get("_cookie_ingreso") is not None:          # guarda (o borra) la llave de ingreso en el navegador
+    _v = ss.pop("_cookie_ingreso")
+    st.html(f"<script>document.cookie = '{cuentas.COOKIE}={_v}; path=/; max-age={cuentas.DIAS_INGRESO * 86400 if _v else 0}; "
+            "SameSite=Lax';</script>", unsafe_allow_javascript=True)
+if cuentas.hay_cuentas():
+    if ss.get("usuario") and not (cuentas.datos_de(ss.usuario) or {}).get("activo", False):
+        cerrar_sesion()                               # la cuenta se eliminó o se desactivó
+        st.rerun()
+    if not ss.get("usuario"):
+        _u = None if ss.get("_salio") else cuentas.usuario_de_llave(_llave_cookie())
+        if _u:
+            entrar_como(_u, _llave_cookie())
+            ss.pop("_cookie_ingreso", None)
+        else:
+            pantalla_ingreso()
+            st.stop()
+else:
+    ss.usuario = None
+
 recuperar_sesion()
 guardar_sesion()
 if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 días)
@@ -1166,6 +1361,12 @@ if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 
 with st.sidebar:
     st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataLab</div>'
                 '<div class="lema">DATOS CONFIABLES</div></div></div>', unsafe_allow_html=True)
+    if ss.get("usuario"):
+        _yo = cuentas.datos_de(ss.usuario) or {}
+        u1, u2 = st.columns([3, 2], vertical_alignment="center")
+        u1.markdown(f"<span style='font-size:.85rem'>👤 <b>{_yo.get('nombre', ss.usuario)}</b><br>"
+                    f"<span style='opacity:.7'>{cuentas.ROLES.get(_yo.get('rol'), '')}</span></span>", unsafe_allow_html=True)
+        u2.button("Salir", key="btn_salir", on_click=cerrar_sesion, width="stretch", help="Cerrar sesión")
     destino = "Light" if OSCURO else "Dark"
     st.html(f"""
 <button class="modo-btn" id="modo-btn" type="button" title="Cambia entre fondo claro y fondo oscuro (descansa la vista)">{"☀️  Modo día" if OSCURO else "🌙  Modo noche"}</button>
@@ -1228,7 +1429,7 @@ with st.sidebar:
         st.button("➕  Agregar archivo", width="stretch", on_click=ir_a, args=(P_INICIO,))
     else:
         st.markdown('<div class="privado">Aún no hay datos. Empieza en <b>Inicio</b>.</div>', unsafe_allow_html=True)
-    if ss.conexiones:
+    if ss.conexiones or envios_activos():
         sincronizar_nube()
     with st.popover("💾  Proyecto: guardar o abrir", width="stretch"):
         st.caption("Guarda todo en un solo archivo: datos, limpieza, transformaciones, métricas, términos, preguntas de "
@@ -1345,7 +1546,7 @@ if pagina == P_INICIO:
                     st.rerun()
     with izq:
         if ss.conexiones:
-            st.markdown("#### ☁️ Archivos conectados")
+            st.markdown("#### 🔄 Archivos y bases conectados")
             for n_c, c in list(ss.conexiones.items()):
                 if n_c not in ss.tablas:
                     ss.conexiones.pop(n_c)
@@ -1400,7 +1601,7 @@ if pagina == P_INICIO:
                    "público de Kaggle; al cargarlo, la app aplica sola su plantilla (métricas oficiales y verificaciones).")
 
 
-        with st.expander("🗄️ Conectar una base de datos (opcional, para el equipo de TI)"):
+        with st.expander("🗄️ Conectar una base de datos (se actualiza sola)"):
             st.caption("PostgreSQL, MySQL, SQL Server o SQLite. Ejemplos de dirección:  \n"
                        "`postgresql+psycopg2://usuario:clave@servidor:5432/base`  \n"
                        "`mysql+pymysql://usuario:clave@servidor:3306/base`  \n"
@@ -1415,6 +1616,10 @@ if pagina == P_INICIO:
             if ss.get("tablas_ext"):
                 elegidas = st.multiselect("Tablas a cargar", ss.tablas_ext)
                 consulta_ext = st.text_area("…o una consulta SELECT", placeholder="SELECT * FROM ventas WHERE anio = 2024")
+                frec_bd = st.selectbox("Actualizar el dashboard y el informe desde la base", list(nube.INTERVALOS),
+                                       index=list(nube.INTERVALOS).index("Cada día"), key="bd_frec",
+                                       help="DataLab vuelve a leer la base cada cierto tiempo; si hay datos nuevos, la tabla se recarga "
+                                            "con la misma limpieza y transformaciones. No necesitas volver a cargar nada.")
                 if c2.button("Cargar", type="primary", width="stretch"):
                     try:
                         with st.spinner("Leyendo la base de datos…"):
@@ -1422,9 +1627,10 @@ if pagina == P_INICIO:
                                 ok, msg = consultas.validar_sql(consulta_ext)
                                 if not ok:
                                     raise PermissionError(msg)
-                                agregar_tablas(carga.leer_base_externa(url, consulta_ext))
-                            else:
-                                agregar_tablas(carga.leer_base_externa(url, elegidas))
+                            elif not elegidas:
+                                raise ValueError("Elige al menos una tabla o escribe una consulta.")
+                            nombres_bd = conectar_base(url, consulta_ext.strip() or None, elegidas, nube.INTERVALOS[frec_bd])
+                        ss.mensajes.append(f"🗄️ Conectado a la base: {', '.join(nombres_bd)}. Se actualizará {frec_bd.lower()}.")
                         st.rerun()
                     except Exception as e:  # noqa: BLE001
                         st.error(f"No se pudo cargar: {e}")
@@ -1851,7 +2057,7 @@ elif pagina == P_TRANSFORMAR:
                            f"{nombre}_transformado.xlsx", width="stretch")
 
     with tab_n:
-        que = st.radio("Tabla nueva a partir de", ["📊 Resumir (agrupar y calcular)", "🔗 Unir dos tablas", "📚 Apilar tablas (una debajo de otra)"],
+        que = st.radio("Tabla nueva a partir de", ["📊 Resumir (agrupar y calcular)", "🔗 Unir tablas (relaciones)", "📚 Apilar tablas (una debajo de otra)"],
                        horizontal=True, key="tx_nueva")
         sql_n, df_n, desc_n = None, None, ""
         try:
@@ -1882,24 +2088,42 @@ elif pagina == P_TRANSFORMAR:
                 otras = [n for n in ss.tablas if n != nombre]
                 if not otras:
                     raise ValueError("Carga otra tabla para poder unirla (por ejemplo, pedidos y clientes de la base SQLite de ejemplo).")
-                c1, c2 = st.columns(2)
-                der_t = c1.selectbox("Unir con", otras, key=f"txn_der_{nombre}")
-                dfd = ss.tablas[der_t]["limpia"]
-                comunes = [c for c in df.columns if c in dfd.columns]
-                ka = c2.selectbox(f"Columna en «{nombre}»", list(df.columns), index=list(df.columns).index(comunes[0]) if comunes else 0,
-                                  key=f"txn_ka_{nombre}")
-                kb = c2.selectbox(f"Columna en «{der_t}»", list(dfd.columns),
-                                  index=list(dfd.columns).index(ka) if ka in dfd.columns else 0, key=f"txn_kb_{nombre}")
-                tipo_u = c1.radio("Qué filas conservar", ["Todas las filas de la primera tabla", "Solo las filas que coinciden"],
-                                  key=f"txn_tipo_{nombre}")
-                traer = st.multiselect(f"Columnas de «{der_t}» que quieres traer", [c for c in dfd.columns if c != kb],
-                                       default=[c for c in dfd.columns if c != kb and c not in df.columns][:8], key=f"txn_traer_{nombre}")
-                choque = [c for c in traer if c in df.columns]
-                if choque:
-                    st.warning("Estas columnas ya existen en la primera tabla; renómbralas antes o no las traigas: " + ", ".join(choque))
-                sql_n = transformacion.sql_unir(nombre, der_t, [(ka, kb)], tipo_u, [c for c in traer if c not in choque])
-                desc_n = f"Unión de {nombre} con {der_t} por {ka} = {kb}"
-                sugerido = f"{nombre}_con_{der_t}"
+                st.caption(f"Como las relaciones de Power BI: a cada fila de «{nombre}» se le agregan columnas de otras tablas "
+                           "que comparten una columna (por ejemplo, el código del cliente). Puedes unir varias, una tras otra.")
+                n_u = st.number_input("¿Cuántas tablas quieres unir a esta?", 1, min(6, len(otras)), 1, key=f"txn_nu_{nombre}")
+                uniones, disponibles, desc_u, df_prev = [], list(df.columns), [], df
+                for i_u in range(int(n_u)):
+                    with st.container(border=True):
+                        c1, c2, c3 = st.columns([1.2, 1, 1])
+                        ya = [u["tabla"] for u in uniones]
+                        ops_u = [o for o in otras if o not in ya] or otras
+                        der_t = c1.selectbox(f"Unir con (tabla {i_u + 2})", ops_u, index=min(i_u, len(ops_u) - 1) if i_u else 0,
+                                             key=f"txn_der_{nombre}_{i_u}")
+                        dfd = ss.tablas[der_t]["limpia"]
+                        sug = transformacion.sugerir_claves(df_prev, dfd)
+                        ka_def = sug[0]["clave_base"] if sug and sug[0]["clave_base"] in disponibles else (
+                            next((c for c in disponibles if c in dfd.columns), disponibles[0]))
+                        ka = c2.selectbox("Columna en común (de lo que ya tienes)", disponibles, index=disponibles.index(ka_def),
+                                          key=f"txn_ka_{nombre}_{i_u}")
+                        kb_def = next((x["clave"] for x in sug if x["clave_base"] == ka), ka if ka in dfd.columns else dfd.columns[0])
+                        kb = c3.selectbox(f"Columna en «{der_t}»", list(dfd.columns), index=list(dfd.columns).index(kb_def),
+                                          key=f"txn_kb_{nombre}_{i_u}")
+                        if sug:
+                            st.caption("💡 Sugerencia: " + " · ".join(f"«{x['clave_base']}» = «{x['clave']}» ({an.fmt(x['coincidencia'], 0)}% de coincidencia)"
+                                                                      for x in sug[:2]))
+                        c1, c2 = st.columns([1, 2])
+                        tipo_u = c1.radio("Qué filas conservar", list(transformacion.TIPOS_UNION), key=f"txn_tipo_{nombre}_{i_u}")
+                        traer = c2.multiselect(f"Columnas de «{der_t}» que quieres traer", [c for c in dfd.columns if c != kb],
+                                               default=[c for c in dfd.columns if c != kb and c not in disponibles][:8],
+                                               key=f"txn_traer_{nombre}_{i_u}")
+                    uniones.append(dict(tabla=der_t, clave_base=ka, clave=kb, tipo=tipo_u, columnas=traer))
+                    sql_prev = transformacion.sql_unir_varias(nombre, uniones, list(df.columns))
+                    df_prev = consultas.ejecutar(sql_prev, tablas_limpias())
+                    disponibles = list(df_prev.columns)
+                    desc_u.append(f"{der_t} por {ka} = {kb}")
+                sql_n = transformacion.sql_unir_varias(nombre, uniones, list(df.columns))
+                desc_n = f"Unión de {nombre} con " + "; ".join(desc_u)
+                sugerido = f"{nombre}_con_" + "_".join(u["tabla"] for u in uniones)
             else:
                 elegidas = st.multiselect("Tablas a apilar (idealmente con las mismas columnas, como los archivos de cada mes)",
                                           list(ss.tablas), default=[nombre], key="txn_apilar")
@@ -3268,6 +3492,220 @@ elif pagina == P_INFORME:
                    "Incluyen portada, KPIs con sello ✔, hallazgos, alertas, pronóstico, recomendaciones para vender más, preguntas "
                    "clave de negocio, comparación entre periodos, gráficos, tablas, cifras verificadas, validación y la "
                    "bitácora de limpieza." + ("" if listo else " Pulsa «Preparar» después de cada cambio."))
+
+# ═════════════════════════════ ENVÍO AUTOMÁTICO POR CORREO ═════════════════════════════
+elif pagina == P_ENVIOS:
+    encabezado("📬 Envío automático del informe", "El informe llega solo al correo de quien lo necesita: cada día, cada semana o cada mes.")
+    cuenta_ = ss.get("usuario")
+    conf_ = correo.cargar(cuenta_)
+    smtp_ = conf_["smtp"]
+    st.info("**Cómo funciona.** 1) Configura una vez el correo que envía. 2) Programa el envío: qué tabla, a quién, cuándo y en qué "
+            "formato. Mientras DataLab esté abierto, revisa cada medio minuto si toca enviar; si el computador estaba apagado a esa "
+            "hora, lo envía apenas vuelvas a abrir DataLab. Si la tabla está conectada a la nube o a una base de datos, antes de "
+            "enviar se actualiza con los datos más nuevos.", icon="ℹ️")
+    with st.expander("✉️ 1 · Correo que envía los informes", expanded=not smtp_.get("usuario")):
+        prov_ = st.selectbox("Tu correo es de", list(correo.PROVEEDORES), key="env_prov",
+                             index=list(correo.PROVEEDORES).index(smtp_.get("proveedor")) if smtp_.get("proveedor") in correo.PROVEEDORES else 0)
+        serv_def, puerto_def = correo.PROVEEDORES[prov_]
+        with st.form("form_smtp"):
+            c1, c2 = st.columns([3, 1])
+            servidor_ = c1.text_input("Servidor SMTP", value=smtp_.get("servidor") if smtp_.get("proveedor") == prov_ else serv_def)
+            puerto_ = c2.number_input("Puerto", value=int(smtp_.get("puerto") or puerto_def), min_value=1, max_value=65535, step=1)
+            c1, c2 = st.columns(2)
+            usuario_m = c1.text_input("Correo (usuario)", value=smtp_.get("usuario", ""), placeholder="informes@miempresa.cl")
+            clave_m = c2.text_input("Contraseña de aplicación", type="password",
+                                    placeholder="(sin cambios)" if smtp_.get("clave") else "")
+            nombre_m = st.text_input("Nombre que verán los destinatarios", value=smtp_.get("nombre") or ss.marca.get("empresa") or "DataLab")
+            if st.form_submit_button("💾 Guardar correo", type="primary"):
+                conf_["smtp"] = dict(proveedor=prov_, servidor=servidor_.strip(), puerto=int(puerto_), usuario=usuario_m.strip(),
+                                     remitente=usuario_m.strip(), clave=clave_m or smtp_.get("clave", ""), nombre=nombre_m.strip())
+                correo.guardar(cuenta_, conf_)
+                ss.mensajes.append("✉️ Correo guardado.")
+                st.rerun()
+        st.caption("🔑 **Gmail:** activa la verificación en dos pasos y crea una *contraseña de aplicación* en "
+                   "myaccount.google.com → Seguridad → Contraseñas de aplicaciones (16 letras). **Outlook / Office 365:** igual, en "
+                   "la seguridad de tu cuenta Microsoft (en empresas, TI debe permitir «SMTP autenticado»). La contraseña queda "
+                   "guardada solo en este computador, en la carpeta de DataLab de tu cuenta.")
+    if not ss.tablas:
+        st.markdown("#### 📅 2 · Programar un envío")
+        sin_datos()
+    else:
+        st.markdown("#### 📅 2 · Programar un envío")
+        with st.form("form_envio"):
+            c1, c2 = st.columns(2)
+            tabla_e = c1.selectbox("Informe de la tabla", list(ss.tablas), index=list(ss.tablas).index(ss.activa) if ss.activa in ss.tablas else 0)
+            para_e = c2.text_input("Para (separa varios correos con coma)", placeholder="gerencia@miempresa.cl, jefe@miempresa.cl")
+            c1, c2, c3 = st.columns(3)
+            frec_e = c1.selectbox("Cada cuánto", correo.FRECUENCIAS, index=1)
+            dia_sem_e = c2.selectbox("Día (si es semanal)", correo.DIAS_SEMANA)
+            dia_mes_e = c2.selectbox("Día del mes (si es mensual)", ["Último día"] + list(range(1, 29)), index=1)
+            hora_e = c3.time_input("Hora", value=dt.time(8, 0), step=900)
+            formatos_e = st.multiselect("Adjuntar", correo.FORMATOS, default=["PDF"])
+            asunto_e = st.text_input("Asunto (opcional)", placeholder="Informe semanal de ventas")
+            mensaje_e = st.text_area("Mensaje (opcional)", height=80,
+                                     placeholder="Hola equipo: adjunto el informe actualizado de {tabla} al {fecha}.")
+            if st.form_submit_button("➕ Programar envío", type="primary"):
+                try:
+                    if not formatos_e:
+                        raise ValueError("Elige al menos un formato para adjuntar.")
+                    nuevo_e = correo.nuevo_envio(tabla_e, correo.destinatarios(para_e), frec_e, hora_e.strftime("%H:%M"),
+                                                 correo.DIAS_SEMANA.index(dia_sem_e), 0 if dia_mes_e == "Último día" else int(dia_mes_e),
+                                                 formatos_e, asunto_e, mensaje_e)
+                    conf_["envios"].append(nuevo_e)
+                    correo.guardar(cuenta_, conf_)
+                    ss.mensajes.append(f"📬 Envío programado: {correo.describir(nuevo_e)}. Próximo: "
+                                       f"{correo.proximo(nuevo_e, dt.datetime.now()):%d-%m-%Y %H:%M}.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+    st.markdown(f"#### 📋 Envíos programados ({len(conf_['envios'])})")
+    if not conf_["envios"]:
+        st.caption("Aún no hay envíos programados.")
+    for e_ in list(conf_["envios"]):
+        with st.container(border=True):
+            a1, a2 = st.columns([4, 2])
+            prox_ = correo.proximo(e_, dt.datetime.fromisoformat(e_.get("ultimo_envio") or e_["creado"]))
+            a1.markdown(f"**{correo.describir(e_)}**  \n<span style='font-size:.8rem;color:#6b7280'>"
+                        + (f"Próximo envío: {max(prox_, dt.datetime.now()):%d-%m-%Y %H:%M}" if e_.get("activo", True) else "En pausa")
+                        + (f" · último: {e_['ultimo_envio'][:16].replace('T', ' ')}" if e_.get("ultimo_envio") else "")
+                        + "</span>", unsafe_allow_html=True)
+            if e_.get("ultimo_error"):
+                a1.caption("⚠️ " + e_["ultimo_error"])
+            if e_["tabla"] not in ss.tablas:
+                a1.caption(f"⚠️ La tabla «{e_['tabla']}» no está abierta: no se enviará hasta que la vuelvas a cargar.")
+            b1, b2, b3 = a2.columns(3)
+            if b1.button("📨", key=f"env_ya_{e_['id']}", help="Enviar ahora (prueba)", width="stretch",
+                         disabled=e_["tabla"] not in ss.tablas or not smtp_.get("usuario")):
+                with st.spinner("Armando y enviando el informe…"):
+                    ok_, det_ = enviar_informe(e_, smtp_)
+                correo.anotar(e_, ok_, det_)
+                correo.guardar(cuenta_, conf_)
+                ss.mensajes.append(f"📬 Informe enviado a {', '.join(e_['para'])}." if ok_ else f"⚠️ No se pudo enviar: {det_}")
+                st.rerun()
+            if b2.button("⏸️" if e_.get("activo", True) else "▶️", key=f"env_pausa_{e_['id']}", width="stretch",
+                         help="Pausar" if e_.get("activo", True) else "Reanudar"):
+                e_["activo"] = not e_.get("activo", True)
+                correo.guardar(cuenta_, conf_)
+                st.rerun()
+            if b3.button("🗑️", key=f"env_borrar_{e_['id']}", help="Eliminar este envío", width="stretch"):
+                conf_["envios"] = [x for x in conf_["envios"] if x["id"] != e_["id"]]
+                correo.guardar(cuenta_, conf_)
+                st.rerun()
+            if e_.get("historial"):
+                with st.expander(f"Historial ({len(e_['historial'])})"):
+                    st.dataframe(pd.DataFrame(list(reversed(e_["historial"])), columns=["Fecha", "Resultado", "Detalle"]),
+                                 hide_index=True, width="stretch")
+
+# ═════════════════════════════ USUARIOS Y ACCESOS ═════════════════════════════
+elif pagina == P_CUENTAS:
+    encabezado("👥 Usuarios y accesos", "Cada persona entra con su usuario y contraseña y ve solo sus propios datos, informes y envíos.")
+    yo_ = ss.get("usuario")
+    if not cuentas.hay_cuentas():
+        st.info("**Hoy DataLab se abre sin contraseña.** Crea la cuenta del administrador para activar el ingreso con usuario y "
+                "contraseña. Lo que tienes abierto ahora queda guardado en tu cuenta. Después podrás crear las cuentas de tu equipo.",
+                icon="🔓")
+        with st.form("form_primer_admin"):
+            c1, c2 = st.columns(2)
+            u_n = c1.text_input("Usuario", placeholder="jean")
+            n_n = c2.text_input("Nombre completo", placeholder="Jean Ostema")
+            c1, c2 = st.columns(2)
+            k1 = c1.text_input("Contraseña", type="password", help=f"Mínimo {cuentas.MIN_CLAVE} caracteres, con letras y números.")
+            k2 = c2.text_input("Repite la contraseña", type="password")
+            if st.form_submit_button("🔐 Crear administrador y activar contraseñas", type="primary"):
+                try:
+                    if k1 != k2:
+                        raise ValueError("Las contraseñas no coinciden.")
+                    cuentas.crear(u_n, k1, n_n, "admin")
+                    entrar_como(u_n, cuentas.abrir_ingreso(u_n))
+                    ss.mensajes.append("🔐 Cuentas activadas. Desde ahora DataLab pide usuario y contraseña al abrirse.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+    else:
+        yo_d = cuentas.datos_de(yo_) or {}
+        with st.expander("🔑 Cambiar mi contraseña"):
+            with st.form("form_mi_clave"):
+                actual_k = st.text_input("Contraseña actual", type="password")
+                c1, c2 = st.columns(2)
+                nueva_k = c1.text_input("Contraseña nueva", type="password")
+                nueva_k2 = c2.text_input("Repite la nueva", type="password")
+                if st.form_submit_button("Cambiar contraseña", type="primary"):
+                    try:
+                        if not cuentas.verificar(yo_, actual_k)[0]:
+                            raise ValueError("La contraseña actual no es correcta.")
+                        if nueva_k != nueva_k2:
+                            raise ValueError("Las contraseñas nuevas no coinciden.")
+                        cuentas.cambiar_clave(yo_, nueva_k)
+                        entrar_como(yo_, cuentas.abrir_ingreso(yo_))
+                        ss.mensajes.append("🔑 Contraseña cambiada. Se cerraron tus sesiones en otros navegadores.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+        if not cuentas.es_admin(yo_):
+            st.caption("Solo un administrador puede crear o cambiar otras cuentas.")
+        else:
+            st.markdown("#### ➕ Crear una cuenta")
+            with st.form("form_nueva_cuenta", clear_on_submit=True):
+                c1, c2, c3 = st.columns(3)
+                u_n = c1.text_input("Usuario", placeholder="maria.perez")
+                n_n = c2.text_input("Nombre completo")
+                r_n = c3.selectbox("Rol", list(cuentas.ROLES), index=list(cuentas.ROLES).index("usuario"), format_func=cuentas.ROLES.get)
+                c1, c2 = st.columns(2)
+                k_n = c1.text_input("Contraseña inicial", type="password", help="Entrégasela a la persona; puede cambiarla al entrar.")
+                m_n = c2.text_input("Correo (opcional)")
+                if st.form_submit_button("Crear cuenta", type="primary"):
+                    try:
+                        cuentas.crear(u_n, k_n, n_n, r_n, m_n)
+                        ss.mensajes.append(f"👤 Cuenta «{cuentas.normalizar(u_n)}» creada.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+            st.markdown("#### 👥 Cuentas")
+            lista_ = cuentas.listar()
+            st.dataframe(pd.DataFrame([{"Usuario": x["usuario"], "Nombre": x.get("nombre"), "Rol": cuentas.ROLES.get(x.get("rol")),
+                                        "Activa": "Sí" if x.get("activo", True) else "No", "Correo": x.get("correo") or "",
+                                        "Último ingreso": (x.get("ultimo_ingreso") or "—")[:16].replace("T", " ")} for x in lista_]),
+                         hide_index=True, width="stretch")
+            with st.container(border=True):
+                st.markdown("**Administrar una cuenta**")
+                c1, c2 = st.columns([1, 2])
+                sel_u = c1.selectbox("Cuenta", [x["usuario"] for x in lista_], key="cta_sel")
+                d_u = cuentas.datos_de(sel_u) or {}
+                with c2:
+                    k_r = st.text_input("Nueva contraseña", type="password", key=f"cta_clave_{sel_u}")
+                b1, b2, b3, b4 = st.columns(4)
+                try:
+                    if b1.button("🔑 Asignar contraseña", key="cta_btn_clave", width="stretch", disabled=not k_r):
+                        cuentas.cambiar_clave(sel_u, k_r)
+                        ss.mensajes.append(f"🔑 Nueva contraseña para «{sel_u}».")
+                        st.rerun()
+                    otro_rol = "usuario" if d_u.get("rol") == "admin" else "admin"
+                    if b2.button(f"Hacer {cuentas.ROLES[otro_rol].lower()}", key="cta_btn_rol", width="stretch"):
+                        cuentas.actualizar(sel_u, rol=otro_rol)
+                        st.rerun()
+                    if b3.button("⏸️ Desactivar" if d_u.get("activo", True) else "▶️ Activar", key="cta_btn_act", width="stretch",
+                                 disabled=sel_u == yo_):
+                        cuentas.actualizar(sel_u, activo=not d_u.get("activo", True))
+                        st.rerun()
+                    if b4.button("🗑️ Eliminar", key="cta_btn_borrar", width="stretch", disabled=sel_u == yo_):
+                        cuentas.eliminar(sel_u)
+                        sesion.borrar(cuentas.id_sesion(sel_u))
+                        ss.mensajes.append(f"🗑️ Cuenta «{sel_u}» eliminada junto con sus datos guardados.")
+                        st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+    with st.expander("❓ Cómo funcionan las cuentas"):
+        st.markdown(
+            "- **Sin cuentas** (como viene DataLab), la app se abre directo, sin contraseña.\n"
+            "- **Al crear el administrador**, DataLab pide usuario y contraseña cada vez que se abre en un navegador nuevo. "
+            f"El ingreso se recuerda {cuentas.DIAS_INGRESO} días en ese navegador o hasta pulsar **Salir**.\n"
+            "- **Cada cuenta tiene sus datos aparte:** archivos cargados, limpieza, dashboard, conexiones a la nube o a bases de datos "
+            "y envíos por correo. Una persona no ve lo de otra.\n"
+            "- **El administrador** crea cuentas, asigna contraseñas nuevas, desactiva o elimina cuentas. Siempre queda al menos "
+            "un administrador.\n"
+            f"- **Seguridad:** las contraseñas se guardan cifradas (huella PBKDF2), nunca en texto. Tras {cuentas.MAX_INTENTOS} "
+            f"intentos fallidos la cuenta se bloquea {cuentas.BLOQUEO_MIN} minutos.\n"
+            f"- Todo queda en este computador, en la carpeta `{cuentas.carpeta_datos()}`.")
 
 # ═════════════════════════════ PRONÓSTICO ═════════════════════════════
 elif pagina == P_PRONOSTICO:

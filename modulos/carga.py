@@ -6,6 +6,7 @@ Los archivos se leen como texto para que la limpieza decida los tipos con reglas
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import os
 import re
@@ -199,3 +200,31 @@ def listar_tablas_externas(url: str) -> list[str]:
         return inspect(motor).get_table_names()
     finally:
         motor.dispose()
+
+
+def huella_df(df: pd.DataFrame) -> str:
+    """Huella del contenido de una tabla (para saber si la base cambió desde la última lectura)."""
+    h = hashlib.sha256(f"{df.shape}|{list(map(str, df.columns))}".encode())
+    h.update(str(int(pd.util.hash_pandas_object(df.astype(str), index=False).sum())).encode())
+    return h.hexdigest()
+
+
+def motor_legible(url: str) -> str:
+    """«postgresql+psycopg2://…» -> «PostgreSQL» (para mostrar sin la contraseña)."""
+    d = url.split(":", 1)[0].split("+", 1)[0].lower()
+    return {"postgresql": "PostgreSQL", "postgres": "PostgreSQL", "mysql": "MySQL", "mariadb": "MariaDB", "mssql": "SQL Server",
+            "sqlite": "SQLite", "oracle": "Oracle"}.get(d, d or "base de datos")
+
+
+def leer_base_conexion(url: str, consulta: str | None = None, tabla: str | None = None) -> tuple[pd.DataFrame, str]:
+    """Vuelve a leer una tabla o una consulta de una base conectada. Devuelve (datos como texto, huella)."""
+    from sqlalchemy import create_engine, text
+
+    motor = create_engine(url)
+    try:
+        with motor.connect() as con:
+            df = pd.read_sql_query(text(consulta), con) if consulta else pd.read_sql_table(tabla, con)
+    finally:
+        motor.dispose()
+    df = _como_texto(df)
+    return df, huella_df(df)

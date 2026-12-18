@@ -18,7 +18,7 @@ from pathlib import Path
 
 COOKIE = "datalab_sesion"
 DIAS = 3
-_ID = re.compile(r"^[0-9a-f]{32}$")
+_ID = re.compile(r"^(u_)?[0-9a-f]{32}$")   # «u_…»: datos de una cuenta de usuario (ver cuentas.py)
 
 
 def carpeta() -> Path:
@@ -36,7 +36,12 @@ def valido(sid) -> bool:
 
 
 def _rutas(sid: str) -> tuple[Path, Path]:
-    c = carpeta()
+    if sid.startswith("u_"):          # las cuentas guardan sus datos en la carpeta de DataLab y no vencen
+        from .cuentas import carpeta_datos
+        c = carpeta_datos() / "datos_usuarios"
+        c.mkdir(parents=True, exist_ok=True)
+    else:
+        c = carpeta()
     return c / f"{sid}.appdatos", c / f"{sid}.json"
 
 

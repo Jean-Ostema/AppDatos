@@ -25,6 +25,15 @@ oficial embebido, instala las librerías de `requirements.txt` y empaqueta todo 
 **Actions** (artefacto) o, al publicar una etiqueta `v2.0.0`, desde **Releases**. Instala para el usuario actual (no pide
 permisos de administrador), crea el ícono en el escritorio y en el menú Inicio, y se desinstala desde Configuración → Aplicaciones.
 
+Cada vez que se arma, el flujo **lo prueba en un Windows real**: lo instala en silencio, abre DataLab, comprueba que la
+app responde y dibuja la página de inicio sin errores, y lo desinstala.
+
+**Enlace fijo de descarga** (siempre apunta a la última versión publicada):
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe
+
+**Publicar una versión:** cambia `version` en `docs/producto.json`, escribe las novedades en `docs/novedades.md` y crea la
+etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y publica el instalador en Releases.
+
 ## Cómo abrirla
 
 1. Instala Python 3.12 o superior desde python.org (en Windows marca **"Add python.exe to PATH"**).
@@ -354,6 +363,27 @@ AppDatos/
 ├── ejecutar_pruebas.bat
 └── README.md
 ```
+
+## Página web, precios, soporte y licencias
+
+Todo lo comercial está en **un solo archivo: `docs/producto.json`** (versión, días de prueba, planes y precios, correo y
+WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo ahí.
+
+- **Página web del producto:** la carpeta `docs/` (`index.html`, en español, inglés y portugués, con video, funciones,
+  descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
+  en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
+  mientras estén vacíos en `producto.json`.
+- **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
+  privacidad») y en la web (`privacidad.html`, `terminos.html`).
+- **Licencia por empresa con prueba gratis:** está lista pero **apagada** (`"cobro_activo": false`). Al ponerla en `true`
+  y armar el instalador, la versión instalada cuenta los días de prueba (`prueba_dias`) y, al terminar, pide una clave.
+  La app en línea nunca se bloquea. Aparece también la página «🔑 Licencia y planes».
+  - Las claves empiezan con `DL2-`, están firmadas (Ed25519) y se comprueban sin internet. Llevan la empresa, el plan y
+    la fecha de vencimiento; si alguien cambia una letra, la clave deja de servir.
+  - Para crear una clave: doble clic en `emitir_licencia.bat` (pide empresa, plan y meses). Necesita la llave privada en
+    `licencias_privado/llave_privada.txt`, que **nunca se sube a GitHub** (está en `.gitignore`). Guarda una copia de
+    respaldo: sin ella no se pueden emitir claves que acepten las copias ya instaladas.
+  - Las claves emitidas quedan anotadas en `licencias_privado/licencias_emitidas.csv`.
 
 ## Usarla en cualquier empresa (y licencias)
 

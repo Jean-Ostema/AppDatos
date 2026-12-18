@@ -1,0 +1,30 @@
+/* Modo noche de la página web (botón ☀️/🌙 arriba). Lo activa tema.js poniendo data-tema="noche" en <html>. */
+.boton-tema { background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; width:34px; height:30px; padding:0;
+  font-size:1rem; line-height:1; cursor:pointer; display:inline-grid; place-items:center; flex:none; }
+.boton-tema:hover { background:rgba(255,255,255,.08); }
+.boton-tema:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+html[data-tema="noche"] { color-scheme:dark; --texto:#e6edf8; --suave:#a9b7cf; --fondo:#0f1b31; --borde:#26365a; }
+html[data-tema="noche"] body { background:#0a1427; color:var(--texto); }
+html[data-tema="noche"] :is(section, article, main, .migas) a:not(.btn):not(.tarjeta),
+html[data-tema="noche"] .leer, html[data-tema="noche"] .comparar thead th.dl { color:#8ab4ff; }
+html[data-tema="noche"] .tarjeta, html[data-tema="noche"] .faq details, html[data-tema="noche"] .comparar,
+html[data-tema="noche"] article, html[data-tema="noche"] main#doc, html[data-tema="noche"] .redes a,
+html[data-tema="noche"] .plan .btn.borde, html[data-tema="noche"] .chips button, html[data-tema="noche"] .compartir a,
+html[data-tema="noche"] .compartir button, html[data-tema="noche"] .buscar { background:#13223f; color:var(--texto); border-color:var(--borde); }
+html[data-tema="noche"] .comparar thead th { background:#18294a; }
+html[data-tema="noche"] .comparar td.no { color:#fdba74; } html[data-tema="noche"] .comparar td.si { color:#6ee7b7; }
+html[data-tema="noche"] form.tarjeta input, html[data-tema="noche"] form.tarjeta select, html[data-tema="noche"] form.tarjeta textarea {
+  background:#0e1a33; color:var(--texto); border-color:var(--borde); }
+html[data-tema="noche"] .comprar .tarjeta { background:#0f1b31; }
+html[data-tema="noche"] .ciclo, html[data-tema="noche"] .pestanas { background:#18294a; }
+html[data-tema="noche"] .ciclo button[aria-pressed="true"], html[data-tema="noche"] .pestanas button[aria-pressed="true"] { background:#2a3f6b; color:#fff; }
+html[data-tema="noche"] .ciclo .ahorro { color:#6ee7b7; }
+html[data-tema="noche"] .chips button[aria-pressed="true"] { background:#1c3566; color:#cfe0ff; border-color:#3b6fd8; }
+html[data-tema="noche"] .plan li::before, html[data-tema="noche"] .insignia { background:#1c3566; color:#cfe0ff; }
+html[data-tema="noche"] .insignia.noticia { background:#4a3412; color:#fde68a; }
+html[data-tema="noche"] .tapa, html[data-tema="noche"] .tarjeta .tapa { background:linear-gradient(135deg,#1a2c52,#1d2650); }
+html[data-tema="noche"] .noticia .tapa, html[data-tema="noche"] .tarjeta.noticia .tapa { background:linear-gradient(135deg,#3b2d12,#3d2616); }
+html[data-tema="noche"] .aviso, html[data-tema="noche"] .aviso-idioma { background:#4a3412; color:#fde68a; }
+html[data-tema="noche"] .plan.destacado { box-shadow:0 18px 40px rgba(0,0,0,.35); }
+html[data-tema="noche"] #form-ok { color:#6ee7b7; }
+html[data-tema="noche"] .capturas img { border-color:var(--borde); }

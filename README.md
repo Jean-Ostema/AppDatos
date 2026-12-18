@@ -409,7 +409,9 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
   en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
   mientras estén vacíos en `producto.json`. La portada incluye cifras clave, «Para quién es», una tabla «Antes y
-  después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰.
+  después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
+  un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
+  sigue la preferencia del sistema.
 - **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
   portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
   (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.

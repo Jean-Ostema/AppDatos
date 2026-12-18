@@ -18,6 +18,7 @@ import csv
 import datetime as dt
 import hashlib
 import hmac
+import html
 import io
 import json
 import os
@@ -375,6 +376,7 @@ def guardar_articulo(usuario: str, datos: dict, id_anterior: str | None = None) 
             a["destacado"] = False
     d["articulos"] = otros + [art]
     _guardar_blog(d)
+    paginas_para_compartir()
     anotar(usuario, ("Editó" if id_anterior else "Creó") + f" el {TIPOS_ARTICULO[art['tipo']].lower()} «{es['titulo'].strip()}»")
     return art
 
@@ -386,7 +388,61 @@ def borrar_articulo(usuario: str, aid: str) -> None:
         raise ValueError("Ese artículo ya no existe.")
     d["articulos"] = [a for a in d["articulos"] if a.get("id") != aid]
     _guardar_blog(d)
+    paginas_para_compartir()
     anotar(usuario, f"Borró «{(art.get('es') or {}).get('titulo', aid)}»")
+
+
+def _pagina_compartir(a: dict, web: str) -> str:
+    """Página mínima docs/a/<id>.html: trae el título, resumen e imagen del artículo para la vista previa de LinkedIn,
+    WhatsApp, X y Facebook (no ejecutan JavaScript), y lleva al lector al artículo en blog.html."""
+    es = a.get("es") or {}
+    e = lambda v: html.escape(str(v or ""), quote=True)  # noqa: E731
+    img = a.get("imagen") if enlace_valido(a.get("imagen")) else web + (a.get("imagen") or "img/dashboard_por_pais.jpg")
+    destino = f"../blog.html?a={e(a['id'])}"
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(es.get("titulo"))} · DataLab</title>
+<meta name="description" content="{e(es.get("resumen"))}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DataLab">
+<meta property="og:title" content="{e(es.get("titulo"))}">
+<meta property="og:description" content="{e(es.get("resumen"))}">
+<meta property="og:url" content="{e(web)}a/{e(a['id'])}.html">
+<meta property="og:image" content="{e(img)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url={destino}">
+<script>location.replace("{destino}");</script>
+</head>
+<body><p><a href="{destino}">{e(es.get("titulo"))}</a></p></body>
+</html>
+"""
+
+
+def paginas_para_compartir() -> list[str]:
+    """Escribe docs/a/<id>.html de cada artículo publicado y borra las de artículos que ya no están."""
+    web = str(producto().get("web") or "https://jean-ostema.github.io/AppDatos/").rstrip("/") + "/"
+    carpeta = ruta_doc("docs/a")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    hechos = []
+    for a in blog()["articulos"]:
+        if a.get("publicado", True) and a.get("id"):
+            rel = f"docs/a/{a['id']}.html"
+            nuevo = _pagina_compartir(a, web)
+            if leer_texto(rel) != nuevo:
+                ruta_doc(rel).write_text(nuevo, encoding="utf-8")
+            hechos.append(rel)
+    for f in carpeta.glob("*.html"):
+        if f"docs/a/{f.name}" not in hechos:
+            f.unlink()
+    return hechos
+
+
+def archivos_web() -> list[str]:
+    """Lo que «Publicar» revisa y sube: los archivos fijos más la página para compartir de cada artículo."""
+    return ARCHIVOS_WEB + sorted(f"docs/a/{f.name}" for f in ruta_doc("docs/a").glob("*.html"))
 
 
 def guardar_categorias(usuario: str, categorias: dict) -> None:
@@ -454,8 +510,9 @@ def remoto(rel: str) -> tuple[str, str | None]:
     return base64.b64decode(d.get("content", "")).decode("utf-8"), d.get("sha")
 
 
-def pendientes(archivos=ARCHIVOS_WEB) -> list[dict]:
+def pendientes(archivos=None) -> list[dict]:
     """Archivos cuyo contenido en este computador es distinto del publicado."""
+    archivos = archivos_web() if archivos is None else archivos
     salida = []
     for rel in archivos:
         texto, sha = remoto(rel)
@@ -465,7 +522,7 @@ def pendientes(archivos=ARCHIVOS_WEB) -> list[dict]:
     return salida
 
 
-def publicar(usuario: str, archivos=ARCHIVOS_WEB) -> list[str]:
+def publicar(usuario: str, archivos=None) -> list[str]:
     """Sube a GitHub (rama main) los archivos que cambiaron. Devuelve la lista de los publicados."""
     hechos = []
     for p in pendientes(archivos):
@@ -480,14 +537,17 @@ def publicar(usuario: str, archivos=ARCHIVOS_WEB) -> list[str]:
     return hechos
 
 
-def traer_publicado(usuario: str, archivos=ARCHIVOS_WEB) -> list[str]:
+def traer_publicado(usuario: str, archivos=None) -> list[str]:
     """Reemplaza las copias de este computador por lo publicado en GitHub (para empezar desde lo que está en línea)."""
+    archivos = ARCHIVOS_WEB if archivos is None else archivos
     hechos = []
     for rel in archivos:
         texto, sha = remoto(rel)
         if sha and texto.strip() != leer_texto(rel).strip():
             guardar_texto(rel, texto)
             hechos.append(rel)
+    if "docs/articulos.json" in hechos:
+        paginas_para_compartir()
     if hechos:
         anotar(usuario, "Trajo lo publicado: " + ", ".join(hechos))
     return hechos

@@ -408,7 +408,13 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 - **Página web del producto:** la carpeta `docs/` (`index.html`, en español, inglés y portugués, con video, funciones,
   descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
   en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
-  mientras estén vacíos en `producto.json`.
+  mientras estén vacíos en `producto.json`. La portada incluye cifras clave, «Para quién es», una tabla «Antes y
+  después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
+  un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
+  sigue la preferencia del sistema.
+- **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
+  portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
+  (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
 - **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
   privacidad») y en la web (`privacidad.html`, `terminos.html`).
 - **Licencia por empresa con prueba gratis:** está lista pero **apagada** (`"cobro_activo": false`). Al ponerla en `true`
@@ -437,6 +443,8 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
 - **🌐 Página web: datos y contacto:** nombre, lema, correo, WhatsApp, teléfono, dirección, redes sociales (Facebook,
   Instagram, YouTube, TikTok, LinkedIn, X), formulario de contacto, planes y precios, y una franja de aviso arriba de la web.
 - **📖 Página web: contenido:** «Cómo funciona, paso a paso» y las preguntas frecuentes, editables como una tabla.
+- **📰 Artículos y noticias:** escribir, editar, dejar en borrador, destacar y borrar artículos y noticias del blog,
+  en español (obligatorio), inglés y portugués, con vista previa; y los temas para filtrar.
 - **📝 Novedades y textos legales:** novedades, política de privacidad y términos, con vista previa.
 - **🧩 Aplicación:** versión, días de prueba, cobro de licencias encendido/apagado, **aviso dentro de la app** (arriba de
   todas las páginas), y botón para publicar una versión

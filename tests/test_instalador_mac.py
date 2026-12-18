@@ -62,3 +62,5 @@ def test_lanzador_copia_la_app_y_conserva_lo_guardado(tmp_path):
     abrir()
     assert (destino / "app.py").read_text() == "v2"
     assert (destino / "plantillas" / "mia.json").exists()
+    # sin esto Streamlit se queda esperando un correo la primera vez
+    assert 'email = ""' in (tmp_path / "casa" / ".streamlit" / "credentials.toml").read_text()

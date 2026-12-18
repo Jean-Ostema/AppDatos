@@ -156,7 +156,7 @@ def test_pantallas(priv, docs):
     at.button[0].click().run()
     assert not at.exception
     assert any("Hola, Jean" in t.value for t in at.title)
-    assert len(paginas_del_menu(at)) == 11
+    assert len(paginas_del_menu(at)) == 12
     assert any("Listo para vender" in x.value for x in at.subheader)
     for pagina in paginas_del_menu(at):
         abrir(at, pagina)
@@ -217,7 +217,7 @@ def test_pantallas_con_clientes(priv, docs):
         at.text_input(key="in_clave").input(clave)
         at.button[0].click().run()
         opciones = paginas_del_menu(at)
-        assert len(opciones) == (11 if usuario == "jean" else 4)
+        assert len(opciones) == (12 if usuario == "jean" else 4)
         if usuario == "cobra":
             assert not any(o in ("Datos, precios y contacto", "Publicar", "Licencias") for o in opciones)
         for pagina in opciones:
@@ -259,3 +259,62 @@ def test_lista_para_vender(priv, monkeypatch):
             "contacto": {"formulario": "https://formspree.io/f/xyz"}, "cobro_activo": True}
     assert all(x["ok"] for x in P.lista_para_vender(prod))
     assert not P.enlace_valido("http://inseguro.cl") and not P.enlace_valido("javascript:alert(1)")
+
+
+def test_articulos_crear_editar_borrar(priv, docs):
+    inicial = len(P.blog()["articulos"])
+    with pytest.raises(ValueError, match="español"):
+        P.guardar_articulo("jean", {"tipo": "articulo", "es": {"titulo": "", "cuerpo": "x"}})
+    with pytest.raises(ValueError, match="https"):
+        P.guardar_articulo("jean", {"tipo": "articulo", "imagen": "javascript:alert(1)", "es": {"titulo": "A", "cuerpo": "x"}})
+    a = P.guardar_articulo("jean", {"tipo": "noticia", "fecha": "2030-01-02", "categoria": "novedades", "destacado": True,
+                                    "es": {"titulo": "¿Qué hay de nuevo en DataLab?", "resumen": "R", "cuerpo": "## Hola\nTexto"}})
+    assert a["id"] == "que-hay-de-nuevo-en-datalab" and a["en"]["titulo"] == ""
+    d = P.blog()
+    assert len(d["articulos"]) == inicial + 1 and d["articulos"][0]["id"] == a["id"]        # el más reciente primero
+    assert sum(1 for x in d["articulos"] if x.get("destacado")) == 1                         # un solo destacado
+    # Mismo título: otra dirección; al editar, la dirección no cambia
+    b = P.guardar_articulo("jean", {"tipo": "articulo", "es": {"titulo": "¿Qué hay de nuevo en DataLab?", "cuerpo": "x"}})
+    assert b["id"] == "que-hay-de-nuevo-en-datalab-2"
+    e = P.guardar_articulo("jean", {"tipo": "articulo", "publicado": False, "es": {"titulo": "Otro título", "cuerpo": "y"}}, a["id"])
+    assert e["id"] == a["id"] and e["publicado"] is False and len(P.blog()["articulos"]) == inicial + 2
+    P.borrar_articulo("jean", a["id"])
+    assert all(x["id"] != a["id"] for x in P.blog()["articulos"])
+    with pytest.raises(ValueError):
+        P.borrar_articulo("jean", a["id"])
+    P.guardar_categorias("jean", {"Big Data": {"es": "Big data", "en": "Big data"}, "vacio": {"es": ""}})
+    assert list(P.blog()["categorias"]) == ["big-data"]
+    assert "docs/articulos.json" in P.ARCHIVOS_WEB
+
+
+def test_pantalla_articulos(priv, docs):
+    P.crear_usuario("ana", "Editora2026", "Ana", rol="editor")
+    at = AppTest.from_file(PANEL, default_timeout=60)
+    at.session_state["usuario"] = {"usuario": "ana", "nombre": "Ana", "rol": "editor"}
+    at.run()
+    assert "Artículos y noticias" in paginas_del_menu(at)
+    abrir(at, "Artículos y noticias")
+    assert not at.exception
+    k = "ar_nuevo_"
+    at.text_input(key=k + "est").input("Nueva guía de datos")
+    at.text_area(key=k + "esc").input("## Paso 1\nLimpia tus datos.")
+    next(b for b in at.button if b.label == "💾 Guardar").click().run()
+    assert not at.exception
+    arts = P.blog()["articulos"]
+    assert any(a["id"] == "nueva-guia-de-datos" and a["es"]["cuerpo"].startswith("## Paso 1") for a in arts)
+    assert at.session_state["ar_elegido"] == "nueva-guia-de-datos"
+
+
+def test_web_tiene_blog():
+    html = (RAIZ / "docs" / "index.html").read_text(encoding="utf-8")
+    assert "blog.html" in html and "lista-blog" in html and "articulos.json" in html and "menu-boton" in html
+    blog = (RAIZ / "docs" / "blog.html").read_text(encoding="utf-8")
+    assert "articulos.json" in blog and 'data-idioma="pt"' in blog
+    d = json.loads((RAIZ / "docs" / "articulos.json").read_text(encoding="utf-8"))
+    ids = [a["id"] for a in d["articulos"]]
+    assert len(ids) == len(set(ids)) >= 6
+    assert {a["tipo"] for a in d["articulos"]} == {"articulo", "noticia"}
+    for a in d["articulos"]:
+        assert a["categoria"] in d["categorias"]
+        for i in ("es", "en", "pt"):
+            assert a[i]["titulo"] and a[i]["resumen"] and a[i]["cuerpo"], (a["id"], i)

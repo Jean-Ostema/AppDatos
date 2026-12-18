@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DataLab · Datos confiables, decisiones rápidas</title>
 <meta name="description" content="DataLab limpia tus datos, arma el dashboard, el pronóstico y el informe en minutos. Se instala en Windows con un clic y tus datos no salen de tu computador.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DataLab · Datos confiables, decisiones rápidas">
+<meta property="og:description" content="Limpia tus datos, arma el dashboard, el pronóstico y el informe en minutos. Tus datos no salen de tu computador.">
+<meta property="og:image" content="img/dashboard_por_pais.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
 <style>
 :root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
@@ -98,8 +103,51 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 .btn.chico { padding:8px 14px; font-size:.9rem; }
 .wa-flotante { position:fixed; right:20px; bottom:20px; z-index:9; width:56px; height:56px; border-radius:50%; background:#25d366; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.25); }
 .wa-flotante svg { width:30px; height:30px; fill:#fff; }
+/* Cifras, para quién, comparación, blog y llamado final */
+.cifras { background:#0e2756; color:#dbe6fb; padding:22px 0; }
+.cifras .cont { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+.cifras b { display:block; font-size:1.6rem; color:#fff; letter-spacing:-.02em; }
+.cifras span { font-size:.9rem; color:#a9bbdf; }
+.perfiles { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+.perfiles .tarjeta ul { margin:10px 0 0; padding-left:18px; color:var(--suave); font-size:.92rem; }
+.comparar { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--borde); border-radius:14px; overflow:hidden; }
+.comparar th, .comparar td { padding:14px 18px; text-align:left; border-bottom:1px solid var(--borde); font-size:.95rem; vertical-align:top; }
+.comparar tr:last-child td { border-bottom:0; }
+.comparar thead th { background:#f8fafd; font-size:.85rem; letter-spacing:.3px; color:var(--suave); }
+.comparar thead th.dl { color:var(--azul2); }
+.comparar td:first-child { font-weight:650; width:26%; }
+.comparar td.no { color:#9a3412; } .comparar td.si { color:#065f46; font-weight:600; }
+.blog-cab { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
+.blog-cab .sub { margin:0; }
+.blog { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.blog a.tarjeta { text-decoration:none; color:inherit; padding:0; overflow:hidden; display:flex; flex-direction:column; transition:box-shadow .15s, transform .15s; }
+.blog a.tarjeta:hover { box-shadow:0 14px 34px rgba(15,23,42,.10); transform:translateY(-2px); }
+.blog .tapa { height:110px; display:grid; place-items:center; font-size:2.6rem; background:linear-gradient(135deg,#dbeafe,#eef2ff); background-size:cover; background-position:center; }
+.blog .noticia .tapa { background:linear-gradient(135deg,#fef3c7,#ffedd5); }
+.blog .cuerpo { padding:16px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.blog .meta { font-size:.8rem; color:var(--suave); }
+.blog .leer { margin-top:auto; font-weight:700; color:var(--azul2); font-size:.9rem; }
+.llamado { background:linear-gradient(135deg, var(--azul) 0%, #1e3a8a 100%); color:#fff; padding:56px 0; }
+.llamado .cont { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.llamado h2 { margin:0 0 6px; } .llamado p { margin:0; color:#dbe6fb; }
+.btn.blanco { background:#fff; color:var(--noche); }
+footer .cols { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:24px; width:100%; }
+footer .cols h4 { color:#fff; margin:0 0 10px; font-size:.9rem; }
+footer .cols a { display:block; text-decoration:none; margin:6px 0; }
+footer .cols a:hover { color:#fff; }
+footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; }
+.menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
 [hidden] { display:none !important; }
 @media (max-width: 860px) {
+  .cifras .cont, .perfiles { grid-template-columns:1fr 1fr; }
+  .blog, footer .cols { grid-template-columns:1fr; }
+  .comparar td:first-child { width:auto; } .comparar th, .comparar td { padding:10px 12px; font-size:.88rem; }
+  .menu-boton { display:inline-block; }
+  header.abierto nav { position:absolute; top:64px; left:0; right:0; background:var(--noche); flex-direction:column; align-items:flex-start; padding:12px 24px 18px; gap:12px; }
+  header.abierto nav a.menu { display:block; }
+  header.abierto .menu-boton { margin-left:auto; }
+  nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
+  .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
   .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2, .comprar { grid-template-columns:1fr; }
   .confianza { grid-template-columns:1fr 1fr; }
   .hero h1 { font-size:2rem; }
@@ -111,13 +159,13 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 </head>
 <body>
 <div id="aviso" class="aviso" hidden></div>
-<header><div class="cont">
+<header id="cabecera"><div class="cont">
   <a class="marca" href="#"><img src="img/logo.png" alt="">DataLab</a>
   <nav>
     <a class="menu" href="#funciones" data-t="nav_func">Funciones</a>
     <a class="menu" href="#como-funciona" data-t="nav_como">Cómo funciona</a>
     <a class="menu" href="#planes" data-t="nav_planes">Planes</a>
-    <a class="menu" href="#privacidad" data-t="nav_priv">Privacidad</a>
+    <a class="menu" href="blog.html" data-t="nav_blog">Blog</a>
     <a class="menu" href="#descargar" data-t="nav_desc">Descargar</a>
     <a class="menu" href="#contacto" data-t="nav_cont">Contacto</a>
     <a class="btn prim chico" href="#planes" data-t="btn_contratar_nav">Contratar</a>
@@ -125,6 +173,7 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
       <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
     </span>
   </nav>
+  <button class="menu-boton" id="menu-boton" aria-label="Menú" aria-expanded="false">☰</button>
 </div></header>
 
 <div class="hero"><div class="cont">
@@ -137,6 +186,13 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
     <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">sin tarjeta</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a> · <span class="version"></span></div>
   </div>
   <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
+</div></div>
+
+<div class="cifras"><div class="cont">
+  <div><b data-t="k1">5 minutos</b><span data-t="k1d">de tu archivo al dashboard</span></div>
+  <div><b data-t="k2">0 filas</b><span data-t="k2d">enviadas a internet o a una IA</span></div>
+  <div><b data-t="k3">Word, PDF y PowerPoint</b><span data-t="k3d">informe con tu marca en un clic</span></div>
+  <div><b data-t="k4">3 idiomas</b><span data-t="k4d">español, inglés y portugués</span></div>
 </div></div>
 
 <section id="funciones"><div class="cont">
@@ -152,7 +208,18 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   </div>
 </div></section>
 
-<section class="gris"><div class="cont">
+<section id="para-quien" class="gris"><div class="cont">
+  <h2 data-t="q_titulo">Para quién es DataLab</h2>
+  <p class="sub" data-t="q_sub">Para cualquier equipo que hoy pierde horas ordenando planillas antes de poder responder una pregunta simple.</p>
+  <div class="perfiles">
+    <div class="tarjeta"><div class="ico">🏪</div><h3 data-t="q1">Pymes y comercio</h3><p data-t="q1d">Ventas por mes, producto y sucursal sin depender de un analista.</p></div>
+    <div class="tarjeta"><div class="ico">🧾</div><h3 data-t="q2">Contabilidad y finanzas</h3><p data-t="q2d">Cierre de mes, registro del SII, UF y cifras verificadas para el directorio.</p></div>
+    <div class="tarjeta"><div class="ico">📈</div><h3 data-t="q3">Equipos comerciales</h3><p data-t="q3d">Clientes que dejaron de comprar, pronóstico y metas, en un dashboard que se actualiza solo.</p></div>
+    <div class="tarjeta"><div class="ico">🧑‍💼</div><h3 data-t="q4">Consultores y analistas</h3><p data-t="q4d">Limpieza y primer informe en minutos, para dedicar el tiempo al análisis.</p></div>
+  </div>
+</div></section>
+
+<section><div class="cont">
   <h2 data-t="c_titulo">Así se ve</h2>
   <div class="capturas">
     <figure><img src="img/dashboard_por_pais.jpg" alt="" loading="lazy"><figcaption data-t="c1">Dashboard segmentado por país</figcaption></figure>
@@ -162,7 +229,23 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   </div>
 </div></section>
 
-<section id="como-funciona"><div class="cont">
+<section id="comparar"><div class="cont">
+  <h2 data-t="v_titulo">Antes y después de DataLab</h2>
+  <p class="sub" data-t="v_sub">Lo mismo que haces hoy en Excel, pero en minutos y sin errores de copiar y pegar.</p>
+  <table class="comparar">
+    <thead><tr><th></th><th data-t="v_antes">A mano en Excel</th><th class="dl" data-t="v_con">Con DataLab</th></tr></thead>
+    <tbody>
+      <tr><td data-t="v1">Limpiar faltantes y duplicados</td><td class="no" data-t="v1a">Fórmulas y filtros, fila por fila</td><td class="si" data-t="v1b">Automático, con bitácora de cada cambio</td></tr>
+      <tr><td data-t="v2">Armar el dashboard</td><td class="no" data-t="v2a">Horas de tablas dinámicas y gráficos</td><td class="si" data-t="v2b">Listo al cargar el archivo</td></tr>
+      <tr><td data-t="v3">Responder una pregunta nueva</td><td class="no" data-t="v3a">Pedirle un informe a alguien y esperar</td><td class="si" data-t="v3b">Escribirla en tus palabras</td></tr>
+      <tr><td data-t="v4">Pronóstico y alertas</td><td class="no" data-t="v4a">Casi nunca se hace</td><td class="si" data-t="v4b">Incluido, con rango probable</td></tr>
+      <tr><td data-t="v5">Informe para la gerencia</td><td class="no" data-t="v5a">Copiar gráficos a Word o PowerPoint</td><td class="si" data-t="v5b">Word, PDF o PowerPoint con tu marca, en un clic</td></tr>
+      <tr><td data-t="v6">Datos de clientes</td><td class="no" data-t="v6a">Planillas que circulan por correo</td><td class="si" data-t="v6b">Se quedan en tu computador</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="como-funciona" class="gris"><div class="cont">
   <h2 data-t="cf_titulo">Cómo funciona, paso a paso</h2>
   <p class="sub" data-t="cf_sub">Desde que abres tu archivo hasta que entregas el informe, sin fórmulas y sin programar.</p>
   <div class="detalle" id="lista-detalle"></div>
@@ -215,6 +298,22 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
   <div id="lista-preguntas"></div>
 </div></section>
 
+<section id="blog" class="gris" hidden><div class="cont">
+  <div class="blog-cab">
+    <div><h2 data-t="b_titulo">Aprende a trabajar mejor con tus datos</h2>
+    <p class="sub" data-t="b_sub">Guías prácticas y noticias sobre limpieza de datos, dashboards, indicadores, IA y protección de datos.</p></div>
+    <a class="btn prim chico" href="blog.html" data-t="b_todos">Ver todos los artículos →</a>
+  </div>
+  <div class="blog" id="lista-blog"></div>
+</div></section>
+
+<div class="llamado"><div class="cont">
+  <div><h2 data-t="l_titulo">Empieza hoy con tus propios datos</h2>
+  <p><span data-t="l_sub">Instálalo en minutos y pruébalo gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p></div>
+  <div><a class="btn blanco enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
+  <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a></div>
+</div></div>
+
 <section id="contacto"><div class="cont">
   <h2 data-t="co_titulo">¿Hablamos?</h2>
   <p class="sub" id="contacto-texto" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
@@ -244,14 +343,34 @@ footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 
 <a class="wa-flotante" id="wa-flotante" target="_blank" rel="noopener" aria-label="WhatsApp" hidden></a>
 <footer><div class="cont">
-  <div>© <span id="anio"></span> DataLab · <span class="version"></span></div>
-  <div class="redes" id="redes-pie"></div>
-  <div><a href="#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="nav_priv">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+  <div class="cols">
+    <div><a class="marca" href="#"><img src="img/logo.png" alt="">DataLab</a><p data-t="pie_lema">Datos confiables, decisiones rápidas.</p><div class="redes" id="redes-pie"></div></div>
+    <div><h4 data-t="pie_producto">Producto</h4><a href="#funciones" data-t="nav_func">Funciones</a><a href="#como-funciona" data-t="nav_como">Cómo funciona</a><a href="#planes" data-t="nav_planes">Planes</a><a href="#descargar" data-t="nav_desc">Descargar</a></div>
+    <div><h4 data-t="pie_recursos">Recursos</h4><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo</a></div>
+    <div><h4 data-t="pie_empresa">Empresa</h4><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+  </div>
+  <div class="base"><div>© <span id="anio"></span> DataLab · <span class="version"></span></div></div>
 </div></footer>
 
 <script>
 const T = {
-  en: { btn_contratar_nav:"Buy now", btn_planes:"See plans and pricing", sin_tarjeta:"no credit card", ciclo_mes:"Monthly", ciclo_anio:"Yearly",
+  en: { nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
+    q_titulo:"Who DataLab is for", q_sub:"For any team that loses hours tidying spreadsheets before it can answer a simple question.",
+    q1:"Small businesses and retail", q1d:"Sales by month, product and branch without depending on an analyst.",
+    q2:"Accounting and finance", q2d:"Month-end close, SII register, UF and verified figures for the board.",
+    q3:"Sales teams", q3d:"Customers who stopped buying, forecasts and targets, on a dashboard that refreshes on its own.",
+    q4:"Consultants and analysts", q4d:"Cleaning and a first report in minutes, so your time goes into analysis.",
+    v_titulo:"Before and after DataLab", v_sub:"The same things you do in Excel today, but in minutes and without copy-paste errors.", v_antes:"By hand in Excel", v_con:"With DataLab",
+    v1:"Clean missing values and duplicates", v1a:"Formulas and filters, row by row", v1b:"Automatic, with a log of every change",
+    v2:"Build the dashboard", v2a:"Hours of pivot tables and charts", v2b:"Ready when the file loads",
+    v3:"Answer a new question", v3a:"Ask someone for a report and wait", v3b:"Type it in your own words",
+    v4:"Forecasts and alerts", v4a:"Almost never done", v4b:"Included, with a likely range",
+    v5:"Report for management", v5a:"Copy charts into Word or PowerPoint", v5b:"Branded Word, PDF or PowerPoint in one click",
+    v6:"Customer data", v6a:"Spreadsheets passed around by email", v6b:"Stays on your computer",
+    b_titulo:"Learn to work better with your data", b_sub:"Practical guides and news on data cleaning, dashboards, KPIs, AI and data protection.", b_todos:"See all articles →",
+    l_titulo:"Start today with your own data", l_sub:"Install it in minutes and try it free for",
+    pie_lema:"Reliable data, fast decisions.", pie_producto:"Product", pie_recursos:"Resources", pie_articulos:"Articles and news", pie_empresa:"Company",
+    articulo:"Article", noticia:"News", leer:"Read more →", btn_contratar_nav:"Buy now", btn_planes:"See plans and pricing", sin_tarjeta:"no credit card", ciclo_mes:"Monthly", ciclo_anio:"Yearly",
     msj_wa:"Hi, I would like to know more about DataLab.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Most popular", al_mes:"/month", al_anio:"/year",
     equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataLab {n} plan ({c}).",
     cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
@@ -285,7 +404,23 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { btn_contratar_nav:"Contratar", btn_planes:"Ver planos e preços", sin_tarjeta:"sem cartão", ciclo_mes:"Mensal", ciclo_anio:"Anual",
+  pt: { nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
+    q_titulo:"Para quem é o DataLab", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
+    q1:"Pequenas empresas e comércio", q1d:"Vendas por mês, produto e filial sem depender de um analista.",
+    q2:"Contabilidade e finanças", q2d:"Fechamento do mês, registro do SII, UF e números verificados para a diretoria.",
+    q3:"Equipes comerciais", q3d:"Clientes que pararam de comprar, previsão e metas, em um dashboard que se atualiza sozinho.",
+    q4:"Consultores e analistas", q4d:"Limpeza e primeiro relatório em minutos, para dedicar o tempo à análise.",
+    v_titulo:"Antes e depois do DataLab", v_sub:"O mesmo que você faz hoje no Excel, mas em minutos e sem erros de copiar e colar.", v_antes:"À mão no Excel", v_con:"Com o DataLab",
+    v1:"Limpar faltantes e duplicados", v1a:"Fórmulas e filtros, linha por linha", v1b:"Automático, com registro de cada mudança",
+    v2:"Montar o dashboard", v2a:"Horas de tabelas dinâmicas e gráficos", v2b:"Pronto ao carregar o arquivo",
+    v3:"Responder uma pergunta nova", v3a:"Pedir um relatório a alguém e esperar", v3b:"Escrevê-la com suas palavras",
+    v4:"Previsão e alertas", v4a:"Quase nunca se faz", v4b:"Incluído, com faixa provável",
+    v5:"Relatório para a gerência", v5a:"Copiar gráficos para Word ou PowerPoint", v5b:"Word, PDF ou PowerPoint com sua marca, em um clique",
+    v6:"Dados de clientes", v6a:"Planilhas que circulam por e-mail", v6b:"Ficam no seu computador",
+    b_titulo:"Aprenda a trabalhar melhor com seus dados", b_sub:"Guias práticos e notícias sobre limpeza de dados, dashboards, indicadores, IA e proteção de dados.", b_todos:"Ver todos os artigos →",
+    l_titulo:"Comece hoje com seus próprios dados", l_sub:"Instale em minutos e teste grátis por",
+    pie_lema:"Dados confiáveis, decisões rápidas.", pie_producto:"Produto", pie_recursos:"Recursos", pie_articulos:"Artigos e notícias", pie_empresa:"Empresa",
+    articulo:"Artigo", noticia:"Notícia", leer:"Ler mais →", btn_contratar_nav:"Contratar", btn_planes:"Ver planos e preços", sin_tarjeta:"sem cartão", ciclo_mes:"Mensal", ciclo_anio:"Anual",
     msj_wa:"Olá, quero saber mais sobre o DataLab.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Mais escolhido", al_mes:"/mês", al_anio:"/ano",
     equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataLab ({c}).",
     cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
@@ -319,7 +454,7 @@ const T = {
     fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
     fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário", nota_es:"Conteúdo em espanhol",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { msj_wa:"Hola, quiero saber más de DataLab.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año",
+  es: { articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataLab.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año",
     equivale:"Equivale a {p} al mes", a_convenir:"A convenir", cotizar:"Pedir cotización", msj_contratar:"Hola, quiero contratar el plan {n} de DataLab ({c}).",
     mensual:"mensual", anual:"anual", fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
     fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
@@ -341,6 +476,7 @@ function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  if (typeof dibujarBlog === "function") dibujarBlog();
   if (!P) return;
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
@@ -473,12 +609,37 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
   }
 });
 
+// Últimos artículos y noticias (docs/articulos.json, se editan en el panel)
+let ART = null;
+const LOCALE = { es: "es-CL", en: "en-US", pt: "pt-BR" };
+function dibujarBlog() {
+  const caja = document.getElementById("lista-blog");
+  if (!ART) return;
+  const lista = (ART.articulos || []).filter(a => a.publicado !== false && a.id && (a.es || {}).titulo)
+    .sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))).slice(0, 3);
+  caja.replaceChildren();
+  lista.forEach(a => {
+    const x = (a[idioma] || {}).titulo ? a[idioma] : a.es, cat = ((ART.categorias || {})[a.categoria] || {});
+    const c = el("a", null, "tarjeta" + (a.tipo === "noticia" ? " noticia" : "")); c.href = "blog.html?a=" + encodeURIComponent(a.id);
+    const tapa = el("div", a.icono || (a.tipo === "noticia" ? "📰" : "📘"), "tapa"), cu = el("div", null, "cuerpo");
+    let f = a.fecha; try { f = new Date(a.fecha + "T12:00:00").toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+    cu.append(el("div", t(a.tipo === "noticia" ? "noticia" : "articulo") + " · " + (cat[idioma] || cat.es || "") + " · " + f, "meta"),
+              el("h3", x.titulo), el("p", x.resumen || ""), el("span", t("leer"), "leer"));
+    c.append(tapa, cu); caja.append(c);
+  });
+  document.getElementById("blog").hidden = !lista.length;
+}
+document.getElementById("menu-boton").addEventListener("click", ev => {
+  const h = document.getElementById("cabecera"); h.classList.toggle("abierto"); ev.currentTarget.setAttribute("aria-expanded", h.classList.contains("abierto"));
+});
+document.querySelectorAll("#cabecera nav a").forEach(a => a.addEventListener("click", () => document.getElementById("cabecera").classList.remove("abierto")));
 document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
   idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
 }));
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
+fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});
 </script>
 </body>

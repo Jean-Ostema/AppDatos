@@ -2,8 +2,8 @@
 
 - Usuarios del panel: usuario + contraseña guardados como «hash» PBKDF2 (la contraseña no se guarda en ninguna parte).
   Tras 5 intentos fallidos, ese usuario queda bloqueado 10 minutos.
-- Contenido: docs/producto.json (precios, contacto, prueba gratis, cobro), docs/novedades.md, docs/privacidad.md y
-  docs/terminos.md. Los usan la página web y la app.
+- Contenido: docs/producto.json (precios, contacto, prueba gratis, cobro), docs/novedades.md, docs/privacidad.md,
+  docs/terminos.md y docs/articulos.json (artículos y noticias del blog). Los usan la página web y la app.
 - Publicar: sube los archivos cambiados a GitHub (rama main) con una clave de acceso de GitHub («token»). GitHub Pages
   actualiza la página web en 1 o 2 minutos.
 - Licencias: emite claves con la llave privada de herramientas/licencias.py y lleva el registro de las emitidas.
@@ -24,6 +24,7 @@ import os
 import secrets
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -34,7 +35,9 @@ from modulos import licencia as L  # noqa: E402
 
 REPO = "jean-ostema/appdatos"
 RAMA = "main"
-ARCHIVOS_WEB = ["docs/producto.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
+ARCHIVOS_WEB = ["docs/producto.json", "docs/articulos.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
+IDIOMAS = {"es": "Español", "en": "Inglés", "pt": "Portugués"}
+TIPOS_ARTICULO = {"articulo": "Artículo", "noticia": "Noticia"}
 ROLES = {"admin": "Administrador (todo)", "editor": "Editor (solo la página web)",
          "cobranza": "Ventas y cobranza (clientes, pagos y dashboard)"}
 MAX_INTENTOS, BLOQUEO_MIN = 5, 10
@@ -229,6 +232,86 @@ def guardar_producto(datos: dict) -> None:
         for k in ("pago_mes", "pago_anio"):
             p[k] = str(p.get(k) or "").strip()
     _escribir_json(ruta_doc("docs/producto.json"), datos)
+
+
+# ─────────────────────────── Artículos y noticias (blog) ───────────────────────────
+def blog() -> dict:
+    d = _leer_json(ruta_doc("docs/articulos.json"), {})
+    d.setdefault("categorias", {})
+    d.setdefault("articulos", [])
+    return d
+
+
+def _guardar_blog(d: dict) -> None:
+    d["articulos"].sort(key=lambda a: str(a.get("fecha", "")), reverse=True)
+    _escribir_json(ruta_doc("docs/articulos.json"), d)
+
+
+def slug(texto: str) -> str:
+    """«¿Qué es la limpieza de datos?» → «que-es-la-limpieza-de-datos» (para la dirección del artículo)."""
+    t = unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode().lower()
+    t = "".join(c if c.isalnum() else "-" for c in t)
+    while "--" in t:
+        t = t.replace("--", "-")
+    return t.strip("-")[:70].strip("-")
+
+
+def guardar_articulo(usuario: str, datos: dict, id_anterior: str | None = None) -> dict:
+    """Crea o actualiza un artículo. datos: tipo, fecha, categoria, icono, imagen, autor, publicado, destacado,
+    es/en/pt = {titulo, resumen, cuerpo}. El español es obligatorio; los otros idiomas, opcionales."""
+    d = blog()
+    es = datos.get("es") or {}
+    if not str(es.get("titulo", "")).strip():
+        raise ValueError("Escribe al menos el título en español.")
+    if not str(es.get("cuerpo", "")).strip():
+        raise ValueError("Escribe el texto del artículo en español.")
+    if datos.get("tipo") not in TIPOS_ARTICULO:
+        raise ValueError("El tipo debe ser artículo o noticia.")
+    fecha = str(datos.get("fecha") or dt.date.today().isoformat())[:10]
+    try:
+        dt.date.fromisoformat(fecha)
+    except ValueError as e:
+        raise ValueError("La fecha no es válida (usa AAAA-MM-DD).") from e
+    imagen = str(datos.get("imagen") or "").strip()
+    if imagen and not (enlace_valido(imagen) or imagen.startswith("img/")):
+        raise ValueError("La imagen debe ser un enlace que empiece con https:// (o una ruta img/…).")
+    otros = [a for a in d["articulos"] if a.get("id") != id_anterior]
+    base = slug(datos.get("id") or es["titulo"]) or "articulo"
+    nuevo_id, n = (id_anterior if id_anterior and not datos.get("id") else base), 2
+    while any(a.get("id") == nuevo_id for a in otros):
+        nuevo_id, n = f"{base}-{n}", n + 1
+    art = {"id": nuevo_id, "tipo": datos["tipo"], "fecha": fecha, "categoria": str(datos.get("categoria") or "").strip(),
+           "icono": str(datos.get("icono") or "").strip(), "imagen": imagen,
+           "autor": str(datos.get("autor") or "").strip(), "publicado": bool(datos.get("publicado", True)),
+           "destacado": bool(datos.get("destacado"))}
+    for k in IDIOMAS:
+        x = datos.get(k) or {}
+        art[k] = {c: str(x.get(c) or "").replace("\r\n", "\n").strip() for c in ("titulo", "resumen", "cuerpo")}
+    if art["destacado"]:                                    # solo uno destacado a la vez
+        for a in otros:
+            a["destacado"] = False
+    d["articulos"] = otros + [art]
+    _guardar_blog(d)
+    anotar(usuario, ("Editó" if id_anterior else "Creó") + f" el {TIPOS_ARTICULO[art['tipo']].lower()} «{es['titulo'].strip()}»")
+    return art
+
+
+def borrar_articulo(usuario: str, aid: str) -> None:
+    d = blog()
+    art = next((a for a in d["articulos"] if a.get("id") == aid), None)
+    if not art:
+        raise ValueError("Ese artículo ya no existe.")
+    d["articulos"] = [a for a in d["articulos"] if a.get("id") != aid]
+    _guardar_blog(d)
+    anotar(usuario, f"Borró «{(art.get('es') or {}).get('titulo', aid)}»")
+
+
+def guardar_categorias(usuario: str, categorias: dict) -> None:
+    d = blog()
+    d["categorias"] = {slug(k): {i: str(v.get(i) or "").strip() for i in IDIOMAS}
+                       for k, v in categorias.items() if slug(k) and str(v.get("es") or "").strip()}
+    _guardar_blog(d)
+    anotar(usuario, "Editó los temas del blog")
 
 
 # ─────────────────────────── GitHub: publicar ───────────────────────────

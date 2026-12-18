@@ -25,28 +25,28 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
     "Inicio", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
-    "Contenido de la web", "Novedades y textos legales", "Ajustes de la app", "Licencias",
+    "Contenido de la web", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
     "Publicar", "Usuarios del panel", "Mi cuenta")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
     "Negocio": [PAG_DASH, PAG_CLI, PAG_LIC],
-    "Página web": [PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB],
+    "Página web": [PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
     "Aplicación": [PAG_APP],
     "Cuenta": [PAG_USU, PAG_CUENTA],
 }
 ICONOS = {
     PAG_INICIO: ":material/space_dashboard:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
-    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:",
+    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:",
     PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
     PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
 }
 DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
-    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
     "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
 }
 AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
@@ -458,6 +458,108 @@ def pagina_contenido(u: dict) -> None:
         st.rerun()
 
 
+NUEVO = "➕ Escribir un artículo o noticia nueva"
+
+
+def pagina_blog(u: dict) -> None:
+    st.title("Artículos y noticias")
+    st.caption("Lo que aparece en el blog de la página web (blog.html) y en la portada (los 3 más recientes). "
+               "El español es obligatorio; si dejas vacío inglés o portugués, en ese idioma se muestra el texto en español. "
+               "Al guardar queda en este computador; luego pulsa «Publicar».")
+    d = P.blog()
+    arts, cats = d["articulos"], d["categorias"]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Publicados", sum(1 for a in arts if a.get("publicado", True)))
+    c2.metric("Borradores", sum(1 for a in arts if not a.get("publicado", True)))
+    c3.metric("Artículos", sum(1 for a in arts if a.get("tipo") == "articulo"))
+    c4.metric("Noticias", sum(1 for a in arts if a.get("tipo") == "noticia"))
+    t1, t2 = st.tabs(["✍️ Escribir y editar", "🏷️ Temas"])
+    with t1:
+        if arts:
+            st.dataframe(pd.DataFrame([{
+                "Fecha": a.get("fecha", ""), "Tipo": P.TIPOS_ARTICULO.get(a.get("tipo"), ""),
+                "Título": (a.get("es") or {}).get("titulo", ""), "Tema": (cats.get(a.get("categoria")) or {}).get("es", a.get("categoria", "")),
+                "Estado": "✅ Publicado" if a.get("publicado", True) else "📝 Borrador",
+                "Idiomas": " ".join(k.upper() for k in P.IDIOMAS if (a.get(k) or {}).get("titulo")),
+                "Destacado": "⭐" if a.get("destacado") else ""} for a in arts]),
+                hide_index=True, use_container_width=True)
+        ids = [a["id"] for a in arts]
+        titulos = {a["id"]: f"{a.get('fecha', '')} · {(a.get('es') or {}).get('titulo', a['id'])}" for a in arts}
+        if "ar_ir_a" in st.session_state:                  # tras guardar o borrar, se elige solo
+            st.session_state["ar_elegido"] = st.session_state.pop("ar_ir_a")
+        if st.session_state.get("ar_elegido") not in [NUEVO] + ids:
+            st.session_state.pop("ar_elegido", None)
+        elegido = st.selectbox("¿Qué quieres hacer?", [NUEVO] + ids, format_func=lambda x: x if x == NUEVO else "✏️ Editar: " + titulos[x],
+                               key="ar_elegido")
+        a = next((x for x in arts if x["id"] == elegido), None) or {}
+        k = f"ar_{a.get('id', 'nuevo')}_"
+        lista_cats = list(cats) or [""]
+        with st.form(k + "form"):
+            c1, c2, c3 = st.columns([1.2, 1, 1.4])
+            tipo = c1.radio("Tipo", list(P.TIPOS_ARTICULO), format_func=P.TIPOS_ARTICULO.get, horizontal=True, key=k + "tipo",
+                            index=list(P.TIPOS_ARTICULO).index(a.get("tipo", "articulo")) if a.get("tipo") in P.TIPOS_ARTICULO else 0)
+            try:
+                f0 = dt.date.fromisoformat(a.get("fecha", ""))
+            except ValueError:
+                f0 = dt.date.today()
+            fecha = c2.date_input("Fecha", f0, key=k + "fecha", format="DD/MM/YYYY")
+            categoria = c3.selectbox("Tema", lista_cats, key=k + "cat", format_func=lambda x: (cats.get(x) or {}).get("es", x or "(sin tema)"),
+                                     index=lista_cats.index(a["categoria"]) if a.get("categoria") in lista_cats else 0)
+            c1, c2, c3 = st.columns([1, 1.4, 2.4])
+            icono = c1.text_input("Ícono (emoji)", a.get("icono", "📘"), key=k + "icono", max_chars=4)
+            autor = c2.text_input("Autor", a.get("autor", "Equipo DataLab"), key=k + "autor")
+            imagen = c3.text_input("Imagen de portada (opcional)", a.get("imagen", ""), key=k + "img",
+                                   placeholder="https://…/foto.jpg", help="Vacío: se muestra el ícono sobre un fondo de color.")
+            c1, c2 = st.columns(2)
+            publicado = c1.toggle("Publicado (visible en la web)", bool(a.get("publicado", True)), key=k + "pub",
+                                  help="Apagado = borrador: se guarda, pero no aparece en la página.")
+            destacado = c2.checkbox("Destacado (va grande, arriba del blog)", bool(a.get("destacado")), key=k + "dest")
+            st.markdown("**Texto** · Markdown: `## Subtítulo`, `**negrita**`, `*cursiva*`, listas con `- ` y enlaces `[texto](https://…)`")
+            textos = {}
+            for idioma, tab in zip(P.IDIOMAS, st.tabs([f"{v}{' (obligatorio)' if i == 'es' else ''}" for i, v in P.IDIOMAS.items()])):
+                x = a.get(idioma) or {}
+                with tab:
+                    textos[idioma] = {
+                        "titulo": st.text_input("Título", x.get("titulo", ""), key=k + idioma + "t"),
+                        "resumen": st.text_area("Resumen (1 o 2 frases; se ve en la tarjeta)", x.get("resumen", ""), height=80, key=k + idioma + "r"),
+                        "cuerpo": st.text_area("Texto completo", x.get("cuerpo", ""), height=340, key=k + idioma + "c"),
+                    }
+            if st.form_submit_button("💾 Guardar", type="primary"):
+                try:
+                    art = P.guardar_articulo(u["usuario"], {"tipo": tipo, "fecha": fecha.isoformat(), "categoria": categoria,
+                                                            "icono": icono, "imagen": imagen, "autor": autor, "publicado": publicado,
+                                                            "destacado": destacado, **textos}, a.get("id"))
+                    st.session_state["ar_ir_a"] = art["id"]
+                    aviso(f"Guardado «{art['es']['titulo']}». Ve a «Publicar» para subirlo a la página web.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+        if a:
+            with st.expander("👁️ Vista previa (lo guardado, en español)"):
+                es = a.get("es") or {}
+                st.markdown(f"### {es.get('titulo', '')}\n\n*{es.get('resumen', '')}*\n\n{es.get('cuerpo', '')}")
+            c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+            c1.link_button("Ver en la página web", f"{WEB}blog.html?a={quote(a['id'])}", icon=":material/open_in_new:",
+                           help="Se ve con los cambios después de publicar.")
+            seguro = c2.checkbox("Sí, borrarlo", key=k + "borrar_ok")
+            if c2.button("🗑️ Borrar", key=k + "borrar", disabled=not seguro):
+                P.borrar_articulo(u["usuario"], a["id"])
+                st.session_state["ar_ir_a"] = NUEVO
+                aviso("Borrado. Ve a «Publicar» para quitarlo también de la página web.", "info")
+                st.rerun()
+    with t2:
+        st.caption("Los temas sirven para filtrar el blog. Agrega una fila para crear uno nuevo; la clave es una palabra corta sin espacios.")
+        tabla = pd.DataFrame([{"Clave": key, "Español": v.get("es", ""), "Inglés": v.get("en", ""), "Portugués": v.get("pt", "")}
+                              for key, v in cats.items()], columns=["Clave", "Español", "Inglés", "Portugués"])
+        tabla = st.data_editor(tabla, num_rows="dynamic", use_container_width=True, hide_index=True, key="ed_temas")
+        if st.button("💾 Guardar temas", type="primary"):
+            txt = lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip()  # noqa: E731
+            P.guardar_categorias(u["usuario"], {txt(r["Clave"]) or txt(r["Español"]): {"es": txt(r["Español"]), "en": txt(r["Inglés"]),
+                                                                                      "pt": txt(r["Portugués"])} for _, r in tabla.iterrows()})
+            aviso("Temas guardados. Ve a «Publicar» para subirlos a la página web.")
+            st.rerun()
+
+
 def pagina_web(u: dict) -> None:
     st.title("Datos, precios y contacto")
     st.caption("Estos datos se ven en la página web y dentro de la app (Licencia y planes, Ayuda). "
@@ -851,7 +953,7 @@ def main() -> None:
                 del st.session_state[k]
             st.rerun()
     mostrar_aviso()
-    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
+    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 

@@ -167,3 +167,12 @@ def bloquear_si_vencida():
     st.title("🔑 Activa DataLab")
     pagina_licencia()
     st.stop()
+
+
+def aviso_del_dueno():
+    """Aviso que el dueño de DataLab escribe en el Panel de administración (docs/producto.json → avisos.app)."""
+    a = L.producto().get("avisos") or {}
+    texto = str(a.get("app") or "").strip()
+    if texto:
+        tipo = a.get("app_tipo") if a.get("app_tipo") in ("info", "success", "warning") else "info"
+        getattr(st, tipo)(texto, icon={"info": "📢", "success": "🎉", "warning": "⚠️"}[tipo])

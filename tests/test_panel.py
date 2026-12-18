@@ -160,3 +160,77 @@ def test_pantallas(priv, docs):
     at2.text_input(key="in_clave").input("Clave2026!")
     at2.button[0].click().run()
     assert any("Hola, Jean" in t.value for t in at2.title)
+
+
+def test_clientes_y_pagos(priv):
+    import datetime as dt
+    hoy = dt.date(2026, 12, 18)
+    a = P.guardar_cliente("jean", {"empresa": "Ferretería Sur", "plan": "Pyme", "ciclo": "mensual", "precio": 30000,
+                                   "inicio": "2026-09-01", "telefono": "+56 9 1111 2222"})
+    b = P.guardar_cliente("jean", {"empresa": "Minera Norte", "plan": "Empresa", "ciclo": "anual", "precio": 1200000,
+                                   "inicio": "2026-06-10"})
+    P.guardar_cliente("jean", {"empresa": "Café Lindo", "ciclo": "mensual", "precio": 20000, "inicio": "2026-12-01", "estado": "En prueba"})
+    with pytest.raises(ValueError, match="Ya existe"):
+        P.guardar_cliente("jean", {"empresa": "ferretería sur"})
+    # Ferretería pagó 2 meses (sep y oct): venció el 1 de noviembre, debe noviembre y diciembre
+    P.registrar_pago("jean", a["id"], 60000, "2026-09-02", 2)
+    e = P.estado_de_pago(P.cliente(a["id"]), hoy)
+    assert e["pagado_hasta"] == "2026-11-01" and e["situacion"] == "Atrasado"
+    assert e["periodos_debe"] == 2 and e["deuda"] == 60000
+    # Minera pagó el año: al día
+    P.registrar_pago("jean", b["id"], 1200000, "2026-06-10", 1)
+    assert P.estado_de_pago(P.cliente(b["id"]), hoy)["situacion"] == "Al día"
+    k = P.indicadores(hoy)
+    assert k["activos"] == 2 and k["atrasados"] == 1 and k["al_dia"] == 1 and k["en_prueba"] == 1
+    assert k["ingreso_mensual"] == 30000 + 100000 and k["deuda"] == 60000 and k["cobrado_anio"] == 1260000
+    ing = P.ingresos_por_mes(12, hoy)
+    assert len(ing) == 12 and ing[-1]["mes"] == "2026-12" and sum(x["monto"] for x in ing) == 1260000
+    assert "venció el 01-11-2026" in P.mensaje_cobro({**P.cliente(a["id"]), **e})
+    assert b"Ferreter" in P.exportar_clientes_csv()
+    pid = P.pagos()[0]["id"]
+    P.borrar_pago("jean", pid)
+    assert len(P.pagos()) == 1
+    P.borrar_cliente("jean", b["id"])
+    assert len(P.clientes()) == 2 and P.pagos() == []
+
+
+def test_pantallas_con_clientes(priv, docs):
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    c = P.guardar_cliente("jean", {"empresa": "Ferretería Sur", "plan": "Pyme", "precio": 30000, "inicio": "2026-01-01",
+                                   "telefono": "+56911112222", "correo": "a@b.cl"})
+    P.registrar_pago("jean", c["id"], 30000, "2026-01-05", 1)
+    P.crear_usuario("cobra", "Cobra2026x", "Cobranza", rol="cobranza")
+    for usuario, clave in (("jean", "Clave2026!"), ("cobra", "Cobra2026x")):
+        at = AppTest.from_file(PANEL, default_timeout=60).run()
+        at.text_input(key="in_usuario").input(usuario)
+        at.text_input(key="in_clave").input(clave)
+        at.button[0].click().run()
+        opciones = at.radio(key="pagina").options
+        if usuario == "cobra":
+            assert not any("Página web" in o or "Licencias" in o for o in opciones)
+        for pagina in opciones:
+            at.radio(key="pagina").set_value(pagina).run()
+            assert not at.exception, pagina
+
+
+def test_web_tiene_contacto_y_redes():
+    html = (RAIZ / "docs" / "index.html").read_text(encoding="utf-8")
+    for k in ("form-contacto", "redes-pie", "lista-detalle", "lista-preguntas", "tiktok", "instagram", "youtube", "facebook"):
+        assert k in html
+    prod = json.loads((RAIZ / "docs" / "producto.json").read_text(encoding="utf-8"))
+    assert set(prod["redes"]) >= {"facebook", "instagram", "youtube", "tiktok"}
+    assert len(prod["detalle"]) >= 5 and len(prod["preguntas_frecuentes"]) >= 4
+
+
+def test_aviso_dentro_de_la_app(monkeypatch):
+    from modulos import licencia as LIC
+    monkeypatch.setattr(LIC, "producto", LIC.producto)      # se restaura al terminar la prueba
+
+    def app():
+        from modulos import comercial, licencia
+        licencia.producto = lambda: {"avisos": {"app": "Mantención el sábado", "app_tipo": "warning"}}
+        comercial.aviso_del_dueno()
+    at = AppTest.from_function(app).run()
+    assert not at.exception
+    assert at.warning[0].value == "Mantención el sábado"
+    assert "comercial.aviso_del_dueno()" in (RAIZ / "app.py").read_text(encoding="utf-8")

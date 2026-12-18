@@ -5,11 +5,14 @@ Solo funciona en el computador donde se abre (no queda visible en internet) y NO
 """
 from __future__ import annotations
 
+import datetime as dt
 import difflib
 import sys
+from urllib.parse import quote
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,13 +24,38 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_WEB, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
-    "🏠 Inicio", "🌐 Página web", "📝 Novedades y textos legales", "🧩 Aplicación", "🔑 Licencias",
+PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+    "🏠 Inicio", "📊 Dashboard de clientes", "🤝 Clientes y pagos", "🌐 Página web: datos y contacto",
+    "📖 Página web: contenido", "📝 Novedades y textos legales", "🧩 Aplicación", "🔑 Licencias",
     "🚀 Publicar", "👥 Usuarios del panel", "🙍 Mi cuenta")
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_WEB, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA],
-    "editor": [PAG_INICIO, PAG_WEB, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
 }
+AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
+COLOR_SITUACION = {"Al día": VERDE, "Por vencer": AMBAR, "Atrasado": ROJO, "En prueba": AZUL, "Pausado": GRIS, "Cancelado": GRIS}
+ICONO_SITUACION = {"Al día": "✅ Al día", "Por vencer": "⏳ Por vencer", "Atrasado": "🔴 Atrasado",
+                   "En prueba": "🧪 En prueba", "Pausado": "⏸️ Pausado", "Cancelado": "✖️ Cancelado"}
+
+
+def dinero(v) -> str:
+    mon = P.producto().get("moneda", "CLP")
+    if mon == "CLP":
+        return "$" + f"{float(v or 0):,.0f}".replace(",", ".")
+    return f"{mon} {float(v or 0):,.2f}"
+
+
+def _grafico(fig, alto=300):
+    fig.update_layout(height=alto, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
+                      paper_bgcolor="rgba(0,0,0,0)", showlegend=False, font=dict(size=13))
+    fig.update_yaxes(gridcolor="rgba(100,116,139,.18)", zeroline=False)
+    fig.update_xaxes(showgrid=False)
+    for tr in fig.data:
+        if getattr(tr, "orientation", None) == "h" and len(tr.x):
+            fig.update_xaxes(range=[0, max(tr.x) * 1.3], showticklabels=False)
+            tr.cliponaxis = False
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
 
 def aviso(msj: str, tipo: str = "success") -> None:
@@ -87,6 +115,15 @@ def pagina_inicio(u: dict) -> None:
     st.title(f"Hola, {u['nombre']} 👋")
     prod = P.producto()
     lic = P.licencias_emitidas()
+    if u["rol"] in ("admin", "cobranza"):
+        k = P.indicadores()
+        c = st.columns(4)
+        c[0].metric("Clientes activos", k["activos"])
+        c[1].metric("Ingreso mensual", dinero(k["ingreso_mensual"]))
+        c[2].metric("Cobrado este mes", dinero(k["cobrado_mes"]))
+        c[3].metric("Atrasados", k["atrasados"], f"deben {dinero(k['deuda'])}" if k["atrasados"] else None, delta_color="inverse")
+        if u["rol"] == "cobranza":
+            return
     c = st.columns(4)
     c[0].metric("Versión de la app", prod.get("version", "—"))
     c[1].metric("Cobro de licencias", "Activo" if prod.get("cobro_activo") else "Apagado")
@@ -111,8 +148,243 @@ def pagina_inicio(u: dict) -> None:
         st.caption("Todavía no hay cambios anotados.")
 
 
+def pagina_dashboard(u: dict) -> None:
+    st.title("📊 Dashboard de clientes")
+    filas = P.resumen_clientes()
+    if not filas:
+        st.info("Todavía no hay clientes. Agrégalos en «🤝 Clientes y pagos» y aquí verás quién paga, quién no y cuánto entra cada mes.")
+        return
+    k = P.indicadores()
+    c = st.columns(4)
+    c[0].metric("Clientes activos", k["activos"], help=f"Además hay {k['en_prueba']} en prueba y {k['cancelados']} cancelados.")
+    c[1].metric("Ingreso mensual recurrente", dinero(k["ingreso_mensual"]), help="Suma de lo que pagan los clientes activos, llevado a un mes.")
+    c[2].metric("Cobrado este mes", dinero(k["cobrado_mes"]))
+    c[3].metric("Cobrado este año", dinero(k["cobrado_anio"]))
+    c = st.columns(4)
+    c[0].metric("✅ Al día", k["al_dia"])
+    c[1].metric("⏳ Vencen en 7 días", k["por_vencer"])
+    c[2].metric("🔴 Atrasados", k["atrasados"])
+    c[3].metric("Deuda total", dinero(k["deuda"]))
+
+    izq, der = st.columns([1.6, 1])
+    with izq, st.container(border=True):
+        st.markdown("**Ingresos de los últimos 12 meses**")
+        ing = pd.DataFrame(P.ingresos_por_mes(12))
+        meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+        ing["etiqueta"] = [f"{meses[int(m[5:7]) - 1]} {m[2:4]}" for m in ing["mes"]]
+        fig = go.Figure(go.Bar(x=ing["etiqueta"], y=ing["monto"], marker_color=AZUL, marker_cornerradius=4,
+                               hovertemplate="%{x}<br>%{customdata}<extra></extra>",
+                               customdata=[dinero(v) for v in ing["monto"]]))
+        _grafico(fig)
+    with der, st.container(border=True):
+        st.markdown("**¿Quién paga y quién no?**")
+        orden = ["Al día", "Por vencer", "Atrasado", "En prueba", "Pausado", "Cancelado"]
+        cuenta = pd.Series([f["situacion"] for f in filas]).value_counts().reindex(orden).dropna()
+        fig = go.Figure(go.Bar(y=[ICONO_SITUACION[x] for x in cuenta.index], x=cuenta.values, orientation="h",
+                               marker_color=[COLOR_SITUACION[x] for x in cuenta.index], marker_cornerradius=4,
+                               text=cuenta.values.astype(int), textposition="outside",
+                               hovertemplate="%{y}: %{x} cliente(s)<extra></extra>"))
+        fig.update_yaxes(autorange="reversed")
+        _grafico(fig)
+
+    izq, der = st.columns(2)
+    activos = pd.DataFrame([f for f in filas if f["estado"] == "Activo"])
+    with izq, st.container(border=True):
+        st.markdown("**Ingreso mensual por plan**")
+        if activos.empty:
+            st.caption("Sin clientes activos.")
+        else:
+            activos["mensual"] = activos.apply(lambda r: float(r["precio"] or 0) / P.CICLOS.get(r["ciclo"], 1), axis=1)
+            por_plan = activos.assign(plan=activos["plan"].replace("", "Sin plan")).groupby("plan")["mensual"].sum().sort_values()
+            fig = go.Figure(go.Bar(y=por_plan.index, x=por_plan.values, orientation="h", marker_color=AZUL, marker_cornerradius=4,
+                                   text=[dinero(v) for v in por_plan.values], textposition="outside",
+                                   hovertemplate="%{y}: %{text} al mes<extra></extra>"))
+            _grafico(fig, 240)
+    with der, st.container(border=True):
+        st.markdown("**Clientes por país**")
+        pais = pd.Series([f.get("pais") or "Sin país" for f in filas]).value_counts().sort_values()
+        fig = go.Figure(go.Bar(y=pais.index, x=pais.values, orientation="h", marker_color=AZUL, marker_cornerradius=4,
+                               text=pais.values, textposition="outside", hovertemplate="%{y}: %{x}<extra></extra>"))
+        _grafico(fig, 240)
+
+    st.subheader("🔴 Atrasados y por vencer")
+    pendientes = [f for f in filas if f["situacion"] in ("Atrasado", "Por vencer")]
+    if not pendientes:
+        st.success("Nadie está atrasado. ¡Todos al día!")
+    else:
+        tabla_cobro(pendientes)
+
+
+def tabla_cobro(filas: list[dict]) -> None:
+    moneda = P.producto().get("moneda", "CLP")
+    for f in sorted(filas, key=lambda x: x["dias"]):
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([2.2, 1.4, 1.6])
+            venc = dt.date.fromisoformat(f["pagado_hasta"]).strftime("%d-%m-%Y")
+            c1.markdown(f"**{f['empresa']}** · {f.get('plan') or 'sin plan'}  \n{ICONO_SITUACION[f['situacion']]} · "
+                        + (f"venció el {venc} ({-f['dias']} días)" if f["situacion"] == "Atrasado" else f"vence el {venc}"))
+            c2.markdown(f"**{dinero(f['deuda'] or f['precio'])}**  \n" + (f"{f['periodos_debe']} período(s) sin pagar"
+                                                                          if f["situacion"] == "Atrasado" else "próximo pago"))
+            msj = P.mensaje_cobro(f, moneda)
+            wa = P.L.enlace_whatsapp(f.get("telefono", ""), msj)
+            if wa:
+                c3.link_button("💬 Recordar por WhatsApp", wa, use_container_width=True)
+            if f.get("correo"):
+                c3.link_button("✉️ Recordar por correo", f"mailto:{f['correo']}?subject={quote('Pago DataLab')}&body={quote(msj)}",
+                               use_container_width=True)
+
+
+def _form_cliente(clave: str, c: dict, u: dict) -> None:
+    planes = [p.get("nombre", p["id"]) for p in P.producto().get("planes", [])]
+    with st.form(clave, clear_on_submit=not c):
+        c1, c2, c3 = st.columns(3)
+        empresa = c1.text_input("Empresa *", c.get("empresa", ""))
+        contacto = c2.text_input("Persona de contacto", c.get("contacto", ""))
+        pais = c3.text_input("País", c.get("pais", P.producto().get("pais", "")))
+        correo = c1.text_input("Correo", c.get("correo", ""))
+        telefono = c2.text_input("Teléfono / WhatsApp", c.get("telefono", ""), placeholder="+56 9 1234 5678")
+        opciones = planes + ([c["plan"]] if c.get("plan") and c["plan"] not in planes else []) + ["Otro"]
+        plan = c3.selectbox("Plan", opciones, index=opciones.index(c["plan"]) if c.get("plan") in opciones else 0)
+        ciclo = c1.selectbox("Paga cada", list(P.CICLOS), index=list(P.CICLOS).index(c.get("ciclo", "mensual")),
+                             format_func=lambda x: {"mensual": "Mes", "trimestral": "Trimestre", "semestral": "Semestre", "anual": "Año"}[x])
+        precio = c2.number_input("Precio por período", 0.0, None, float(c.get("precio") or 0), step=1000.0, format="%.0f")
+        inicio = c3.date_input("Inicio del servicio", dt.date.fromisoformat(c["inicio"]) if c.get("inicio") else dt.date.today(),
+                               format="DD/MM/YYYY")
+        estado = c1.selectbox("Estado", P.ESTADOS_CLIENTE, index=P.ESTADOS_CLIENTE.index(c.get("estado", "Activo")))
+        notas = st.text_area("Notas", c.get("notas", ""), height=70)
+        if st.form_submit_button("💾 Guardar cliente", type="primary"):
+            try:
+                P.guardar_cliente(u["usuario"], {"id": c.get("id"), "empresa": empresa, "contacto": contacto, "pais": pais,
+                                                 "correo": correo, "telefono": telefono, "plan": plan, "ciclo": ciclo,
+                                                 "precio": precio, "inicio": inicio.isoformat(), "estado": estado, "notas": notas})
+                aviso(f"Cliente «{empresa.strip()}» guardado.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+
+
+def pagina_clientes(u: dict) -> None:
+    st.title("🤝 Clientes y pagos")
+    st.caption("Tu lista de clientes, lo que paga cada uno y hasta cuándo está pagado. Queda solo en este computador.")
+    t1, t2, t3, t4, t5 = st.tabs(["📋 Clientes", "➕ Agregar cliente", "💵 Registrar pago", "🧾 Historial de pagos", "📣 Cobrar"])
+    filas = P.resumen_clientes()
+    with t1:
+        if not filas:
+            st.caption("Todavía no hay clientes. Agrégalos en «➕ Agregar cliente».")
+        else:
+            c1, c2 = st.columns([2, 1])
+            buscar = c1.text_input("Buscar", placeholder="Empresa, contacto o correo", label_visibility="collapsed")
+            situ = c2.multiselect("Situación", list(ICONO_SITUACION), placeholder="Todas las situaciones",
+                                  format_func=ICONO_SITUACION.get, label_visibility="collapsed")
+            vista = [f for f in filas if (not situ or f["situacion"] in situ)
+                     and (not buscar or buscar.lower() in f"{f['empresa']} {f['contacto']} {f['correo']}".lower())]
+            df = pd.DataFrame([{"Empresa": f["empresa"], "Contacto": f["contacto"], "Plan": f["plan"],
+                                "Precio": dinero(f["precio"]) + " / " + f["ciclo"].replace("mensual", "mes").replace("anual", "año"),
+                                "Situación": ICONO_SITUACION[f["situacion"]],
+                                "Pagado hasta": dt.date.fromisoformat(f["pagado_hasta"]).strftime("%d-%m-%Y"),
+                                "Debe": dinero(f["deuda"]) if f["deuda"] else "—", "Total pagado": dinero(f["total_pagado"]),
+                                "Correo": f["correo"], "Teléfono": f["telefono"], "País": f["pais"]} for f in vista])
+            st.dataframe(df, hide_index=True, use_container_width=True)
+            st.download_button("⬇️ Descargar clientes (CSV para Excel)", P.exportar_clientes_csv(), "clientes_datalab.csv", "text/csv")
+            st.divider()
+            st.markdown("**Editar o borrar un cliente**")
+            ids = {f["id"]: f["empresa"] for f in filas}
+            cid = st.selectbox("Cliente", list(ids), format_func=ids.get, key="cli_editar")
+            _form_cliente(f"editar_{cid}", P.cliente(cid), u)
+            if st.checkbox(f"Quiero borrar a «{ids[cid]}» y todos sus pagos", key=f"conf_borrar_{cid}"):
+                if st.button("🗑️ Borrar cliente"):
+                    P.borrar_cliente(u["usuario"], cid)
+                    aviso(f"Cliente «{ids[cid]}» borrado.")
+                    st.rerun()
+    with t2:
+        _form_cliente("nuevo_cliente", {}, u)
+    with t3:
+        if not filas:
+            st.caption("Primero agrega un cliente.")
+        else:
+            ids = {f["id"]: f for f in filas}
+            cid = st.selectbox("Cliente", list(ids), format_func=lambda x: f"{ids[x]['empresa']} · {ICONO_SITUACION[ids[x]['situacion']]}",
+                               key="pago_cli")
+            f = ids[cid]
+            nombre_ciclo = {"mensual": "mes(es)", "trimestral": "trimestre(s)", "semestral": "semestre(s)", "anual": "año(s)"}[f["ciclo"]]
+            st.caption(f"Pagado hasta el {dt.date.fromisoformat(f['pagado_hasta']):%d-%m-%Y}. Precio: {dinero(f['precio'])} por {f['ciclo'].replace('mensual','mes').replace('anual','año')}.")
+            with st.form(f"pago_{cid}", clear_on_submit=True):
+                c1, c2, c3 = st.columns(3)
+                periodos = c1.number_input(f"¿Cuántos {nombre_ciclo} paga?", 0, 60, max(f["periodos_debe"], 1))
+                monto = c2.number_input("Monto recibido", 0.0, None, float(f["precio"] or 0) * max(f["periodos_debe"], 1),
+                                        step=1000.0, format="%.0f")
+                fecha = c3.date_input("Fecha del pago", dt.date.today(), format="DD/MM/YYYY")
+                medio = c1.selectbox("Medio de pago", P.MEDIOS)
+                nota = c2.text_input("Nota (n° de boleta, comprobante…)")
+                if st.form_submit_button("💵 Registrar pago", type="primary"):
+                    try:
+                        P.registrar_pago(u["usuario"], cid, monto, fecha.isoformat(), periodos, medio, nota)
+                        aviso(f"Pago de {dinero(monto)} registrado para {f['empresa']}.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+    with t4:
+        pg = P.pagos()
+        if not pg:
+            st.caption("Todavía no hay pagos registrados.")
+        else:
+            nombres = {c["id"]: c["empresa"] for c in P.clientes()}
+            df = pd.DataFrame([{"Fecha": p["fecha"], "Cliente": nombres.get(p["cliente_id"], "?"), "Monto": float(p["monto"]),
+                                "Meses que cubre": p["meses"], "Medio": p["medio"], "Nota": p["nota"], "id": p["id"]}
+                               for p in sorted(pg, key=lambda x: x["fecha"], reverse=True)])
+            st.dataframe(df.drop(columns="id").assign(Monto=df["Monto"].map(dinero)), hide_index=True, use_container_width=True)
+            st.download_button("⬇️ Descargar pagos (CSV para Excel)", df.drop(columns="id").to_csv(index=False, sep=";").encode("utf-8-sig"),
+                               "pagos_datalab.csv", "text/csv")
+            with st.expander("Borrar un pago anotado por error"):
+                pid = st.selectbox("Pago", df["id"], format_func=lambda x: " · ".join(
+                    str(v) for v in df.loc[df["id"] == x, ["Fecha", "Cliente", "Monto"]].iloc[0].map(lambda v: dinero(v) if isinstance(v, float) else v)))
+                if st.button("🗑️ Borrar este pago"):
+                    P.borrar_pago(u["usuario"], pid)
+                    aviso("Pago borrado.")
+                    st.rerun()
+    with t5:
+        st.caption("Botones para enviar un recordatorio de pago ya escrito, por WhatsApp o correo.")
+        pendientes = [f for f in filas if f["situacion"] in ("Atrasado", "Por vencer")]
+        if not pendientes:
+            st.success("Nadie está atrasado ni por vencer en los próximos 7 días.")
+        else:
+            tabla_cobro(pendientes)
+
+
+def pagina_contenido(u: dict) -> None:
+    st.title("📖 Página web: contenido")
+    st.caption("Lo que explica en detalle qué hace DataLab. Agrega, cambia o borra filas como en Excel "
+               "(la fila vacía de abajo sirve para agregar; para borrar, marca la fila y pulsa la papelera).")
+    prod = P.producto()
+    st.subheader("Cómo funciona, paso a paso")
+    det = pd.DataFrame([{"Ícono": d.get("icono", ""), "Título": d.get("titulo", ""), "Texto": d.get("texto", ""),
+                         "Puntos (separados por ;)": "; ".join(d.get("puntos", []))} for d in prod.get("detalle", [])],
+                       columns=["Ícono", "Título", "Texto", "Puntos (separados por ;)"])
+    det = st.data_editor(det, num_rows="dynamic", use_container_width=True, hide_index=True, key="ed_detalle",
+                         column_config={"Ícono": st.column_config.TextColumn(width="small"),
+                                        "Texto": st.column_config.TextColumn(width="large")})
+    st.subheader("Preguntas frecuentes")
+    faq = pd.DataFrame([{"Pregunta": q.get("pregunta", ""), "Respuesta": q.get("respuesta", "")}
+                        for q in prod.get("preguntas_frecuentes", [])], columns=["Pregunta", "Respuesta"])
+    faq = st.data_editor(faq, num_rows="dynamic", use_container_width=True, hide_index=True, key="ed_faq",
+                         column_config={"Respuesta": st.column_config.TextColumn(width="large")})
+    st.subheader("Funciones (las 6 tarjetas de arriba)")
+    st.caption("Esas tarjetas están traducidas a inglés y portugués dentro de la página, por eso no se editan aquí.")
+    if st.button("💾 Guardar contenido", type="primary"):
+        txt = lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip()  # noqa: E731
+        prod["detalle"] = [{"icono": txt(r["Ícono"]), "titulo": txt(r["Título"]), "texto": txt(r["Texto"]),
+                            "puntos": [x.strip() for x in txt(r["Puntos (separados por ;)"]).split(";") if x.strip()]}
+                           for _, r in det.iterrows() if txt(r["Título"])]
+        prod["preguntas_frecuentes"] = [{"pregunta": txt(r["Pregunta"]), "respuesta": txt(r["Respuesta"])}
+                                        for _, r in faq.iterrows() if txt(r["Pregunta"])]
+        P.guardar_producto(prod)
+        P.anotar(u["usuario"], "Editó el contenido de la página web (paso a paso y preguntas)")
+        aviso("Guardado en este computador. Ve a «🚀 Publicar» para subirlo a la página web.")
+        st.rerun()
+
+
 def pagina_web(u: dict) -> None:
-    st.title("🌐 Página web")
+    st.title("🌐 Página web: datos y contacto")
     st.caption("Estos datos se ven en la página web y dentro de la app (Licencia y planes, Ayuda). "
                "Al guardar quedan en este computador; luego pulsa «Publicar» para subirlos a la web.")
     prod = P.producto()
@@ -129,6 +401,29 @@ def pagina_web(u: dict) -> None:
         correo = c1.text_input("Correo de soporte", s.get("correo", ""))
         whatsapp = c2.text_input("WhatsApp (con código de país, ej. +56 9 1234 5678)", s.get("whatsapp", ""))
         horario = c3.text_input("Horario de atención", s.get("horario", ""))
+        telefono = c1.text_input("Teléfono", s.get("telefono", ""))
+        direccion = c2.text_input("Dirección (opcional)", s.get("direccion", ""))
+        st.subheader("Redes sociales")
+        st.caption("Pega el enlace de cada red. Las que queden vacías no aparecen en la página.")
+        redes = prod.get("redes") or {}
+        nombres_redes = {"facebook": "Facebook", "instagram": "Instagram", "youtube": "YouTube", "tiktok": "TikTok",
+                         "linkedin": "LinkedIn", "x": "X (Twitter)"}
+        cols = st.columns(3)
+        nuevas_redes = {k: cols[i % 3].text_input(v, redes.get(k, ""), placeholder=f"https://www.{k}.com/…")
+                        for i, (k, v) in enumerate(nombres_redes.items())}
+        st.subheader("Formulario de contacto")
+        co = prod.get("contacto") or {}
+        texto_contacto = st.text_area("Texto sobre el formulario", co.get("texto", ""), height=70)
+        motivos = st.text_area("Motivos que la persona puede elegir (uno por línea)", "\n".join(co.get("motivos", [])), height=110)
+        formulario = st.text_input("Dirección del formulario (opcional)", co.get("formulario", ""),
+                                   placeholder="https://formspree.io/f/…",
+                                   help="Vacío: al enviar, se abre el correo (o WhatsApp) de la persona con el mensaje listo. "
+                                        "Con una dirección de Formspree, los mensajes te llegan directo a tu correo.")
+        st.caption("Para recibir los mensajes directo en tu correo: crea un formulario gratis en "
+                   "[formspree.io](https://formspree.io), copia su dirección (empieza con https://formspree.io/f/) y pégala arriba.")
+        st.subheader("Aviso en la página web")
+        aviso_web = st.text_input("Franja amarilla arriba de la página (vacío = sin aviso)", (prod.get("avisos") or {}).get("web", ""),
+                                  placeholder="Ej.: Lanzamiento: 20% de descuento en el plan anual hasta fin de mes")
         st.subheader("Planes y precios")
         monedas = ["CLP", "USD", "EUR", "PEN", "COP", "MXN", "ARS"]
         moneda = st.selectbox("Moneda", monedas, index=monedas.index(prod.get("moneda", "CLP"))
@@ -154,7 +449,12 @@ def pagina_web(u: dict) -> None:
         if st.form_submit_button("💾 Guardar", type="primary"):
             prod.update(nombre=nombre.strip(), lema=lema.strip(), empresa=empresa.strip(), pais=pais.strip(),
                         moneda=moneda, descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
-            prod["soporte"] = {"correo": correo.strip(), "whatsapp": whatsapp.strip(), "horario": horario.strip()}
+            prod["soporte"] = {"correo": correo.strip(), "whatsapp": whatsapp.strip(), "horario": horario.strip(),
+                               "telefono": telefono.strip(), "direccion": direccion.strip()}
+            prod["redes"] = {k: v.strip() for k, v in nuevas_redes.items()}
+            prod["contacto"] = {"formulario": formulario.strip(), "texto": texto_contacto.strip(),
+                                "motivos": [x.strip() for x in motivos.splitlines() if x.strip()]}
+            prod.setdefault("avisos", {})["web"] = aviso_web.strip()
             P.guardar_producto(prod)
             P.anotar(u["usuario"], "Editó los datos de la página web")
             aviso("Guardado en este computador. Ve a «🚀 Publicar» para subirlo a la página web.")
@@ -190,10 +490,18 @@ def pagina_app(u: dict) -> None:
         dias = c2.number_input("Días de prueba gratis", 0, 365, int(prod.get("prueba_dias", 14)))
         cobro = st.toggle("Pedir licencia en la versión instalada (cobro activo)", bool(prod.get("cobro_activo")),
                           help="Apagado: todos usan la app sin clave. Encendido: tras la prueba gratis, piden una clave de licencia.")
+        avisos = prod.get("avisos") or {}
+        aviso_app = st.text_area("Aviso dentro de la app (vacío = sin aviso)", avisos.get("app", ""), height=80,
+                                 help="Aparece arriba de todas las páginas de DataLab. En la app en línea se ve apenas publicas; "
+                                      "en la instalada, con la próxima versión del instalador.")
+        tipos = {"info": "📢 Información", "success": "🎉 Buena noticia", "warning": "⚠️ Importante"}
+        aviso_tipo = st.radio("Tipo de aviso", list(tipos), format_func=tipos.get, horizontal=True,
+                              index=list(tipos).index(avisos.get("app_tipo", "info")) if avisos.get("app_tipo") in tipos else 0)
         if cobro and not P.hay_llave():
             st.warning("Ojo: no encuentro la llave privada en este computador, así que no podrías emitir licencias.")
         if st.form_submit_button("💾 Guardar", type="primary"):
             prod.update(version=version.strip().lstrip("vV"), prueba_dias=int(dias), cobro_activo=bool(cobro))
+            prod.setdefault("avisos", {}).update(app=aviso_app.strip(), app_tipo=aviso_tipo)
             P.guardar_producto(prod)
             P.anotar(u["usuario"], f"Ajustes de la app: versión {prod['version']}, prueba {dias} días, "
                                    f"cobro {'activo' if cobro else 'apagado'}")
@@ -243,10 +551,14 @@ def pagina_licencias(u: dict) -> None:
             st.caption("Copia el archivo llave_privada.txt (de tu respaldo) en la carpeta licencias_privado.")
         else:
             planes = {p["id"]: p.get("nombre", p["id"]) for p in prod.get("planes", [])}
+            lista_cli = {c["id"]: c for c in P.clientes()}
+            elegido = st.selectbox("Cliente (opcional, rellena los datos)", [""] + list(lista_cli),
+                                   format_func=lambda x: lista_cli[x]["empresa"] if x else "— Escribir a mano —")
+            base = lista_cli.get(elegido, {})
             with st.form("emitir"):
                 c1, c2 = st.columns(2)
-                empresa = c1.text_input("Nombre de la empresa")
-                correo = c2.text_input("Correo de la empresa (opcional)")
+                empresa = c1.text_input("Nombre de la empresa", base.get("empresa", ""), key=f"em_emp_{elegido}")
+                correo = c2.text_input("Correo de la empresa (opcional)", base.get("correo", ""), key=f"em_cor_{elegido}")
                 plan = c1.selectbox("Plan", list(planes), format_func=planes.get)
                 meses = c2.number_input("Meses", 1, 120, 12)
                 if st.form_submit_button("🔑 Emitir licencia", type="primary"):
@@ -427,6 +739,8 @@ def main() -> None:
         if LOGO.exists():
             st.image(str(LOGO), width=56)
         st.markdown(f"### Panel DataLab\n{u['nombre']} · {P.ROLES[u['rol']].split(' (')[0]}")
+        if st.session_state.get("pagina") not in paginas:
+            st.session_state["pagina"] = paginas[0]
         pagina = st.radio("Ir a", paginas, key="pagina", label_visibility="collapsed")
         st.divider()
         st.markdown(f"[Ver la página web ↗]({WEB})")
@@ -435,7 +749,7 @@ def main() -> None:
                 del st.session_state[k]
             st.rerun()
     mostrar_aviso()
-    {PAG_INICIO: pagina_inicio, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
+    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 

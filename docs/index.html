@@ -55,22 +55,43 @@ h2 { font-size:1.9rem; margin:0 0 10px; }
 footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
 footer a { color:#c7d4ee; }
 footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
+.aviso { background:#fef3c7; color:#78350f; text-align:center; padding:10px 24px; font-weight:600; font-size:.95rem; }
+.detalle { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+.detalle ul { margin:10px 0 0; padding-left:18px; color:var(--suave); font-size:.92rem; }
+.faq details { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:16px 20px; margin-bottom:12px; }
+.faq summary { font-weight:700; cursor:pointer; }
+.faq details p { color:var(--suave); margin:10px 0 0; }
+.contacto { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; align-items:start; }
+form.tarjeta label { display:block; font-weight:600; font-size:.9rem; margin:12px 0 4px; }
+form.tarjeta input, form.tarjeta select, form.tarjeta textarea { width:100%; padding:11px 12px; border:1px solid var(--borde); border-radius:9px; font:inherit; background:#fbfcfe; }
+form.tarjeta textarea { min-height:120px; resize:vertical; }
+.fila2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+form.tarjeta button { margin-top:16px; border:0; cursor:pointer; font:inherit; font-weight:700; }
+.canales p { margin:0 0 12px; }
+.redes { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.redes a { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; border:1px solid var(--borde); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; color:var(--texto); }
+.redes a svg { width:18px; height:18px; fill:currentColor; }
+footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
+#form-ok { color:#047857; font-weight:600; margin-top:12px; }
 [hidden] { display:none !important; }
 @media (max-width: 860px) {
-  .hero .cont, .grid3, .capturas, .pasos, .privacidad { grid-template-columns:1fr; }
+  .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2 { grid-template-columns:1fr; }
   .hero h1 { font-size:2rem; }
   nav a.menu { display:none; }
 }
 </style>
 </head>
 <body>
+<div id="aviso" class="aviso" hidden></div>
 <header><div class="cont">
   <a class="marca" href="#"><img src="img/logo.png" alt="">DataLab</a>
   <nav>
     <a class="menu" href="#funciones" data-t="nav_func">Funciones</a>
+    <a class="menu" href="#como-funciona" data-t="nav_como">Cómo funciona</a>
     <a class="menu" href="#planes" data-t="nav_planes">Planes</a>
     <a class="menu" href="#privacidad" data-t="nav_priv">Privacidad</a>
     <a class="menu" href="#descargar" data-t="nav_desc">Descargar</a>
+    <a class="menu" href="#contacto" data-t="nav_cont">Contacto</a>
     <span class="idiomas" role="group" aria-label="Idioma">
       <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
     </span>
@@ -112,7 +133,13 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
   </div>
 </div></section>
 
-<section id="descargar"><div class="cont">
+<section id="como-funciona"><div class="cont">
+  <h2 data-t="cf_titulo">Cómo funciona, paso a paso</h2>
+  <p class="sub" data-t="cf_sub">Desde que abres tu archivo hasta que entregas el informe, sin fórmulas y sin programar.</p>
+  <div class="detalle" id="lista-detalle"></div>
+</div></section>
+
+<section id="descargar" class="gris"><div class="cont">
   <h2 data-t="d_titulo">Instala DataLab en Windows con un clic</h2>
   <p class="sub" data-t="d_sub">No necesitas instalar Python ni nada más. No pide permisos de administrador.</p>
   <div class="pasos">
@@ -124,13 +151,13 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
   <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
 </div></section>
 
-<section id="planes" class="gris"><div class="cont">
+<section id="planes"><div class="cont">
   <h2 data-t="pl_titulo">Planes por empresa</h2>
   <p class="sub"><span data-t="pl_sub">Precio por empresa, no por persona. Empieza con la prueba gratis de</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p>
   <div class="planes" id="lista-planes"></div>
 </div></section>
 
-<section id="privacidad"><div class="cont">
+<section id="privacidad" class="gris"><div class="cont">
   <h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
   <p class="sub" data-t="pr_sub">DataLab procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p>
   <div class="privacidad">
@@ -140,15 +167,42 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
   <p style="margin-top:20px"><a href="privacidad.html" data-t="pr_link">Lee la política de privacidad completa</a></p>
 </div></section>
 
-<section id="contacto" class="gris" hidden><div class="cont">
+<section id="preguntas" hidden><div class="cont faq">
+  <h2 data-t="fq_titulo">Preguntas frecuentes</h2>
+  <div id="lista-preguntas"></div>
+</div></section>
+
+<section id="contacto" class="gris"><div class="cont">
   <h2 data-t="co_titulo">¿Hablamos?</h2>
-  <p class="sub" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
-  <p id="lista-contacto"></p>
+  <p class="sub" id="contacto-texto" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
+  <div class="contacto">
+    <form class="tarjeta" id="form-contacto" hidden>
+      <div class="fila2">
+        <div><label for="fc-nombre" data-t="fc_nombre">Nombre</label><input id="fc-nombre" name="nombre" required autocomplete="name"></div>
+        <div><label for="fc-empresa" data-t="fc_empresa">Empresa</label><input id="fc-empresa" name="empresa" autocomplete="organization"></div>
+      </div>
+      <div class="fila2">
+        <div><label for="fc-correo" data-t="fc_correo">Correo</label><input id="fc-correo" name="correo" type="email" required autocomplete="email"></div>
+        <div><label for="fc-telefono" data-t="fc_tel">Teléfono o WhatsApp</label><input id="fc-telefono" name="telefono" autocomplete="tel"></div>
+      </div>
+      <label for="fc-motivo" data-t="fc_motivo">Motivo</label><select id="fc-motivo" name="motivo"></select>
+      <label for="fc-mensaje" data-t="fc_mensaje">Mensaje</label><textarea id="fc-mensaje" name="mensaje" required></textarea>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+      <button class="btn prim" type="submit" data-t="fc_enviar">Enviar mensaje</button>
+      <div id="form-ok" hidden></div>
+    </form>
+    <div class="tarjeta canales" id="canales">
+      <h3 data-t="co_canales">Otras formas de contactarnos</h3>
+      <div id="lista-contacto"></div>
+      <div class="redes" id="redes-contacto"></div>
+    </div>
+  </div>
 </div></section>
 
 <footer><div class="cont">
   <div>© <span id="anio"></span> DataLab · <span class="version"></span></div>
-  <div><a href="privacidad.html" data-t="nav_priv">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+  <div class="redes" id="redes-pie"></div>
+  <div><a href="#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="nav_priv">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
 </div></footer>
 
 <script>
@@ -175,6 +229,11 @@ const T = {
     pr1:"🔒 Personal data protected", pr1d:"The app detects names, emails, phone numbers and IDs, and never sends them to an external AI.",
     pr2:"🧾 Everything is logged", pr2d:"Every query is kept in an audit log on your computer.",
     pr_link:"Read the full privacy policy (Spanish)", co_titulo:"Let’s talk", co_sub:"Write to us to buy, request a demo or ask a question.",
+    nav_como:"How it works", nav_cont:"Contact", cf_titulo:"How it works, step by step", cf_sub:"From opening your file to delivering the report, with no formulas and no code.",
+    fq_titulo:"Frequently asked questions", co_canales:"Other ways to reach us", fc_nombre:"Name", fc_empresa:"Company", fc_correo:"Email",
+    fc_tel:"Phone or WhatsApp", fc_motivo:"Reason", fc_mensaje:"Message", fc_enviar:"Send message", fc_ok:"Thank you! We received your message and will reply soon.",
+    fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
+    fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
   pt: { nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
     titulo:"Dados limpos, dashboard e relatório em minutos",
@@ -198,8 +257,15 @@ const T = {
     pr1:"🔒 Dados pessoais protegidos", pr1d:"O app detecta nomes, e-mails, telefones e documentos, e nunca os envia a uma IA externa.",
     pr2:"🧾 Tudo fica registrado", pr2d:"Cada consulta fica em um registro de auditoria no seu computador.",
     pr_link:"Leia a política de privacidade completa (em espanhol)", co_titulo:"Vamos conversar?", co_sub:"Escreva para comprar, pedir uma demonstração ou tirar dúvidas.",
+    nav_como:"Como funciona", nav_cont:"Contato", cf_titulo:"Como funciona, passo a passo", cf_sub:"Do arquivo aberto ao relatório entregue, sem fórmulas e sem programar.",
+    fq_titulo:"Perguntas frequentes", co_canales:"Outras formas de falar conosco", fc_nombre:"Nome", fc_empresa:"Empresa", fc_correo:"E-mail",
+    fc_tel:"Telefone ou WhatsApp", fc_motivo:"Motivo", fc_mensaje:"Mensagem", fc_enviar:"Enviar mensagem", fc_ok:"Obrigado! Recebemos sua mensagem e responderemos em breve.",
+    fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
+    fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário", nota_es:"Conteúdo em espanhol",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
+  es: { fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
+    fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
+    correo:"Correo", telefono:"Teléfono", direccion:"Dirección", horario:"Horario", nota_es:"", mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
 };
 const ES = {};
 document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
@@ -233,13 +299,83 @@ function dibujar() {
     const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
     lista.append(c);
   });
-  const s = P.soporte || {}, lc = document.getElementById("lista-contacto");
-  lc.replaceChildren();
-  if (s.correo) { const a = el("a", "✉ " + s.correo, "btn prim"); a.href = "mailto:" + s.correo; lc.append(a); }
-  const wa = String(s.whatsapp || "").replace(/\D/g, "");
-  if (wa) { const a = el("a", "💬 WhatsApp", "btn prim"); a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.style.marginLeft = "10px"; lc.append(a); }
-  document.getElementById("contacto").hidden = !(s.correo || wa);
+  dibujarExtras();
 }
+
+const REDES = {
+  facebook: ["Facebook", "M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"],
+  instagram: ["Instagram", "M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM21 7.4a5.4 5.4 0 0 0-1.5-3.9A5.4 5.4 0 0 0 15.6 2C14.1 2 9.9 2 8.4 2a5.4 5.4 0 0 0-3.9 1.5A5.4 5.4 0 0 0 3 7.4C3 8.9 3 15.1 3 16.6a5.4 5.4 0 0 0 1.5 3.9A5.4 5.4 0 0 0 8.4 22c1.5.1 5.7.1 7.2 0a5.4 5.4 0 0 0 3.9-1.5 5.4 5.4 0 0 0 1.5-3.9c.1-1.5.1-7.7 0-9.2z"],
+  youtube: ["YouTube", "M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8A26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"],
+  tiktok: ["TikTok", "M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6 2.5 2.5 0 0 1 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"],
+  linkedin: ["LinkedIn", "M6.9 21H3.4V9.1h3.5zM5.1 7.5a2 2 0 1 1 2-2 2 2 0 0 1-2 2zM21 21h-3.5v-5.8c0-1.4 0-3.2-1.9-3.2s-2.2 1.5-2.2 3.1V21H9.9V9.1h3.4v1.6a3.7 3.7 0 0 1 3.3-1.8c3.5 0 4.2 2.3 4.2 5.4z"],
+  x: ["X", "M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.2L1.7 3H8l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"]
+};
+function enlaceSeguro(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https:\/\//i.test(u) || /^http:\/\//i.test(u) ? u : ""; }
+function icono(d) { const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; }
+function dibujarRedes(caja) {
+  caja.replaceChildren();
+  const r = P.redes || {};
+  Object.keys(REDES).forEach(k => {
+    const u = enlaceSeguro(r[k]); if (!u) return;
+    const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.append(icono(REDES[k][1]), document.createTextNode(REDES[k][0])); caja.append(a);
+  });
+  caja.hidden = !caja.children.length;
+}
+function dibujarExtras() {
+  const av = (P.avisos || {}).web || "", caja = document.getElementById("aviso");
+  caja.textContent = av; caja.hidden = !av.trim();
+  const ld = document.getElementById("lista-detalle"); ld.replaceChildren();
+  (P.detalle || []).forEach(d => {
+    const c = el("div", null, "tarjeta"); c.append(el("div", d.icono || "", "ico"), el("h3", d.titulo), el("p", d.texto));
+    if ((d.puntos || []).length) { const ul = el("ul"); d.puntos.forEach(x => ul.append(el("li", x))); c.append(ul); }
+    ld.append(c);
+  });
+  document.getElementById("como-funciona").hidden = !(P.detalle || []).length;
+  const lp = document.getElementById("lista-preguntas"); lp.replaceChildren();
+  (P.preguntas_frecuentes || []).forEach(q => { const d = el("details"); d.append(el("summary", q.pregunta), el("p", q.respuesta)); lp.append(d); });
+  document.getElementById("preguntas").hidden = !(P.preguntas_frecuentes || []).length;
+  // Contacto
+  const s = P.soporte || {}, co = P.contacto || {}, lc = document.getElementById("lista-contacto");
+  if (co.texto && idioma === "es") document.getElementById("contacto-texto").textContent = co.texto;
+  lc.replaceChildren();
+  const fila = (etq, txt, href) => { const p = el("p"); p.append(el("b", t(etq) + ": ")); if (href) { const a = el("a", txt); a.href = href; if (/^https/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } p.append(a); } else p.append(document.createTextNode(txt)); lc.append(p); };
+  const wa = String(s.whatsapp || "").replace(/\D/g, "");
+  if (s.correo) fila("correo", s.correo, "mailto:" + s.correo);
+  if (wa) fila("WhatsApp", s.whatsapp, "https://wa.me/" + wa);
+  if (s.telefono) fila("telefono", s.telefono, "tel:" + String(s.telefono).replace(/[^\d+]/g, ""));
+  if (s.direccion) fila("direccion", s.direccion);
+  if (s.horario) fila("horario", s.horario);
+  dibujarRedes(document.getElementById("redes-contacto"));
+  dibujarRedes(document.getElementById("redes-pie"));
+  const form = document.getElementById("form-contacto"), destino = enlaceSeguro(co.formulario);
+  form.hidden = !(destino || s.correo || wa);
+  document.getElementById("canales").hidden = !(lc.children.length || document.getElementById("redes-contacto").children.length);
+  document.getElementById("contacto").hidden = form.hidden && document.getElementById("canales").hidden;
+  const sel = document.getElementById("fc-motivo"); const previo = sel.value; sel.replaceChildren();
+  (co.motivos || []).forEach(m => { const o = el("option", m); o.value = m; sel.append(o); });
+  if (previo) sel.value = previo;
+  sel.hidden = sel.previousElementSibling.hidden = !(co.motivos || []).length;
+}
+document.getElementById("form-contacto").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const f = ev.target, ok = document.getElementById("form-ok"), datos = Object.fromEntries(new FormData(f));
+  if (datos._gotcha) return;
+  delete datos._gotcha;
+  const s = P.soporte || {}, destino = enlaceSeguro((P.contacto || {}).formulario), wa = String(s.whatsapp || "").replace(/\D/g, "");
+  const texto = "Nombre: " + datos.nombre + "\nEmpresa: " + (datos.empresa || "-") + "\nCorreo: " + datos.correo +
+    "\nTeléfono: " + (datos.telefono || "-") + "\nMotivo: " + (datos.motivo || "-") + "\n\n" + datos.mensaje;
+  const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "#b91c1c" : ""; ok.hidden = false; };
+  if (destino) {
+    fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ ...datos, _subject: "Contacto DataLab: " + (datos.motivo || "") }) })
+      .then(r => { if (!r.ok) throw 0; f.reset(); listo("fc_ok"); }).catch(() => listo("fc_error"));
+  } else if (s.correo) {
+    location.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent("Contacto DataLab: " + (datos.motivo || "")) + "&body=" + encodeURIComponent(texto);
+    listo("fc_ok_correo");
+  } else if (wa) {
+    window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(texto), "_blank", "noopener"); listo("fc_ok_wa");
+  }
+});
 
 document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
   idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();

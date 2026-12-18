@@ -36,7 +36,7 @@ from modulos import licencia as L  # noqa: E402
 
 REPO = "jean-ostema/appdatos"
 RAMA = "main"
-ARCHIVOS_WEB = ["docs/producto.json", "docs/articulos.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
+ARCHIVOS_WEB = ["docs/producto.json", "docs/articulos.json", "docs/nosotros.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
 IDIOMAS = {"es": "Español", "en": "Inglés", "pt": "Portugués"}
 TIPOS_ARTICULO = {"articulo": "Artículo", "noticia": "Noticia"}
 ROLES = {"admin": "Administrador (todo)", "editor": "Editor (solo la página web)",
@@ -443,6 +443,39 @@ def paginas_para_compartir() -> list[str]:
 def archivos_web() -> list[str]:
     """Lo que «Publicar» revisa y sube: los archivos fijos más la página para compartir de cada artículo."""
     return ARCHIVOS_WEB + sorted(f"docs/a/{f.name}" for f in ruta_doc("docs/a").glob("*.html"))
+
+
+# ─────────────────────────── Quiénes somos y diferencias ───────────────────────────
+CAMPOS_NOSOTROS_TEXTO = ("quienes_titulo", "quienes_texto", "que_hacemos", "que_hacemos_texto", "mision", "vision",
+                         "cuando_otros", "nota_fuentes")
+CAMPOS_NOSOTROS_LISTA = ("valores", "servicios", "diferencias")
+
+
+def nosotros() -> dict:
+    return _leer_json(ruta_doc("docs/nosotros.json"), {})
+
+
+def guardar_nosotros(usuario: str, idioma: str, datos: dict) -> None:
+    """Guarda los textos de «Quiénes somos» de un idioma. Las listas son [{icono, titulo, texto}]; la comparación,
+    filas de 5 textos (aspecto, DataLab, Power BI, Tableau, Excel). Lo vacío se descarta."""
+    if idioma not in IDIOMAS:
+        raise ValueError("Idioma no válido.")
+    d = nosotros()
+    x = {}
+    for k in CAMPOS_NOSOTROS_TEXTO:
+        x[k] = str(datos.get(k) or "").replace("\r\n", "\n").strip()
+    for k in CAMPOS_NOSOTROS_LISTA:
+        x[k] = [{c: str(i.get(c) or "").strip() for c in ("icono", "titulo", "texto")}
+                for i in datos.get(k) or [] if str(i.get("titulo") or "").strip()]
+    cols = [str(c or "").strip() for c in (datos.get("columnas") or [])][:5]
+    x["columnas"] = (cols + [""] * 5)[:5]
+    x["comparacion"] = [[str(c or "").strip() for c in (f + [""] * 5)[:5]] for f in datos.get("comparacion") or []
+                        if str((f or [""])[0] or "").strip()]
+    if idioma == "es" and not x["quienes_texto"]:
+        raise ValueError("Escribe al menos el texto de «Quiénes somos» en español.")
+    d[idioma] = x
+    _escribir_json(ruta_doc("docs/nosotros.json"), d)
+    anotar(usuario, f"Editó «Quiénes somos» ({IDIOMAS[idioma].lower()})")
 
 
 def guardar_categorias(usuario: str, categorias: dict) -> None:

@@ -156,7 +156,7 @@ def test_pantallas(priv, docs):
     at.button[0].click().run()
     assert not at.exception
     assert any("Hola, Jean" in t.value for t in at.title)
-    assert len(paginas_del_menu(at)) == 12
+    assert len(paginas_del_menu(at)) == 13
     assert any("Listo para vender" in x.value for x in at.subheader)
     for pagina in paginas_del_menu(at):
         abrir(at, pagina)
@@ -217,7 +217,7 @@ def test_pantallas_con_clientes(priv, docs):
         at.text_input(key="in_clave").input(clave)
         at.button[0].click().run()
         opciones = paginas_del_menu(at)
-        assert len(opciones) == (12 if usuario == "jean" else 4)
+        assert len(opciones) == (13 if usuario == "jean" else 4)
         if usuario == "cobra":
             assert not any(o in ("Datos, precios y contacto", "Publicar", "Licencias") for o in opciones)
         for pagina in opciones:
@@ -377,3 +377,40 @@ def test_articulos_llevan_a_datalab_y_se_comparten(priv, docs):
     assert not f.exists()                                            # borrador: no se comparte
     P.borrar_articulo("jean", a["id"])
     assert f"docs/a/{a['id']}.html" not in P.archivos_web()
+
+
+def test_quienes_somos(priv, docs):
+    d = json.loads((RAIZ / "docs" / "nosotros.json").read_text(encoding="utf-8"))
+    for i in ("es", "en", "pt"):
+        x = d[i]
+        assert x["quienes_texto"] and x["mision"] and x["vision"] and x["cuando_otros"], i
+        assert len(x["diferencias"]) >= 4 and len(x["servicios"]) >= 4 and len(x["valores"]) >= 3, i
+        assert x["columnas"][1:4] == ["DataLab", "Power BI", "Tableau"], i
+        assert all(len(f) == 5 and all(f) for f in x["comparacion"]), i
+    assert all(u.startswith("https://") for u in d["fuentes"])
+    assert "docs/nosotros.json" in P.ARCHIVOS_WEB
+    for f in ("index.html", "blog.html", "nosotros.html"):
+        assert 'href="nosotros.html"' in (RAIZ / "docs" / f).read_text(encoding="utf-8"), f
+    with pytest.raises(ValueError):
+        P.guardar_nosotros("jean", "es", {"quienes_texto": " "})
+    P.guardar_nosotros("jean", "en", {"quienes_texto": "We are", "valores": [{"icono": "✅", "titulo": "A", "texto": "b"},
+                                                                               {"titulo": ""}],
+                                      "columnas": ["", "DataLab", "X"], "comparacion": [["Price", "Low"], ["", "nada"]]})
+    en = P.nosotros()["en"]
+    assert en["quienes_texto"] == "We are" and len(en["valores"]) == 1
+    assert en["columnas"] == ["", "DataLab", "X", "", ""] and en["comparacion"] == [["Price", "Low", "", "", ""]]
+    assert P.nosotros()["es"]["quienes_texto"]                       # el español no se tocó
+
+
+def test_pantalla_quienes_somos(priv, docs):
+    P.crear_usuario("ana", "Editora2026", "Ana", rol="editor")
+    at = AppTest.from_file(PANEL, default_timeout=60)
+    at.session_state["usuario"] = {"usuario": "ana", "nombre": "Ana", "rol": "editor"}
+    at.run()
+    abrir(at, "Quiénes somos y diferencias")
+    assert not at.exception
+    at.text_area(key="nos_es_m").input("Nueva misión de prueba")
+    next(b for b in at.button if b.label == "💾 Guardar").click().run()
+    assert not at.exception
+    assert P.nosotros()["es"]["mision"] == "Nueva misión de prueba"
+    assert len(P.nosotros()["es"]["comparacion"]) >= 8               # la tabla se conserva al guardar

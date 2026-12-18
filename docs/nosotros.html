@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiénes somos y por qué DataLab · DataLab</title>
+<meta name="description" content="Quiénes somos, qué hacemos y qué hace diferente a DataLab frente a Power BI, Tableau y Excel: datos limpios, verificados y explicados, sin salir de tu computador.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quiénes somos y por qué DataLab">
+<meta property="og:description" content="Datos limpios, verificados y explicados, sin depender de un experto. Compara DataLab con Power BI, Tableau y Excel.">
+<meta property="og:image" content="https://jean-ostema.github.io/AppDatos/img/dashboard_por_pais.jpg">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.6; }
+a { color:var(--azul2); }
+.cont { max-width:1120px; margin:0 auto; padding:0 24px; }
+header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
+header .cont { display:flex; align-items:center; gap:16px; height:64px; }
+.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
+.marca img { width:34px; height:34px; border-radius:8px; }
+nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
+nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
+nav a:hover, nav a.activo { color:#fff; }
+.idiomas { display:flex; gap:4px; margin-left:8px; }
+.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
+.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
+.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font-size:1rem; }
+.btn.prim { background:var(--azul); color:#fff; } .btn.prim:hover { background:var(--azul2); }
+.btn.chico { padding:8px 14px; font-size:.9rem; }
+.btn.blanco { background:#fff; color:var(--noche); }
+.btn.borde { border:1px solid rgba(255,255,255,.4); color:#fff; margin-left:10px; }
+.portada { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:56px 0 48px; }
+.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; text-transform:uppercase; }
+.portada h1 { font-size:2.4rem; line-height:1.15; margin:10px 0 12px; }
+.portada p { color:#cfdaf0; font-size:1.08rem; margin:0; max-width:720px; }
+section { padding:64px 0; scroll-margin-top:64px; }
+section.gris { background:var(--fondo); }
+body { background:#fff; }
+h2 { font-size:1.9rem; margin:0 0 10px; letter-spacing:-.01em; }
+.sub { color:var(--suave); margin:0 0 32px; max-width:760px; }
+.dos { display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:start; }
+.dos p.grande { font-size:1.08rem; color:var(--suave); margin:0; }
+.mv { display:grid; gap:16px; }
+.caja { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:22px 24px; }
+.caja .eti { color:var(--azul2); }
+.caja p { margin:6px 0 0; color:var(--texto); }
+.grid { display:grid; gap:20px; }
+.g4 { grid-template-columns:repeat(4,1fr); } .g3 { grid-template-columns:repeat(3,1fr); }
+.caja .ico { font-size:1.7rem; }
+.caja h3 { margin:8px 0 4px; font-size:1.06rem; }
+.caja.chica p { color:var(--suave); font-size:.94rem; }
+.tabla-env { overflow-x:auto; border:1px solid var(--borde); border-radius:16px; background:#fff; }
+table.comparar { width:100%; border-collapse:collapse; min-width:860px; }
+.comparar th, .comparar td { padding:13px 16px; text-align:left; border-bottom:1px solid var(--borde); font-size:.93rem; vertical-align:top; }
+.comparar tr:last-child td { border-bottom:0; }
+.comparar thead th { background:#f8fafd; font-size:.86rem; color:var(--suave); position:sticky; top:0; }
+.comparar td:first-child { font-weight:650; width:17%; }
+.comparar .dl { background:#eff6ff; color:#0b3a8c; font-weight:600; }
+.comparar thead th.dl { background:var(--azul); color:#fff; }
+.desliza { display:none; color:var(--suave); font-size:.85rem; margin:-18px 0 10px; }
+.nota-fuentes { color:var(--suave); font-size:.82rem; margin-top:12px; }
+.justo { margin-top:24px; border-left:4px solid var(--azul); }
+.llamado { background:linear-gradient(135deg, var(--azul) 0%, #1e3a8a 100%); color:#fff; padding:56px 0; }
+.llamado .cont { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.llamado h2 { margin:0 0 6px; color:#fff; } .llamado p { margin:0; color:#dbe6fb; }
+.btn.sec { border:1px solid rgba(255,255,255,.45); color:#fff; margin-left:10px; }
+html[data-tema="noche"] body { background:#0a1427; }
+html[data-tema="noche"] .caja, html[data-tema="noche"] .tabla-env { background:#13223f; border-color:var(--borde); }
+html[data-tema="noche"] .comparar thead th { background:#18294a; }
+html[data-tema="noche"] .comparar thead th.dl { background:var(--azul); color:#fff; }
+html[data-tema="noche"] .comparar .dl { background:#1c3566; color:#dbe8ff; }
+html[data-tema="noche"] .caja .eti { color:#8ab4ff; }
+footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
+footer a { color:#c7d4ee; }
+footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
+.menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
+[hidden] { display:none !important; }
+@media (max-width: 900px) {
+  .dos, .g4, .g3 { grid-template-columns:1fr; } .desliza { display:block; }
+  .portada h1 { font-size:1.8rem; }
+  .menu-boton { display:inline-block; }
+  nav a.menu { display:none; }
+  header.abierto nav { position:absolute; top:64px; left:0; right:0; background:var(--noche); flex-direction:column; align-items:flex-start; padding:12px 24px 18px; gap:12px; }
+  header.abierto nav a.menu { display:block; }
+  header.abierto .menu-boton { margin-left:auto; }
+  nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
+  .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
+  nav { gap:10px; } .idiomas { margin-left:0; }
+  .btn.sec { margin-left:0; margin-top:10px; }
+}
+</style>
+</head>
+<body>
+<header id="cabecera"><div class="cont">
+  <a class="marca" href="./"><img src="img/logo.png" alt="">DataLab</a>
+  <nav>
+    <a class="menu" href="./#funciones" data-t="nav_func">Funciones</a>
+    <a class="menu" href="./#planes" data-t="nav_planes">Planes</a>
+    <a class="menu activo" href="nosotros.html" data-t="nav_nos">Nosotros</a>
+    <a class="menu" href="blog.html" data-t="nav_blog">Blog</a>
+    <a class="menu" href="./#contacto" data-t="nav_cont">Contacto</a>
+    <a class="btn prim chico" href="./#planes" data-t="btn_contratar_nav">Contratar</a>
+    <span class="idiomas" role="group" aria-label="Idioma">
+      <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
+    </span>
+  </nav>
+  <button class="boton-tema" type="button" aria-label="Modo noche">🌙</button>
+  <button class="menu-boton" id="menu-boton" aria-label="Menú" aria-expanded="false">☰</button>
+</div></header>
+
+<div class="portada"><div class="cont">
+  <div class="eti" id="n-quienes-titulo">Quiénes somos</div>
+  <h1 data-t="h1">Datos confiables para decidir, sin depender de un experto</h1>
+  <p id="n-quienes"></p>
+</div></div>
+
+<section><div class="cont dos">
+  <div><h2 id="n-que-hacemos">Qué hacemos</h2><p class="grande" id="n-que-hacemos-texto"></p></div>
+  <div class="mv">
+    <div class="caja"><div class="eti" data-t="mision">Misión</div><p id="n-mision"></p></div>
+    <div class="caja"><div class="eti" data-t="vision">Visión</div><p id="n-vision"></p></div>
+  </div>
+</div></section>
+
+<section class="gris"><div class="cont">
+  <h2 data-t="valores">Lo que nos guía</h2>
+  <div class="grid g4" id="n-valores"></div>
+</div></section>
+
+<section id="diferencias"><div class="cont">
+  <h2 data-t="dif_titulo">Qué nos hace diferentes</h2>
+  <p class="sub" data-t="dif_sub">Power BI y Tableau son para armar reportes. DataLab es para que cualquier persona tenga una cifra limpia, comprobada y explicada, lista para decidir.</p>
+  <div class="grid g4" id="n-diferencias"></div>
+</div></section>
+
+<section id="comparacion" class="gris"><div class="cont">
+  <h2 data-t="cmp_titulo">DataLab frente a Power BI, Tableau y Excel</h2>
+  <p class="sub" data-t="cmp_sub">Una comparación honesta, punto por punto.</p>
+  <p class="desliza" data-t="desliza">Desliza la tabla para ver Power BI, Tableau y Excel →</p>
+  <div class="tabla-env"><table class="comparar" id="n-tabla"><thead></thead><tbody></tbody></table></div>
+  <p class="nota-fuentes"><span id="n-nota"></span> <span id="n-fuentes"></span></p>
+  <div class="caja justo"><h3 data-t="justo_titulo">¿Cuándo te conviene Power BI o Tableau?</h3><p id="n-cuando"></p></div>
+</div></section>
+
+<section id="servicios"><div class="cont">
+  <h2 data-t="srv_titulo">Nuestros servicios</h2>
+  <p class="sub" data-t="srv_sub">No solo te entregamos la app: te acompañamos para que tu equipo la aproveche.</p>
+  <div class="grid g3" id="n-servicios"></div>
+</div></section>
+
+<div class="llamado"><div class="cont">
+  <div><h2 data-t="l_titulo">Pruébalo con tus propios datos</h2><p data-t="l_sub">Prueba gratis, sin tarjeta, en Windows, Mac o tu teléfono.</p></div>
+  <div><a class="btn blanco" href="./#descargar" data-t="l_btn1">⬇ Probar gratis</a><a class="btn sec" href="./#planes" data-t="l_btn2">Ver planes</a><a class="btn sec" href="./#contacto" data-t="l_btn3">Hablemos</a></div>
+</div></div>
+
+<footer><div class="cont">
+  <div>© <span id="anio"></span> DataLab</div>
+  <div><a href="./" data-t="inicio">Inicio</a> · <a href="nosotros.html" data-t="nav_nos">Nosotros</a> · <a href="blog.html" data-t="nav_blog">Blog</a> · <a href="./#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="privacidad">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+</div></footer>
+
+<script>
+const T = {
+  en: { nav_func:"Features", nav_planes:"Plans", nav_nos:"About us", nav_blog:"Blog", nav_cont:"Contact", btn_contratar_nav:"Buy now",
+    h1:"Reliable data to decide, without depending on an expert", mision:"Mission", vision:"Vision", valores:"What guides us",
+    dif_titulo:"What makes us different", dif_sub:"Power BI and Tableau are for building reports. DataLab is so anyone gets a clean, checked and explained figure, ready to decide.",
+    cmp_titulo:"DataLab vs. Power BI, Tableau and Excel", cmp_sub:"An honest, point-by-point comparison.", justo_titulo:"When are Power BI or Tableau a better fit?",
+    srv_titulo:"Our services", srv_sub:"We don’t just hand you the app: we help your team get the most out of it.",
+    l_titulo:"Try it with your own data", l_sub:"Free trial, no credit card, on Windows, Mac or your phone.", l_btn1:"⬇ Try it free", l_btn2:"See plans", l_btn3:"Let’s talk",
+    inicio:"Home", privacidad:"Privacy", terminos:"Terms of use", fuentes:"Sources:", desliza:"Swipe the table to see Power BI, Tableau and Excel →" },
+  pt: { nav_func:"Funções", nav_planes:"Planos", nav_nos:"Quem somos", nav_blog:"Blog", nav_cont:"Contato", btn_contratar_nav:"Contratar",
+    h1:"Dados confiáveis para decidir, sem depender de um especialista", mision:"Missão", vision:"Visão", valores:"O que nos guia",
+    dif_titulo:"O que nos torna diferentes", dif_sub:"Power BI e Tableau são para montar relatórios. O DataLab é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.",
+    cmp_titulo:"DataLab frente ao Power BI, Tableau e Excel", cmp_sub:"Uma comparação honesta, ponto por ponto.", justo_titulo:"Quando o Power BI ou o Tableau são mais indicados?",
+    srv_titulo:"Nossos serviços", srv_sub:"Não entregamos só o app: acompanhamos sua equipe para aproveitá-lo.",
+    l_titulo:"Teste com seus próprios dados", l_sub:"Teste grátis, sem cartão, no Windows, Mac ou no seu telefone.", l_btn1:"⬇ Testar grátis", l_btn2:"Ver planos", l_btn3:"Vamos conversar",
+    inicio:"Início", privacidad:"Privacidade", terminos:"Termos de uso", fuentes:"Fontes:", desliza:"Deslize a tabela para ver Power BI, Tableau e Excel →" },
+  es: { fuentes:"Fuentes:" }
+};
+const ES = {};
+document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
+let idioma = "es", N = null;
+const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+// Texto del idioma elegido; si falta, el de español
+function v(k) { const x = (N[idioma] || {})[k]; return (Array.isArray(x) ? x.length : String(x || "").trim()) ? x : (N.es || {})[k]; }
+function tarjetas(id, lista) {
+  const c = document.getElementById(id); c.replaceChildren();
+  (lista || []).forEach(x => { const d = el("div", null, "caja chica"); d.append(el("div", x.icono || "", "ico"), el("h3", x.titulo || ""), el("p", x.texto || "")); c.append(d); });
+}
+function dibujar() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  if (!N) return;
+  const txt = (id, k) => { document.getElementById(id).textContent = v(k) || ""; };
+  txt("n-quienes-titulo", "quienes_titulo"); txt("n-quienes", "quienes_texto"); txt("n-que-hacemos", "que_hacemos");
+  txt("n-que-hacemos-texto", "que_hacemos_texto"); txt("n-mision", "mision"); txt("n-vision", "vision");
+  txt("n-cuando", "cuando_otros"); txt("n-nota", "nota_fuentes");
+  tarjetas("n-valores", v("valores")); tarjetas("n-diferencias", v("diferencias")); tarjetas("n-servicios", v("servicios"));
+  const tabla = document.getElementById("n-tabla"), cols = v("columnas") || [], filas = v("comparacion") || [];
+  const tr = el("tr"); cols.forEach((c, i) => tr.append(el("th", c, i === 1 ? "dl" : ""))); tabla.tHead.replaceChildren(tr);
+  tabla.tBodies[0].replaceChildren(...filas.map(f => { const r = el("tr"); f.forEach((c, i) => r.append(el("td", c, i === 1 ? "dl" : ""))); return r; }));
+  const fu = document.getElementById("n-fuentes"); fu.replaceChildren();
+  const enl = (N.fuentes || []).filter(u => /^https:\/\//i.test(u));
+  if (enl.length) { fu.append(document.createTextNode(t("fuentes") + " ")); enl.forEach((u, i) => { const a = el("a", new URL(u).hostname.replace(/^www\./, "")); a.href = u; a.target = "_blank"; a.rel = "noopener"; if (i) fu.append(document.createTextNode(" · ")); fu.append(a); }); }
+}
+document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
+  idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
+}));
+document.getElementById("menu-boton").addEventListener("click", ev => {
+  const h = document.getElementById("cabecera"); h.classList.toggle("abierto"); ev.currentTarget.setAttribute("aria-expanded", h.classList.contains("abierto"));
+});
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+document.getElementById("anio").textContent = new Date().getFullYear();
+dibujar();
+fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { N = j; dibujar(); }).catch(() => {});
+fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
+  if (p.descarga) document.querySelectorAll('a[href="./#descargar"].btn.blanco').forEach(a => { a.href = p.descarga; });
+}).catch(() => {});
+</script>
+</body>
+</html>

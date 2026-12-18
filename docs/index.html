@@ -176,6 +176,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <a class="menu" href="#funciones" data-t="nav_func">Funciones</a>
     <a class="menu" href="#como-funciona" data-t="nav_como">Cómo funciona</a>
     <a class="menu" href="#planes" data-t="nav_planes">Planes</a>
+    <a class="menu" href="nosotros.html" data-t="nav_nos">Nosotros</a>
     <a class="menu" href="blog.html" data-t="nav_blog">Blog</a>
     <a class="menu" href="#descargar" data-t="nav_desc">Descargar</a>
     <a class="menu" href="#contacto" data-t="nav_cont">Contacto</a>
@@ -240,6 +241,15 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <figure><img src="img/preguntas_clave.jpg" alt="" loading="lazy"><figcaption data-t="c3">Preguntas clave del negocio, listas para el informe</figcaption></figure>
     <figure><img src="img/modo_noche_dashboard.jpg" alt="" loading="lazy"><figcaption data-t="c4">Modo noche</figcaption></figure>
   </div>
+</div></section>
+
+<section id="por-que" class="gris" hidden><div class="cont">
+  <div class="blog-cab">
+    <div><h2 data-t="pq_titulo">Por qué DataLab y no otra herramienta</h2>
+    <p class="sub" data-t="pq_sub">Power BI y Tableau son para armar reportes. DataLab es para que cualquier persona tenga una cifra limpia, comprobada y explicada, lista para decidir.</p></div>
+    <a class="btn prim chico" href="nosotros.html#comparacion" data-t="pq_btn">Comparar con Power BI y Tableau →</a>
+  </div>
+  <div class="perfiles" id="lista-por-que"></div>
 </div></section>
 
 <section id="comparar"><div class="cont">
@@ -389,14 +399,14 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <div><a class="marca" href="#"><img src="img/logo.png" alt="">DataLab</a><p data-t="pie_lema">Datos confiables, decisiones rápidas.</p><div class="redes" id="redes-pie"></div></div>
     <div><h4 data-t="pie_producto">Producto</h4><a href="#funciones" data-t="nav_func">Funciones</a><a href="#como-funciona" data-t="nav_como">Cómo funciona</a><a href="#planes" data-t="nav_planes">Planes</a><a href="#descargar" data-t="nav_desc">Descargar</a></div>
     <div><h4 data-t="pie_recursos">Recursos</h4><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo</a></div>
-    <div><h4 data-t="pie_empresa">Empresa</h4><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+    <div><h4 data-t="pie_empresa">Empresa</h4><a href="nosotros.html" data-t="pie_nos">Quiénes somos</a><a href="nosotros.html#diferencias" data-t="pie_dif">Por qué DataLab</a><a href="nosotros.html#servicios" data-t="pie_srv">Servicios</a><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
   </div>
   <div class="base"><div>© <span id="anio"></span> DataLab · <span class="version"></span></div></div>
 </div></footer>
 
 <script>
 const T = {
-  en: { nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
+  en: { nav_nos:"About us", pq_titulo:"Why DataLab and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataLab is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataLab", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
     q_titulo:"Who DataLab is for", q_sub:"For any team that loses hours tidying spreadsheets before it can answer a simple question.",
     q1:"Small businesses and retail", q1d:"Sales by month, product and branch without depending on an analyst.",
     q2:"Accounting and finance", q2d:"Month-end close, SII register, UF and verified figures for the board.",
@@ -451,7 +461,7 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
+  pt: { nav_nos:"Quem somos", pq_titulo:"Por que o DataLab e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataLab é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataLab", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
     q_titulo:"Para quem é o DataLab", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
     q1:"Pequenas empresas e comércio", q1d:"Vendas por mês, produto e filial sem depender de um analista.",
     q2:"Contabilidade e finanças", q2d:"Fechamento do mês, registro do SII, UF e números verificados para a diretoria.",
@@ -528,7 +538,7 @@ function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
-  if (typeof dibujarBlog === "function") dibujarBlog();
+  if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); }
   if (!P) return;
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
@@ -665,6 +675,15 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
 // Últimos artículos y noticias (docs/articulos.json, se editan en el panel)
 let ART = null;
 const LOCALE = { es: "es-CL", en: "en-US", pt: "pt-BR" };
+// «Por qué DataLab»: las 4 primeras diferencias de nosotros.json (se editan en el panel)
+let NOS = null;
+function dibujarPorQue() {
+  if (!NOS) return;
+  const x = (NOS[idioma] || {}).diferencias, lista = ((x && x.length) ? x : (NOS.es || {}).diferencias || []).slice(0, 4);
+  const caja = document.getElementById("lista-por-que"); caja.replaceChildren();
+  lista.forEach(d => { const c = el("div", null, "tarjeta"); c.append(el("div", d.icono || "", "ico"), el("h3", d.titulo || ""), el("p", d.texto || "")); caja.append(c); });
+  document.getElementById("por-que").hidden = !lista.length;
+}
 function dibujarBlog() {
   const caja = document.getElementById("lista-blog");
   if (!ART) return;
@@ -692,6 +711,7 @@ document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("cl
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
+fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { NOS = j; dibujarPorQue(); }).catch(() => {});
 fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});
 </script>

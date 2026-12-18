@@ -1,0 +1,562 @@
+{
+  "_nota": "Página «Quiénes somos» (nosotros.html) y bloque «Por qué DataLab» de la portada. Se edita desde el panel. Si falta un idioma o un campo, se muestra el texto en español.",
+  "fuentes": [
+    "https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing",
+    "https://www.tableau.com/pricing"
+  ],
+  "es": {
+    "quienes_titulo": "Quiénes somos",
+    "quienes_texto": "DataLab nace en Chile para resolver un problema que vimos una y otra vez: equipos que pasan horas ordenando planillas antes de poder responder una pregunta simple, como cuánto vendimos este mes o qué cliente dejó de comprar. Creamos una aplicación que hace ese trabajo por ti: limpia los datos, comprueba que las cifras cuadren, arma el dashboard y entrega el informe, en tu idioma y sin que tus datos salgan de tu computador.",
+    "que_hacemos": "Qué hacemos",
+    "que_hacemos_texto": "Convertimos archivos desordenados en decisiones confiables. DataLab es una aplicación para Windows, Mac y teléfono, y la acompañamos con puesta en marcha, capacitación y soporte para que tu equipo la use desde el primer día.",
+    "mision": "Que cualquier persona que trabaja con datos pueda obtener cifras limpias, verificadas y explicadas en minutos, sin saber programar y sin poner en riesgo la información de sus clientes.",
+    "vision": "Ser la herramienta de datos de confianza de las pymes y equipos de Latinoamérica: la que se abre primero cuando hay que decidir.",
+    "valores": [
+      {
+        "icono": "✅",
+        "titulo": "Cifras confiables",
+        "texto": "Cada número se puede explicar y comprobar."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Privacidad primero",
+        "texto": "Tus datos son tuyos y se quedan contigo."
+      },
+      {
+        "icono": "🤝",
+        "titulo": "Simple para todos",
+        "texto": "Si hay que leer un manual para lo básico, lo rediseñamos."
+      },
+      {
+        "icono": "🌎",
+        "titulo": "Cerca de ti",
+        "texto": "En tu idioma, con tu moneda y las reglas de tu país."
+      }
+    ],
+    "servicios": [
+      {
+        "icono": "💻",
+        "titulo": "La aplicación DataLab",
+        "texto": "Para Windows, Mac y teléfono. Limpieza, dashboard, preguntas, pronóstico, alertas e informe en una sola app."
+      },
+      {
+        "icono": "🚀",
+        "titulo": "Puesta en marcha",
+        "texto": "Te ayudamos a instalarla, cargar tus datos y armar tu primer informe por videollamada."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "Capacitación para tu equipo",
+        "texto": "Sesiones prácticas con tus propios archivos para que todos la usen con confianza."
+      },
+      {
+        "icono": "🧭",
+        "titulo": "Acompañamiento mensual",
+        "texto": "Un especialista revisa contigo tus indicadores y te ayuda a armar dashboards e informes cada mes."
+      },
+      {
+        "icono": "🎨",
+        "titulo": "Informes con tu marca",
+        "texto": "Plantillas de Word, PDF y PowerPoint con el logo y los colores de tu empresa."
+      },
+      {
+        "icono": "🛟",
+        "titulo": "Soporte en tu idioma",
+        "texto": "Por correo y WhatsApp, en español, inglés o portugués."
+      }
+    ],
+    "diferencias": [
+      {
+        "icono": "🧹",
+        "titulo": "Limpia antes de mostrar",
+        "texto": "Rellena faltantes, elimina duplicados y corrige formatos sola, y deja una bitácora de cada cambio. Otras herramientas esperan que los datos lleguen limpios o que alguien arme esos pasos."
+      },
+      {
+        "icono": "✅",
+        "titulo": "Te dice si los datos son aptos",
+        "texto": "Entrega un veredicto «Apto», «Apto con observaciones» o «No apto», y marca cada cifra importante con el sello «verificada» porque se calcula dos veces por caminos distintos."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Tus datos no salen de tu computador",
+        "texto": "Todo se procesa en tu equipo. Aunque conectes una IA, nunca se le envían filas de datos, solo la estructura de la tabla."
+      },
+      {
+        "icono": "💬",
+        "titulo": "Preguntas en tus palabras, sin internet",
+        "texto": "Escribe «¿cuánto vendimos por mes?» y obtén tabla y gráfico, con un motor que funciona sin conexión."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "Sin aprender fórmulas ni DAX",
+        "texto": "Está pensada para quien trabaja con Excel. Todo se hace con botones."
+      },
+      {
+        "icono": "💳",
+        "titulo": "Precio por empresa",
+        "texto": "No pagas por cada persona que mira un reporte, y el dashboard se comparte como un archivo que se abre sin licencia."
+      },
+      {
+        "icono": "🇨🇱",
+        "titulo": "Hecha para Chile y Latinoamérica",
+        "texto": "RUT, UF, regiones y el registro de ventas del SII vienen incluidos."
+      },
+      {
+        "icono": "📄",
+        "titulo": "El informe listo para entregar",
+        "texto": "Word, PDF o PowerPoint con tu marca en un clic, con pronóstico, alertas y recomendaciones escritas en lenguaje simple."
+      }
+    ],
+    "columnas": [
+      "",
+      "DataLab",
+      "Power BI",
+      "Tableau",
+      "Excel a mano"
+    ],
+    "comparacion": [
+      [
+        "Pensado para",
+        "Personas de negocio, sin conocimientos técnicos",
+        "Analistas y equipos de BI",
+        "Analistas y equipos de BI",
+        "Todos, trabajo manual"
+      ],
+      [
+        "Limpieza de datos",
+        "Automática, con bitácora de cambios",
+        "Con Power Query, paso a paso",
+        "Con Tableau Prep, paso a paso",
+        "Fórmulas y filtros a mano"
+      ],
+      [
+        "Cifras comprobadas",
+        "Veredicto Apto / No apto y sello «verificada»",
+        "Depende de quien arma el modelo",
+        "Depende de quien arma el libro",
+        "Revisión manual"
+      ],
+      [
+        "Qué hay que aprender",
+        "Nada técnico: todo con botones",
+        "Modelado de datos y DAX para lo avanzado",
+        "El editor de visualizaciones",
+        "Fórmulas y tablas dinámicas"
+      ],
+      [
+        "Dónde quedan tus datos",
+        "En tu computador",
+        "Se publican en la nube de Microsoft para compartir",
+        "En Tableau Cloud o un servidor para compartir",
+        "En tu equipo, circulan por correo"
+      ],
+      [
+        "Preguntas en lenguaje natural",
+        "Incluidas y sin internet",
+        "Copilot, según el plan",
+        "Funciones de IA, según el plan",
+        "Copilot de Microsoft 365, según el plan"
+      ],
+      [
+        "Informe para la gerencia",
+        "Word, PDF y PowerPoint con tu marca, en un clic",
+        "Exporta a PDF y PowerPoint",
+        "Exporta a PDF, imagen y PowerPoint",
+        "Copiar y pegar gráficos"
+      ],
+      [
+        "Compartir el dashboard",
+        "Archivo que se abre sin licencia",
+        "Quien lo ve suele necesitar licencia, salvo capacidad Premium o Fabric",
+        "Cada lector necesita una licencia",
+        "Enviar la planilla"
+      ],
+      [
+        "Precio",
+        "Por empresa, mensual o anual",
+        "Desde 14 USD por usuario al mes (Pro)",
+        "Desde 15 USD por usuario al mes",
+        "Incluido en Microsoft 365"
+      ],
+      [
+        "Chile y Latinoamérica",
+        "RUT, UF y registro del SII incluidos",
+        "Se arma a medida",
+        "Se arma a medida",
+        "Fórmulas propias"
+      ]
+    ],
+    "cuando_otros": "Power BI y Tableau son herramientas excelentes. Te convienen más si tienes un equipo de analistas, cientos de fuentes de datos o millones de filas que se actualizan a cada minuto. DataLab es para el día a día de una pyme o un equipo de negocio: tus datos limpios, verificados y explicados, sin depender de un experto. Muchas empresas usan los dos: DataLab para preparar y revisar, y su BI para lo corporativo.",
+    "nota_fuentes": "Precios de referencia publicados por Microsoft y Tableau en diciembre de 2026, facturación anual; pueden cambiar y variar por país. Power BI, Excel y Microsoft 365 son marcas de Microsoft; Tableau es marca de Salesforce. Comparación hecha de buena fe con información pública."
+  },
+  "en": {
+    "quienes_titulo": "About us",
+    "quienes_texto": "DataLab was born in Chile to solve a problem we saw again and again: teams spending hours tidying spreadsheets before they could answer a simple question, such as how much we sold this month or which customer stopped buying. We built an app that does that work for you: it cleans the data, checks that the figures add up, builds the dashboard and delivers the report, in your language and without your data leaving your computer.",
+    "que_hacemos": "What we do",
+    "que_hacemos_texto": "We turn messy files into reliable decisions. DataLab is an app for Windows, Mac and phone, and we back it with onboarding, training and support so your team can use it from day one.",
+    "mision": "To let anyone who works with data get clean, verified and explained figures in minutes, without coding and without putting their customers’ information at risk.",
+    "vision": "To be the trusted data tool for small businesses and teams across Latin America: the one they open first when a decision is due.",
+    "valores": [
+      {
+        "icono": "✅",
+        "titulo": "Reliable figures",
+        "texto": "Every number can be explained and checked."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Privacy first",
+        "texto": "Your data is yours and stays with you."
+      },
+      {
+        "icono": "🤝",
+        "titulo": "Simple for everyone",
+        "texto": "If the basics need a manual, we redesign them."
+      },
+      {
+        "icono": "🌎",
+        "titulo": "Close to you",
+        "texto": "In your language, with your currency and your country’s rules."
+      }
+    ],
+    "servicios": [
+      {
+        "icono": "💻",
+        "titulo": "The DataLab app",
+        "texto": "For Windows, Mac and phone. Cleaning, dashboard, questions, forecast, alerts and report in one app."
+      },
+      {
+        "icono": "🚀",
+        "titulo": "Onboarding",
+        "texto": "We help you install it, load your data and build your first report over a video call."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "Team training",
+        "texto": "Hands-on sessions with your own files so everyone uses it with confidence."
+      },
+      {
+        "icono": "🧭",
+        "titulo": "Monthly support",
+        "texto": "A specialist reviews your KPIs with you and helps you build dashboards and reports every month."
+      },
+      {
+        "icono": "🎨",
+        "titulo": "Branded reports",
+        "texto": "Word, PDF and PowerPoint templates with your company’s logo and colors."
+      },
+      {
+        "icono": "🛟",
+        "titulo": "Support in your language",
+        "texto": "By email and WhatsApp, in Spanish, English or Portuguese."
+      }
+    ],
+    "diferencias": [
+      {
+        "icono": "🧹",
+        "titulo": "Cleans before it shows",
+        "texto": "Fills missing values, removes duplicates and fixes formats on its own, with a log of every change. Other tools expect clean data or someone to build those steps."
+      },
+      {
+        "icono": "✅",
+        "titulo": "Tells you if the data is fit to use",
+        "texto": "Gives a “Fit”, “Fit with notes” or “Not fit” verdict, and marks every key figure as “verified” because it is calculated twice in independent ways."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Your data stays on your computer",
+        "texto": "Everything is processed on your machine. Even if you connect an AI, no data rows are ever sent, only the table structure."
+      },
+      {
+        "icono": "💬",
+        "titulo": "Questions in your words, offline",
+        "texto": "Type “how much did we sell per month?” and get a table and a chart, with an engine that works without a connection."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "No formulas or DAX to learn",
+        "texto": "Built for people who work in Excel. Everything is done with buttons."
+      },
+      {
+        "icono": "💳",
+        "titulo": "Priced per company",
+        "texto": "You do not pay for every person who views a report, and the dashboard is shared as a file that opens without a license."
+      },
+      {
+        "icono": "🇨🇱",
+        "titulo": "Made for Chile and Latin America",
+        "texto": "National ID (RUT), UF, regions and the SII sales register are built in."
+      },
+      {
+        "icono": "📄",
+        "titulo": "A report ready to hand over",
+        "texto": "Branded Word, PDF or PowerPoint in one click, with forecast, alerts and recommendations in plain language."
+      }
+    ],
+    "columnas": [
+      "",
+      "DataLab",
+      "Power BI",
+      "Tableau",
+      "Excel by hand"
+    ],
+    "comparacion": [
+      [
+        "Built for",
+        "Business people, no technical skills",
+        "Analysts and BI teams",
+        "Analysts and BI teams",
+        "Everyone, manual work"
+      ],
+      [
+        "Data cleaning",
+        "Automatic, with a change log",
+        "With Power Query, step by step",
+        "With Tableau Prep, step by step",
+        "Formulas and filters by hand"
+      ],
+      [
+        "Checked figures",
+        "Fit / Not fit verdict and “verified” seal",
+        "Depends on whoever builds the model",
+        "Depends on whoever builds the workbook",
+        "Manual review"
+      ],
+      [
+        "What you need to learn",
+        "Nothing technical: all buttons",
+        "Data modeling and DAX for advanced work",
+        "The visualization editor",
+        "Formulas and pivot tables"
+      ],
+      [
+        "Where your data lives",
+        "On your computer",
+        "Published to Microsoft’s cloud to share",
+        "On Tableau Cloud or a server to share",
+        "On your machine, passed around by email"
+      ],
+      [
+        "Natural-language questions",
+        "Included and offline",
+        "Copilot, depending on plan",
+        "AI features, depending on plan",
+        "Microsoft 365 Copilot, depending on plan"
+      ],
+      [
+        "Report for management",
+        "Branded Word, PDF and PowerPoint in one click",
+        "Exports to PDF and PowerPoint",
+        "Exports to PDF, image and PowerPoint",
+        "Copy and paste charts"
+      ],
+      [
+        "Sharing the dashboard",
+        "A file that opens without a license",
+        "Viewers usually need a license, unless on Premium or Fabric capacity",
+        "Every viewer needs a license",
+        "Send the spreadsheet"
+      ],
+      [
+        "Price",
+        "Per company, monthly or yearly",
+        "From USD 14 per user per month (Pro)",
+        "From USD 15 per user per month",
+        "Included in Microsoft 365"
+      ],
+      [
+        "Chile and Latin America",
+        "RUT, UF and SII register built in",
+        "Built to order",
+        "Built to order",
+        "Your own formulas"
+      ]
+    ],
+    "cuando_otros": "Power BI and Tableau are excellent tools. They fit better if you have a team of analysts, hundreds of data sources or millions of rows refreshing every minute. DataLab is for the day-to-day of a small business or business team: your data clean, verified and explained, without depending on an expert. Many companies use both: DataLab to prepare and check, and their BI tool for corporate reporting.",
+    "nota_fuentes": "Reference prices published by Microsoft and Tableau in December 2026, billed annually; they may change and vary by country. Power BI, Excel and Microsoft 365 are trademarks of Microsoft; Tableau is a trademark of Salesforce. Comparison made in good faith from public information."
+  },
+  "pt": {
+    "quienes_titulo": "Quem somos",
+    "quienes_texto": "O DataLab nasceu no Chile para resolver um problema que vimos várias vezes: equipes que passam horas organizando planilhas antes de responder uma pergunta simples, como quanto vendemos este mês ou qual cliente parou de comprar. Criamos um aplicativo que faz esse trabalho por você: limpa os dados, verifica se os números batem, monta o dashboard e entrega o relatório, no seu idioma e sem que seus dados saiam do seu computador.",
+    "que_hacemos": "O que fazemos",
+    "que_hacemos_texto": "Transformamos arquivos bagunçados em decisões confiáveis. O DataLab é um aplicativo para Windows, Mac e telefone, e o acompanhamos com implantação, capacitação e suporte para que sua equipe o use desde o primeiro dia.",
+    "mision": "Que qualquer pessoa que trabalha com dados possa obter números limpos, verificados e explicados em minutos, sem saber programar e sem colocar em risco as informações dos seus clientes.",
+    "vision": "Ser a ferramenta de dados de confiança das pequenas empresas e equipes da América Latina: a que se abre primeiro quando é preciso decidir.",
+    "valores": [
+      {
+        "icono": "✅",
+        "titulo": "Números confiáveis",
+        "texto": "Cada número pode ser explicado e comprovado."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Privacidade em primeiro lugar",
+        "texto": "Seus dados são seus e ficam com você."
+      },
+      {
+        "icono": "🤝",
+        "titulo": "Simples para todos",
+        "texto": "Se o básico precisa de manual, nós o redesenhamos."
+      },
+      {
+        "icono": "🌎",
+        "titulo": "Perto de você",
+        "texto": "No seu idioma, com sua moeda e as regras do seu país."
+      }
+    ],
+    "servicios": [
+      {
+        "icono": "💻",
+        "titulo": "O aplicativo DataLab",
+        "texto": "Para Windows, Mac e telefone. Limpeza, dashboard, perguntas, previsão, alertas e relatório em um só app."
+      },
+      {
+        "icono": "🚀",
+        "titulo": "Implantação",
+        "texto": "Ajudamos você a instalar, carregar seus dados e montar seu primeiro relatório por videochamada."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "Capacitação para sua equipe",
+        "texto": "Sessões práticas com seus próprios arquivos para que todos o usem com confiança."
+      },
+      {
+        "icono": "🧭",
+        "titulo": "Acompanhamento mensal",
+        "texto": "Um especialista revisa seus indicadores com você e ajuda a montar dashboards e relatórios todo mês."
+      },
+      {
+        "icono": "🎨",
+        "titulo": "Relatórios com sua marca",
+        "texto": "Modelos de Word, PDF e PowerPoint com o logo e as cores da sua empresa."
+      },
+      {
+        "icono": "🛟",
+        "titulo": "Suporte no seu idioma",
+        "texto": "Por e-mail e WhatsApp, em espanhol, inglês ou português."
+      }
+    ],
+    "diferencias": [
+      {
+        "icono": "🧹",
+        "titulo": "Limpa antes de mostrar",
+        "texto": "Preenche faltantes, remove duplicados e corrige formatos sozinho, com um registro de cada mudança. Outras ferramentas esperam dados limpos ou que alguém monte esses passos."
+      },
+      {
+        "icono": "✅",
+        "titulo": "Diz se os dados estão aptos",
+        "texto": "Dá um veredito «Apto», «Apto com observações» ou «Não apto», e marca cada número importante como «verificado» porque é calculado duas vezes por caminhos diferentes."
+      },
+      {
+        "icono": "🔒",
+        "titulo": "Seus dados não saem do seu computador",
+        "texto": "Tudo é processado no seu computador. Mesmo conectando uma IA, nunca se enviam linhas de dados, só a estrutura da tabela."
+      },
+      {
+        "icono": "💬",
+        "titulo": "Perguntas com suas palavras, sem internet",
+        "texto": "Escreva «quanto vendemos por mês?» e receba tabela e gráfico, com um motor que funciona sem conexão."
+      },
+      {
+        "icono": "🎓",
+        "titulo": "Sem aprender fórmulas nem DAX",
+        "texto": "Feito para quem trabalha com Excel. Tudo se faz com botões."
+      },
+      {
+        "icono": "💳",
+        "titulo": "Preço por empresa",
+        "texto": "Você não paga por cada pessoa que vê um relatório, e o dashboard é compartilhado como um arquivo que abre sem licença."
+      },
+      {
+        "icono": "🇨🇱",
+        "titulo": "Feito para o Chile e a América Latina",
+        "texto": "RUT, UF, regiões e o registro de vendas do SII já vêm incluídos."
+      },
+      {
+        "icono": "📄",
+        "titulo": "O relatório pronto para entregar",
+        "texto": "Word, PDF ou PowerPoint com sua marca em um clique, com previsão, alertas e recomendações em linguagem simples."
+      }
+    ],
+    "columnas": [
+      "",
+      "DataLab",
+      "Power BI",
+      "Tableau",
+      "Excel à mão"
+    ],
+    "comparacion": [
+      [
+        "Pensado para",
+        "Pessoas de negócio, sem conhecimento técnico",
+        "Analistas e equipes de BI",
+        "Analistas e equipes de BI",
+        "Todos, trabalho manual"
+      ],
+      [
+        "Limpeza de dados",
+        "Automática, com registro de mudanças",
+        "Com Power Query, passo a passo",
+        "Com Tableau Prep, passo a passo",
+        "Fórmulas e filtros à mão"
+      ],
+      [
+        "Números comprovados",
+        "Veredito Apto / Não apto e selo «verificado»",
+        "Depende de quem monta o modelo",
+        "Depende de quem monta a pasta de trabalho",
+        "Revisão manual"
+      ],
+      [
+        "O que é preciso aprender",
+        "Nada técnico: tudo com botões",
+        "Modelagem de dados e DAX para o avançado",
+        "O editor de visualizações",
+        "Fórmulas e tabelas dinâmicas"
+      ],
+      [
+        "Onde ficam seus dados",
+        "No seu computador",
+        "Publicados na nuvem da Microsoft para compartilhar",
+        "No Tableau Cloud ou em um servidor para compartilhar",
+        "No seu computador, circulam por e-mail"
+      ],
+      [
+        "Perguntas em linguagem natural",
+        "Incluídas e sem internet",
+        "Copilot, conforme o plano",
+        "Funções de IA, conforme o plano",
+        "Copilot do Microsoft 365, conforme o plano"
+      ],
+      [
+        "Relatório para a gerência",
+        "Word, PDF e PowerPoint com sua marca, em um clique",
+        "Exporta para PDF e PowerPoint",
+        "Exporta para PDF, imagem e PowerPoint",
+        "Copiar e colar gráficos"
+      ],
+      [
+        "Compartilhar o dashboard",
+        "Arquivo que abre sem licença",
+        "Quem vê costuma precisar de licença, salvo capacidade Premium ou Fabric",
+        "Cada leitor precisa de uma licença",
+        "Enviar a planilha"
+      ],
+      [
+        "Preço",
+        "Por empresa, mensal ou anual",
+        "A partir de 14 USD por usuário ao mês (Pro)",
+        "A partir de 15 USD por usuário ao mês",
+        "Incluído no Microsoft 365"
+      ],
+      [
+        "Chile e América Latina",
+        "RUT, UF e registro do SII incluídos",
+        "Feito sob medida",
+        "Feito sob medida",
+        "Fórmulas próprias"
+      ]
+    ],
+    "cuando_otros": "Power BI e Tableau são ótimas ferramentas. São mais indicadas se você tem uma equipe de analistas, centenas de fontes de dados ou milhões de linhas atualizadas a cada minuto. O DataLab é para o dia a dia de uma pequena empresa ou equipe de negócio: seus dados limpos, verificados e explicados, sem depender de um especialista. Muitas empresas usam os dois: o DataLab para preparar e revisar, e seu BI para o corporativo.",
+    "nota_fuentes": "Preços de referência publicados pela Microsoft e pela Tableau em dezembro de 2026, cobrança anual; podem mudar e variar por país. Power BI, Excel e Microsoft 365 são marcas da Microsoft; Tableau é marca da Salesforce. Comparação feita de boa-fé com informações públicas."
+  }
+}

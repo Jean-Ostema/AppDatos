@@ -25,28 +25,28 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
     "Inicio", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
-    "Contenido de la web", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
+    "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
     "Publicar", "Usuarios del panel", "Mi cuenta")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
     "Negocio": [PAG_DASH, PAG_CLI, PAG_LIC],
-    "Página web": [PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
+    "Página web": [PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
     "Aplicación": [PAG_APP],
     "Cuenta": [PAG_USU, PAG_CUENTA],
 }
 ICONOS = {
     PAG_INICIO: ":material/space_dashboard:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
-    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:",
+    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:", PAG_NOS: ":material/diversity_3:",
     PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
     PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
 }
 DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
-    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
     "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
 }
 AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
@@ -495,6 +495,68 @@ def pagina_contenido(u: dict) -> None:
 
 
 NUEVO = "➕ Escribir un artículo o noticia nueva"
+
+
+def pagina_nosotros(u: dict) -> None:
+    st.title("Quiénes somos y diferencias")
+    st.caption("Lo que se ve en la página «Nosotros» (nosotros.html) y en el bloque «Por qué DataLab» de la portada "
+               "(las 4 primeras diferencias). Si dejas un idioma vacío, se muestra el español. Luego pulsa «Publicar».")
+    idioma = st.radio("Idioma", list(P.IDIOMAS), format_func=P.IDIOMAS.get, horizontal=True, key="nos_idioma")
+    d = P.nosotros()
+    x = d.get(idioma) or {}
+    k = f"nos_{idioma}_"
+    txt = lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip()  # noqa: E731
+
+    def tabla_tarjetas(nombre: str, titulo: str) -> pd.DataFrame:
+        st.subheader(titulo)
+        df = pd.DataFrame([{"Ícono": i.get("icono", ""), "Título": i.get("titulo", ""), "Texto": i.get("texto", "")}
+                           for i in x.get(nombre, [])], columns=["Ícono", "Título", "Texto"])
+        return st.data_editor(df, num_rows="dynamic", use_container_width=True, hide_index=True, key=k + nombre,
+                              column_config={"Ícono": st.column_config.TextColumn(width="small"),
+                                             "Texto": st.column_config.TextColumn(width="large")})
+
+    with st.form(k + "form"):
+        st.subheader("Quiénes somos")
+        c1, c2 = st.columns([1, 3])
+        quienes_titulo = c1.text_input("Título", x.get("quienes_titulo", ""), key=k + "qt")
+        quienes_texto = c2.text_area("Quiénes somos", x.get("quienes_texto", ""), height=120, key=k + "q")
+        c1, c2 = st.columns([1, 3])
+        que_hacemos = c1.text_input("Título", x.get("que_hacemos", ""), key=k + "ht")
+        que_hacemos_texto = c2.text_area("Qué hacemos", x.get("que_hacemos_texto", ""), height=90, key=k + "h")
+        c1, c2 = st.columns(2)
+        mision = c1.text_area("Misión", x.get("mision", ""), height=100, key=k + "m")
+        vision = c2.text_area("Visión", x.get("vision", ""), height=100, key=k + "v")
+        valores = tabla_tarjetas("valores", "Lo que nos guía (valores)")
+        diferencias = tabla_tarjetas("diferencias", "Qué nos hace diferentes")
+        st.subheader("Comparación con otras herramientas")
+        st.caption("Escribe solo lo que se pueda comprobar en la página oficial de cada herramienta, y revisa los precios de vez en cuando.")
+        cols = (x.get("columnas") or ["", "DataLab", "Power BI", "Tableau", "Excel a mano"]) + [""] * 5
+        cc = st.columns(4)
+        nombres = [cc[i - 1].text_input(f"Columna {i + 1}", cols[i], key=k + f"col{i}") for i in range(1, 5)]
+        comp = pd.DataFrame([dict(zip(["Aspecto", "c1", "c2", "c3", "c4"], (f + [""] * 5)[:5])) for f in x.get("comparacion", [])],
+                            columns=["Aspecto", "c1", "c2", "c3", "c4"])
+        comp = st.data_editor(comp, num_rows="dynamic", use_container_width=True, hide_index=True, key=k + "comp",
+                              column_config={f"c{i}": st.column_config.TextColumn(nombres[i - 1] or f"Columna {i + 1}")
+                                             for i in range(1, 5)})
+        cuando = st.text_area("¿Cuándo conviene otra herramienta? (para que la comparación sea justa)", x.get("cuando_otros", ""),
+                              height=100, key=k + "c")
+        nota = st.text_area("Nota bajo la tabla (fecha de los precios y marcas)", x.get("nota_fuentes", ""), height=70, key=k + "n")
+        servicios = tabla_tarjetas("servicios", "Nuestros servicios")
+        if st.form_submit_button("💾 Guardar", type="primary"):
+            lista = lambda df: [{"icono": txt(r["Ícono"]), "titulo": txt(r["Título"]), "texto": txt(r["Texto"])}  # noqa: E731
+                                for _, r in df.iterrows()]
+            try:
+                P.guardar_nosotros(u["usuario"], idioma, {
+                    "quienes_titulo": quienes_titulo, "quienes_texto": quienes_texto, "que_hacemos": que_hacemos,
+                    "que_hacemos_texto": que_hacemos_texto, "mision": mision, "vision": vision, "cuando_otros": cuando,
+                    "nota_fuentes": nota, "valores": lista(valores), "diferencias": lista(diferencias),
+                    "servicios": lista(servicios), "columnas": [""] + nombres,
+                    "comparacion": [[txt(r[c]) for c in ["Aspecto", "c1", "c2", "c3", "c4"]] for _, r in comp.iterrows()]})
+                aviso(f"Guardado ({P.IDIOMAS[idioma].lower()}). Ve a «Publicar» para subirlo a la página web.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+    st.link_button("Ver la página «Nosotros»", f"{WEB}nosotros.html", icon=":material/open_in_new:")
 
 
 def pagina_blog(u: dict) -> None:
@@ -1117,7 +1179,7 @@ def main() -> None:
                 del st.session_state[k]
             st.rerun()
     mostrar_aviso()
-    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
+    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 

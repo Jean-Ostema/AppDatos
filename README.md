@@ -448,6 +448,9 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
   un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
   sigue la preferencia del sistema.
+- **Quiénes somos y por qué DataLab:** `docs/nosotros.html` lee `docs/nosotros.json` (3 idiomas): quiénes somos, qué
+  hacemos, misión, visión, valores, qué nos hace diferentes, una comparación con Power BI, Tableau y Excel (con fuentes y
+  cuándo conviene cada una) y los servicios. La portada muestra las 4 primeras diferencias. Se edita desde el panel.
 - **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
   portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
   (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
@@ -483,6 +486,8 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
 - **🌐 Página web: datos y contacto:** nombre, lema, correo, WhatsApp, teléfono, dirección, redes sociales (Facebook,
   Instagram, YouTube, TikTok, LinkedIn, X), formulario de contacto, planes y precios, y una franja de aviso arriba de la web.
 - **📖 Página web: contenido:** «Cómo funciona, paso a paso» y las preguntas frecuentes, editables como una tabla.
+- **🤝 Quiénes somos y diferencias:** textos de la página «Nosotros», misión, visión, valores, diferencias, la tabla
+  de comparación y los servicios, en cada idioma.
 - **📰 Artículos y noticias:** escribir, editar, dejar en borrador, destacar y borrar artículos y noticias del blog,
   en español (obligatorio), inglés y portugués, con vista previa; y los temas para filtrar.
 - **📝 Novedades y textos legales:** novedades, política de privacidad y términos, con vista previa.

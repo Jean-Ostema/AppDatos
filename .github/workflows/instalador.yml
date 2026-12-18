@@ -9,6 +9,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   pull_request:
     paths: ["instalador/**", "requirements.txt", "docs/producto.json", "modulos/licencia.py", ".github/workflows/instalador.yml"]
 
@@ -78,4 +80,13 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md
+        run: |
+          # Si la versión se creó a mano en GitHub (Releases → «Draft a new release»), solo se le agrega el instalador
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "${{ github.ref_name }}" dist/DataLab_Instalador.exe --clobber
+            gh release edit "${{ github.ref_name }}" --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md
+          } else {
+            gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md
+          }
+          if ($LASTEXITCODE -ne 0) { exit 1 }

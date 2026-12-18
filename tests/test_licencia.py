@@ -104,3 +104,34 @@ def test_app_bloqueada_al_terminar_la_prueba(carpeta, monkeypatch):
     assert any("Activa DataLab" in t.value for t in at.title)
     assert at.button(key="btn_activar_lic") is not None
     assert not any("Analiza tus datos" in m.value for m in at.markdown)
+
+
+def test_enlace_contratar(monkeypatch):
+    base = {"soporte": {"whatsapp": "+56 9 1111 2222", "correo": "hola@datalab.cl"}, "web": "https://x.github.io/AppDatos/"}
+    monkeypatch.setattr(L, "producto", lambda: base)
+    pl = {"nombre": "Pyme", "pago_mes": "https://mpago.la/mes", "pago_anio": "https://mpago.la/anio"}
+    assert L.enlace_contratar(pl, "mes") == "https://mpago.la/mes"
+    assert L.enlace_contratar(pl, "anio") == "https://mpago.la/anio"
+    assert L.enlace_contratar({"nombre": "Pyme", "pago_mes": "https://mpago.la/mes"}, "anio") == "https://mpago.la/mes"
+    assert L.enlace_contratar({"nombre": "Pyme", "pago_mes": "javascript:alert(1)"}).startswith("https://wa.me/56911112222")
+    monkeypatch.setattr(L, "producto", lambda: {**base, "soporte": {"correo": "hola@datalab.cl"}})
+    assert L.enlace_contratar({"nombre": "Pyme"}).startswith("mailto:hola@datalab.cl")
+    monkeypatch.setattr(L, "producto", lambda: {**base, "soporte": {}})
+    assert L.enlace_contratar({"nombre": "Pyme"}) == "https://x.github.io/AppDatos/#planes"
+
+
+def test_aviso_ultimos_dias_de_prueba(carpeta, monkeypatch):
+    import datetime as dt
+    monkeypatch.setenv("DATALAB_EDICION", "escritorio")
+    original = L.producto()
+    monkeypatch.setattr(L, "producto", lambda: {**original, "cobro_activo": True, "prueba_dias": 14})
+    inicio = (dt.date.today() - dt.timedelta(days=10)).isoformat()      # quedan 4 días
+    (carpeta / "licencia.json").write_text(json.dumps({"inicio_prueba": inicio}), encoding="utf-8")
+    at = AppTest.from_file(APP, default_timeout=120)
+    at.run()
+    assert not at.exception
+    assert any("4 días" in w.value for w in at.warning)
+    at.button(key="btn_banner_contratar").click().run()
+    assert not at.exception
+    assert at.session_state["pagina"] == "🔑  Licencia y planes"
+    assert any(b.proto.label.startswith("Contratar") for b in at.get("link_button"))

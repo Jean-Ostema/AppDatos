@@ -32,6 +32,15 @@ def docs(tmp_path, monkeypatch):
     return raiz
 
 
+def paginas_del_menu(at) -> list[str]:
+    """Las páginas que el menú lateral muestra a este usuario (cada una es un botón «nav_<página>»)."""
+    return [b.label for b in at.sidebar.button if b.key and b.key.startswith("nav_")]
+
+
+def abrir(at, pagina: str) -> None:
+    next(b for b in at.sidebar.button if b.key == f"nav_{pagina}").click().run()
+
+
 def test_usuario_y_contrasena(priv):
     assert not P.hay_usuarios()
     with pytest.raises(ValueError):
@@ -147,8 +156,10 @@ def test_pantallas(priv, docs):
     at.button[0].click().run()
     assert not at.exception
     assert any("Hola, Jean" in t.value for t in at.title)
-    for pagina in at.radio(key="pagina").options:
-        at.radio(key="pagina").set_value(pagina).run()
+    assert len(paginas_del_menu(at)) == 11
+    assert any("Listo para vender" in x.value for x in at.subheader)
+    for pagina in paginas_del_menu(at):
+        abrir(at, pagina)
         assert not at.exception, pagina
     # Otra sesión: pide usuario y contraseña
     at2 = AppTest.from_file(PANEL, default_timeout=60).run()
@@ -205,11 +216,12 @@ def test_pantallas_con_clientes(priv, docs):
         at.text_input(key="in_usuario").input(usuario)
         at.text_input(key="in_clave").input(clave)
         at.button[0].click().run()
-        opciones = at.radio(key="pagina").options
+        opciones = paginas_del_menu(at)
+        assert len(opciones) == (11 if usuario == "jean" else 4)
         if usuario == "cobra":
-            assert not any("Página web" in o or "Licencias" in o for o in opciones)
+            assert not any(o in ("Datos, precios y contacto", "Publicar", "Licencias") for o in opciones)
         for pagina in opciones:
-            at.radio(key="pagina").set_value(pagina).run()
+            abrir(at, pagina)
             assert not at.exception, pagina
 
 
@@ -234,3 +246,16 @@ def test_aviso_dentro_de_la_app(monkeypatch):
     assert not at.exception
     assert at.warning[0].value == "Mantención el sábado"
     assert "comercial.aviso_del_dueno()" in (RAIZ / "app.py").read_text(encoding="utf-8")
+
+
+def test_lista_para_vender(priv, monkeypatch):
+    monkeypatch.setattr(P, "hay_llave", lambda: True)
+    monkeypatch.setattr(P, "token", lambda: "x")
+    prod = {"planes": [{"nombre": "Pyme", "precio_mes": None}], "soporte": {}, "redes": {}, "contacto": {}}
+    faltan = {x["tarea"] for x in P.lista_para_vender(prod) if not x["ok"]}
+    assert "Poner precio a cada plan" in faltan and "Pegar el enlace de pago de cada plan" in faltan
+    prod = {"planes": [{"nombre": "Pyme", "precio_mes": 19990, "pago_mes": "https://mpago.la/abc"}],
+            "soporte": {"whatsapp": "+56911112222"}, "redes": {"instagram": "https://instagram.com/datalab"},
+            "contacto": {"formulario": "https://formspree.io/f/xyz"}, "cobro_activo": True}
+    assert all(x["ok"] for x in P.lista_para_vender(prod))
+    assert not P.enlace_valido("http://inseguro.cl") and not P.enlace_valido("javascript:alert(1)")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import difflib
+import html
 import sys
 from urllib.parse import quote
 from pathlib import Path
@@ -25,9 +26,24 @@ WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
 PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
-    "🏠 Inicio", "📊 Dashboard de clientes", "🤝 Clientes y pagos", "🌐 Página web: datos y contacto",
-    "📖 Página web: contenido", "📝 Novedades y textos legales", "🧩 Aplicación", "🔑 Licencias",
-    "🚀 Publicar", "👥 Usuarios del panel", "🙍 Mi cuenta")
+    "Inicio", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
+    "Contenido de la web", "Novedades y textos legales", "Ajustes de la app", "Licencias",
+    "Publicar", "Usuarios del panel", "Mi cuenta")
+# Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
+GRUPOS = {
+    "General": [PAG_INICIO],
+    "Negocio": [PAG_DASH, PAG_CLI, PAG_LIC],
+    "Página web": [PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB],
+    "Aplicación": [PAG_APP],
+    "Cuenta": [PAG_USU, PAG_CUENTA],
+}
+ICONOS = {
+    PAG_INICIO: ":material/space_dashboard:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
+    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:",
+    PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
+    PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
+}
+DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
     "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
     "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
@@ -37,6 +53,49 @@ AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#6
 COLOR_SITUACION = {"Al día": VERDE, "Por vencer": AMBAR, "Atrasado": ROJO, "En prueba": AZUL, "Pausado": GRIS, "Cancelado": GRIS}
 ICONO_SITUACION = {"Al día": "✅ Al día", "Por vencer": "⏳ Por vencer", "Atrasado": "🔴 Atrasado",
                    "En prueba": "🧪 En prueba", "Pausado": "⏸️ Pausado", "Cancelado": "✖️ Cancelado"}
+
+
+ESTILO = """
+<style>
+/* Contenido: más aire y títulos sobrios */
+.block-container { padding-top: 2.2rem; max-width: 1280px; }
+h1 { font-size: 1.85rem !important; letter-spacing: -.02em; }
+h2, h3 { letter-spacing: -.01em; }
+/* Indicadores como tarjetas */
+[data-testid="stMetric"] { background: var(--st-background-color, #fff); background: #ffffff; border: 1px solid #e3e8f1;
+  border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+[data-testid="stMetricLabel"] p { color: #64748b; font-weight: 600; font-size: .85rem; }
+[data-testid="stMetricValue"] { font-weight: 750; font-size: 1.75rem; }
+/* Bloques con borde como tarjetas blancas */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { background: #ffffff; }
+/* Menú lateral */
+section[data-testid="stSidebar"] .nav-grupo { font-size: .7rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: #7f93bb; margin: 14px 0 2px 6px; }
+section[data-testid="stSidebar"] .stButton { margin-bottom: -10px; }
+section[data-testid="stSidebar"] .stButton button { justify-content: flex-start; width: 100%; padding: 6px 10px;
+  border-radius: 9px; min-height: 2.2rem; }
+section[data-testid="stSidebar"] .stButton button > div { justify-content: flex-start; }
+section[data-testid="stSidebar"] [data-testid="stBaseButton-tertiary"],
+section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"] { color: #c7d4ee; justify-content: flex-start; padding: 6px 10px; }
+section[data-testid="stSidebar"] [data-testid="stBaseButton-tertiary"]:hover { background: rgba(255,255,255,.07); color: #fff; }
+section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] { background: #1e3a74; border-color: #1e3a74; color: #fff; }
+.perfil { display: flex; align-items: center; gap: 10px; padding: 10px 6px 4px; }
+.perfil .ini { width: 34px; height: 34px; border-radius: 50%; background: #2563eb; color: #fff; display: grid;
+  place-items: center; font-weight: 700; }
+.perfil b { display: block; color: #fff; font-size: .92rem; line-height: 1.2; }
+.perfil span { color: #93a7cf; font-size: .78rem; }
+/* Lista «listo para vender» */
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #eef2f8; }
+.check:last-child { border-bottom: 0; }
+.check .m { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: .8rem; font-weight: 800; }
+.check .m.ok { background: #d1fae5; color: #047857; }
+.check .m.no { background: #fef3c7; color: #b45309; }
+.check b { font-weight: 650; }
+.check.hecho b { color: #64748b; text-decoration: line-through; }
+.check small { display: block; color: #64748b; }
+</style>
+"""
 
 
 def dinero(v) -> str:
@@ -70,7 +129,7 @@ def mostrar_aviso() -> None:
 
 # ─────────────────────────── Ingreso ───────────────────────────
 def pantalla_primer_usuario() -> None:
-    st.title("🛠️ Panel de administración de DataLab")
+    st.title("Panel de administración de DataLab")
     st.info("Es la primera vez que se abre el panel. Crea tu usuario de administrador. "
             "La contraseña no se guarda en ninguna parte: solo una huella cifrada para comprobarla.")
     with st.form("primer_usuario"):
@@ -111,6 +170,31 @@ def pantalla_ingreso() -> None:
 
 
 # ─────────────────────────── Páginas ───────────────────────────
+def ir_a(pagina: str) -> None:
+    st.session_state["pagina"] = pagina
+
+
+def lista_para_vender(u: dict, prod: dict) -> None:
+    """Qué falta para que un cliente pueda contratar solo, sin escribirte primero."""
+    puntos = [x for x in P.lista_para_vender(prod) if DESTINO[x["donde"]] in PAGINAS[u["rol"]]]
+    if not puntos:
+        return
+    hechos = sum(x["ok"] for x in puntos)
+    with st.container(border=True):
+        c1, c2 = st.columns([3, 1])
+        c1.subheader("¿Listo para vender?")
+        c1.caption("Cuando todo esté marcado, un cliente puede ver el precio, pagar y recibir su licencia sin escribirte primero.")
+        c2.metric("Avance", f"{hechos} de {len(puntos)}")
+        st.progress(hechos / len(puntos))
+        for i, x in enumerate(puntos):
+            a, b = st.columns([6, 1], vertical_alignment="center")
+            a.markdown(f'<div class="check{" hecho" if x["ok"] else ""}"><div class="m {"ok" if x["ok"] else "no"}">'
+                       f'{"✓" if x["ok"] else "!"}</div><div><b>{x["tarea"]}</b><small>{x["detalle"]}</small></div></div>',
+                       unsafe_allow_html=True)
+            if not x["ok"]:
+                b.button("Ir", key=f"ir_{i}", on_click=ir_a, args=(DESTINO[x["donde"]],), use_container_width=True)
+
+
 def pagina_inicio(u: dict) -> None:
     st.title(f"Hola, {u['nombre']} 👋")
     prod = P.producto()
@@ -130,16 +214,7 @@ def pagina_inicio(u: dict) -> None:
     c[2].metric("Licencias vigentes", sum(x["estado"] in ("Vigente", "Vence pronto") for x in lic))
     c[3].metric("Vencen en 30 días", sum(x["estado"] == "Vence pronto" for x in lic))
     st.markdown(f"**Página web:** [{WEB}]({WEB}) · **Descarga:** [{prod.get('descarga', '')}]({prod.get('descarga', '')})")
-    faltan = []
-    s = prod.get("soporte", {})
-    if not s.get("correo") and not s.get("whatsapp"):
-        faltan.append("el correo o WhatsApp de soporte")
-    if not any(p.get("precio_mes") or p.get("precio_anio") for p in prod.get("planes", [])):
-        faltan.append("los precios de los planes (la web muestra «A convenir»)")
-    if faltan:
-        st.warning("Falta completar: " + "; ".join(faltan) + ". Se completa en «Página web».")
-    if not P.token():
-        st.info("Para que los cambios lleguen a la página web, conecta GitHub una sola vez en «Publicar».")
+    lista_para_vender(u, prod)
     st.subheader("Últimos cambios")
     b = P.bitacora(15)
     if b:
@@ -149,10 +224,10 @@ def pagina_inicio(u: dict) -> None:
 
 
 def pagina_dashboard(u: dict) -> None:
-    st.title("📊 Dashboard de clientes")
+    st.title("Dashboard de clientes")
     filas = P.resumen_clientes()
     if not filas:
-        st.info("Todavía no hay clientes. Agrégalos en «🤝 Clientes y pagos» y aquí verás quién paga, quién no y cuánto entra cada mes.")
+        st.info("Todavía no hay clientes. Agrégalos en «Clientes y pagos» y aquí verás quién paga, quién no y cuánto entra cada mes.")
         return
     k = P.indicadores()
     c = st.columns(4)
@@ -264,7 +339,7 @@ def _form_cliente(clave: str, c: dict, u: dict) -> None:
 
 
 def pagina_clientes(u: dict) -> None:
-    st.title("🤝 Clientes y pagos")
+    st.title("Clientes y pagos")
     st.caption("Tu lista de clientes, lo que paga cada uno y hasta cuándo está pagado. Queda solo en este computador.")
     t1, t2, t3, t4, t5 = st.tabs(["📋 Clientes", "➕ Agregar cliente", "💵 Registrar pago", "🧾 Historial de pagos", "📣 Cobrar"])
     filas = P.resumen_clientes()
@@ -352,7 +427,7 @@ def pagina_clientes(u: dict) -> None:
 
 
 def pagina_contenido(u: dict) -> None:
-    st.title("📖 Página web: contenido")
+    st.title("Contenido de la web")
     st.caption("Lo que explica en detalle qué hace DataLab. Agrega, cambia o borra filas como en Excel "
                "(la fila vacía de abajo sirve para agregar; para borrar, marca la fila y pulsa la papelera).")
     prod = P.producto()
@@ -379,12 +454,12 @@ def pagina_contenido(u: dict) -> None:
                                         for _, r in faq.iterrows() if txt(r["Pregunta"])]
         P.guardar_producto(prod)
         P.anotar(u["usuario"], "Editó el contenido de la página web (paso a paso y preguntas)")
-        aviso("Guardado en este computador. Ve a «🚀 Publicar» para subirlo a la página web.")
+        aviso("Guardado en este computador. Ve a «Publicar» para subirlo a la página web.")
         st.rerun()
 
 
 def pagina_web(u: dict) -> None:
-    st.title("🌐 Página web: datos y contacto")
+    st.title("Datos, precios y contacto")
     st.caption("Estos datos se ven en la página web y dentro de la app (Licencia y planes, Ayuda). "
                "Al guardar quedan en este computador; luego pulsa «Publicar» para subirlos a la web.")
     prod = P.producto()
@@ -442,11 +517,26 @@ def pagina_web(u: dict) -> None:
                                                 key=f"pl_u{i}")
                 p["incluye"] = [x.strip() for x in st.text_area("Qué incluye (una línea por punto)",
                                                                 "\n".join(p.get("incluye", [])), key=f"pl_i{i}").splitlines() if x.strip()]
+                c1, c2, c3 = st.columns([2, 2, 1], vertical_alignment="bottom")
+                p["pago_mes"] = c1.text_input("Enlace de pago mensual", p.get("pago_mes", ""), key=f"pl_pm{i}",
+                                              placeholder="https://mpago.la/…  o  https://buy.stripe.com/…")
+                p["pago_anio"] = c2.text_input("Enlace de pago anual", p.get("pago_anio", ""), key=f"pl_pa{i}",
+                                               placeholder="https://mpago.la/…")
+                p["destacado"] = c3.checkbox("Plan recomendado", bool(p.get("destacado")), key=f"pl_d{i}",
+                                             help="Se muestra con la etiqueta «Más elegido» en la web.")
+        st.caption("**Enlace de pago:** créalo en Mercado Pago («Link de pago»), Flow («Cobro por enlace») o Stripe "
+                   "(«Payment link») con el precio del plan. Los botones «Contratar» de la web y de la app llevan ahí. "
+                   "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …».")
         st.subheader("Enlaces")
         c1, c2 = st.columns(2)
         descarga = c1.text_input("Enlace de descarga del instalador", prod.get("descarga", ""))
         en_linea = c2.text_input("Enlace de la app en línea (vacío = no se muestra)", prod.get("app_en_linea", ""))
+        malos = [f"{p.get('nombre')} ({k})" for p in planes for k in ("pago_mes", "pago_anio")
+                 if str(p.get(k) or "").strip() and not P.enlace_valido(p.get(k))]
         if st.form_submit_button("💾 Guardar", type="primary"):
+            if malos:
+                st.error("Estos enlaces de pago no son válidos (deben empezar con https://): " + ", ".join(malos))
+                return
             prod.update(nombre=nombre.strip(), lema=lema.strip(), empresa=empresa.strip(), pais=pais.strip(),
                         moneda=moneda, descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
             prod["soporte"] = {"correo": correo.strip(), "whatsapp": whatsapp.strip(), "horario": horario.strip(),
@@ -457,12 +547,12 @@ def pagina_web(u: dict) -> None:
             prod.setdefault("avisos", {})["web"] = aviso_web.strip()
             P.guardar_producto(prod)
             P.anotar(u["usuario"], "Editó los datos de la página web")
-            aviso("Guardado en este computador. Ve a «🚀 Publicar» para subirlo a la página web.")
+            aviso("Guardado en este computador. Ve a «Publicar» para subirlo a la página web.")
             st.rerun()
 
 
 def pagina_textos(u: dict) -> None:
-    st.title("📝 Novedades y textos legales")
+    st.title("Novedades y textos legales")
     st.caption("Se escriben en Markdown: **negrita**, *cursiva*, y listas con «- » al inicio de la línea.")
     nombres = {"docs/novedades.md": "Novedades de la versión", "docs/privacidad.md": "Política de privacidad",
                "docs/terminos.md": "Términos de uso"}
@@ -476,12 +566,12 @@ def pagina_textos(u: dict) -> None:
             if st.button("💾 Guardar", key=f"g_{rel}", type="primary", disabled=nuevo.strip() == actual.strip()):
                 P.guardar_texto(rel, nuevo)
                 P.anotar(u["usuario"], f"Editó {nombres[rel]}")
-                aviso("Guardado en este computador. Ve a «🚀 Publicar» para subirlo a la página web.")
+                aviso("Guardado en este computador. Ve a «Publicar» para subirlo a la página web.")
                 st.rerun()
 
 
 def pagina_app(u: dict) -> None:
-    st.title("🧩 Aplicación")
+    st.title("Ajustes de la app")
     prod = P.producto()
     st.caption("Estos ajustes van dentro del instalador. Las copias ya instaladas los reciben cuando instalan la versión nueva.")
     with st.form("app"):
@@ -513,7 +603,7 @@ def pagina_app(u: dict) -> None:
     st.markdown("GitHub arma el instalador con lo último publicado, lo **prueba en un Windows real** y lo deja en el "
                 "enlace fijo de descarga. Tarda unos 15 minutos.")
     if not P.token():
-        st.info("Primero conecta GitHub en «🚀 Publicar».")
+        st.info("Primero conecta GitHub en «Publicar».")
         return
     try:
         ult = P.ultima_version_publicada()
@@ -537,7 +627,7 @@ def pagina_app(u: dict) -> None:
 
 
 def pagina_licencias(u: dict) -> None:
-    st.title("🔑 Licencias")
+    st.title("Licencias")
     prod = P.producto()
     if not prod.get("cobro_activo"):
         st.info("El cobro está apagado: la app no pide licencia. Puedes emitirlas igual y quedarán listas.")
@@ -593,7 +683,7 @@ def pagina_licencias(u: dict) -> None:
 
 
 def pagina_publicar(u: dict) -> None:
-    st.title("🚀 Publicar en la página web")
+    st.title("Publicar en la página web")
     tok = P.token()
     with st.expander("🔗 Conexión con GitHub" + (" (conectado)" if tok else " (falta conectar)"), expanded=not tok):
         st.markdown(
@@ -649,7 +739,7 @@ def pagina_publicar(u: dict) -> None:
 
 
 def pagina_usuarios(u: dict) -> None:
-    st.title("👥 Usuarios del panel")
+    st.title("Usuarios del panel")
     st.caption("Personas que pueden entrar a este panel. Administrador: todo. Editor: solo página web, textos y publicar.")
     todos = P.usuarios()
     df = pd.DataFrame([{"Usuario": k, "Nombre": v["nombre"], "Rol": P.ROLES[v["rol"]], "Creado": v.get("creado", ""),
@@ -703,7 +793,7 @@ def pagina_usuarios(u: dict) -> None:
 
 
 def pagina_cuenta(u: dict) -> None:
-    st.title("🙍 Mi cuenta")
+    st.title("Mi cuenta")
     st.write(f"**{u['nombre']}** · usuario `{u['usuario']}` · {P.ROLES[u['rol']]}")
     with st.form("mi_clave", clear_on_submit=True):
         st.subheader("Cambiar mi contraseña")
@@ -735,16 +825,28 @@ def main() -> None:
         return
     u["rol"] = P.usuarios()[u["usuario"]]["rol"]      # si otro admin le cambió el rol, se aplica al instante
     paginas = PAGINAS[u["rol"]]
+    st.markdown(ESTILO, unsafe_allow_html=True)
+    if st.session_state.get("pagina") not in paginas:
+        st.session_state["pagina"] = paginas[0]
+    pagina = st.session_state["pagina"]
     with st.sidebar:
         if LOGO.exists():
-            st.image(str(LOGO), width=56)
-        st.markdown(f"### Panel DataLab\n{u['nombre']} · {P.ROLES[u['rol']].split(' (')[0]}")
-        if st.session_state.get("pagina") not in paginas:
-            st.session_state["pagina"] = paginas[0]
-        pagina = st.radio("Ir a", paginas, key="pagina", label_visibility="collapsed")
+            st.logo(str(LOGO), size="large")
+        st.markdown("#### Panel DataLab")
+        for grupo, lista in GRUPOS.items():
+            visibles = [x for x in lista if x in paginas]
+            if not visibles:
+                continue
+            st.markdown(f'<div class="nav-grupo">{grupo}</div>', unsafe_allow_html=True)
+            for x in visibles:
+                st.button(x, key=f"nav_{x}", icon=ICONOS[x], on_click=ir_a, args=(x,), use_container_width=True,
+                          type="primary" if x == pagina else "tertiary")
         st.divider()
-        st.markdown(f"[Ver la página web ↗]({WEB})")
-        if st.button("Cerrar sesión", use_container_width=True):
+        iniciales = "".join(w[0] for w in (u["nombre"] or u["usuario"]).split()[:2]).upper()
+        st.markdown(f'<div class="perfil"><div class="ini">{html.escape(iniciales)}</div><div><b>{html.escape(u["nombre"])}</b>'
+                    f'<span>{P.ROLES[u["rol"]].split(" (")[0]}</span></div></div>', unsafe_allow_html=True)
+        st.link_button("Ver la página web", WEB, icon=":material/open_in_new:", type="tertiary", use_container_width=True)
+        if st.button("Cerrar sesión", icon=":material/logout:", type="tertiary", use_container_width=True):
             for k in list(st.session_state):
                 del st.session_state[k]
             st.rerun()

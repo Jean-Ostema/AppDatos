@@ -16,6 +16,11 @@ TERMINOS = L.RAIZ / "docs" / "terminos.md"
 
 
 def _txt(ruta) -> str:
+    from . import idioma
+    if idioma.actual() != "es":                       # privacidad.en.md / privacidad.pt.md, si existen
+        otra = ruta.with_name(f"{ruta.stem}.{idioma.actual()}{ruta.suffix}")
+        if otra.exists():
+            ruta = otra
     try:
         return ruta.read_text(encoding="utf-8")
     except OSError:
@@ -42,7 +47,8 @@ def contactos_md(texto_whatsapp="Hola, tengo una consulta sobre DataLab") -> str
     partes = []
     if s.get("correo"):
         partes.append(f"✉️ [{s['correo']}](mailto:{s['correo']})")
-    wa = L.enlace_whatsapp(s.get("whatsapp", ""), texto_whatsapp)
+    from .idioma import t
+    wa = L.enlace_whatsapp(s.get("whatsapp", ""), t(texto_whatsapp))          # el mensaje, en el idioma de la app
     if wa:
         partes.append(f"💬 [WhatsApp {s['whatsapp']}]({wa})")
     return " · ".join(partes)
@@ -58,7 +64,8 @@ def pie_lateral():
     enlaces = []
     if s.get("correo"):
         enlaces.append(f'<a href="mailto:{html.escape(s["correo"])}" style="color:#93c5fd">Correo</a>')
-    wa = L.enlace_whatsapp(s.get("whatsapp", ""), "Hola, necesito ayuda con DataLab")
+    from .idioma import t
+    wa = L.enlace_whatsapp(s.get("whatsapp", ""), t("Hola, necesito ayuda con DataLab"))
     if wa:
         enlaces.append(f'<a href="{html.escape(wa)}" target="_blank" style="color:#93c5fd">WhatsApp</a>')
     st.markdown(f'<div class="privado">DataLab {html.escape(p.get("version", ""))}'

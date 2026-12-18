@@ -17,6 +17,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from .analisis import fmt, pct  # noqa: E402
+from .idioma import t as _t  # noqa: E402  (textos que se recortan: se traducen antes de cortar)
 from .graficos import SERIES, colores_para  # noqa: E402
 from .informe import perfil_fmt, tabla_metricas_fmt  # noqa: E402
 
@@ -929,7 +930,7 @@ def a_ppt(c: dict) -> bytes:
     caja(sl, 8.2, 6.3, 4.6, 0.5, f"Fuente: {c['fuente']}", 11, GRIS, alinear=PP_ALIGN.CENTER)
 
     # 2. Resumen: KPIs
-    sl = diapositiva("Resumen ejecutivo", ("Contexto: " + c["contexto"].strip())[:180] if c["contexto"].strip() else None)
+    sl = diapositiva("Resumen ejecutivo", (_t("Contexto: ") + c["contexto"].strip())[:180] if c["contexto"].strip() else None)
     for i, (l, val) in enumerate(c["kpis"]):
         x, y = 0.6 + (i % 4) * 3.05, 1.9 + (i // 4) * 1.75
         rect(sl, x, y, 2.85, 1.5, TINTE, MSO_SHAPE.ROUNDED_RECTANGLE)
@@ -952,7 +953,7 @@ def a_ppt(c: dict) -> bytes:
             break
         sl = diapositiva("Hallazgos clave" + (f" ({k + 1})" if len(c["hallazgos"]) > 6 else ""))
         tf = caja(sl, 0.6, 1.6, 12.1, 5.2, "", 16)
-        parrafos(tf, [(f"[{e}]", x[:300]) for e, x in grupo], 16, "", 12)
+        parrafos(tf, [(f"[{_t(e)}]", _t(x)[:300]) for e, x in grupo], 16, "", 12)
 
     # 5. Comparación
     if c.get("comparacion"):
@@ -964,7 +965,7 @@ def a_ppt(c: dict) -> bytes:
 
     # 6. Preguntas clave
     for i, x in enumerate(c.get("preguntas") or [], 1):
-        sl = diapositiva(f"{i}. {x['pregunta']}", "Para qué sirve: " + x["por_que"][:160])
+        sl = diapositiva(f"{i}. {x['pregunta']}", _t("Para qué sirve: ") + _t(x["por_que"])[:160])
         tf = caja(sl, 0.6, 1.8, 4.6, 5.0, "", 15)
         parrafos(tf, [("Respuesta:", x["respuesta"][:600])], 15 if len(x["respuesta"]) < 350 else 12, "")
         if x["img"]:
@@ -1017,7 +1018,7 @@ def a_ppt(c: dict) -> bytes:
     # 10. Calidad de datos
     sl = diapositiva("Validación y calidad de datos",
                      f"{v['estado']} · índice {v['indice']:.0f}/100 · {v['errores']} errores y {v['advertencias']} advertencias")
-    tabla(sl, pd.DataFrame([{"Nivel": r["nivel"].capitalize(), "Regla": r["regla"], "Detalle": r["detalle"][:120]}
+    tabla(sl, pd.DataFrame([{"Nivel": r["nivel"].capitalize(), "Regla": r["regla"], "Detalle": _t(r["detalle"])[:120]}
                             for r in c["validaciones"]]), 0.6, 1.7, 12.1, 10, 3, 11)
 
     buf = io.BytesIO()

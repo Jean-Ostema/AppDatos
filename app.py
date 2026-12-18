@@ -38,6 +38,7 @@ from modulos import sesion
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
+from modulos import comercial
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
 
@@ -280,6 +281,7 @@ P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Pregúntale
                                                               "📊  Dashboard", "⚙️  Plantillas y ajustes")
 P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Preparar columnas", "✅  Comprobar cifras", "🔒  Seguridad"
 P_DETALLES = "📋  Ficha de los datos"
+P_LICENCIA, P_SOPORTE = "🔑  Licencia y planes", "🛟  Ayuda y privacidad"
 P_PREGUNTAS = "💡  Preguntas clave"
 P_PRONOSTICO, P_CONSEJOS, P_CIERRE, P_CHILE = ("🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes",
                                                "🇨🇱  Chile: RUT, UF y SII")
@@ -289,7 +291,8 @@ MENU = [("DATOS", [(P_INICIO, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_
         ("ANÁLISIS", [(P_DASHBOARD, False), (P_PREGUNTAS, False), (P_CONSULTAS, False), (P_PRONOSTICO, False),
                       (P_PERIODOS, True)]),
         ("RESULTADOS", [(P_CONSEJOS, False), (P_CIERRE, False), (P_INFORME, False), (P_VERIF, True), (P_RIESGOS, True)]),
-        ("CONFIGURACIÓN", [(P_AJUSTES, True)])]
+        ("CONFIGURACIÓN", [(P_AJUSTES, True)] + ([(P_LICENCIA, False)] if comercial.cobro_activo() else [])
+                          + [(P_SOPORTE, False)])]
 PAGINAS = [p for _, ps in MENU for p, _ in ps]
 AVANZADAS = {p for _, ps in MENU for p, av in ps if av}
 GRUPO = {p: g.capitalize() for g, ps in MENU for p, _ in ps}
@@ -1260,8 +1263,10 @@ with st.sidebar:
     st.divider()
     st.markdown('<div class="privado">🔒 Tus datos se procesan solo en este computador. A la IA nunca se envían filas.</div>',
                 unsafe_allow_html=True)
+    comercial.pie_lateral()
 
 pagina = ss.pagina
+comercial.bloquear_si_vencida()      # versión instalada: si terminó la prueba o la licencia, solo se ve la pantalla para activarla
 
 # ═════════════════════════════ INICIO Y CARGA ═════════════════════════════
 if pagina == P_INICIO:
@@ -3611,6 +3616,14 @@ elif pagina == P_CHILE:
         st.rerun()
 
 # ═════════════════════════════ DASHBOARD ═════════════════════════════
+elif pagina == P_LICENCIA:
+    encabezado("🔑 Licencia y planes", "Estado de tu licencia, prueba gratis, planes y precios por empresa.")
+    comercial.pagina_licencia()
+
+elif pagina == P_SOPORTE:
+    encabezado("🛟 Ayuda y privacidad", "Cómo DataLab cuida tus datos, dónde descargar la última versión y cómo contactarnos.")
+    comercial.pagina_soporte(manual=lambda: botones_manual("ayuda"))
+
 elif pagina == P_DASHBOARD:
     encabezado("📊 Dashboard", "Los gráficos se arman solos al cargar los datos. Cambia el tipo de cada gráfico, agrega los tuyos "
                                "y descárgalo como un solo archivo para compartirlo.")

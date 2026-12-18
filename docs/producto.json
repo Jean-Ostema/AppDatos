@@ -1,0 +1,44 @@
+{
+  "_nota": "Datos comerciales de DataLab. Los usa la app y la página web. Precios y soporte quedan vacíos hasta que se definan; 'cobro_activo' en false = la app no pide licencia.",
+  "version": "2.0.0",
+  "nombre": "DataLab",
+  "lema": "Datos confiables, decisiones rápidas",
+  "empresa": "DataLab",
+  "pais": "Chile",
+  "soporte": {
+    "correo": "",
+    "whatsapp": "",
+    "horario": ""
+  },
+  "prueba_dias": 14,
+  "moneda": "CLP",
+  "planes": [
+    {
+      "id": "pyme",
+      "nombre": "Pyme",
+      "precio_mes": null,
+      "precio_anio": null,
+      "usuarios": 3,
+      "incluye": [
+        "Hasta 3 computadores",
+        "Limpieza, dashboard, informe y pronóstico"
+      ]
+    },
+    {
+      "id": "empresa",
+      "nombre": "Empresa",
+      "precio_mes": null,
+      "precio_anio": null,
+      "usuarios": 0,
+      "incluye": [
+        "Computadores ilimitados en la empresa",
+        "Todo lo del plan Pyme",
+        "Informes con la marca de tu empresa"
+      ]
+    }
+  ],
+  "web": "https://jean-ostema.github.io/appdatos/",
+  "descarga": "https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe",
+  "app_en_linea": "",
+  "cobro_activo": false
+}

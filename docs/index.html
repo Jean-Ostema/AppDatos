@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLab · Datos confiables, decisiones rápidas</title>
+<meta name="description" content="DataLab limpia tus datos, arma el dashboard, el pronóstico y el informe en minutos. Se instala en Windows con un clic y tus datos no salen de tu computador.">
+<link rel="icon" href="favicon.ico">
+<style>
+:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:#fff; line-height:1.55; }
+a { color:var(--azul2); }
+.cont { max-width:1120px; margin:0 auto; padding:0 24px; }
+header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
+header .cont { display:flex; align-items:center; gap:16px; height:64px; }
+.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
+.marca img { width:34px; height:34px; border-radius:8px; }
+nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
+nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
+nav a:hover { color:#fff; }
+.idiomas { display:flex; gap:4px; margin-left:8px; }
+.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
+.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
+.hero { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:72px 0 64px; }
+.hero .cont { display:grid; grid-template-columns: 1.05fr 1fr; gap:48px; align-items:center; }
+.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; }
+.hero h1 { font-size:2.7rem; line-height:1.12; margin:12px 0 16px; }
+.hero p { color:#cfdaf0; font-size:1.08rem; margin:0 0 28px; }
+.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; }
+.btn.prim { background:var(--azul); color:#fff; }
+.btn.prim:hover { background:var(--azul2); }
+.btn.sec { border:1px solid rgba(255,255,255,.35); color:#fff; margin-left:10px; }
+.nota { font-size:.84rem; color:#a9bbdf; margin-top:14px; }
+.hero video, .hero img { width:100%; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.35); background:#0b1f44; }
+section { padding:72px 0; }
+section.gris { background:var(--fondo); }
+h2 { font-size:1.9rem; margin:0 0 10px; }
+.sub { color:var(--suave); margin:0 0 36px; max-width:720px; }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:22px; }
+.tarjeta h3 { margin:6px 0 6px; font-size:1.08rem; }
+.tarjeta p { margin:0; color:var(--suave); font-size:.95rem; }
+.ico { font-size:1.6rem; }
+.capturas { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.capturas figure { margin:0; }
+.capturas img { width:100%; border-radius:12px; border:1px solid var(--borde); }
+.capturas figcaption { color:var(--suave); font-size:.9rem; margin-top:6px; }
+.pasos { counter-reset:p; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.paso::before { counter-increment:p; content:counter(p); display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--azul); color:#fff; font-weight:800; margin-bottom:8px; }
+.planes { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+.plan .precio { font-size:1.7rem; font-weight:800; margin:6px 0 0; }
+.plan ul { padding-left:18px; color:var(--suave); }
+.privacidad { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
+footer a { color:#c7d4ee; }
+footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
+[hidden] { display:none !important; }
+@media (max-width: 860px) {
+  .hero .cont, .grid3, .capturas, .pasos, .privacidad { grid-template-columns:1fr; }
+  .hero h1 { font-size:2rem; }
+  nav a.menu { display:none; }
+}
+</style>
+</head>
+<body>
+<header><div class="cont">
+  <a class="marca" href="#"><img src="img/logo.png" alt="">DataLab</a>
+  <nav>
+    <a class="menu" href="#funciones" data-t="nav_func">Funciones</a>
+    <a class="menu" href="#planes" data-t="nav_planes">Planes</a>
+    <a class="menu" href="#privacidad" data-t="nav_priv">Privacidad</a>
+    <a class="menu" href="#descargar" data-t="nav_desc">Descargar</a>
+    <span class="idiomas" role="group" aria-label="Idioma">
+      <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
+    </span>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="cont">
+  <div>
+    <div class="eti" data-t="eti">DE LOS DATOS A LA DECISIÓN</div>
+    <h1 data-t="titulo">Tus datos limpios, tu dashboard y tu informe en minutos</h1>
+    <p data-t="bajada">Sube un Excel, un CSV o conecta tu base de datos. DataLab corrige faltantes y duplicados, arma el dashboard, pronostica tus ventas y te entrega el informe en Word, PDF y PowerPoint. Sin fórmulas y sin programar.</p>
+    <a class="btn prim enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
+    <a class="btn sec" href="#demo" data-t="btn_demo">▶ Ver demo</a>
+    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> · <span class="version"></span></div>
+  </div>
+  <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
+</div></div>
+
+<section id="funciones"><div class="cont">
+  <h2 data-t="f_titulo">Todo lo que necesitas, en una sola app</h2>
+  <p class="sub" data-t="f_sub">Pensada para pymes y equipos que trabajan con Excel y necesitan respuestas confiables sin depender de un analista.</p>
+  <div class="grid3">
+    <div class="tarjeta"><div class="ico">🧹</div><h3 data-t="f1">Limpieza automática</h3><p data-t="f1d">Reemplaza faltantes, elimina duplicados y corrige fechas y números, con una bitácora de cada cambio.</p></div>
+    <div class="tarjeta"><div class="ico">📊</div><h3 data-t="f2">Dashboard al instante</h3><p data-t="f2d">Indicadores, gráficos y filtros por país, producto o período, listos para presentar.</p></div>
+    <div class="tarjeta"><div class="ico">💬</div><h3 data-t="f3">Pregúntale a tus datos</h3><p data-t="f3d">Escribe «¿cuánto vendimos por mes?» y obtén la respuesta, con la consulta comprobada.</p></div>
+    <div class="tarjeta"><div class="ico">🔮</div><h3 data-t="f4">Pronóstico y alertas</h3><p data-t="f4d">Proyección de los próximos meses y avisos cuando algo se sale de lo normal.</p></div>
+    <div class="tarjeta"><div class="ico">📄</div><h3 data-t="f5">Informe con tu marca</h3><p data-t="f5d">Word, PDF y PowerPoint con tu logo y colores, en un clic.</p></div>
+    <div class="tarjeta"><div class="ico">🗄️</div><h3 data-t="f6">Archivos y bases de datos</h3><p data-t="f6d">Excel, CSV, JSON, SQLite, Google Sheets, OneDrive y Dropbox. Se actualiza solo.</p></div>
+  </div>
+</div></section>
+
+<section class="gris"><div class="cont">
+  <h2 data-t="c_titulo">Así se ve</h2>
+  <div class="capturas">
+    <figure><img src="img/dashboard_por_pais.jpg" alt="" loading="lazy"><figcaption data-t="c1">Dashboard segmentado por país</figcaption></figure>
+    <figure><img src="img/preguntale_a_tus_datos.jpg" alt="" loading="lazy"><figcaption data-t="c2">Preguntas en lenguaje natural</figcaption></figure>
+    <figure><img src="img/preguntas_clave.jpg" alt="" loading="lazy"><figcaption data-t="c3">Preguntas clave del negocio, listas para el informe</figcaption></figure>
+    <figure><img src="img/modo_noche_dashboard.jpg" alt="" loading="lazy"><figcaption data-t="c4">Modo noche</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="descargar"><div class="cont">
+  <h2 data-t="d_titulo">Instala DataLab en Windows con un clic</h2>
+  <p class="sub" data-t="d_sub">No necesitas instalar Python ni nada más. No pide permisos de administrador.</p>
+  <div class="pasos">
+    <div class="tarjeta paso"><h3 data-t="p1">Descarga el instalador</h3><p><a class="enlace-descarga" href="#" data-t="p1d">DataLab_Instalador.exe</a></p></div>
+    <div class="tarjeta paso"><h3 data-t="p2">Ábrelo y pulsa «Siguiente»</h3><p data-t="p2d">Si Windows muestra «Windows protegió su PC», pulsa «Más información» y luego «Ejecutar de todas formas».</p></div>
+    <div class="tarjeta paso"><h3 data-t="p3">Abre DataLab</h3><p data-t="p3d">Desde el acceso directo del escritorio. Se abre en tu navegador y funciona sin internet.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="btn prim enlace-descarga" href="#" data-t="btn_desc">⬇ Descargar para Windows</a></p>
+  <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
+</div></section>
+
+<section id="planes" class="gris"><div class="cont">
+  <h2 data-t="pl_titulo">Planes por empresa</h2>
+  <p class="sub"><span data-t="pl_sub">Precio por empresa, no por persona. Empieza con la prueba gratis de</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p>
+  <div class="planes" id="lista-planes"></div>
+</div></section>
+
+<section id="privacidad"><div class="cont">
+  <h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
+  <p class="sub" data-t="pr_sub">DataLab procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p>
+  <div class="privacidad">
+    <div class="tarjeta"><h3 data-t="pr1">🔒 Datos personales protegidos</h3><p data-t="pr1d">La app detecta nombres, correos, teléfonos y RUT, y nunca los envía a una IA externa.</p></div>
+    <div class="tarjeta"><h3 data-t="pr2">🧾 Todo queda registrado</h3><p data-t="pr2d">Cada consulta queda en un registro de auditoría dentro de tu equipo.</p></div>
+  </div>
+  <p style="margin-top:20px"><a href="privacidad.html" data-t="pr_link">Lee la política de privacidad completa</a></p>
+</div></section>
+
+<section id="contacto" class="gris" hidden><div class="cont">
+  <h2 data-t="co_titulo">¿Hablamos?</h2>
+  <p class="sub" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
+  <p id="lista-contacto"></p>
+</div></section>
+
+<footer><div class="cont">
+  <div>© <span id="anio"></span> DataLab · <span class="version"></span></div>
+  <div><a href="privacidad.html" data-t="nav_priv">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+</div></footer>
+
+<script>
+const T = {
+  en: { nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
+    titulo:"Clean data, a dashboard and a report in minutes",
+    bajada:"Upload an Excel or CSV file, or connect your database. DataLab fixes missing values and duplicates, builds the dashboard, forecasts your sales and delivers the report in Word, PDF and PowerPoint. No formulas, no code.",
+    btn_desc:"⬇ Download for Windows", btn_demo:"▶ Watch demo", nota_prueba:"Free trial",
+    f_titulo:"Everything you need, in one app", f_sub:"Built for small businesses and teams that work with Excel and need reliable answers without waiting for an analyst.",
+    f1:"Automatic cleaning", f1d:"Fills missing values, removes duplicates and fixes dates and numbers, with a log of every change.",
+    f2:"Instant dashboard", f2d:"KPIs, charts and filters by country, product or period, ready to present.",
+    f3:"Ask your data", f3d:"Type “how much did we sell per month?” and get the answer, with a verified query.",
+    f4:"Forecasts and alerts", f4d:"Projection for the coming months and alerts when something looks unusual.",
+    f5:"Branded report", f5d:"Word, PDF and PowerPoint with your logo and colors, in one click.",
+    f6:"Files and databases", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive and Dropbox. Refreshes on its own.",
+    c_titulo:"See it in action", c1:"Dashboard by country", c2:"Questions in plain language", c3:"Key business questions, ready for the report", c4:"Dark mode",
+    d_titulo:"Install DataLab on Windows in one click", d_sub:"No need to install Python or anything else. No administrator rights required.",
+    p1:"Download the installer", p1d:"DataLab_Instalador.exe", p2:"Open it and click “Next”",
+    p2d:"If Windows shows “Windows protected your PC”, click “More info” and then “Run anyway”.",
+    p3:"Open DataLab", p3d:"From the desktop shortcut. It opens in your browser and works offline.",
+    req:"Requirements: 64-bit Windows 10 or 11, 2 GB free.",
+    pl_titulo:"Plans per company", pl_sub:"Priced per company, not per person. Start with the free trial of", dias:"days",
+    pr_titulo:"Your data never leaves your computer", pr_sub:"DataLab processes everything on your machine. We have no servers that receive your files and we never use them to train AI.",
+    pr1:"🔒 Personal data protected", pr1d:"The app detects names, emails, phone numbers and IDs, and never sends them to an external AI.",
+    pr2:"🧾 Everything is logged", pr2d:"Every query is kept in an audit log on your computer.",
+    pr_link:"Read the full privacy policy (Spanish)", co_titulo:"Let’s talk", co_sub:"Write to us to buy, request a demo or ask a question.",
+    terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
+  pt: { nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
+    titulo:"Dados limpos, dashboard e relatório em minutos",
+    bajada:"Envie um Excel ou CSV, ou conecte seu banco de dados. O DataLab corrige valores faltantes e duplicados, monta o dashboard, prevê suas vendas e entrega o relatório em Word, PDF e PowerPoint. Sem fórmulas e sem programar.",
+    btn_desc:"⬇ Baixar para Windows", btn_demo:"▶ Ver demonstração", nota_prueba:"Teste grátis",
+    f_titulo:"Tudo o que você precisa, em um só app", f_sub:"Feito para pequenas empresas e equipes que trabalham com Excel e precisam de respostas confiáveis sem depender de um analista.",
+    f1:"Limpeza automática", f1d:"Preenche faltantes, remove duplicados e corrige datas e números, com um registro de cada mudança.",
+    f2:"Dashboard na hora", f2d:"Indicadores, gráficos e filtros por país, produto ou período, prontos para apresentar.",
+    f3:"Pergunte aos seus dados", f3d:"Escreva “quanto vendemos por mês?” e receba a resposta, com a consulta verificada.",
+    f4:"Previsão e alertas", f4d:"Projeção dos próximos meses e avisos quando algo sai do normal.",
+    f5:"Relatório com sua marca", f5d:"Word, PDF e PowerPoint com seu logo e cores, em um clique.",
+    f6:"Arquivos e bancos de dados", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive e Dropbox. Atualiza sozinho.",
+    c_titulo:"Veja como fica", c1:"Dashboard por país", c2:"Perguntas em linguagem natural", c3:"Perguntas-chave do negócio, prontas para o relatório", c4:"Modo noturno",
+    d_titulo:"Instale o DataLab no Windows com um clique", d_sub:"Não precisa instalar Python nem nada mais. Não pede permissão de administrador.",
+    p1:"Baixe o instalador", p1d:"DataLab_Instalador.exe", p2:"Abra e clique em “Avançar”",
+    p2d:"Se o Windows mostrar “O Windows protegeu o computador”, clique em “Mais informações” e depois em “Executar assim mesmo”.",
+    p3:"Abra o DataLab", p3d:"Pelo atalho da área de trabalho. Abre no navegador e funciona sem internet.",
+    req:"Requisitos: Windows 10 ou 11 de 64 bits, 2 GB livres.",
+    pl_titulo:"Planos por empresa", pl_sub:"Preço por empresa, não por pessoa. Comece com o teste grátis de", dias:"dias",
+    pr_titulo:"Seus dados não saem do seu computador", pr_sub:"O DataLab processa tudo no seu computador. Não temos servidores que recebem seus arquivos e não os usamos para treinar inteligência artificial.",
+    pr1:"🔒 Dados pessoais protegidos", pr1d:"O app detecta nomes, e-mails, telefones e documentos, e nunca os envia a uma IA externa.",
+    pr2:"🧾 Tudo fica registrado", pr2d:"Cada consulta fica em um registro de auditoria no seu computador.",
+    pr_link:"Leia a política de privacidade completa (em espanhol)", co_titulo:"Vamos conversar?", co_sub:"Escreva para comprar, pedir uma demonstração ou tirar dúvidas.",
+    terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
+  es: { mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
+};
+const ES = {};
+document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
+let P = null, idioma = "es";
+const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+
+function precio(v) {
+  if (!v) return null;
+  const mon = (P && P.moneda) || "CLP";
+  return mon === "CLP" ? "$" + Math.round(v).toLocaleString("es-CL") + " CLP" : mon + " " + v.toLocaleString();
+}
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+
+function dibujar() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  if (!P) return;
+  document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
+  document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
+  document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = P.descarga; });
+  const lista = document.getElementById("lista-planes");
+  lista.replaceChildren();
+  (P.planes || []).forEach(pl => {
+    const c = el("div", null, "tarjeta plan");
+    c.append(el("h3", pl.nombre));
+    const pm = precio(pl.precio_mes);
+    c.append(el("div", pm ? pm : t("pronto"), "precio"));
+    if (pm) c.append(el("div", t("mes"), "nota"));
+    if (precio(pl.precio_anio)) c.append(el("div", t("anio").replace("{p}", precio(pl.precio_anio)), "nota"));
+    const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
+    lista.append(c);
+  });
+  const s = P.soporte || {}, lc = document.getElementById("lista-contacto");
+  lc.replaceChildren();
+  if (s.correo) { const a = el("a", "✉ " + s.correo, "btn prim"); a.href = "mailto:" + s.correo; lc.append(a); }
+  const wa = String(s.whatsapp || "").replace(/\D/g, "");
+  if (wa) { const a = el("a", "💬 WhatsApp", "btn prim"); a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.style.marginLeft = "10px"; lc.append(a); }
+  document.getElementById("contacto").hidden = !(s.correo || wa);
+}
+
+document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
+  idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
+}));
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+document.getElementById("anio").textContent = new Date().getFullYear();
+dibujar();
+fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});
+</script>
+</body>
+</html>

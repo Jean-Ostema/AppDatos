@@ -5,3 +5,5 @@ __pycache__/
 .streamlit/secrets.toml
 plantillas/
 registros/
+licencias_privado/
+dist/

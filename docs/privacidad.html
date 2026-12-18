@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · DataLab</title>
+<link rel="icon" href="favicon.ico">
+<style>
+body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:#0f172a; line-height:1.65; background:#f4f6fb; }
+header { background:#0b1f44; padding:16px 24px; } header a { color:#fff; font-weight:800; text-decoration:none; }
+main { max-width:800px; margin:32px auto; background:#fff; border:1px solid #e3e8f1; border-radius:14px; padding:32px 40px; }
+li { margin:4px 0; }
+</style>
+</head>
+<body>
+<header><a href="./">← DataLab</a></header>
+<main id="doc">Cargando…</main>
+<script>
+// Muestra privacidad.md (el mismo texto que aparece dentro de la app)
+function md(txt) {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/«(.+?)»/g, "«$1»");
+  return txt.trim().split(/\n\s*\n/).map(b => {
+    const l = b.split("\n");
+    if (l.every(x => /^\s*(-|\d+\.)\s/.test(x) || /^\s{2,}\S/.test(x))) {
+      const items = []; l.forEach(x => /^\s*(-|\d+\.)\s/.test(x) ? items.push(x.replace(/^\s*(-|\d+\.)\s/, "")) : items[items.length - 1] += " " + x.trim());
+      const tag = /^\s*\d+\./.test(l[0]) ? "ol" : "ul";
+      return "<" + tag + ">" + items.map(i => "<li>" + fmt(i) + "</li>").join("") + "</" + tag + ">";
+    }
+    const lista = l.findIndex(x => /^\s*-\s/.test(x));
+    if (lista > 0) return "<p>" + fmt(l.slice(0, lista).join(" ")) + "</p>" + md(l.slice(lista).join("\n"));
+    return "<p>" + fmt(l.join(" ")) + "</p>";
+  }).join("");
+}
+fetch("privacidad.md", { cache: "no-store" }).then(r => r.text()).then(t => { document.getElementById("doc").innerHTML = md(t); })
+  .catch(() => { document.getElementById("doc").textContent = "No se pudo cargar el documento."; });
+</script>
+</body>
+</html>

@@ -2,8 +2,9 @@
 
 Cada navegador recibe un identificador aleatorio (una cookie «datalab_sesion», no va en la dirección, así que compartir
 el enlace no comparte los datos). Después de cada cambio, la sesión se guarda como un proyecto (.appdatos) en una carpeta
-temporal del servidor o del computador. Al recargar, si la sesión está vacía y hay un archivo para esa cookie, se abre.
-Los archivos se borran solos después de 3 días sin uso, o al pulsar «Cerrar y olvidar mis datos».
+de DataLab (no temporal: no se pierde al actualizar la app). Al recargar, si la sesión está vacía y hay un archivo
+para esa cookie, se abre. Las sesiones de navegador sin uso se borran después de 90 días, o al pulsar «Cerrar y olvidar
+mis datos». Los datasets cargados además quedan en la biblioteca (biblioteca.py), que no vence nunca.
 """
 from __future__ import annotations
 
@@ -17,12 +18,16 @@ import time
 from pathlib import Path
 
 COOKIE = "datalab_sesion"
-DIAS = 3
+DIAS = 90
 _ID = re.compile(r"^(u_)?[0-9a-f]{32}$")   # «u_…»: datos de una cuenta de usuario (ver cuentas.py)
 
 
 def carpeta() -> Path:
-    c = Path(os.environ.get("DATALAB_SESIONES") or Path(tempfile.gettempdir()) / "datalab_sesiones")
+    if os.environ.get("DATALAB_SESIONES"):
+        c = Path(os.environ["DATALAB_SESIONES"])
+    else:                               # en la carpeta de datos de DataLab, fuera de la carpeta de la app
+        from .cuentas import carpeta_datos
+        c = carpeta_datos() / "sesiones"
     c.mkdir(parents=True, exist_ok=True)
     return c
 
@@ -61,6 +66,10 @@ def cargar(sid: str) -> tuple[bytes | None, dict]:
     if not valido(sid):
         return None, {}
     proy, meta = _rutas(sid)
+    if not proy.exists() and not sid.startswith("u_") and not os.environ.get("DATALAB_SESIONES"):
+        viejo = Path(tempfile.gettempdir()) / "datalab_sesiones"          # versiones anteriores guardaban aquí
+        if (viejo / proy.name).exists():
+            proy, meta = viejo / proy.name, viejo / meta.name
     datos = proy.read_bytes() if proy.exists() else None
     try:
         extra = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}

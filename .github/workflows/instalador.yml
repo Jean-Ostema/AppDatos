@@ -1,5 +1,8 @@
-# Arma el instalador de Windows de un clic (DataLab_Instalador.exe), con Python incluido.
+# Arma el instalador de Windows de un clic (DataLab_Instalador.exe), con Python incluido, y lo PRUEBA en un Windows real:
+# lo instala en silencio, abre DataLab y comprueba que la app responde.
 # Se descarga desde la pestaña Actions (artefacto) o, si se publica una etiqueta v*, desde Releases.
+# Enlace fijo de descarga (siempre la última versión):
+#   https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe
 name: Instalador de Windows
 
 on:
@@ -7,7 +10,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
-    paths: ["instalador/**", "requirements.txt", ".github/workflows/instalador.yml"]
+    paths: ["instalador/**", "requirements.txt", "docs/producto.json", "modulos/licencia.py", ".github/workflows/instalador.yml"]
 
 permissions:
   contents: write
@@ -28,9 +31,44 @@ jobs:
             $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
             if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
           } else { $iscc = $iscc.Source }
-          $v = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "2.0.0" }
+          # La versión sale de docs/producto.json; con una etiqueta v* debe coincidir con ella
+          $v = (Get-Content docs/producto.json -Raw | ConvertFrom-Json).version
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}".TrimStart("v") -ne $v) {
+            throw "La etiqueta ${{ github.ref_name }} no coincide con la versión $v de docs/producto.json"
+          }
           & $iscc "/DAppVersion=$v" instalador\DataLab.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Probar el instalador (instalar, abrir y desinstalar)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\DataLab_Instalador.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/TASKS=escritorio","/LOG=instalacion.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content instalacion.log -Tail 40; throw "El instalador terminó con código $($p.ExitCode)" }
+          $dir = "$env:LOCALAPPDATA\Programs\DataLab"
+          foreach ($f in @("DataLab.bat", "DataLab.vbs", "python\python.exe", "app\app.py", "app\docs\producto.json")) {
+            if (-not (Test-Path "$dir\$f")) { throw "Falta $f en la instalación" }
+          }
+          if (-not (Test-Path "$env:USERPROFILE\Desktop\DataLab.lnk")) { Write-Warning "No se creó el acceso directo del escritorio" }
+          # Abre DataLab como lo hace el acceso directo, pero sin navegador
+          $env:DATALAB_EDICION = "escritorio"
+          $srv = Start-Process "$dir\python\python.exe" -WorkingDirectory "$dir\app" -PassThru -NoNewWindow `
+            -ArgumentList "-m","streamlit","run","app.py","--server.headless","true","--server.port","8501" `
+            -RedirectStandardOutput salida.log -RedirectStandardError errores.log
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 2
+            try { if ((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8501/_stcore/health).Content -match "ok") { $ok = $true; break } } catch {}
+          }
+          if (-not $ok) { Get-Content salida.log, errores.log -Tail 60; throw "DataLab no respondió en 2 minutos" }
+          # Ejecuta la página de inicio completa con el Python instalado (detecta errores al dibujar la app)
+          & "$dir\python\python.exe" -c "import sys; sys.path.insert(0, r'$dir\app'); import os; os.chdir(r'$dir\app'); from streamlit.testing.v1 import AppTest; at = AppTest.from_file('app.py', default_timeout=120).run(); errs = [e.value for e in at.exception]; print('Errores:', errs); sys.exit(1 if errs else 0)"
+          if ($LASTEXITCODE -ne 0) { throw "La app instalada muestra errores" }
+          Write-Host "DataLab instalado y funcionando"
+          Stop-Process -Id $srv.Id -Force
+          Start-Sleep 2
+          $des = Get-ChildItem "$dir\unins*.exe" | Select-Object -First 1
+          Start-Process $des.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait
+          if (Test-Path "$dir\python\python.exe") { throw "La desinstalación dejó archivos" }
+          Write-Host "Desinstalación correcta"
       - uses: actions/upload-artifact@v4
         with:
           name: DataLab_Instalador
@@ -40,4 +78,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes "Instalador de un clic para Windows (no necesita Python)."
+        run: gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md

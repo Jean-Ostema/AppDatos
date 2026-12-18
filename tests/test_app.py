@@ -8,7 +8,7 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 PAGINAS = ["🏠  Inicio", "📋  Ficha de los datos", "🧹  Limpieza", "🔧  Preparar columnas", "🛡️  Revisión de calidad", "🔎  Explorar columnas",
            "💡  Preguntas clave", "💬  Pregúntale a tus datos",
            "📈  Comparar periodos", "✅  Comprobar cifras", "🔒  Seguridad", "📄  Informe", "📊  Dashboard",
-           "⚙️  Plantillas y ajustes", "🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes", "🇨🇱  Chile: RUT, UF y SII"]
+           "⚙️  Plantillas y ajustes", "🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes"]
 DEMO = "sales_data_sample.csv"
 
 
@@ -433,3 +433,20 @@ def test_paginas_nuevas_de_negocio(app):
     assert not app.exception
     docs = ss["docs"]["sales_data_sample"]
     assert docs["pdf"].startswith(b"%PDF") and docs["word"][:2] == b"PK"
+
+
+def test_pagina_chile_solo_con_datos_chilenos():
+    """«Chile» no aparece en el menú con datos que no son chilenos; aparece al cargar el registro del SII."""
+    at = AppTest.from_file(APP, default_timeout=240)
+    at.run()
+    at.button(key=f"ej_{DEMO}").click()
+    at.run()
+    assert "🇨🇱  Chile: RUT, UF y SII" not in at.sidebar.radio[0].options
+    at.button(key="ej_RCV ventas SII (ejemplo).csv").click()
+    at.run()
+    assert "🇨🇱  Chile: RUT, UF y SII" in at.sidebar.radio[0].options
+    at.session_state["pagina"] = "🇨🇱  Chile: RUT, UF y SII"
+    at.run()
+    assert not at.exception and not at.error
+    assert at.selectbox(key="sel_chile").options == ["rcv_ventas_sii_ejemplo"]
+    assert len(at.tabs) == 3                       # SII, RUT y Pesos/UF (sin regiones en ese archivo)

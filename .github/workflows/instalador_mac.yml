@@ -61,7 +61,13 @@ jobs:
             sleep 2
             if curl -fs http://127.0.0.1:8501/_stcore/health | grep -q ok; then abrio=true; break; fi
           done
-          if $abrio; then echo "El doble clic abrió DataLab"; else echo "::warning::El doble clic no abrió DataLab en el Mac de GitHub"; fi
+          if $abrio; then echo "El doble clic abrió DataLab"; else
+            echo "::warning::El doble clic no abrió DataLab en el Mac de GitHub"
+            echo "--- procesos"; ps axww | grep -i -E "datalab|streamlit|Terminal" | grep -v grep || true
+            echo "--- Application Support"; ls -la "$HOME/Library/Application Support/DataLab" || true
+            cat "$HOME/Library/Application Support/DataLab/datalab.log" 2>/dev/null | tail -40 || true
+            echo "--- registro del sistema"; log show --last 3m --style compact --predicate 'process == "launchservicesd" OR eventMessage CONTAINS[c] "DataLab"' 2>/dev/null | tail -40 || true
+          fi
           pkill -f "streamlit run app.py" || true
           sleep 3
           # Abre DataLab como lo hace la ventana de Terminal, pero sin navegador

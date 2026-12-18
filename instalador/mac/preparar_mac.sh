@@ -20,13 +20,17 @@ rm -rf "$APPB" "$DIST/DataLab_Mac_$TIPO.dmg"
 mkdir -p "$APPB/Contents/MacOS" "$RES"
 echo "DataLab $VERSION para Mac $TIPO"
 
-# 1. Python independiente (python-build-standalone): la última versión 3.13.x publicada
-AUT=(); [ -n "${GH_TOKEN:-}" ] && AUT=(-H "Authorization: Bearer $GH_TOKEN")
-URL="$(curl -fsSL ${AUT[@]+"${AUT[@]}"} https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest |
-  grep -oE "https://[^\"]*/cpython-${PY_MENOR//./\\.}\.[0-9]+\+[0-9]+-${TRIPLE}-install_only\.tar\.gz" | head -1)"
-[ -n "$URL" ] || { echo "No se encontró Python $PY_MENOR para $TRIPLE"; exit 1; }
+# 1. Python independiente (python-build-standalone): la última versión 3.13.x publicada, con su suma de control
+PBS=https://github.com/astral-sh/python-build-standalone/releases
+TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' "$PBS/latest" | sed 's|.*/tag/||')"
+curl -fsSL "$PBS/download/$TAG/SHA256SUMS" -o "$TMP/SHA256SUMS"
+LINEA="$(grep -E " cpython-${PY_MENOR}\.[0-9]+\+[0-9]+-${TRIPLE}-install_only\.tar\.gz\$" "$TMP/SHA256SUMS" | head -1 || true)"
+[ -n "$LINEA" ] || { echo "No se encontró Python $PY_MENOR para $TRIPLE en la versión $TAG"; exit 1; }
+SUMA="${LINEA%% *}"; ARCHIVO="${LINEA##* }"
+URL="$PBS/download/$TAG/$ARCHIVO"
 echo "Python: $URL"
 curl -fsSL "$URL" -o "$TMP/python.tar.gz"
+echo "$SUMA  $TMP/python.tar.gz" | shasum -a 256 -c -
 tar -xzf "$TMP/python.tar.gz" -C "$RES"                      # crea Resources/python
 PY="$RES/python/bin/python3"
 rm -f "$RES"/python/lib/python3*/EXTERNALLY-MANAGED

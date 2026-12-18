@@ -55,6 +55,27 @@ ICONO_SITUACION = {"Al día": "✅ Al día", "Por vencer": "⏳ Por vencer", "At
                    "En prueba": "🧪 En prueba", "Pausado": "⏸️ Pausado", "Cancelado": "✖️ Cancelado"}
 
 
+# Colores de las tarjetas en modo día y en modo noche (el fondo de cada modo está en .streamlit/config.toml)
+COLORES = {
+    False: {"tarjeta": "#ffffff", "borde": "#e3e8f1", "suave": "#64748b", "rol-texto": "#1d4ed8", "rol-fondo": "#dbeafe",
+            "ok-fondo": "#d1fae5", "ok-texto": "#047857", "no-fondo": "#fef3c7", "no-texto": "#b45309"},
+    True: {"tarjeta": "#16213a", "borde": "#26344f", "suave": "#94a3b8", "rol-texto": "#bfdbfe", "rol-fondo": "#1e3a74",
+           "ok-fondo": "#064e3b", "ok-texto": "#6ee7b7", "no-fondo": "#4a3410", "no-texto": "#fcd34d"},
+}
+
+
+def oscuro() -> bool:
+    try:
+        return st.context.theme.type == "dark"
+    except Exception:          # noqa: BLE001 (pruebas sin navegador)
+        return False
+
+
+def estilo() -> str:
+    variables = "; ".join(f"--{k}: {v}" for k, v in COLORES[oscuro()].items())
+    return ESTILO.replace("<style>", "<style>\n:root { " + variables + "; }", 1)
+
+
 ESTILO = """
 <style>
 /* Contenido: más aire y títulos sobrios */
@@ -62,12 +83,12 @@ ESTILO = """
 h1 { font-size: 1.85rem !important; letter-spacing: -.02em; }
 h2, h3 { letter-spacing: -.01em; }
 /* Indicadores como tarjetas */
-[data-testid="stMetric"] { background: var(--st-background-color, #fff); background: #ffffff; border: 1px solid #e3e8f1;
+[data-testid="stMetric"] { background: var(--tarjeta); border: 1px solid var(--borde);
   border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
-[data-testid="stMetricLabel"] p { color: #64748b; font-weight: 600; font-size: .85rem; }
+[data-testid="stMetricLabel"] p { color: var(--suave); font-weight: 600; font-size: .85rem; }
 [data-testid="stMetricValue"] { font-weight: 750; font-size: 1.75rem; }
 /* Bloques con borde como tarjetas blancas */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { background: #ffffff; }
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { background: var(--tarjeta); }
 /* Menú lateral */
 section[data-testid="stSidebar"] .nav-grupo { font-size: .7rem; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; color: #7f93bb; margin: 14px 0 2px 6px; }
@@ -80,20 +101,34 @@ section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"] { col
 section[data-testid="stSidebar"] [data-testid="stBaseButton-tertiary"]:hover { background: rgba(255,255,255,.07); color: #fff; }
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] { background: #1e3a74; border-color: #1e3a74; color: #fff; }
 .perfil { display: flex; align-items: center; gap: 10px; padding: 10px 6px 4px; }
+section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"], section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"] > div { justify-content: flex-start !important; width: 100%; }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px var(--tarjeta), 0 2px 8px rgba(15,23,42,.18); }
+.avatar.ini { background: #2563eb; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.persona { display: flex; gap: 14px; align-items: center; }
+.persona b { display: block; font-size: 1rem; }
+.persona .rol { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--rol-texto); background: var(--rol-fondo);
+  border-radius: 999px; padding: 1px 8px; margin: 2px 0 4px; }
+.persona small { display: block; color: var(--suave); font-size: .8rem; line-height: 1.35; }
 .perfil .ini { width: 34px; height: 34px; border-radius: 50%; background: #2563eb; color: #fff; display: grid;
   place-items: center; font-weight: 700; }
 .perfil b { display: block; color: #fff; font-size: .92rem; line-height: 1.2; }
 .perfil span { color: #93a7cf; font-size: .78rem; }
 /* Lista «listo para vender» */
-.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #eef2f8; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--borde); }
 .check:last-child { border-bottom: 0; }
 .check .m { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
   font-size: .8rem; font-weight: 800; }
-.check .m.ok { background: #d1fae5; color: #047857; }
-.check .m.no { background: #fef3c7; color: #b45309; }
+.check .m.ok { background: var(--ok-fondo); color: var(--ok-texto); }
+.check .m.no { background: var(--no-fondo); color: var(--no-texto); }
 .check b { font-weight: 650; }
-.check.hecho b { color: #64748b; text-decoration: line-through; }
-.check small { display: block; color: #64748b; }
+.check.hecho b { color: var(--suave); text-decoration: line-through; }
+.check small { display: block; color: var(--suave); }
+/* Botón día / noche */
+.modo-btn { width: 100%; margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; cursor: pointer; text-align: left;
+  font: 600 .9rem Inter, 'Segoe UI', sans-serif; color: #e6ecf8; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.16); }
+.modo-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(147,197,253,.6); }
+.st-key-rerun_tema { display: none !important; }
 </style>
 """
 
@@ -107,7 +142,8 @@ def dinero(v) -> str:
 
 def _grafico(fig, alto=300):
     fig.update_layout(height=alto, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
-                      paper_bgcolor="rgba(0,0,0,0)", showlegend=False, font=dict(size=13))
+                      paper_bgcolor="rgba(0,0,0,0)", showlegend=False,
+                      font=dict(size=13, color="#e2e8f0" if oscuro() else "#0f172a"))
     fig.update_yaxes(gridcolor="rgba(100,116,139,.18)", zeroline=False)
     fig.update_xaxes(showgrid=False)
     for tr in fig.data:
@@ -738,63 +774,156 @@ def pagina_publicar(u: dict) -> None:
             st.error(str(e))
 
 
+def avatar(usuario: str, nombre: str, tam: int = 40) -> str:
+    """Foto redonda de la persona; si no subió foto, sus iniciales."""
+    b64 = P.foto_base64(usuario)
+    if b64:
+        return (f'<img class="avatar" src="data:image/jpeg;base64,{b64}" alt="" '
+                f'style="width:{tam}px;height:{tam}px">')
+    ini = "".join(w[0] for w in (nombre or usuario).split()[:2]).upper()
+    return f'<div class="avatar ini" style="width:{tam}px;height:{tam}px;font-size:{tam * .38:.0f}px">{html.escape(ini)}</div>'
+
+
+def _subir_foto(quien: str, archivo, autor: str) -> None:
+    if archivo is None:
+        return
+    P.guardar_foto(quien, archivo.getvalue())
+    P.anotar(autor, "Cambió su foto" if quien == autor else f"Cambió la foto de {quien}")
+
+
+def _campos_perfil(pf: dict, clave: str) -> dict:
+    c1, c2 = st.columns(2)
+    nombre = c1.text_input("Nombre completo", pf.get("nombre", ""), key=f"{clave}_nombre")
+    cargo = c2.text_input("Cargo", pf.get("cargo", ""), key=f"{clave}_cargo", placeholder="Ej.: Gerente comercial")
+    correo = c1.text_input("Correo", pf.get("correo", ""), key=f"{clave}_correo", placeholder="nombre@empresa.cl")
+    telefono = c2.text_input("Teléfono o WhatsApp", pf.get("telefono", ""), key=f"{clave}_tel",
+                             placeholder="+56 9 1234 5678")
+    return {"nombre": nombre, "cargo": cargo, "correo": correo, "telefono": telefono}
+
+
+def tarjeta_persona(pf: dict) -> None:
+    detalle = " · ".join(html.escape(x) for x in (pf.get("cargo"), pf.get("correo"), pf.get("telefono")) if x)
+    st.markdown(f'<div class="persona">{avatar(pf["usuario"], pf["nombre"], 56)}<div><b>{html.escape(pf["nombre"])}</b>'
+                f'<span class="rol">{html.escape(P.ROLES.get(pf["rol"], "").split(" (")[0])}</span>'
+                f'<small>@{html.escape(pf["usuario"])}{" · " + detalle if detalle else ""}</small>'
+                f'<small>Último ingreso: {html.escape(pf.get("ultimo_ingreso") or "nunca")}</small></div></div>',
+                unsafe_allow_html=True)
+
+
 def pagina_usuarios(u: dict) -> None:
     st.title("Usuarios del panel")
-    st.caption("Personas que pueden entrar a este panel. Administrador: todo. Editor: solo página web, textos y publicar.")
+    st.caption("Personas que pueden entrar a este panel. Administrador: todo. Editor: solo página web, textos y publicar. "
+               "Ventas y cobranza: clientes, pagos y dashboard.")
     todos = P.usuarios()
-    df = pd.DataFrame([{"Usuario": k, "Nombre": v["nombre"], "Rol": P.ROLES[v["rol"]], "Creado": v.get("creado", ""),
-                        "Último ingreso": v.get("ultimo_ingreso", "")} for k, v in todos.items()])
-    st.dataframe(df, hide_index=True, use_container_width=True)
-    c1, c2 = st.columns(2)
-    with c1, st.form("nuevo_usuario", clear_on_submit=True):
-        st.subheader("Agregar usuario")
-        nombre = st.text_input("Nombre")
-        usuario = st.text_input("Usuario")
-        clave = st.text_input("Contraseña inicial", type="password")
-        rol = st.selectbox("Rol", list(P.ROLES), format_func=P.ROLES.get)
-        if st.form_submit_button("Agregar", type="primary"):
+    perfiles = [P.perfil(k) for k in todos]
+    cols = st.columns(3)
+    for i, pf in enumerate(perfiles):
+        with cols[i % 3].container(border=True):
+            tarjeta_persona(pf)
+
+    t1, t2 = st.tabs(["➕ Inscribir a una persona", "✏️ Editar a una persona"])
+    with t1, st.form("nuevo_usuario", clear_on_submit=True):
+        datos = _campos_perfil({}, "nu")
+        c1, c2, c3 = st.columns(3)
+        usuario = c1.text_input("Usuario (para entrar)", key="nu_usuario", placeholder="ej.: maria.soto")
+        clave = c2.text_input("Contraseña inicial", type="password", key="nu_clave",
+                              help="Mínimo 8, con letras y números. La persona puede cambiarla en «Mi cuenta».")
+        rol = c3.selectbox("Rol", list(P.ROLES), format_func=P.ROLES.get, key="nu_rol")
+        archivo = st.file_uploader("Foto (opcional)", type=["jpg", "jpeg", "png", "webp"], key="nu_foto")
+        if st.form_submit_button("Inscribir", type="primary"):
             try:
-                P.crear_usuario(usuario, clave, nombre, rol)
-                P.anotar(u["usuario"], f"Agregó el usuario {usuario.strip().lower()} ({rol})")
-                aviso(f"Usuario «{usuario.strip().lower()}» creado. Entrégale la contraseña en persona o por un canal privado.")
+                if not datos["nombre"].strip():
+                    raise ValueError("Escribe el nombre de la persona.")
+                nombre = datos.pop("nombre")
+                P.crear_usuario(usuario, clave, nombre, rol, **datos)
+                nuevo = usuario.strip().lower()
+                P.anotar(u["usuario"], f"Inscribió a {nuevo} ({rol})")
+                try:
+                    _subir_foto(nuevo, archivo, u["usuario"])
+                except ValueError as e:
+                    aviso(f"Usuario «{nuevo}» creado, pero la foto no se pudo guardar: {e}", "warning")
+                    st.rerun()
+                aviso(f"Usuario «{nuevo}» creado. Entrégale la contraseña en persona o por un canal privado.")
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))
-    with c2, st.container(border=True):
-        st.subheader("Cambiar un usuario")
-        otro = st.selectbox("Usuario", list(todos), key="us_sel")
-        rol = st.selectbox("Rol", list(P.ROLES), index=list(P.ROLES).index(todos[otro]["rol"]),
-                           format_func=P.ROLES.get, key="us_rol")
-        if st.button("Guardar rol"):
-            try:
-                P.cambiar_rol(otro, rol)
-                P.anotar(u["usuario"], f"Cambió el rol de {otro} a {rol}")
-                aviso("Rol actualizado.")
+
+    with t2:
+        otro = st.selectbox("Persona", list(todos), key="us_sel",
+                            format_func=lambda k: f"{todos[k]['nombre']} (@{k})")
+        pf = P.perfil(otro)
+        c1, c2 = st.columns([1, 3])
+        with c1:
+            st.markdown(avatar(otro, pf["nombre"], 120), unsafe_allow_html=True)
+            if pf["foto"] and st.button("Quitar la foto", key=f"us_quitar_{otro}"):
+                P.quitar_foto(otro)
+                P.anotar(u["usuario"], f"Quitó la foto de {otro}")
                 st.rerun()
-            except ValueError as e:
-                st.error(str(e))
-        nueva = st.text_input("Contraseña nueva (si la olvidó)", type="password", key="us_clave")
-        if st.button("Poner contraseña nueva", disabled=not nueva):
-            try:
-                P.restablecer_clave(otro, nueva)
-                P.anotar(u["usuario"], f"Puso contraseña nueva a {otro}")
-                aviso(f"Contraseña de «{otro}» cambiada.")
-                st.rerun()
-            except ValueError as e:
-                st.error(str(e))
-        if st.button(f"🗑️ Borrar a «{otro}»"):
-            try:
-                P.borrar_usuario(otro, u["usuario"])
-                P.anotar(u["usuario"], f"Borró el usuario {otro}")
-                aviso(f"Usuario «{otro}» borrado.")
-                st.rerun()
-            except ValueError as e:
-                st.error(str(e))
+        with c2, st.form(f"editar_{otro}"):
+            datos = _campos_perfil(pf, f"ed_{otro}")
+            rol = st.selectbox("Rol", list(P.ROLES), index=list(P.ROLES).index(pf["rol"]),
+                               format_func=P.ROLES.get, key=f"us_rol_{otro}")
+            archivo = st.file_uploader("Cambiar la foto", type=["jpg", "jpeg", "png", "webp"], key=f"us_foto_{otro}")
+            if st.form_submit_button("💾 Guardar cambios", type="primary"):
+                try:
+                    P.actualizar_perfil(otro, **datos)
+                    if rol != pf["rol"]:
+                        P.cambiar_rol(otro, rol)
+                    _subir_foto(otro, archivo, u["usuario"])
+                    P.anotar(u["usuario"], f"Editó los datos de {otro}")
+                    aviso("Cambios guardados.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+        with st.expander("Contraseña y acceso"):
+            nueva = st.text_input("Contraseña nueva (si la olvidó)", type="password", key="us_clave")
+            a, b = st.columns(2)
+            if a.button("Poner contraseña nueva", disabled=not nueva):
+                try:
+                    P.restablecer_clave(otro, nueva)
+                    P.anotar(u["usuario"], f"Puso contraseña nueva a {otro}")
+                    aviso(f"Contraseña de «{otro}» cambiada.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+            if b.button(f"🗑️ Borrar a «{otro}»"):
+                try:
+                    P.borrar_usuario(otro, u["usuario"])
+                    P.anotar(u["usuario"], f"Borró el usuario {otro}")
+                    aviso(f"Usuario «{otro}» borrado.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
 
 
 def pagina_cuenta(u: dict) -> None:
     st.title("Mi cuenta")
-    st.write(f"**{u['nombre']}** · usuario `{u['usuario']}` · {P.ROLES[u['rol']]}")
+    pf = P.perfil(u["usuario"])
+    with st.container(border=True):
+        c1, c2 = st.columns([1, 3])
+        with c1:
+            st.markdown(avatar(u["usuario"], pf["nombre"], 140), unsafe_allow_html=True)
+            if pf["foto"] and st.button("Quitar mi foto", key="mi_quitar"):
+                P.quitar_foto(u["usuario"])
+                P.anotar(u["usuario"], "Quitó su foto")
+                st.rerun()
+        with c2:
+            st.subheader(pf["nombre"])
+            st.caption(f"@{pf['usuario']} · {P.ROLES[pf['rol']]} · en el panel desde {pf['creado'] or '—'}")
+            with st.form("mi_perfil"):
+                datos = _campos_perfil(pf, "mi")
+                archivo = st.file_uploader("Mi foto", type=["jpg", "jpeg", "png", "webp"], key="mi_foto",
+                                           help="Se recorta cuadrada y queda solo en este computador (no se publica).")
+                if st.form_submit_button("💾 Guardar mis datos", type="primary"):
+                    try:
+                        P.actualizar_perfil(u["usuario"], **datos)
+                        _subir_foto(u["usuario"], archivo, u["usuario"])
+                        u["nombre"] = datos["nombre"].strip()
+                        P.anotar(u["usuario"], "Actualizó sus datos")
+                        aviso("Tus datos quedaron guardados.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
     with st.form("mi_clave", clear_on_submit=True):
         st.subheader("Cambiar mi contraseña")
         actual = st.text_input("Contraseña actual", type="password")
@@ -813,8 +942,43 @@ def pagina_cuenta(u: dict) -> None:
                     st.error(str(e))
 
 
+def boton_modo() -> None:
+    """Modo día / modo noche (menos brillo para la vista). Usa el selector de tema de Streamlit, igual que la app,
+    y vuelve a dibujar la página para que tarjetas y gráficos tomen los colores del modo nuevo."""
+    destino = "Light" if oscuro() else "Dark"
+    etiqueta = "☀️  Modo día" if oscuro() else "🌙  Modo noche"
+    st.html(f"""
+<button class="modo-btn" id="modo-btn" type="button" title="Cambia entre fondo claro y fondo oscuro (descansa la vista)">{etiqueta}</button>
+<script>
+(function() {{
+  const btn = document.getElementById('modo-btn');
+  if (!btn || btn.dataset.listo) return;
+  btn.dataset.listo = '1';
+  btn.addEventListener('click', function() {{
+    const menu = document.querySelector('[data-testid="stMainMenuButton"]');
+    if (!menu) return;
+    menu.click();
+    let n = 0;
+    const t = setInterval(function() {{
+      const b = document.querySelector('[data-testid="stMainMenuItem-theme-{destino}"]');
+      if (b) {{
+        clearInterval(t); b.click();
+        setTimeout(function() {{
+          if (document.querySelector('[data-testid="stMainMenuPopover"]')) menu.click();
+          const r = document.querySelector('.st-key-rerun_tema button');
+          if (r) r.click();
+        }}, 150);
+      }} else if (++n > 40) clearInterval(t);
+    }}, 25);
+  }});
+}})();
+</script>""", unsafe_allow_javascript=True)
+    st.button("tema", key="rerun_tema")          # oculto: el botón día/noche lo pulsa para refrescar los colores
+
+
 # ─────────────────────────── Armado ───────────────────────────
 def main() -> None:
+    st.markdown(estilo(), unsafe_allow_html=True)
     if not P.hay_usuarios():
         pantalla_primer_usuario()
         return
@@ -825,7 +989,6 @@ def main() -> None:
         return
     u["rol"] = P.usuarios()[u["usuario"]]["rol"]      # si otro admin le cambió el rol, se aplica al instante
     paginas = PAGINAS[u["rol"]]
-    st.markdown(ESTILO, unsafe_allow_html=True)
     if st.session_state.get("pagina") not in paginas:
         st.session_state["pagina"] = paginas[0]
     pagina = st.session_state["pagina"]
@@ -842,9 +1005,10 @@ def main() -> None:
                 st.button(x, key=f"nav_{x}", icon=ICONOS[x], on_click=ir_a, args=(x,), use_container_width=True,
                           type="primary" if x == pagina else "tertiary")
         st.divider()
-        iniciales = "".join(w[0] for w in (u["nombre"] or u["usuario"]).split()[:2]).upper()
-        st.markdown(f'<div class="perfil"><div class="ini">{html.escape(iniciales)}</div><div><b>{html.escape(u["nombre"])}</b>'
+        nombre = P.usuarios()[u["usuario"]].get("nombre", u["nombre"])
+        st.markdown(f'<div class="perfil">{avatar(u["usuario"], nombre, 38)}<div><b>{html.escape(nombre)}</b>'
                     f'<span>{P.ROLES[u["rol"]].split(" (")[0]}</span></div></div>', unsafe_allow_html=True)
+        boton_modo()
         st.link_button("Ver la página web", WEB, icon=":material/open_in_new:", type="tertiary", use_container_width=True)
         if st.button("Cerrar sesión", icon=":material/logout:", type="tertiary", use_container_width=True):
             for k in list(st.session_state):

@@ -259,3 +259,32 @@ def test_lista_para_vender(priv, monkeypatch):
             "contacto": {"formulario": "https://formspree.io/f/xyz"}, "cobro_activo": True}
     assert all(x["ok"] for x in P.lista_para_vender(prod))
     assert not P.enlace_valido("http://inseguro.cl") and not P.enlace_valido("javascript:alert(1)")
+
+
+def test_perfil_y_foto(priv):
+    import io
+    from PIL import Image
+    P.crear_usuario("jean", "Clave2026!", "Jean", cargo="Dueño", correo="jean@datalab.cl")
+    pf = P.perfil("jean")
+    assert pf["cargo"] == "Dueño" and pf["correo"] == "jean@datalab.cl" and not pf["foto"]
+    assert "hash" not in pf and "sal" not in pf
+    with pytest.raises(ValueError):
+        P.actualizar_perfil("jean", correo="sin-arroba")
+    with pytest.raises(ValueError):
+        P.actualizar_perfil("jean", nombre="  ")
+    P.actualizar_perfil("jean", nombre="Jean Ostema", telefono="+56 9 1111 2222")
+    assert P.perfil("jean")["nombre"] == "Jean Ostema"
+    buf = io.BytesIO()
+    Image.new("RGB", (800, 500), "red").save(buf, "PNG")
+    ruta = P.guardar_foto("jean", buf.getvalue())
+    assert Image.open(ruta).size == (P.FOTO_LADO, P.FOTO_LADO)        # recortada cuadrada y achicada
+    assert P.perfil("jean")["foto"] and P.foto_base64("jean")
+    assert str(ruta).startswith(str(P.carpeta_privada()))             # queda en la carpeta privada
+    with pytest.raises(ValueError):
+        P.guardar_foto("jean", b"esto no es una imagen")
+    P.crear_usuario("ana", "Clave2026!", "Ana")
+    P.guardar_foto("ana", buf.getvalue())
+    P.borrar_usuario("ana", "jean")
+    assert P.foto("ana") is None                                       # al borrar a la persona se borra su foto
+    P.quitar_foto("jean")
+    assert not P.perfil("jean")["foto"]

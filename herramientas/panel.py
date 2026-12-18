@@ -90,7 +90,7 @@ def validar_clave(clave: str) -> str | None:
     return None
 
 
-def crear_usuario(usuario: str, clave: str, nombre: str = "", rol: str = "admin") -> None:
+def crear_usuario(usuario: str, clave: str, nombre: str = "", rol: str = "admin", **perfil) -> None:
     u = _normalizar(usuario)
     if not u or not u.replace(".", "").replace("_", "").replace("-", "").isalnum():
         raise ValueError("El usuario solo puede tener letras, números, punto, guion o guion bajo.")
@@ -105,6 +105,7 @@ def crear_usuario(usuario: str, clave: str, nombre: str = "", rol: str = "admin"
     sal = secrets.token_bytes(16)
     todos[u] = {"nombre": nombre.strip() or u, "rol": rol, "sal": sal.hex(), "hash": _hash(clave, sal),
                 "creado": dt.date.today().isoformat(), "fallos": 0, "bloqueado_hasta": 0, "ultimo_ingreso": ""}
+    todos[u].update(_limpiar_perfil(perfil))
     _escribir_json(_archivo_usuarios(), todos)
 
 
@@ -179,6 +180,88 @@ def borrar_usuario(usuario: str, quien: str) -> None:
         raise ValueError("Debe quedar al menos un administrador.")
     del todos[u]
     _escribir_json(_archivo_usuarios(), todos)
+    quitar_foto(u)
+
+
+# ─────────────────────────── Perfil y foto ───────────────────────────
+PERFIL = {"cargo": "Cargo", "correo": "Correo", "telefono": "Teléfono o WhatsApp"}
+FOTO_MAX_MB = 8
+FOTO_LADO = 320
+
+
+def _limpiar_perfil(perfil: dict) -> dict:
+    datos = {k: str(perfil.get(k) or "").strip()[:120] for k in PERFIL if k in perfil}
+    correo = datos.get("correo", "")
+    if correo and ("@" not in correo or "." not in correo.split("@")[-1] or " " in correo):
+        raise ValueError("El correo no parece válido (ej.: nombre@empresa.cl).")
+    return datos
+
+
+def perfil(usuario: str) -> dict:
+    """Nombre, rol, cargo, correo, teléfono, fechas y si tiene foto (sin la contraseña)."""
+    u = _normalizar(usuario)
+    d = usuarios().get(u)
+    if not d:
+        return {}
+    return {"usuario": u, "nombre": d.get("nombre", u), "rol": d.get("rol", ""), "creado": d.get("creado", ""),
+            "ultimo_ingreso": d.get("ultimo_ingreso", ""), **{k: d.get(k, "") for k in PERFIL},
+            "foto": foto(u) is not None}
+
+
+def actualizar_perfil(usuario: str, nombre: str | None = None, **campos) -> dict:
+    todos = usuarios()
+    u = _normalizar(usuario)
+    if u not in todos:
+        raise ValueError("Ese usuario no existe.")
+    if nombre is not None:
+        if not nombre.strip():
+            raise ValueError("Escribe el nombre.")
+        todos[u]["nombre"] = nombre.strip()[:80]
+    todos[u].update(_limpiar_perfil(campos))
+    _escribir_json(_archivo_usuarios(), todos)
+    return perfil(u)
+
+
+def _carpeta_fotos() -> Path:
+    c = carpeta_privada() / "fotos"
+    c.mkdir(parents=True, exist_ok=True)
+    return c
+
+
+def foto(usuario: str) -> Path | None:
+    ruta = _carpeta_fotos() / f"{_normalizar(usuario)}.jpg"
+    return ruta if ruta.exists() else None
+
+
+def guardar_foto(usuario: str, datos: bytes) -> Path:
+    """Recibe la imagen subida (JPG, PNG, WEBP…), la recorta cuadrada al centro, la achica y la guarda como JPG.
+    Queda en la carpeta privada: nunca se sube a GitHub ni a la página web."""
+    u = _normalizar(usuario)
+    if u not in usuarios():
+        raise ValueError("Ese usuario no existe.")
+    if len(datos) > FOTO_MAX_MB * 1024 * 1024:
+        raise ValueError(f"La foto pesa más de {FOTO_MAX_MB} MB. Elige una más liviana.")
+    from PIL import Image, ImageOps
+    try:
+        img = Image.open(io.BytesIO(datos))
+        img = ImageOps.exif_transpose(img)            # fotos de celular: respeta la orientación
+        img = ImageOps.fit(img.convert("RGB"), (FOTO_LADO, FOTO_LADO), Image.LANCZOS)
+    except Exception as e:                            # noqa: BLE001 (cualquier archivo que no sea imagen)
+        raise ValueError("Ese archivo no es una imagen. Sube una foto JPG o PNG.") from e
+    ruta = _carpeta_fotos() / f"{u}.jpg"
+    img.save(ruta, "JPEG", quality=88)
+    return ruta
+
+
+def quitar_foto(usuario: str) -> None:
+    ruta = foto(usuario)
+    if ruta:
+        ruta.unlink()
+
+
+def foto_base64(usuario: str) -> str:
+    ruta = foto(usuario)
+    return base64.b64encode(ruta.read_bytes()).decode() if ruta else ""
 
 
 # ─────────────────────────── Bitácora (quién cambió qué) ───────────────────────────

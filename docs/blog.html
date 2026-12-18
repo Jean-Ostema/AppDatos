@@ -219,7 +219,7 @@ const T = {
     cta_descargar:"⬇ Try it free", cta_planes:"See plans and pricing", inicio:"Home", privacidad:"Privacy", terminos:"Terms of use",
     articulo:"Article", noticia:"News", min:"{n} min read", leer:"Read more →", sin_resultados:"No articles match your search.",
     solo_es:"This article is only available in Spanish for now.", cta_nota:"Free trial · Windows and Mac · no credit card", barra_texto:"Messy data? Try DataLab free", barra_boton:"Try it free",
-    dl_win:"⬇ Download free for Windows", dl_mac:"⬇ Download free for Mac", dl_movil:"Discover DataLab",
+    dl_win:"⬇ Download free for Windows", dl_mac:"⬇ Download free for Mac", dl_movil:"Discover DataLab", dl_tel:"📱 Use it on your phone",
     cta_limpieza:["Want clean data without formulas?", "DataLab fills missing values, removes duplicates and fixes dates and numbers in minutes, with a log of every change."],
     cta_calidad:["Check your data quality in seconds", "When you load a file, DataLab shows blanks, duplicates, data types and unusual values, and helps you fix them."],
     cta_dashboards:["Your dashboard, ready when the file loads", "DataLab builds KPIs, charts and filters on its own, ready to present or export."],
@@ -235,7 +235,7 @@ const T = {
     cta_descargar:"⬇ Testar grátis", cta_planes:"Ver planos e preços", inicio:"Início", privacidad:"Privacidade", terminos:"Termos de uso",
     articulo:"Artigo", noticia:"Notícia", min:"{n} min de leitura", leer:"Ler mais →", sin_resultados:"Nenhum artigo corresponde à busca.",
     solo_es:"Este artigo está disponível apenas em espanhol por enquanto.", cta_nota:"Teste grátis · Windows e Mac · sem cartão", barra_texto:"Dados bagunçados? Teste o DataLab grátis", barra_boton:"Testar grátis",
-    dl_win:"⬇ Baixar grátis para Windows", dl_mac:"⬇ Baixar grátis para Mac", dl_movil:"Conhecer o DataLab",
+    dl_win:"⬇ Baixar grátis para Windows", dl_mac:"⬇ Baixar grátis para Mac", dl_movil:"Conhecer o DataLab", dl_tel:"📱 Use no seu telefone",
     cta_limpieza:["Quer dados limpos sem fórmulas?", "O DataLab preenche faltantes, remove duplicados e corrige datas e números em minutos, com um registro de cada mudança."],
     cta_calidad:["Revise a qualidade dos seus dados em segundos", "Ao carregar o arquivo, o DataLab mostra vazios, duplicados, tipos de dados e valores estranhos, e ajuda a corrigi-los."],
     cta_dashboards:["Seu dashboard pronto ao carregar o arquivo", "O DataLab monta indicadores, gráficos e filtros sozinho, prontos para apresentar ou exportar."],
@@ -245,7 +245,7 @@ const T = {
     cta_general:["Teste o DataLab grátis", "Carregue um Excel ou seu banco de dados: o DataLab limpa, monta o dashboard, faz a previsão e entrega o relatório em minutos."], no_existe:"Este artigo não existe ou não está mais publicado.", destacado:"Destaque" },
   es: { buscar:"Buscar…", todas:"Todos los temas", copiado:"Enlace copiado", articulo:"Artículo", noticia:"Noticia", min:"{n} min de lectura", leer:"Leer más →",
     sin_resultados:"No hay artículos que coincidan con la búsqueda.", solo_es:"",
-    dl_win:"⬇ Descargar gratis para Windows", dl_mac:"⬇ Descargar gratis para Mac", dl_movil:"Conocer DataLab",
+    dl_win:"⬇ Descargar gratis para Windows", dl_mac:"⬇ Descargar gratis para Mac", dl_movil:"Conocer DataLab", dl_tel:"📱 Úsalo en tu teléfono",
     cta_limpieza:["¿Quieres tus datos limpios sin fórmulas?", "DataLab rellena faltantes, elimina duplicados y corrige fechas y números en minutos, con una bitácora de cada cambio."],
     cta_calidad:["Revisa la calidad de tus datos en segundos", "Al cargar tu archivo, DataLab te muestra vacíos, duplicados, tipos de datos y valores raros, y te ayuda a corregirlos."],
     cta_dashboards:["Tu dashboard listo al cargar el archivo", "DataLab arma indicadores, gráficos y filtros solo, listos para presentar o exportar."],
@@ -355,7 +355,7 @@ function dibujarArticulo(id) {
   document.getElementById("relacionados").hidden = !rel.length;
 }
 const CTA_ICONO = { limpieza:"🧹", calidad:"✅", dashboards:"📊", indicadores:"🎯", ia:"💬", privacidad:"🔒" };
-let DESCARGA = "";
+let DESCARGA = "", EN_LINEA = false;
 function dibujarCta(a) {
   const k = T.es["cta_" + a.categoria] ? "cta_" + a.categoria : "cta_general", c = t(k);
   document.getElementById("cta-ico").textContent = CTA_ICONO[a.categoria] || "🚀";
@@ -364,7 +364,7 @@ function dibujarCta(a) {
   // Botón según el equipo de quien lee: Windows descarga directo; Mac va a su sección; en el celular, a conocer DataLab
   const ua = navigator.userAgent || "", movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua), mac = !movil && /Macintosh|Mac OS X/i.test(ua);
   const b = document.getElementById("cta-principal");
-  b.textContent = t(movil ? "dl_movil" : mac ? "dl_mac" : "dl_win");
+  b.textContent = t(movil ? (EN_LINEA ? "dl_tel" : "dl_movil") : mac ? "dl_mac" : "dl_win");   // el teléfono usa la app en línea, si existe
   b.href = movil ? "./#telefono" : mac ? "./#mac" : (DESCARGA || "./#descargar");
   document.querySelector("#barra-cta .btn").href = movil ? "./#telefono" : b.href;
 }
@@ -398,7 +398,7 @@ fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { D
   .catch(() => { document.getElementById("lista").replaceChildren(el("p", "No se pudieron cargar los artículos.", "vacio")); });
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = p.descarga; });
-  DESCARGA = p.descarga || ""; if (D) dibujar();
+  DESCARGA = p.descarga || ""; EN_LINEA = /^https:\/\//i.test(String(p.app_en_linea || "").trim()); if (D) dibujar();
 }).catch(() => {});
 </script>
 </body>

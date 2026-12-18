@@ -89,8 +89,22 @@ footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem
 footer a { color:#c7d4ee; }
 footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
 .menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
+/* Recuadro para probar DataLab dentro del artículo y barra fija en el celular */
+.cta-art { margin:30px 0 4px; border-radius:16px; padding:24px 26px; background:linear-gradient(135deg, var(--noche) 0%, #1e3a8a 100%); color:#e6ecf8; display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:start; }
+.cta-art .ico { font-size:2.2rem; line-height:1; grid-row:span 3; }
+.cta-art h3 { margin:0; color:#fff; font-size:1.2rem; }
+.cta-art p { margin:0; color:#cfdaf0; font-size:.97rem; }
+.cta-art .botones { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
+.cta-art .btn.borde { margin-left:0; }
+.cta-art small { color:#a9bbdf; font-size:.82rem; }
+.barra-cta { display:none; }
 [hidden] { display:none !important; }
 @media (max-width: 900px) {
+  .cta-art { grid-template-columns:1fr; } .cta-art .ico { grid-row:auto; }
+  .barra-cta:not([hidden]) { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:8; gap:10px; align-items:center; justify-content:space-between;
+    background:var(--noche); color:#fff; padding:10px 16px; box-shadow:0 -8px 24px rgba(0,0,0,.25); font-size:.9rem; }
+  .barra-cta .btn { padding:10px 16px; font-size:.92rem; white-space:nowrap; }
+  body.con-barra { padding-bottom:64px; }
   .lista, .relacionados .lista { grid-template-columns:1fr; }
   .lista .grande { flex-direction:column; } .lista .grande .tapa { min-height:140px; }
   .articulo { grid-template-columns:1fr; } article { padding:24px 20px; } article h1 { font-size:1.6rem; }
@@ -151,6 +165,16 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
         <p class="bajada" id="a-resumen"></p>
         <div class="aviso-idioma" id="a-idioma" hidden></div>
         <div class="texto" id="a-texto"></div>
+        <div class="cta-art" id="a-cta">
+          <div class="ico" id="cta-ico">🧹</div>
+          <h3 id="cta-titulo"></h3>
+          <p id="cta-texto"></p>
+          <div class="botones">
+            <a class="btn prim" id="cta-principal" href="./#descargar"></a>
+            <a class="btn borde" href="./#planes" data-t="cta_planes">Ver planes y precios</a>
+            <small data-t="cta_nota">Prueba gratis · Windows y Mac · sin tarjeta</small>
+          </div>
+        </div>
         <div class="compartir" id="a-compartir">
           <span data-t="compartir">Compartir:</span>
           <a id="c-linkedin" target="_blank" rel="noopener">LinkedIn</a>
@@ -175,6 +199,11 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
   </div>
 </main>
 
+<div class="barra-cta" id="barra-cta" hidden>
+  <span data-t="barra_texto">¿Datos desordenados? Prueba DataLab gratis</span>
+  <a class="btn prim" href="./#descargar" data-t="barra_boton">Probar gratis</a>
+</div>
+
 <footer><div class="cont">
   <div>© <span id="anio"></span> DataLab</div>
   <div><a href="./" data-t="inicio">Inicio</a> · <a href="blog.html" data-t="nav_blog">Blog</a> · <a href="./#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="privacidad">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
@@ -189,7 +218,15 @@ const T = {
     cta_texto:"Load an Excel file or your database: DataLab fixes missing values and duplicates, builds the dashboard and delivers the report. Your data never leaves your computer.",
     cta_descargar:"⬇ Try it free", cta_planes:"See plans and pricing", inicio:"Home", privacidad:"Privacy", terminos:"Terms of use",
     articulo:"Article", noticia:"News", min:"{n} min read", leer:"Read more →", sin_resultados:"No articles match your search.",
-    solo_es:"This article is only available in Spanish for now.", no_existe:"This article does not exist or is no longer published.", destacado:"Featured" },
+    solo_es:"This article is only available in Spanish for now.", cta_nota:"Free trial · Windows and Mac · no credit card", barra_texto:"Messy data? Try DataLab free", barra_boton:"Try it free",
+    dl_win:"⬇ Download free for Windows", dl_mac:"⬇ Download free for Mac", dl_movil:"Discover DataLab", dl_tel:"📱 Use it on your phone",
+    cta_limpieza:["Want clean data without formulas?", "DataLab fills missing values, removes duplicates and fixes dates and numbers in minutes, with a log of every change."],
+    cta_calidad:["Check your data quality in seconds", "When you load a file, DataLab shows blanks, duplicates, data types and unusual values, and helps you fix them."],
+    cta_dashboards:["Your dashboard, ready when the file loads", "DataLab builds KPIs, charts and filters on its own, ready to present or export."],
+    cta_indicadores:["Your KPIs, calculated for you", "DataLab detects date, amount, customer and product, calculates your KPIs and alerts you when something looks unusual."],
+    cta_ia:["Ask your data without exposing it", "With DataLab you type the question in your own words and the answer is computed on your computer. No rows are ever sent to an AI."],
+    cta_privacidad:["Analyze your data without it leaving your company", "DataLab processes everything on your computer, detects personal data and logs every query."],
+    cta_general:["Try DataLab free", "Load an Excel file or your database: DataLab cleans it, builds the dashboard, forecasts and delivers the report in minutes."], no_existe:"This article does not exist or is no longer published.", destacado:"Featured" },
   pt: { nav_func:"Funções", nav_planes:"Planos", nav_blog:"Blog", nav_cont:"Contato", btn_contratar_nav:"Contratar", eti:"Blog do DataLab",
     titulo:"Artigos e notícias sobre dados", bajada:"Guias práticos para limpar seus dados, medir sua qualidade, montar dashboards que se entendem e decidir com números confiáveis. Além das notícias que importam a quem trabalha com dados.",
     todo:"Tudo", articulos:"Artigos", noticias:"Notícias", cargando:"Carregando…", buscar:"Buscar…", todas:"Todos os temas", volver:"← Todos os artigos", compartir:"Compartilhar:", copiar:"Copiar link", copiado:"Link copiado",
@@ -197,9 +234,25 @@ const T = {
     cta_texto:"Carregue um Excel ou seu banco de dados: o DataLab corrige faltantes e duplicados, monta o dashboard e entrega o relatório. Seus dados não saem do seu computador.",
     cta_descargar:"⬇ Testar grátis", cta_planes:"Ver planos e preços", inicio:"Início", privacidad:"Privacidade", terminos:"Termos de uso",
     articulo:"Artigo", noticia:"Notícia", min:"{n} min de leitura", leer:"Ler mais →", sin_resultados:"Nenhum artigo corresponde à busca.",
-    solo_es:"Este artigo está disponível apenas em espanhol por enquanto.", no_existe:"Este artigo não existe ou não está mais publicado.", destacado:"Destaque" },
+    solo_es:"Este artigo está disponível apenas em espanhol por enquanto.", cta_nota:"Teste grátis · Windows e Mac · sem cartão", barra_texto:"Dados bagunçados? Teste o DataLab grátis", barra_boton:"Testar grátis",
+    dl_win:"⬇ Baixar grátis para Windows", dl_mac:"⬇ Baixar grátis para Mac", dl_movil:"Conhecer o DataLab", dl_tel:"📱 Use no seu telefone",
+    cta_limpieza:["Quer dados limpos sem fórmulas?", "O DataLab preenche faltantes, remove duplicados e corrige datas e números em minutos, com um registro de cada mudança."],
+    cta_calidad:["Revise a qualidade dos seus dados em segundos", "Ao carregar o arquivo, o DataLab mostra vazios, duplicados, tipos de dados e valores estranhos, e ajuda a corrigi-los."],
+    cta_dashboards:["Seu dashboard pronto ao carregar o arquivo", "O DataLab monta indicadores, gráficos e filtros sozinho, prontos para apresentar ou exportar."],
+    cta_indicadores:["Seus indicadores calculados sozinhos", "O DataLab detecta data, valor, cliente e produto, calcula seus KPIs e avisa quando algo sai do normal."],
+    cta_ia:["Pergunte aos seus dados sem expô-los", "Com o DataLab você escreve a pergunta com suas palavras e a resposta é calculada no seu computador. Nunca se enviam linhas a uma IA."],
+    cta_privacidad:["Analise seus dados sem tirá-los da sua empresa", "O DataLab processa tudo no seu computador, detecta dados pessoais e registra cada consulta."],
+    cta_general:["Teste o DataLab grátis", "Carregue um Excel ou seu banco de dados: o DataLab limpa, monta o dashboard, faz a previsão e entrega o relatório em minutos."], no_existe:"Este artigo não existe ou não está mais publicado.", destacado:"Destaque" },
   es: { buscar:"Buscar…", todas:"Todos los temas", copiado:"Enlace copiado", articulo:"Artículo", noticia:"Noticia", min:"{n} min de lectura", leer:"Leer más →",
-    sin_resultados:"No hay artículos que coincidan con la búsqueda.", solo_es:"", no_existe:"Este artículo no existe o ya no está publicado.", destacado:"Destacado" }
+    sin_resultados:"No hay artículos que coincidan con la búsqueda.", solo_es:"",
+    dl_win:"⬇ Descargar gratis para Windows", dl_mac:"⬇ Descargar gratis para Mac", dl_movil:"Conocer DataLab", dl_tel:"📱 Úsalo en tu teléfono",
+    cta_limpieza:["¿Quieres tus datos limpios sin fórmulas?", "DataLab rellena faltantes, elimina duplicados y corrige fechas y números en minutos, con una bitácora de cada cambio."],
+    cta_calidad:["Revisa la calidad de tus datos en segundos", "Al cargar tu archivo, DataLab te muestra vacíos, duplicados, tipos de datos y valores raros, y te ayuda a corregirlos."],
+    cta_dashboards:["Tu dashboard listo al cargar el archivo", "DataLab arma indicadores, gráficos y filtros solo, listos para presentar o exportar."],
+    cta_indicadores:["Tus indicadores calculados solos", "DataLab detecta fecha, monto, cliente y producto, calcula tus KPIs y te avisa cuando algo se sale de lo normal."],
+    cta_ia:["Pregúntale a tus datos sin exponerlos", "Con DataLab escribes la pregunta en tus palabras y la respuesta se calcula en tu computador. Nunca se envían filas a una IA."],
+    cta_privacidad:["Analiza tus datos sin sacarlos de tu empresa", "DataLab procesa todo en tu computador, detecta datos personales y deja un registro de cada consulta."],
+    cta_general:["Prueba DataLab gratis", "Carga un Excel o tu base de datos: DataLab lo limpia, arma el dashboard, pronostica y te entrega el informe en minutos."], no_existe:"Este artículo no existe o ya no está publicado.", destacado:"Destacado" }
 };
 const ES = {};
 document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
@@ -212,7 +265,8 @@ function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").
 // Markdown sencillo: ## títulos, listas, **negrita**, *cursiva* y [enlaces](https://…). Todo se escapa antes.
 function linea(s) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>")
-    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\(((?:\.\/|#|blog\.html)[^)\s]*)\)/g, '<a href="$2">$1</a>');      // enlaces dentro de la web
 }
 function md(txt) {
   return String(txt || "").replace(/\r\n/g, "\n").trim().split(/\n\s*\n/).map(b => {
@@ -274,7 +328,7 @@ function dibujarArticulo(id) {
   if (!a) {
     document.getElementById("a-titulo").textContent = t("no_existe");
     ["a-meta", "a-resumen", "a-texto"].forEach(k => document.getElementById(k).replaceChildren());
-    document.getElementById("a-compartir").hidden = document.getElementById("relacionados").hidden = true;
+    document.getElementById("a-compartir").hidden = document.getElementById("relacionados").hidden = document.getElementById("a-cta").hidden = true;
     return;
   }
   const x = texto(a);
@@ -288,7 +342,9 @@ function dibujarArticulo(id) {
   document.getElementById("a-resumen").textContent = x.resumen || "";
   const av = document.getElementById("a-idioma"); av.textContent = t("solo_es"); av.hidden = x.traducido || !t("solo_es");
   document.getElementById("a-texto").innerHTML = md(x.cuerpo);
-  const url = location.origin + location.pathname + "?a=" + encodeURIComponent(a.id), u = encodeURIComponent(url), tit = encodeURIComponent(x.titulo);
+  dibujarCta(a);
+  // Se comparte la página a/<id>.html: trae la vista previa del artículo (título, resumen e imagen) y lleva aquí
+  const url = new URL("a/" + encodeURIComponent(a.id) + ".html", location.href).href, u = encodeURIComponent(url), tit = encodeURIComponent(x.titulo);
   document.getElementById("c-linkedin").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + u;
   document.getElementById("c-whatsapp").href = "https://wa.me/?text=" + tit + "%20" + u;
   document.getElementById("c-x").href = "https://twitter.com/intent/tweet?text=" + tit + "&url=" + u;
@@ -297,6 +353,20 @@ function dibujarArticulo(id) {
   const rel = publicados().filter(y => y.id !== a.id).sort((p, q) => (q.categoria === a.categoria) - (p.categoria === a.categoria)).slice(0, 3);
   const lr = document.getElementById("lista-rel"); lr.replaceChildren(); rel.forEach(y => lr.append(tarjeta(y)));
   document.getElementById("relacionados").hidden = !rel.length;
+}
+const CTA_ICONO = { limpieza:"🧹", calidad:"✅", dashboards:"📊", indicadores:"🎯", ia:"💬", privacidad:"🔒" };
+let DESCARGA = "", EN_LINEA = false;
+function dibujarCta(a) {
+  const k = T.es["cta_" + a.categoria] ? "cta_" + a.categoria : "cta_general", c = t(k);
+  document.getElementById("cta-ico").textContent = CTA_ICONO[a.categoria] || "🚀";
+  document.getElementById("cta-titulo").textContent = c[0];
+  document.getElementById("cta-texto").textContent = c[1];
+  // Botón según el equipo de quien lee: Windows descarga directo; Mac va a su sección; en el celular, a conocer DataLab
+  const ua = navigator.userAgent || "", movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua), mac = !movil && /Macintosh|Mac OS X/i.test(ua);
+  const b = document.getElementById("cta-principal");
+  b.textContent = t(movil ? (EN_LINEA ? "dl_tel" : "dl_movil") : mac ? "dl_mac" : "dl_win");   // el teléfono usa la app en línea, si existe
+  b.href = movil ? "./#telefono" : mac ? "./#mac" : (DESCARGA || "./#descargar");
+  document.querySelector("#barra-cta .btn").href = movil ? "./#telefono" : b.href;
 }
 function dibujar() {
   document.documentElement.lang = idioma;
@@ -307,6 +377,8 @@ function dibujar() {
   const id = new URLSearchParams(location.search).get("a");
   document.getElementById("vista-lista").hidden = !!id;
   document.getElementById("vista-articulo").hidden = !id;
+  document.getElementById("barra-cta").hidden = !id;
+  document.body.classList.toggle("con-barra", !!id);
   if (id) dibujarArticulo(id); else dibujarLista();
 }
 document.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => {
@@ -326,6 +398,7 @@ fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { D
   .catch(() => { document.getElementById("lista").replaceChildren(el("p", "No se pudieron cargar los artículos.", "vacio")); });
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = p.descarga; });
+  DESCARGA = p.descarga || ""; EN_LINEA = /^https:\/\//i.test(String(p.app_en_linea || "").trim()); if (D) dibujar();
 }).catch(() => {});
 </script>
 </body>

@@ -106,7 +106,7 @@ class GitHubFalso:
 
 
 def test_publicar_solo_lo_cambiado(priv, docs, monkeypatch):
-    gh = GitHubFalso({rel: (docs / rel).read_text(encoding="utf-8") for rel in P.ARCHIVOS_WEB})
+    gh = GitHubFalso({rel: (docs / rel).read_text(encoding="utf-8") for rel in P.archivos_web()})
     monkeypatch.setattr(P, "_api", gh)
     assert P.pendientes() == []
     prod = P.producto()
@@ -355,3 +355,25 @@ def test_web_modo_noche():
         assert 'href="tema.css"' in html and 'src="tema.js"' in html and "boton-tema" in html, f
     js = (RAIZ / "docs" / "tema.js").read_text(encoding="utf-8")
     assert "prefers-color-scheme" in js and "datalab_tema" in js
+
+
+def test_articulos_llevan_a_datalab_y_se_comparten(priv, docs):
+    d = json.loads((RAIZ / "docs" / "articulos.json").read_text(encoding="utf-8"))
+    for a in d["articulos"]:
+        for i in ("es", "en", "pt"):
+            assert "](./#" in a[i]["cuerpo"], (a["id"], i)           # enlace a DataLab dentro del texto
+        assert (RAIZ / "docs" / "a" / f"{a['id']}.html").exists(), a["id"]
+    blog = (RAIZ / "docs" / "blog.html").read_text(encoding="utf-8")
+    assert 'id="a-cta"' in blog and 'id="barra-cta"' in blog and '"a/" + encodeURIComponent(a.id)' in blog
+    # Al crear un artículo se crea su página para compartir (con la vista previa) y al borrarlo se quita
+    a = P.guardar_articulo("jean", {"tipo": "articulo", "es": {"titulo": "Guía <rápida> & simple", "resumen": "Hola \"mundo\"",
+                                                             "cuerpo": "x"}})
+    f = docs / "docs" / "a" / f"{a['id']}.html"
+    html = f.read_text(encoding="utf-8")
+    assert '<meta property="og:title" content="Guía &lt;rápida&gt; &amp; simple">' in html
+    assert f"../blog.html?a={a['id']}" in html and "og:image" in html
+    assert f"docs/a/{a['id']}.html" in P.archivos_web()
+    P.guardar_articulo("jean", {"tipo": "articulo", "publicado": False, "es": a["es"]}, a["id"])
+    assert not f.exists()                                            # borrador: no se comparte
+    P.borrar_articulo("jean", a["id"])
+    assert f"docs/a/{a['id']}.html" not in P.archivos_web()

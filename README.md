@@ -441,6 +441,10 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 - **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
   portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
   (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
+  - Cada artículo termina con un recuadro según su tema («¿Quieres tus datos limpios sin fórmulas?»…) con el botón de
+    descarga para el equipo de quien lee (Windows, Mac o teléfono) y «Ver planes»; en el celular hay además una barra fija.
+  - Al compartir se usa `docs/a/<dirección>.html`: trae el título, resumen e imagen del artículo para la vista previa de
+    LinkedIn, WhatsApp, X y Facebook, y lleva al artículo. El panel la crea o borra sola al guardar y la sube al publicar.
 - **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
   privacidad») y en la web (`privacidad.html`, `terminos.html`).
 - **Licencia por empresa con prueba gratis:** está lista pero **apagada** (`"cobro_activo": false`). Al ponerla en `true`

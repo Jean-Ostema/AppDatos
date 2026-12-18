@@ -34,6 +34,7 @@ for _n in sorted(k for k in list(_sys.modules) if k.startswith("modulos.")):
         pass
 
 from modulos import analisis as an
+from modulos import sesion
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
@@ -1073,6 +1074,91 @@ def sincronizar_nube():
         st.rerun(scope="app")
 
 
+# ─────────────── Mantener los datos al recargar la página (F5) ───────────────
+def _sesion_id():
+    """Identificador de este navegador (cookie). Si no hay, se crea uno nuevo y se guarda en la cookie."""
+    if not ss.get("_sid"):
+        try:
+            c_ = st.context.cookies.get(sesion.COOKIE)
+        except Exception:  # noqa: BLE001
+            c_ = None
+        ss["_sid"] = c_ if sesion.valido(c_) else sesion.nuevo_id()
+        ss["_sid_cookie"] = sesion.valido(c_)
+    return ss["_sid"]
+
+
+def _estado_pantalla():
+    return dict(pagina=ss.get("pagina"), activa=ss.get("activa"), menu_completo=bool(ss.get("menu_completo")))
+
+
+def guardar_sesion():
+    """Guarda la sesión de este navegador si cambió (datos, limpieza, métricas, gráficos…)."""
+    if ss.get("_sin_guardar"):
+        return
+    sid = _sesion_id()
+    try:
+        ses_ = {k: ss.get(k) for k in (*proyecto.CLAVES_SESION, "aclaraciones")}
+        f_ = sesion.firma(ss.tablas, ses_)
+        pant_ = _estado_pantalla()
+        if f_ == ss.get("_firma_guardada") and pant_ == ss.get("_pantalla_guardada"):
+            return
+        datos_ = None
+        if f_ != ss.get("_firma_guardada"):
+            datos_ = proyecto.guardar(dict(ss.tablas), ses_, ss.activa, "sesión") if ss.tablas else None
+            if not ss.tablas:
+                sesion.borrar(sid)
+        if ss.tablas:
+            sesion.guardar(sid, datos_, pant_)
+        ss["_firma_guardada"], ss["_pantalla_guardada"] = f_, pant_
+    except Exception:  # noqa: BLE001  (guardar nunca debe romper la app)
+        pass
+
+
+def recuperar_sesion():
+    """Al recargar la página: si esta sesión está vacía y el navegador tiene datos guardados, se abren solos."""
+    if ss.get("_recuperada"):
+        return
+    ss["_recuperada"] = True
+    sid = _sesion_id()
+    if ss.tablas or not ss.get("_sid_cookie"):
+        return
+    try:
+        sesion.limpiar_viejos()
+        datos_, extra_ = sesion.cargar(sid)
+        if not datos_:
+            return
+        n_msj = len(ss.mensajes)
+        abrir_proyecto(datos_, "sesión")
+        del ss.mensajes[n_msj:]
+        ss.mensajes.append(f"🔄 Recuperamos tus datos: {len(ss.tablas)} tabla(s), tal como las dejaste.")
+        if extra_.get("activa") in ss.tablas:
+            ss.activa = extra_["activa"]
+        if extra_.get("pagina") in PAGINAS:
+            ss.pagina = extra_["pagina"]
+            ss.menu_completo = bool(extra_.get("menu_completo")) or extra_["pagina"] in AVANZADAS
+        ss["_firma_guardada"] = sesion.firma(ss.tablas, {k: ss.get(k) for k in (*proyecto.CLAVES_SESION, "aclaraciones")})
+    except Exception:  # noqa: BLE001
+        ss.mensajes.append("⚠️ No se pudieron recuperar los datos de la sesión anterior. Vuelve a cargarlos.")
+
+
+def olvidar_datos():
+    """Cierra todo y borra la copia guardada de este navegador."""
+    sesion.borrar(_sesion_id())
+    for k_ in ("tablas", "docs", "conexiones", "verif_res"):
+        ss[k_] = {}
+    ss.activa = None
+    ss.pagina = P_INICIO
+    ss["_firma_guardada"] = None
+    ss.mensajes.append("🗑️ Se cerraron tus datos y se borró la copia guardada. Puedes cargar otros cuando quieras.")
+
+
+recuperar_sesion()
+guardar_sesion()
+if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 días)
+    st.html(f"<script>document.cookie = '{sesion.COOKIE}={_sesion_id()}; path=/; max-age=604800; SameSite=Lax';</script>",
+            unsafe_allow_javascript=True)
+    ss["_sid_cookie"] = True
+
 # ─────────────────────────── Barra lateral ───────────────────────────
 with st.sidebar:
     st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataLab</div>'
@@ -1157,6 +1243,11 @@ with st.sidebar:
             st.button("📂 Abrir proyecto", width="stretch", key="btn_abrir_proyecto", on_click=_abrir_proyecto_cb, args=(arch_p,))
         if ss.get("error_proyecto"):
             st.error(ss.pop("error_proyecto"))
+        if ss.tablas:
+            st.divider()
+            st.caption("Tus datos se mantienen aunque recargues la página (F5). Si usas un computador compartido, "
+                       "ciérralos al terminar.")
+            st.button("🗑️ Cerrar y olvidar mis datos", width="stretch", key="btn_olvidar", on_click=olvidar_datos)
     with st.popover("🏢  Logo y color de tu empresa", width="stretch"):
         if ss.pagina == P_INFORME:
             st.caption("Está arriba en esta página, en «🏢 Marca de tu empresa».")
@@ -3832,6 +3923,8 @@ elif pagina == P_DASHBOARD:
                            data=lambda: tablero_html.armar(f"Dashboard · {nombre}", f"Fuente: {t['fuente']}", kpis_d,
                                                            [(None, f_) for f_ in figs_d], alertas_d, None, marca_html,
                                                            sello_d, cifras_d).encode("utf-8"))
+
+guardar_sesion()
 
 # ─────────────────────────── Pie de página ───────────────────────────
 st.markdown('<div class="pie"><span>DataLab — carga, limpia, transforma, consulta e informa con cifras trazables</span>'

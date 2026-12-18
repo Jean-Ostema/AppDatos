@@ -1,0 +1,19 @@
+DataLab para Mac
+================
+
+1. Arrastra DataLab a la carpeta Aplicaciones (la flecha de esta ventana).
+2. Abre DataLab desde Aplicaciones o desde Launchpad.
+
+La primera vez el Mac puede decir que «no puede verificar» DataLab, porque todavía no tiene la firma de Apple:
+   - Pulsa «Listo» (o «Cancelar»).
+   - Abre Ajustes del Sistema → Privacidad y seguridad, baja hasta «Seguridad» y pulsa «Abrir igualmente».
+   - Vuelve a abrir DataLab y confirma con «Abrir». Solo hay que hacerlo una vez.
+   (En macOS 14 o anterior basta con clic derecho sobre DataLab → Abrir → Abrir.)
+
+DataLab se abre en tu navegador (http://localhost:8501) y funciona sin internet. Se abre también una ventana de
+Terminal: para cerrar DataLab, cierra esa ventana.
+
+Requisitos: macOS 12 o superior. Descarga la versión de tu Mac:
+   - Apple Silicon (M1, M2, M3, M4…): DataLab_Mac_AppleSilicon.dmg
+   - Intel: DataLab_Mac_Intel.dmg
+   (Menú Apple → Acerca de este Mac: «Chip Apple» = Apple Silicon; «Procesador Intel» = Intel.)

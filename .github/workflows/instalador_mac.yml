@@ -1,0 +1,109 @@
+# Arma el instalador de Mac (DataLab_Mac_AppleSilicon.dmg y DataLab_Mac_Intel.dmg), con Python incluido, y lo PRUEBA
+# en un Mac real de cada tipo: monta el .dmg, copia DataLab a Aplicaciones, abre DataLab y comprueba que la app responde.
+# Se descarga desde la pestaña Actions (artefacto) o, si se publica una etiqueta v*, desde Releases.
+# Enlaces fijos de descarga (siempre la última versión):
+#   https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg
+#   https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg
+name: Instalador de Mac
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  pull_request:
+    paths: ["instalador/mac/**", "requirements.txt", "docs/producto.json", "modulos/licencia.py", ".github/workflows/instalador_mac.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15         # Apple Silicon (M1, M2, M3…)
+            tipo: AppleSilicon
+          - runner: macos-15-intel   # Intel
+            tipo: Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar la versión
+        run: |
+          v=$(plutil -extract version raw docs/producto.json)
+          if [ "${{ github.ref_type }}" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$v" ]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con la versión $v de docs/producto.json"; exit 1
+          fi
+      - name: Armar DataLab.app y el .dmg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./instalador/mac/preparar_mac.sh
+      - name: Probar el instalador (montar, copiar a Aplicaciones y abrir)
+        run: |
+          dmg="dist/DataLab_Mac_${{ matrix.tipo }}.dmg"
+          vol=$(hdiutil attach -nobrowse -readonly "$dmg" | grep -o '/Volumes/.*' | head -1)
+          for f in DataLab.app/Contents/MacOS/DataLab DataLab.app/Contents/Info.plist DataLab.app/Contents/Resources/DataLab.icns \
+                   DataLab.app/Contents/Resources/python/bin/python3 DataLab.app/Contents/Resources/app/app.py \
+                   DataLab.app/Contents/Resources/app/docs/producto.json Aplicaciones Léeme.txt; do
+            [ -e "$vol/$f" ] || { echo "Falta $f en el .dmg"; exit 1; }
+          done
+          ditto "$vol/DataLab.app" /Applications/DataLab.app
+          hdiutil detach "$vol"
+          codesign --verify --verbose=1 /Applications/DataLab.app || true
+          # Doble clic (como en Finder): abre una ventana de Terminal con DataLab. Solo avisa si falla, porque la Terminal
+          # de los Mac de GitHub no siempre se comporta como la de un Mac de verdad; la prueba estricta es la siguiente.
+          open /Applications/DataLab.app
+          abrio=false
+          for i in $(seq 1 45); do
+            sleep 2
+            if curl -fs http://127.0.0.1:8501/_stcore/health | grep -q ok; then abrio=true; break; fi
+          done
+          if $abrio; then echo "El doble clic abrió DataLab"; else echo "::warning::El doble clic no abrió DataLab en el Mac de GitHub"; fi
+          pkill -f "streamlit run app.py" || true
+          sleep 3
+          # Abre DataLab como lo hace la ventana de Terminal, pero sin navegador
+          DATALAB_SIN_NAVEGADOR=1 /Applications/DataLab.app/Contents/MacOS/DataLab --servidor > salida.log 2>&1 &
+          srv=$!
+          ok=false
+          for i in $(seq 1 60); do
+            sleep 2
+            if curl -fs http://127.0.0.1:8501/_stcore/health | grep -q ok; then ok=true; break; fi
+          done
+          if ! $ok; then tail -60 salida.log; exit 1; fi
+          app="$HOME/Library/Application Support/DataLab/app"
+          [ -f "$app/app.py" ] || { echo "No se copió la app a Application Support"; exit 1; }
+          # Ejecuta la página de inicio completa con el Python incluido (detecta errores al dibujar la app)
+          cd "$app"
+          DATALAB_EDICION=escritorio PYTHONPYCACHEPREFIX="$RUNNER_TEMP/pyc" /Applications/DataLab.app/Contents/Resources/python/bin/python3 -c "
+          import sys; sys.path.insert(0, '.')
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file('app.py', default_timeout=120).run()
+          errs = [e.value for e in at.exception]
+          print('Errores:', errs); sys.exit(1 if errs else 0)"
+          echo "DataLab instalado y funcionando"
+          kill $srv || true
+          rm -rf /Applications/DataLab.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DataLab_Mac_${{ matrix.tipo }}
+          path: dist/DataLab_Mac_${{ matrix.tipo }}.dmg
+          compression-level: 0
+      - name: Publicar en Releases (solo con etiqueta)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # El flujo de Windows corre al mismo tiempo y puede crear la versión primero: se reintenta hasta que exista
+          f="dist/DataLab_Mac_${{ matrix.tipo }}.dmg"
+          for i in 1 2 3 4 5 6; do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" "$f" --clobber && exit 0
+            else
+              gh release create "$GITHUB_REF_NAME" "$f" --title "DataLab $GITHUB_REF_NAME" --notes-file docs/novedades.md && exit 0
+            fi
+            sleep $((i * 10))
+          done
+          exit 1

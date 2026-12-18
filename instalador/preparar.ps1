@@ -49,7 +49,7 @@ foreach ($x in @("app.py", "modulos", "static", "datos_ejemplo", "plantillas_bas
 # Datos del producto, política de privacidad y términos (no se copia la página web ni el video)
 $docs = Join-Path $app "docs"
 New-Item -ItemType Directory -Force -Path $docs | Out-Null
-foreach ($x in @("producto.json", "privacidad.md", "terminos.md")) { Copy-Item (Join-Path $raiz "docs\$x") $docs }
+foreach ($x in @("producto.json", "privacidad.md", "privacidad.en.md", "privacidad.pt.md", "terminos.md", "terminos.en.md", "terminos.pt.md")) { Copy-Item (Join-Path $raiz "docs\$x") $docs }
 Copy-Item (Join-Path $PSScriptRoot "DataLab.bat") $dist
 Copy-Item (Join-Path $PSScriptRoot "DataLab.vbs") $dist
 Copy-Item (Join-Path $raiz "static\marca\DataLab.ico") $dist

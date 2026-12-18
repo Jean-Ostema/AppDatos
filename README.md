@@ -17,6 +17,7 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 | 📤 **Dashboard en un solo archivo HTML**: se abre sin internet, sin instalar nada y sin licencias | Botón arriba del Dashboard |
 | 🧭 **Menú simple** con nombres claros; las herramientas avanzadas aparecen con «Ver todas las herramientas» | Barra lateral |
 | 💾 **Instalador de un clic para Windows** (trae Python incluido) | `instalador/` y GitHub Actions → «Instalador de Windows» |
+| 🍎 **Instalador para Mac** (Apple Silicon e Intel, trae Python incluido) | `instalador/mac/` y GitHub Actions → «Instalador de Mac» |
 
 ## Funciones para empresas
 
@@ -64,6 +65,31 @@ https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instala
 
 **Publicar una versión:** cambia `version` en `docs/producto.json`, escribe las novedades en `docs/novedades.md` y crea la
 etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y publica el instalador en Releases.
+
+## Instalador para Mac (sin Python)
+
+El flujo «Instalador de Mac» de GitHub Actions arma dos instaladores, uno por tipo de Mac, con `instalador/mac/preparar_mac.sh`:
+
+- `DataLab_Mac_AppleSilicon.dmg` para Mac con chip Apple (M1, M2, M3, M4…).
+- `DataLab_Mac_Intel.dmg` para Mac con procesador Intel.
+
+Cada uno trae `DataLab.app` con su propio Python (python-build-standalone 3.13) y las librerías de `requirements.txt`.
+La persona abre el .dmg y arrastra DataLab a Aplicaciones. Al abrir DataLab se abre una ventana de Terminal y el navegador
+en `http://127.0.0.1:8501`; para cerrar DataLab se cierra esa ventana. La app se copia a
+`~/Library/Application Support/DataLab/app` (ahí quedan plantillas y registros) y la licencia queda en `~/.datalab`, así
+que contratar y activar la clave funciona igual que en Windows. Requisitos: macOS 12 o superior.
+
+Cada vez que se arma, el flujo **lo prueba en un Mac real de cada tipo**: monta el .dmg, copia DataLab a Aplicaciones, lo abre,
+comprueba que la app responde y dibuja la página de inicio sin errores.
+
+**Sin firma de Apple (por ahora):** la primera vez el Mac dice que no puede verificar DataLab. La persona va a Ajustes del
+Sistema → Privacidad y seguridad → «Abrir igualmente» (en macOS 14 o anterior: clic derecho → Abrir). El .dmg trae un
+`Léeme.txt` con estos pasos. Para que abra sin aviso hace falta la cuenta Apple Developer (99 USD al año) y agregar la
+firma y la notarización al flujo.
+
+**Enlaces fijos de descarga** (se publican junto al de Windows al crear la etiqueta `v…`):
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg
 
 ## Cómo abrirla
 

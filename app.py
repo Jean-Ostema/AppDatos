@@ -38,6 +38,7 @@ from modulos import sesion
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
+from modulos import idioma
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
 
@@ -49,7 +50,38 @@ CARPETA = Path(__file__).parent
 EJEMPLOS = CARPETA / "datos_ejemplo"
 MANUAL = CARPETA / "static" / "manual"
 
-st.set_page_config(page_title="DataLab · Datos confiables", page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
+# ─────────────────────────── Idioma (español, inglés, portugués) ───────────────────────────
+# Todo lo que se muestra pasa por idioma.t(): menús, avisos, respuestas, gráficos e informes. Los valores internos
+# (nombres de páginas, opciones elegidas) siguen en español, así que la lógica de la app no cambia con el idioma.
+idioma.traducir_streamlit(st)
+idioma.traducir_documentos()
+
+
+def _idioma_inicial() -> str:
+    """Idioma al abrir: el del enlace (?lang=en), el que eligió la última vez (cookie) o el del navegador."""
+    try:
+        q_ = st.query_params.get("lang")
+        if q_ in idioma.IDIOMAS:
+            return q_
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        c_ = st.context.cookies.get(idioma.COOKIE)
+        if c_ in idioma.IDIOMAS:
+            return c_
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return idioma.desde_navegador(st.context.locale)
+    except Exception:  # noqa: BLE001
+        return "es"
+
+
+if st.session_state.get("idioma") not in idioma.IDIOMAS:
+    st.session_state["idioma"] = _idioma_inicial()
+IDIOMA = idioma.fijar(st.session_state["idioma"])
+
+st.set_page_config(page_title=idioma.t("DataLab · Datos confiables"), page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
                    layout="wide",
                    initial_sidebar_state="expanded")
 
@@ -204,6 +236,30 @@ footer { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
 
+
+
+def _css_idioma() -> str:
+    """Textos que viven en el CSS (zona de carga, botones de los gráficos) en el idioma elegido."""
+    if IDIOMA == "es":
+        return ""
+    botones = {"Download plot as a PNG": "Descargar como imagen PNG", "Zoom": "Zoom (arrastra un recuadro)", "Pan": "Mover",
+               "Zoom in": "Acercar", "Zoom out": "Alejar", "Reset axes": "Volver a la vista original",
+               "Reset view": "Volver a la vista original", "Reset": "Volver a la vista original",
+               "Show closest data on hover": "Mostrar el dato más cercano", "Compare data on hover": "Comparar datos"}
+    zona = '[data-testid="stFileUploaderDropzoneInstructions"]'
+    reglas = [f'.js-plotly-plot .plotly .modebar-btn[data-title="{k}"]::after {{ content:"{idioma.t(v)}" !important; }}'
+              for k, v in botones.items()]
+    reglas += [f'{zona}::before {{ content: "{idioma.t("⬆  Arrastra y suelta tus archivos aquí")}"; }}',
+               f'{zona}::after {{ content: "{idioma.t("CSV · Excel · JSON · Parquet · SQLite  —  hasta 1 GB por archivo")}"; }}',
+               f'.st-key-marca_logo_up {zona}::before {{ content: "{idioma.t("🖼️  Arrastra aquí el logo")}"; }}',
+               f'.st-key-marca_logo_up {zona}::after {{ content: "{idioma.t("PNG o JPG · ideal con fondo transparente")}"; }}',
+               f'[data-testid="stFileUploaderDropzone"] button p::after {{ content: "{idioma.t("Buscar archivos")}"; }}']
+    return "<style>" + "\n".join(r.replace('\\', '') for r in reglas) + "</style>"
+
+
+if IDIOMA != "es":
+    st.markdown(_css_idioma(), unsafe_allow_html=True)
+
 # ─────────────────────────── Modo día / noche ───────────────────────────
 # El tema lo cambia el propio Streamlit (config.toml trae [theme.light] y [theme.dark]); la app lee cuál está activo
 # para ajustar sus tarjetas y gráficos. El botón del menú lateral usa el selector de tema de Streamlit.
@@ -311,7 +367,7 @@ def css_menu(paginas: list[str]) -> str:
             continue
         n = paginas.index(vis[0]) + 1
         sel = f'[data-testid="stSidebar"] [role="radiogroup"] > div:nth-child({n})'
-        reglas.append(f'{sel} {{ margin-top: 24px; }} {sel}::before {{ content:"{g}"; position:absolute; top:-20px; left:12px; '
+        reglas.append(f'{sel} {{ margin-top: 24px; }} {sel}::before {{ content:"{idioma.t(g)}"; position:absolute; top:-20px; left:12px; '
                       'font-size:.66rem; font-weight:700; letter-spacing:1.4px; color:#7f94c0; }')
     return "<style>" + "\n".join(reglas) + "</style>"
 
@@ -326,11 +382,15 @@ _dataframe_original = st._datalab_originales["dataframe"]
 
 def _df_chileno(data, *args, **kwargs):
     """st.dataframe con números en formato chileno (1.234.567,89) en las columnas decimales; los datos no cambian."""
+    cc = kwargs.get("column_config") or {}
+    if isinstance(data, pd.DataFrame) and IDIOMA != "es":          # tablas armadas por la app: textos y encabezados traducidos
+        data = idioma.tabla(data, renombrar=False)
+        kwargs["column_config"] = idioma.etiquetas(data, cc)
     if isinstance(data, pd.DataFrame) and 0 < len(data) <= 5000:
-        cc = kwargs.get("column_config") or {}
         dec = [c for c in data.columns if pd.api.types.is_float_dtype(data[c]) and c not in cc]
         if dec and data.columns.is_unique:
-            data = data.style.format({c: "{:,.2f}" for c in dec}, thousands=".", decimal=",", na_rep="")
+            miles, coma = (",", ".") if IDIOMA == "en" else (".", ",")
+            data = data.style.format({c: "{:,.2f}" for c in dec}, thousands=miles, decimal=coma, na_rep="")
     return _dataframe_original(data, *args, **kwargs)
 
 
@@ -346,6 +406,7 @@ def _plotly_ordenado(fig, *args, **kwargs):
     """st.plotly_chart con la barra de herramientas (zoom, PNG…) ordenada y sin tapar nunca el título:
     el título baja a una franja propia, debajo de los botones."""
     kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
+    idioma.figura(fig)
     _bajar_titulo(fig)
     cap_ = st.session_state.get("_captura")
     if cap_ is not None and hasattr(fig, "to_dict"):     # el Dashboard guarda sus gráficos para el archivo HTML
@@ -377,6 +438,7 @@ _plotly_dg_original = st._datalab_originales["dg_plotly"]
 def _plotly_dg_ordenado(self, fig, *args, **kwargs):
     """Lo mismo para gráficos dibujados en columnas o contenedores (col.plotly_chart)."""
     kwargs["config"] = {**CONFIG_GRAFICOS, **(kwargs.get("config") or {})}
+    idioma.figura(fig)
     _bajar_titulo(fig)
     cap_ = st.session_state.get("_captura")
     if cap_ is not None and hasattr(fig, "to_dict"):     # el Dashboard guarda sus gráficos para el archivo HTML
@@ -391,7 +453,7 @@ def lectura_md(txt: str) -> str:
     """Texto con **negritas** a HTML seguro (para tarjetas)."""
     import html as _html
     import re as _re
-    return _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", _html.escape(str(txt)))
+    return _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", _html.escape(idioma.t(str(txt))))
 
 
 def kpi(valor, etiqueta, detalle=""):
@@ -1154,6 +1216,39 @@ def olvidar_datos():
 
 recuperar_sesion()
 guardar_sesion()
+
+
+def _proteger_nombres():
+    """Los nombres de tablas y columnas del usuario se muestran tal cual, en cualquier idioma."""
+    nombres = set(ss.tablas)
+    for t_ in ss.tablas.values():
+        for k_ in ("original", "base", "limpia"):
+            d_ = t_.get(k_)
+            if d_ is not None and hasattr(d_, "columns"):
+                nombres.update(map(str, d_.columns))
+    idioma.proteger(nombres)
+
+
+_proteger_nombres()
+
+
+def _cambiar_idioma():
+    idioma.fijar(ss["idioma"])
+    ss["docs"] = {}                       # los informes ya armados estaban en el idioma anterior
+    try:
+        st.query_params["lang"] = ss["idioma"]
+    except Exception:  # noqa: BLE001
+        pass
+
+
+try:
+    _cookie_idioma = st.context.cookies.get(idioma.COOKIE)
+except Exception:  # noqa: BLE001
+    _cookie_idioma = None
+if _cookie_idioma != IDIOMA and ss.get("_idioma_cookie") != IDIOMA:   # recuerda el idioma en este navegador (1 año)
+    st.html(f"<script>document.cookie = '{idioma.COOKIE}={IDIOMA}; path=/; max-age=31536000; SameSite=Lax';</script>",
+            unsafe_allow_javascript=True)
+    ss["_idioma_cookie"] = IDIOMA
 if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 días)
     st.html(f"<script>document.cookie = '{sesion.COOKIE}={_sesion_id()}; path=/; max-age=604800; SameSite=Lax';</script>",
             unsafe_allow_javascript=True)
@@ -1163,9 +1258,11 @@ if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 
 with st.sidebar:
     st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataLab</div>'
                 '<div class="lema">DATOS CONFIABLES</div></div></div>', unsafe_allow_html=True)
+    st.selectbox("🌐 Idioma · Language · Idioma", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma,
+                 format_func=lambda c_: f"{idioma.BANDERAS[c_]}  {idioma.IDIOMAS[c_]}", label_visibility="collapsed")
     destino = "Light" if OSCURO else "Dark"
     st.html(f"""
-<button class="modo-btn" id="modo-btn" type="button" title="Cambia entre fondo claro y fondo oscuro (descansa la vista)">{"☀️  Modo día" if OSCURO else "🌙  Modo noche"}</button>
+<button class="modo-btn" id="modo-btn" type="button" title="{idioma.t("Cambia entre fondo claro y fondo oscuro (descansa la vista)")}">{idioma.t("☀️  Modo día") if OSCURO else idioma.t("🌙  Modo noche")}</button>
 <script>
 (function() {{
   const btn = document.getElementById('modo-btn');
@@ -1979,7 +2076,7 @@ elif pagina == P_EXPLORAR:
             with cols[i % 3]:
                 with st.container(border=True):
                     st.markdown(f'<span class="icono-col">{iconos[tp]}</span><b>{c}</b> '
-                                f'<span class="chip">{tp}</span><span class="chip">{s.nunique():,} únicos</span>'.replace(",", "."),
+                                f'<span class="chip">{idioma.palabra(tp)}</span><span class="chip">{s.nunique():,} únicos</span>'.replace(",", "."),
                                 unsafe_allow_html=True)
                     st.plotly_chart(gr.mini_histograma(s, tp), width="stretch", config={"displayModeBar": False},
                                     key=f"mh_{nombre}_{c}")

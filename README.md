@@ -221,6 +221,21 @@ relacionados» y la dispersión a mapa de densidad. «✨ Automático» vuelve a
 En todos los gráficos de la app, los botones de Plotly (zoom, descargar PNG en alta resolución, restablecer) quedan en
 una franja propia arriba a la derecha y **nunca tapan el título**; los títulos largos se parten en dos líneas.
 
+## Idiomas: español, inglés y portugués
+
+Arriba del menú lateral está el selector **🌐 Idioma** (🇪🇸 Español, 🇬🇧 English, 🇧🇷 Português). Al cambiarlo, toda la
+app cambia de idioma: menús, botones, ayudas, la explicación de los datos, las Preguntas clave y sus respuestas, las
+alertas, las recomendaciones, el pronóstico, los gráficos, las tablas y los informes Word, PDF, PowerPoint, Excel y el
+dashboard en HTML. En inglés los números se escriben al estilo inglés (1,234.5).
+
+- La primera vez se usa el idioma del navegador (inglés o portugués; si no, español). La elección se recuerda en ese
+  computador, y un enlace con `?lang=en` o `?lang=pt` abre la app directamente en ese idioma.
+- Los nombres de **tus** datos (tablas, columnas y valores) se muestran tal como vienen en el archivo: no se traducen.
+- En «Pregúntale a tus datos» puedes preguntar también en inglés o en portugués (por ejemplo «Total sales by country» o
+  «Qual é a média de SALES por COUNTRY?»), con o sin IA.
+- Las traducciones están en `modulos/traducciones/en.json` y `pt.json` (texto en español → traducción). Para corregir
+  una, se edita ese archivo; `modulos/idioma.py` las aplica.
+
 ## Modo día y noche
 
 En la parte de arriba del menú lateral está el botón **🌙 Modo noche** / **☀️ Modo día**. Cambia toda la app (fondo,
@@ -311,7 +326,8 @@ AppDatos/
 │   ├── documentos.py      # informe en Word y PDF con gráficos
 │   ├── validaciones.py    # reglas antes de entregar el informe
 │   ├── periodos.py        # comparación entre periodos
-│   ├── nl.py              # preguntas en español → SQL
+│   ├── nl.py              # preguntas en español (también inglés y portugués) → SQL
+│   ├── idioma.py          # la app en español, inglés y portugués (traducciones en modulos/traducciones/)
 │   ├── preguntas.py       # preguntas clave de negocio sugeridas al cargar
 │   ├── explicacion.py     # explicación en texto de cualquier dataset
 │   ├── plantillas.py      # plantillas por tipo de archivo

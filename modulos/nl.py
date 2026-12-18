@@ -147,7 +147,8 @@ _FUERA = ["margen", "costo", "coste", "utilidad", "ganancia", "rentabilidad", "b
           "impuesto", "comision", "gasto"]
 _ESCRITURA = (r"\b(elimina|eliminar|elimine|eliminen|borra|borrar|borre|borren|suprime|suprimir|actualiza|actualizar|"
               r"actualice|modifica|modificar|modifique|inserta|insertar|reemplaza|reemplazar|sobrescribe|delete|drop|"
-              r"truncate|update|insert)\b")
+              r"truncate|update|insert|remove|erase|apague|apagar|apaguem|exclua|excluir|excluam|atualize|atualizar|"
+              r"insira|inserir|substitua|substituir|modifique|alterar|altere)\b")
 
 _CALCULOS = [
     (r"\b(promedio|media|en promedio|promedia)\b", "Promedio"),
@@ -186,15 +187,84 @@ def es_escritura(pregunta: str) -> bool:
     return re.search(_ESCRITURA, norm(pregunta)) is not None
 
 
+# Preguntas en inglés o portugués: las palabras de función se pasan a su equivalente en español antes de aplicar
+# las reglas («average sales by country» → «promedio sales por country»). Los nombres de columnas y valores no cambian.
+_OTROS_IDIOMAS = [
+    (r"how many|number of|quantos|quantas|numero de", "cuantos"),
+    (r"how much|quanto|quanta", "cuanto"),
+    (r"average|mean|media|average of", "promedio"),
+    (r"median", "mediana"),
+    (r"maximum|max|highest|largest|biggest|maior valor|mais alto|mais alta", "maximo"),
+    (r"minimum|min|lowest|smallest|menor valor|mais baixo|mais baixa", "minimo"),
+    (r"distinct|unique|different|distintos|distintas|unicos|unicas|diferentes", "distintos"),
+    (r"sum of|sum|soma|somar", "suma"),
+    (r"count|contagem|contar", "conteo"),
+    (r"per month|by month|monthly|month by month|every month|por mes|mensal|mes a mes|cada mes", "por mes"),
+    (r"per quarter|by quarter|quarterly|por trimestre|trimestral", "por trimestre"),
+    (r"per year|by year|yearly|annual|annually|every year|por ano|anual|cada ano", "por ano"),
+    (r"by|per|according to|segundo|conforme", "por"),
+    (r"each|every", "cada"),
+    (r"top|best|melhores", "mejores"),
+    (r"worst|piores", "peores"),
+    (r"first|primeiros|primeiras", "primeros"),
+    (r"main|principais", "principales"),
+    (r"more than|greater than|over|above|mais de|maior que|acima de|superior a", "mas de"),
+    (r"less than|lower than|under|below|menos de|menor que|abaixo de|inferior a", "menos de"),
+    (r"at least|pelo menos|no minimo", "al menos"),
+    (r"millions|million|milhoes|milhao", "millones"),
+    (r"thousand|mil", "mil"),
+    (r"show me|show|list|display|give me|mostre|mostrar|liste|listar|me de|exiba", "muestra"),
+    (r"who are|which are|quem sao|quais sao", "quienes"),
+    (r"which|what|qual|quais|que", "que"),
+    (r"fewest|least", "menos"),
+    (r"in", "en"),
+]
+_OTROS_RX = [(re.compile(rf"\b(?:{p})\b"), r) for p, r in _OTROS_IDIOMAS]
+# Nombres de negocio en inglés o portugués → la palabra en español, solo si la tabla tiene una columna así
+# («customers» → «cliente» cuando existe la columna «cliente»; si la columna se llama «Customer», no se toca).
+_SUSTANTIVOS = [
+    (r"categor(?:y|ies)", "categoria"),
+    (r"customers?|clients?", "cliente"),
+    (r"cit(?:y|ies)|cidades?", "ciudad"),
+    (r"countr(?:y|ies)", "pais"),
+    (r"products?|produtos?", "producto"),
+    (r"regions?|regioes|regiao", "region"),
+    (r"stores?|shops?|lojas?", "tienda"),
+    (r"sellers?|salespeople|salesperson", "vendedor"),
+    (r"status|state", "estado"),
+    (r"orders?", "pedido"),
+    (r"quantity|quantities|quantidades?|units", "cantidad"),
+    (r"prices?|precos?", "precio"),
+    (r"territor(?:y|ies)", "territorio"),
+]
+_SUST_RX = [(re.compile(rf"\b(?:{p})\b"), r) for p, r in _SUSTANTIVOS]
+_VENTA_OTROS = r"\b(sales|sale|sold|sell|sells|selling|vendas|venda|vendemos|vendeu|venderam|vendido|vendidos)\b"
+_FACTURA_OTROS = r"\b(revenue|revenues|income|billing|billed|turnover|faturamento|faturado|receita|receitas)\b"
+
+
+def _a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
+    """Pasa a español las palabras de función de una pregunta en inglés o portugués (texto ya normalizado).
+    Las palabras que son nombres de columnas de la tabla no se tocan."""
+    cols = {norm(c) for c in (df.columns if df is not None else [])}
+    out = t_norm
+    for rx, rep in _OTROS_RX:
+        out = rx.sub(lambda m: m.group(0) if m.group(0) in cols else rep, out)
+    for rx, rep in _SUST_RX:
+        if any(c == rep or c.startswith(rep + " ") or c.startswith(rep + "_") for c in cols):
+            out = rx.sub(lambda m: m.group(0) if m.group(0) in cols else rep, out)
+    return out
+
+
 def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[dict],
                        diccionario: dict | None = None, terminos: list[dict] | None = None) -> dict:
-    t0 = _numeros(norm(pregunta))
+    t_orig = norm(pregunta)
+    t0 = _numeros(_a_espanol(t_orig, df))
     t = t0
     # Verbos frecuentes → sustantivo de la métrica ("vendimos" → "venta"), solo si no se nombró otra métrica
     extra = ""
-    if re.search(r"\bvend\w*", t):
+    if re.search(r"\bvend\w*", t) or re.search(_VENTA_OTROS, t_orig):
         extra += " venta ventas"
-    if re.search(r"\b(factur\w*|ingreso\w*)", t):
+    if re.search(r"\b(factur\w*|ingreso\w*)", t) or re.search(_FACTURA_OTROS, t_orig):
         extra += " facturacion venta"
     pet = {"metrica_oficial": None, "calculo": None, "columna": None, "dimensiones": [], "filtros": {}, "anio": {},
            "por_tiempo": None, "orden_desc": True, "limite": None, "terminos": []}

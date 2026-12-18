@@ -1,0 +1,60 @@
+#!/bin/bash
+# Lanzador de DataLab.app (Mac). Trae su propio Python: no hay que instalar nada.
+#   Doble clic en DataLab.app  → abre una ventana de Terminal con DataLab y el navegador.
+#   DataLab --servidor         → arranca DataLab en esta terminal (lo usa esa ventana y la prueba automática).
+# La app se copia a ~/Library/Application Support/DataLab/app para que guarde sus plantillas y registros sin tocar
+# DataLab.app (así el Mac no la da por modificada y funciona aunque se abra desde el .dmg).
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+PY="$RES/python/bin/python3"
+SOPORTE="$HOME/Library/Application Support/DataLab"
+APP="$SOPORTE/app"
+PUERTO=8501
+export DATALAB_EDICION=escritorio                       # activa la licencia y la prueba gratis (si están encendidas)
+export PYTHONPYCACHEPREFIX="$HOME/Library/Caches/DataLab/pycache"
+export PYTHONUTF8=1
+export PYTHONNOUSERSITE=1
+
+preparar() {   # primera vez o versión nueva: copia la app, conservando lo que la persona guardó
+  cmp -s "$RES/app/.version" "$APP/.version" 2>/dev/null && return 0
+  local nuevo="$SOPORTE/app.nueva"
+  mkdir -p "$SOPORTE" && rm -rf "$nuevo" && cp -R "$RES/app" "$nuevo" || { echo "No se pudo preparar DataLab en $SOPORTE"; exit 1; }
+  for x in registros plantillas .env; do
+    if [ -e "$APP/$x" ]; then rm -rf "${nuevo:?}/$x"; mv "$APP/$x" "$nuevo/"; fi
+  done
+  rm -rf "$APP" && mv "$nuevo" "$APP"
+}
+
+abierto() { /usr/bin/nc -z -G 1 127.0.0.1 "$PUERTO" >/dev/null 2>&1; }
+
+preparar
+# Streamlit pregunta un correo la primera vez que abre el navegador y se queda esperando: se responde vacío de antemano
+if [ ! -f "$HOME/.streamlit/credentials.toml" ]; then
+  mkdir -p "$HOME/.streamlit" && printf '[general]\nemail = ""\n' > "$HOME/.streamlit/credentials.toml"
+fi
+if [ "${1:-}" = "--servidor" ]; then
+  cd "$APP" || exit 1
+  printf '\033]0;DataLab - cierra esta ventana para salir\007'
+  echo "Abriendo DataLab en tu navegador (http://127.0.0.1:$PUERTO)..."
+  echo "La primera vez puede tardar un minuto."
+  echo "Para cerrar DataLab, cierra esta ventana."
+  sin_nav=false; [ -n "${DATALAB_SIN_NAVEGADOR:-}" ] && sin_nav=true
+  exec "$PY" -m streamlit run app.py --server.headless "$sin_nav" --browser.gatherUsageStats false \
+    --server.port "$PUERTO" --server.address 127.0.0.1
+fi
+
+# Doble clic: si DataLab ya está abierto, solo abre el navegador
+if abierto; then
+  open "http://127.0.0.1:$PUERTO"
+  exit 0
+fi
+YO="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+CMD="$SOPORTE/DataLab.command"
+printf '#!/bin/bash\nclear\nexec "%s" --servidor\n' "$YO" > "$CMD"
+chmod +x "$CMD"
+open -a Terminal "$CMD" 2>/dev/null
+# Si la Terminal no arrancó DataLab (bloqueada o con otro ajuste), se abre sin ventana: el navegador se abre solo
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 1
+  pgrep -f "$PY -m streamlit run app.py" >/dev/null && exit 0
+done
+nohup "$YO" --servidor > "$SOPORTE/datalab.log" 2>&1 &

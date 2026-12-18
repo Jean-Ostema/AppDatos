@@ -185,6 +185,7 @@ footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; displ
     <h1 data-t="titulo">Tus datos limpios, tu dashboard y tu informe en minutos</h1>
     <p data-t="bajada">Sube un Excel, un CSV o conecta tu base de datos. DataLab corrige faltantes y duplicados, arma el dashboard, pronostica tus ventas y te entrega el informe en Word, PDF y PowerPoint. Sin fórmulas y sin programar.</p>
     <a class="btn prim enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
+    <a class="btn sec" href="#mac" data-t="btn_mac">⬇ Descargar para Mac</a>
     <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
     <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">sin tarjeta</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a> · <span class="version"></span></div>
   </div>
@@ -286,6 +287,19 @@ footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; displ
   <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
 </div></section>
 
+<section id="mac"><div class="cont">
+  <h2 data-t="m_titulo">Instala DataLab en Mac</h2>
+  <p class="sub" data-t="m_sub">También trae todo incluido: no necesitas instalar Python. Elige la versión de tu Mac (menú Apple → Acerca de este Mac).</p>
+  <div class="pasos">
+    <div class="tarjeta paso"><h3 data-t="m1">Descarga y abre el .dmg</h3><p data-t="m1d">«Chip Apple» (M1, M2, M3, M4…) = Apple Silicon. «Procesador Intel» = Intel.</p></div>
+    <div class="tarjeta paso"><h3 data-t="m2">Arrastra DataLab a Aplicaciones</h3><p data-t="m2d">La primera vez, si el Mac dice que no puede verificar DataLab, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa «Abrir igualmente».</p></div>
+    <div class="tarjeta paso"><h3 data-t="p3">Abre DataLab</h3><p data-t="m3d">Desde Aplicaciones o Launchpad. Se abre en tu navegador y funciona sin internet.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="btn prim" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
+    <a class="btn sec" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></p>
+  <p class="nota" style="color:var(--suave)"><span data-t="req_mac">Requisitos: macOS 12 o superior, 2 GB libres.</span> <span class="version"></span></p>
+</div></section>
+
 <section id="privacidad"><div class="cont">
   <h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
   <p class="sub" data-t="pr_sub">DataLab procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p>
@@ -382,7 +396,12 @@ const T = {
     cp3:"Paste it into DataLab", cp3d:"In “License and plans”. Your trial data and settings are kept.", mensual:"monthly", anual:"yearly", nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
     titulo:"Clean data, a dashboard and a report in minutes",
     bajada:"Upload an Excel or CSV file, or connect your database. DataLab fixes missing values and duplicates, builds the dashboard, forecasts your sales and delivers the report in Word, PDF and PowerPoint. No formulas, no code.",
-    btn_desc:"⬇ Download for Windows", btn_demo:"▶ Watch demo", nota_prueba:"Free trial",
+    btn_desc:"⬇ Download for Windows",
+    btn_mac:"⬇ Download for Mac", m_titulo:"Install DataLab on Mac", m_sub:"Everything included here too: no need to install Python. Pick the version for your Mac (Apple menu → About This Mac).",
+    m1:"Download and open the .dmg", m1d:"“Apple chip” (M1, M2, M3, M4…) = Apple Silicon. “Intel processor” = Intel.",
+    m2:"Drag DataLab to Applications", m2d:"The first time, if your Mac says it can’t verify DataLab, go to System Settings → Privacy & Security and click “Open Anyway”.",
+    m3d:"From Applications or Launchpad. It opens in your browser and works offline.", btn_mac_as:"⬇ Mac with Apple chip", btn_mac_in:"⬇ Mac with Intel",
+    req_mac:"Requirements: macOS 12 or later, 2 GB free.", btn_demo:"▶ Watch demo", nota_prueba:"Free trial",
     f_titulo:"Everything you need, in one app", f_sub:"Built for small businesses and teams that work with Excel and need reliable answers without waiting for an analyst.",
     f1:"Automatic cleaning", f1d:"Fills missing values, removes duplicates and fixes dates and numbers, with a log of every change.",
     f2:"Instant dashboard", f2d:"KPIs, charts and filters by country, product or period, ready to present.",
@@ -432,7 +451,12 @@ const T = {
     cp3:"Cole no DataLab", cp3d:"Em “Licença e planos”. Seus dados e ajustes do teste continuam.", mensual:"mensal", anual:"anual", nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
     titulo:"Dados limpos, dashboard e relatório em minutos",
     bajada:"Envie um Excel ou CSV, ou conecte seu banco de dados. O DataLab corrige valores faltantes e duplicados, monta o dashboard, prevê suas vendas e entrega o relatório em Word, PDF e PowerPoint. Sem fórmulas e sem programar.",
-    btn_desc:"⬇ Baixar para Windows", btn_demo:"▶ Ver demonstração", nota_prueba:"Teste grátis",
+    btn_desc:"⬇ Baixar para Windows",
+    btn_mac:"⬇ Baixar para Mac", m_titulo:"Instale o DataLab no Mac", m_sub:"Também vem com tudo incluído: não precisa instalar o Python. Escolha a versão do seu Mac (menu Apple → Sobre Este Mac).",
+    m1:"Baixe e abra o .dmg", m1d:"“Chip Apple” (M1, M2, M3, M4…) = Apple Silicon. “Processador Intel” = Intel.",
+    m2:"Arraste o DataLab para Aplicativos", m2d:"Na primeira vez, se o Mac disser que não pode verificar o DataLab, vá em Ajustes do Sistema → Privacidade e Segurança e clique em “Abrir Mesmo Assim”.",
+    m3d:"Pelo Aplicativos ou Launchpad. Abre no seu navegador e funciona sem internet.", btn_mac_as:"⬇ Mac com chip Apple", btn_mac_in:"⬇ Mac com Intel",
+    req_mac:"Requisitos: macOS 12 ou superior, 2 GB livres.", btn_demo:"▶ Ver demonstração", nota_prueba:"Teste grátis",
     f_titulo:"Tudo o que você precisa, em um só app", f_sub:"Feito para pequenas empresas e equipes que trabalham com Excel e precisam de respostas confiáveis sem depender de um analista.",
     f1:"Limpeza automática", f1d:"Preenche faltantes, remove duplicados e corrige datas e números, com um registro de cada mudança.",
     f2:"Dashboard na hora", f2d:"Indicadores, gráficos e filtros por país, produto ou período, prontos para apresentar.",

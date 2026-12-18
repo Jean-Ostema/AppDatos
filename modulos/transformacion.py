@@ -235,11 +235,90 @@ def sql_unir(izq: str, der: str, claves: list[tuple[str, str]], tipo: str, cols_
     """Une dos tablas. tipo: 'Solo las que coinciden' (INNER) o 'Todas las de la izquierda' (LEFT)."""
     if not claves:
         raise ValueError("Elige la columna en común.")
-    join = {"Solo las filas que coinciden": "INNER JOIN", "Todas las filas de la primera tabla": "LEFT JOIN"}[tipo]
+    join = TIPOS_UNION[tipo]
     on = " AND ".join(f"CAST(a.{q(a)} AS VARCHAR) = CAST(b.{q(b)} AS VARCHAR)" for a, b in claves)
     claves_b = {b for _, b in claves}
     extra = [f"b.{q(c)}" for c in cols_der if c not in claves_b]
     return f"SELECT a.*{', ' if extra else ''}{', '.join(extra)}\nFROM {q(izq)} a\n{join} {q(der)} b ON {on}"
+
+
+TIPOS_UNION = {"Todas las filas de la primera tabla": "LEFT JOIN", "Solo las filas que coinciden": "INNER JOIN",
+               "Todas las filas de ambas tablas": "FULL OUTER JOIN"}
+
+
+def _clave_sql(alias: str, col: str) -> str:
+    """Compara claves como texto sin espacios y sin «.0» final (1 = 1.0 = «1»), como haría una persona."""
+    return f"regexp_replace(TRIM(CAST({alias}.{q(col)} AS VARCHAR)), '\\.0+$', '')"
+
+
+def sql_unir_varias(base: str, uniones: list[dict], columnas_base: list[str] | None = None) -> str:
+    """Une una tabla principal con varias tablas más, una tras otra (como las relaciones de Power BI).
+
+    uniones: [{tabla, clave_base, clave, tipo, columnas}], donde clave_base es una columna de la tabla principal o de una
+    tabla ya unida (se busca en orden) y columnas son las columnas que se traen de esa tabla. Si una columna traída ya
+    existe, se renombra «columna (tabla)» para no perder ninguna.
+    """
+    if not uniones:
+        raise ValueError("Agrega al menos una tabla para unir.")
+    vistas = list(columnas_base or [])
+    origen = {c: "t0" for c in vistas}
+    sel = ["t0.*"]
+    partes = [f"FROM {q(base)} t0"]
+    for i, u in enumerate(uniones, 1):
+        if u.get("tipo") not in TIPOS_UNION:
+            raise ValueError("Tipo de unión desconocido.")
+        if not u.get("clave_base") or not u.get("clave"):
+            raise ValueError(f"Elige las columnas en común para unir «{u.get('tabla')}».")
+        alias_b = origen.get(u["clave_base"], "t0")
+        partes.append(f"{TIPOS_UNION[u['tipo']]} {q(u['tabla'])} t{i} ON {_clave_sql(alias_b, u['clave_base'])} = "
+                      f"{_clave_sql(f't{i}', u['clave'])}")
+        for c in u.get("columnas") or []:
+            if c == u["clave"]:
+                continue
+            nombre = c if c not in origen else f"{c} ({u['tabla']})"
+            k = 2
+            while nombre in origen:
+                nombre, k = f"{c} ({u['tabla']} {k})", k + 1
+            sel.append(f"t{i}.{q(c)} AS {q(nombre)}")
+            origen[nombre] = f"t{i}"
+            if nombre == c:
+                origen[c] = f"t{i}"
+    return "SELECT " + ", ".join(sel) + "\n" + "\n".join(partes)
+
+
+def _norm_col(c: str) -> str:
+    c = _sin_tildes(str(c)).lower()
+    c = re.sub(r"[^a-z0-9]", "", c)
+    return re.sub(r"^(id|cod|codigo|num|numero|nro)(.+)$", r"\2", re.sub(r"(id|cod|codigo)$", "", c) or c)
+
+
+def _valores(s: pd.Series, n: int = 5000) -> set:
+    v = s.dropna().astype(str).str.strip().str.replace(r"\.0+$", "", regex=True)
+    return set(v.head(n))
+
+
+def sugerir_claves(a: pd.DataFrame, b: pd.DataFrame, maximo: int = 3) -> list[dict]:
+    """Propone pares de columnas para unir dos tablas: nombres parecidos y valores que coinciden.
+
+    Devuelve [{clave_base, clave, coincidencia}] ordenado de mejor a peor (coincidencia = % de valores de la primera
+    tabla que aparecen en la segunda)."""
+    pares = []
+    for cb in b.columns:
+        vb = _valores(b[cb])
+        if not vb or len(vb) < min(len(b), 5000) * 0.5:      # una clave en la tabla de referencia es casi única
+            continue
+        for ca in a.columns:
+            mismo = _norm_col(ca) == _norm_col(cb) and _norm_col(ca) != ""
+            va = _valores(a[ca])
+            if not va:
+                continue
+            coinc = len(va & vb) / len(va)
+            if coinc >= 0.5 or (mismo and coinc > 0):
+                pares.append(dict(clave_base=ca, clave=cb, coincidencia=round(coinc * 100, 1), _p=coinc + (0.5 if mismo else 0)))
+    pares.sort(key=lambda x: -x["_p"])
+    for x in pares:
+        x.pop("_p")
+    return pares[:maximo]
 
 
 def apilar(tablas: dict[str, pd.DataFrame], nombres: list[str], columna_origen: bool = True) -> pd.DataFrame:

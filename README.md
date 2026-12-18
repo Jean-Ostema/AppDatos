@@ -18,6 +18,37 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 | 🧭 **Menú simple** con nombres claros; las herramientas avanzadas aparecen con «Ver todas las herramientas» | Barra lateral |
 | 💾 **Instalador de un clic para Windows** (trae Python incluido) | `instalador/` y GitHub Actions → «Instalador de Windows» |
 
+## Funciones para empresas
+
+| Qué | Dónde |
+|---|---|
+| 👥 **Cuentas de usuario con contraseña**: cada persona ve solo sus datos, conexiones y envíos | Página «Usuarios y accesos» |
+| 🗄️ **Bases de datos que se actualizan solas** (PostgreSQL, MySQL, SQL Server, SQLite): el dashboard y el informe se refrescan cada hora, cada 6 horas o cada día, sin volver a cargar nada | Inicio → «Conectar una base de datos» |
+| 🔗 **Unir varias tablas** (como las relaciones de Power BI): la app sugiere la columna en común y une 2 a 7 tablas en cadena | Preparar columnas → Tabla nueva → «Unir tablas» |
+| 📬 **Envío automático del informe por correo** cada día, semana o mes, en PDF, Word, PowerPoint o Excel | Página «Envío automático» |
+
+### Cuentas de usuario
+
+- Mientras no exista ninguna cuenta, DataLab se abre directo, como siempre.
+- En **👥 Usuarios y accesos** se crea la cuenta del administrador. Desde ese momento la app pide usuario y contraseña.
+  Lo que estaba abierto queda guardado en la cuenta del administrador.
+- El administrador crea las cuentas del equipo (rol *Usuario* o *Administrador*), asigna contraseñas nuevas, desactiva o
+  elimina cuentas. Siempre queda al menos un administrador.
+- Cada cuenta guarda aparte sus datos, limpieza, dashboard, conexiones y envíos. Al volver a entrar, todo está como lo dejó.
+- Seguridad: las contraseñas se guardan como huella PBKDF2-SHA256 con sal (nunca en texto); 5 intentos fallidos
+  bloquean la cuenta 5 minutos; el ingreso se recuerda 7 días en ese navegador o hasta pulsar «Salir».
+- Los archivos están en la carpeta de DataLab: `%USERPROFILE%\.datalab` en Windows (o la variable `DATALAB_DATOS`).
+  Para la app en línea, apunta `DATALAB_DATOS` a un disco que no se borre al reiniciar.
+
+### Envío automático por correo
+
+1. Configura el correo que envía (Gmail, Outlook, Office 365, Yahoo u otro servidor SMTP). En Gmail y Outlook se usa una
+   **contraseña de aplicación**, no la contraseña normal.
+2. Programa el envío: tabla, destinatarios, cada día / semana / mes, hora y formatos.
+3. Mientras DataLab esté abierto, revisa cada 30 segundos si toca enviar. Si el computador estaba apagado a esa hora,
+   envía apenas se vuelva a abrir. Antes de enviar, actualiza la tabla si está conectada a la nube o a una base de datos.
+   Si falla (sin internet, clave mala), lo explica en la página y reintenta en una hora.
+
 ## Instalador de un clic (Windows, sin Python)
 
 El instalador `DataLab_Instalador.exe` se arma solo en GitHub Actions (flujo «Instalador de Windows»): descarga el Python
@@ -315,6 +346,9 @@ semántico, bloqueo de escrituras e inyección, transformaciones, detalles del d
 
 ## Conectar bases de datos externas
 
+En **Inicio → Conectar una base de datos** pega la dirección de conexión, elige tablas o escribe una consulta SELECT y
+cada cuánto actualizar. La conexión se recuerda: al volver a abrir DataLab, la tabla se refresca sola cuando toca.
+
 Para PostgreSQL o MySQL instala además los drivers (con el entorno activo):
 
 ```
@@ -346,6 +380,8 @@ AppDatos/
 │   ├── transformacion.py  # pasos de transformación y tablas nuevas
 │   ├── detalles.py        # detalles del dataset y diccionario de datos
 │   ├── nube.py            # archivos en la nube que se actualizan solos
+│   ├── cuentas.py         # cuentas de usuario con contraseña
+│   ├── correo.py          # envío automático del informe por correo
 │   ├── mapas.py           # detección de país, estado y coordenadas
 │   ├── visuales.py        # gráficos personalizados (Agregar gráfico)
 │   ├── proyecto.py        # guardar y abrir el proyecto completo (.appdatos)

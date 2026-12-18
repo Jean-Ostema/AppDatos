@@ -7,6 +7,9 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
 os.environ["APPDATOS_SIN_REGISTRO"] = "1"   # las pruebas no escriben en registros/
+if not os.environ.get("DATALAB_DATOS"):        # cuentas y envíos de prueba en una carpeta temporal, nunca en la real
+    import tempfile
+    os.environ["DATALAB_DATOS"] = tempfile.mkdtemp(prefix="datalab_pruebas_")
 sys.path.insert(0, str(RAIZ))
 
 from modulos.carga import leer_archivo  # noqa: E402

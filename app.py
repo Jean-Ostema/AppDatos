@@ -3013,6 +3013,11 @@ elif pagina == P_DASHBOARD:
     cands = an.candidatas_segmento(df_full)
     auto = an.mejor_segmento(df_full)
     ms_all = an.metricas(df_full)
+    # El país siempre se puede elegir en «Segmentar por», aunque tenga más de 12 valores
+    geo = mapas.detectar(df_full)
+    col_pais = geo["pais"]
+    if col_pais and col_pais not in cands:
+        cands = cands + [col_pais]
     k = f"dash_{nombre}"
     if st.session_state.get(f"{k}_reset"):
         for sub in ("seg", "filtro", "met"):
@@ -3026,7 +3031,8 @@ elif pagina == P_DASHBOARD:
                 ss.activa = nombre_sel
                 st.rerun()
         segs = ["(ninguno)"] + cands
-        seg = c1.selectbox("Segmentar por", segs, index=segs.index(auto) if auto in segs else 0, key=f"{k}_seg")
+        seg = c1.selectbox("Segmentar por", segs, index=segs.index(auto) if auto in segs else 0, key=f"{k}_seg",
+                           format_func=lambda c: f"🌍 {c} (país)" if c == col_pais else c)
         seg = None if seg == "(ninguno)" else seg
         valores_seg = ["Todos"] + (sorted(df_full[seg].dropna().astype(str).unique()) if seg else [])
         filtro = c2.selectbox("Filtro", valores_seg, key=f"{k}_filtro")
@@ -3043,7 +3049,10 @@ elif pagina == P_DASHBOARD:
 
     df = df_full if (not seg or filtro == "Todos") else df_full[df_full[seg].astype(str) == filtro]
     q = an.calidad(t["resumen"], df_full, ms_validas)
-    colores = gr.colores_para(df_full[seg]) if seg else {}
+    muchos_seg = bool(seg) and df_full[seg].nunique() > len(gr.SERIES)
+    # Con muchos grupos (p. ej. países) no alcanzan los colores: todas las barras van en azul
+    colores = ({str(v): gr.AZUL for v in df_full[seg].dropna().unique()} if muchos_seg
+               else gr.colores_para(df_full[seg]) if seg else {})
 
     # KPIs
     if met:
@@ -3087,18 +3096,27 @@ elif pagina == P_DASHBOARD:
         r1a, r1b = st.columns(2, gap="medium")
         with r1a, st.container(border=True):
             if seg:
-                comp = df_full[seg].astype(str).value_counts().sort_index()
                 tit = f"Distribución por {seg}"
-                categoria_cambiable("dist_seg", gr.dona(comp.values, comp.index.tolist(), tit, colores), comp.index, comp.values,
-                                    tit, seg, "Registros")
+                if muchos_seg:      # una dona con tantas porciones no se lee: barras ordenadas de mayor a menor
+                    comp = df_full[seg].astype(str).value_counts()
+                    fig_dist = gr.barras_h(comp.index.tolist(), comp.values.tolist(), tit, formato="%{x:,.0f} registros")
+                else:
+                    comp = df_full[seg].astype(str).value_counts().sort_index()
+                    fig_dist = gr.dona(comp.values, comp.index.tolist(), tit, colores)
+                categoria_cambiable("dist_seg", fig_dist, comp.index, comp.values, tit, seg, "Registros")
             else:
                 distribucion_cambiable("dist_met", df[met], f"Distribución de {met}")
         with r1b, st.container(border=True):
             if seg:
                 g = df_full.groupby(df_full[seg].astype(str))[met].mean().reset_index()
                 tit = f"Promedio de {met} por {seg}"
-                categoria_cambiable("prom_seg", gr.barras_segmento(g, seg, met, df_full[met].mean(), tit, colores), g[seg], g[met],
-                                    tit, seg, f"Promedio de {met}", "barras_v")
+                if muchos_seg:      # muchos grupos (p. ej. países): barras horizontales de mayor a menor, se leen todos
+                    g = g.sort_values(met, ascending=False)
+                    fig_prom = gr.barras_h(g[seg].tolist(), g[met].tolist(),
+                                           f"{tit}<br><span style='font-size:12px'>promedio global {an.fmt(df_full[met].mean())}</span>")
+                else:
+                    fig_prom = gr.barras_segmento(g, seg, met, df_full[met].mean(), tit, colores)
+                categoria_cambiable("prom_seg", fig_prom, g[seg], g[met], tit, seg, f"Promedio de {met}", "barras_v")
             else:
                 fechas = an.columnas_fecha(df)
                 if fechas:
@@ -3147,7 +3165,6 @@ elif pagina == P_DASHBOARD:
                                 if tipo_d == "✨ Automático" else gr.densidad_xy(df, x, y), width="stretch")
 
     # Mapa: aparece solo si la tabla tiene ubicación (país, estado de EE. UU. o latitud/longitud)
-    geo = mapas.detectar(df_full)
     if mapas.hay_mapa(geo):
         with st.container(border=True):
             st.markdown("##### 🌍 Mapa")

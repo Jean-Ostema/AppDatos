@@ -380,3 +380,29 @@ def test_marca_de_la_empresa_visible_en_menu_e_informe(app):
     buf = io.BytesIO()
     Image.new("RGB", (40, 20), "red").save(buf, format="PNG")
     assert app.session_state["marca"].get("logo") is None and buf.getvalue()
+
+
+def test_segmentar_dashboard_por_pais(app):
+    """El país aparece en «Segmentar por» aunque tenga muchos valores, y los gráficos por país funcionan."""
+    ss = app.session_state
+    ss["activa"] = "sales_data_sample"
+    ss["pagina"] = "📊  Dashboard"
+    app.run()
+    sel = app.selectbox(key="dash_sales_data_sample_seg")
+    assert "🌍 COUNTRY (país)" in sel.options
+    sel.set_value("COUNTRY")
+    app.run()
+    assert not app.exception
+    assert "USA" in app.selectbox(key="dash_sales_data_sample_filtro").options
+    titulos = " ".join(m.value for m in app.markdown) + str([c.proto for c in app.get("plotly_chart")])
+    assert "por COUNTRY" in titulos
+    for clave in ("dist_seg", "prom_seg"):
+        s = app.selectbox(key=f"dash_sales_data_sample_auto_{clave}")
+        s.set_value(s.options[-1])
+        app.run()
+        assert not app.exception, clave
+        s.set_value(s.options[0])
+        app.run()
+    app.selectbox(key="dash_sales_data_sample_filtro").set_value("France")
+    app.run()
+    assert not app.exception

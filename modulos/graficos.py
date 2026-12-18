@@ -16,8 +16,8 @@ TEXTO = "#1f2937"
 
 
 def _n(v) -> str:
-    """Número con formato chileno: 1.234.567,89."""
-    return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    """Número con formato chileno: 1.234.567,89 (los conteos enteros, sin decimales: 1.004)."""
+    return (f"{v:,.0f}" if isinstance(v, (int, np.integer)) else f"{v:,.2f}").replace(",", "X").replace(".", ",").replace("X", ".")
 TEXTO_2 = "#6b7280"
 LINEA_EJE = "#e3e8f1"
 GRILLA = "#eef0f3"

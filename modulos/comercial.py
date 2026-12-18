@@ -79,18 +79,29 @@ def tarjetas_planes():
     if not planes:
         st.info("Los planes todavía no están definidos.")
         return
+    from .idioma import t
     cols = st.columns(len(planes))
-    for c, pl in zip(cols, planes):
+    for i, (c, pl) in enumerate(zip(cols, planes)):
         with c.container(border=True):
-            st.markdown(f"### {pl['nombre']}")
+            st.markdown(f"### {pl['nombre']}" + ("  :blue-badge[Más elegido]" if pl.get("destacado") else ""))
             st.markdown(f"**{L.precio(pl.get('precio_mes'), mon)}** al mes por empresa")
             if pl.get("precio_anio"):
                 st.caption(f"o {L.precio(pl['precio_anio'], mon)} al año")
             for x in pl.get("incluye", []):
                 st.markdown(f"- {x}")
+            ciclos = [("mes", "mensual")] + ([("anio", "anual")] if pl.get("precio_anio") else [])
+            for ciclo, nombre in ciclos:
+                destino = L.enlace_contratar(pl, ciclo, t("Hola, quiero contratar el plan {0} de DataLab ({1}).")
+                                             .replace("{0}", pl["nombre"]).replace("{1}", t(nombre)))
+                if destino:
+                    etiqueta = f"Contratar {pl['nombre']}" + (" (anual)" if ciclo == "anio" else "")
+                    st.link_button(etiqueta, destino, type="primary" if ciclo == "mes" else "secondary",
+                                   icon=":material/shopping_cart:", width="stretch")
     contacto = contactos_md("Hola, quiero comprar DataLab")
     st.caption(f"Prueba gratis de {p.get('prueba_dias', 14)} días con todas las funciones. Precios por empresa, "
-               "no por persona." + (" Para comprar o pedir factura, escríbenos: " + contacto if contacto else ""))
+               "no por persona." + (" Para pedir factura o resolver dudas, escríbenos: " + contacto if contacto else ""))
+    st.caption("**Cómo contratar:** 1) pulsa «Contratar» y paga · 2) recibes tu clave de licencia por correo · "
+               "3) la pegas arriba, en «Activar una licencia». Tus datos y ajustes se mantienen.")
 
 
 def pagina_licencia():
@@ -176,3 +187,23 @@ def aviso_del_dueno():
     if texto:
         tipo = a.get("app_tipo") if a.get("app_tipo") in ("info", "success", "warning") else "info"
         getattr(st, tipo)(texto, icon={"info": "📢", "success": "🎉", "warning": "⚠️"}[tipo])
+
+
+def banner_prueba(ir_a_licencia=None):
+    """En la versión instalada con cobro activo: cuando quedan 7 días o menos de prueba (o de licencia), lo avisa
+    arriba de todas las páginas con un botón para contratar sin buscar dónde."""
+    if not L.exigida():
+        return
+    e = estado_actual()
+    if e["tipo"] not in ("prueba", "licencia") or e["dias"] > 7:
+        return
+    if e["tipo"] == "prueba":
+        txt = (f"⏳ Te quedan **{e['dias']} días** de prueba gratis." if e["dias"] != 1 else "⏳ Te queda **1 día** de prueba gratis.")
+        txt += " Contrata ahora y sigue trabajando sin cortes: tus datos y ajustes se mantienen."
+    else:
+        txt = f"🔔 Tu licencia vence en **{e['dias']} días**. Renuévala para no perder el acceso."
+    a, b = st.columns([4, 1], vertical_alignment="center")
+    a.warning(txt)
+    if ir_a_licencia:
+        b.button("Contratar ahora", type="primary", icon=":material/shopping_cart:", width="stretch",
+                 key="btn_banner_contratar", on_click=ir_a_licencia)

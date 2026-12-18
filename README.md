@@ -452,6 +452,10 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 Doble clic en **`panel_admin.bat`**: se abre en el navegador (http://localhost:8502) y pide **usuario y contraseña**.
 La primera vez pide crear el usuario administrador. Solo funciona en el computador donde se abre y **no va en el instalador**.
 
+El menú está agrupado por área (**General, Negocio, Página web, Aplicación, Cuenta**). El **Inicio** muestra
+«¿Listo para vender?»: la lista de lo que falta para que un cliente pueda contratar solo (precios, enlaces de pago,
+contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un botón «Ir» a la página donde se completa.
+
 - **📊 Dashboard de clientes:** clientes activos, ingreso mensual recurrente, cobrado del mes y del año, quién está al
   día, quién vence en 7 días y quién está atrasado (y cuánto debe), ingresos de los últimos 12 meses, por plan y por país.
 - **🤝 Clientes y pagos:** la lista de clientes (empresa, contacto, plan, precio, cada cuánto paga, estado), registrar
@@ -469,6 +473,13 @@ La primera vez pide crear el usuario administrador. Solo funciona en el computad
 - **👥 Usuarios del panel:** agregar personas como *Administrador* (todo), *Editor* (solo web y textos) o *Ventas y
   cobranza* (solo clientes, pagos y dashboard), cambiar
   contraseñas y borrar usuarios. Cada cambio queda anotado con quién lo hizo.
+
+**Enlaces de pago (contratar al tiro):** en «Datos, precios y contacto», cada plan tiene un enlace de pago mensual y
+otro anual. Créalos en Mercado Pago («Link de pago»), Flow («Cobro por enlace») o Stripe («Payment link») con el precio
+del plan y pégalos ahí. El botón «Contratar» de la página web y de la app lleva directo a pagar. Si el plan no tiene
+enlace, el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …» ya escrito. Marca un plan como
+«recomendado» para que la web lo muestre con la etiqueta «Más elegido». En la app instalada con cobro activo, los
+últimos 7 días de prueba aparece un aviso con el botón «Contratar ahora».
 
 **Formulario de contacto de la web:** si no configuras nada, al enviar se abre el correo (o WhatsApp) de la persona con
 el mensaje listo. Para recibir los mensajes directo en tu correo, crea un formulario gratis en formspree.io y pega su

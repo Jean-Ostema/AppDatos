@@ -1568,6 +1568,8 @@ with st.sidebar:
 pagina = ss.pagina
 comercial.bloquear_si_vencida()      # versión instalada: si terminó la prueba o la licencia, solo se ve la pantalla para activarla
 comercial.aviso_del_dueno()          # aviso escrito en el Panel de administración (si hay uno)
+if pagina != P_LICENCIA:
+    comercial.banner_prueba(lambda: ir_a(P_LICENCIA))   # últimos 7 días de prueba o de licencia: botón «Contratar ahora»
 
 # ═════════════════════════════ INICIO Y CARGA ═════════════════════════════
 if pagina == P_INICIO:

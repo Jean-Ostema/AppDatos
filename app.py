@@ -34,7 +34,7 @@ for _n in sorted(k for k in list(_sys.modules) if k.startswith("modulos.")):
         pass
 
 from modulos import analisis as an
-from modulos import sesion
+from modulos import sesion, biblioteca
 from modulos import cuentas, correo
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
@@ -1302,8 +1302,21 @@ def _sesion_id():
             c_ = st.context.cookies.get(sesion.COOKIE)
         except Exception:  # noqa: BLE001
             c_ = None
-        ss["_sid"] = c_ if sesion.valido(c_) else sesion.nuevo_id()
-        ss["_sid_cookie"] = sesion.valido(c_)
+        ok_ = sesion.valido(c_) and not c_.startswith("u_")     # la cookie nunca lleva el identificador de una cuenta
+        ss["_sid"] = c_ if ok_ else sesion.nuevo_id()
+        ss["_sid_cookie"] = ok_
+    return ss["_sid"]
+
+
+def _id_navegador():
+    """Identificador de este navegador (el de la cookie), aunque haya una cuenta abierta."""
+    if not ss.get("_sid"):
+        u_ = ss.pop("usuario", None)
+        try:
+            _sesion_id()
+        finally:
+            if u_ is not None:
+                ss.usuario = u_
     return ss["_sid"]
 
 
@@ -1330,9 +1343,86 @@ def guardar_sesion():
                 sesion.borrar(sid)
         if ss.tablas:
             sesion.guardar(sid, datos_, pant_)
+        if f_ != ss.get("_firma_guardada"):
+            guardar_en_biblioteca(sid, ses_)
         ss["_firma_guardada"], ss["_pantalla_guardada"] = f_, pant_
     except Exception:  # noqa: BLE001  (guardar nunca debe romper la app)
         pass
+
+
+def guardar_en_biblioteca(sid, ses_):
+    """Cada tabla abierta queda guardada como dataset en «Tus datasets guardados» y se actualiza cuando cambia."""
+    firmas = ss.setdefault("_firmas_biblioteca", {})
+    for n_, t_ in list(ss.tablas.items()):
+        f_ = sesion.firma({n_: t_}, ses_)
+        if firmas.get(n_) == f_:
+            continue
+        try:
+            d_ = t_.get("resumen", {}).get("despues", {})
+            biblioteca.guardar(sid, n_, proyecto.guardar({n_: t_}, ses_, n_, n_),
+                               dict(filas=d_.get("filas"), columnas=d_.get("columnas"), fuente=t_.get("fuente"),
+                                    detalle=t_.get("detalle")))
+            firmas[n_] = f_
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _mezclar_sesion(nombre, sesion_):
+    """Agrega a la sesión actual lo guardado para un dataset (métricas, ficha, gráficos…) sin borrar lo de otros."""
+    for k_, v_ in sesion_.items():
+        actual_ = ss.get(k_)
+        if isinstance(v_, dict) and isinstance(actual_, dict):
+            for kk_, vv_ in v_.items():
+                actual_.setdefault(kk_, vv_)
+        elif isinstance(v_, list) and isinstance(actual_, list):
+            for x_ in v_:
+                if (not isinstance(x_, dict) or x_.get("tabla") in (None, nombre)) and x_ not in actual_:
+                    actual_.append(x_)
+        elif not actual_ and v_ is not None:
+            ss[k_] = v_
+
+
+def abrir_de_biblioteca(id_, ir=True):
+    """Abre un dataset guardado junto a los que ya están abiertos."""
+    datos_ = biblioteca.abrir(_sesion_id(), id_)
+    if not datos_:
+        ss.mensajes.append("⚠️ Ese dataset ya no está guardado.")
+        return None
+    try:
+        p_ = proyecto.abrir(datos_)
+    except ValueError:
+        ss.mensajes.append("⚠️ No se pudo abrir ese dataset guardado.")
+        return None
+    for n_, t_ in p_["tablas"].items():
+        _mezclar_sesion(n_, p_["sesion"])
+        aprob_ = dict(ss.get("aprobacion") or {})
+        ss.tablas[n_] = t_
+        procesar(n_, t_["opciones"])
+        ss.aprobacion = aprob_
+        ss.activa = n_
+        ss.setdefault("_firmas_biblioteca", {})[n_] = sesion.firma({n_: ss.tablas[n_]},
+                                                                  {k: ss.get(k) for k in (*proyecto.CLAVES_SESION, "aclaraciones")})
+    if ir:
+        ss.pagina = P_INICIO
+    return ss.activa
+
+
+def eliminar_de_biblioteca(id_, nombre):
+    """Borra el dataset guardado y lo cierra si estaba abierto, para dejar espacio a otro."""
+    biblioteca.eliminar(_sesion_id(), id_)
+    if nombre in ss.tablas:
+        quitar_tabla(nombre)
+    ss.get("_firmas_biblioteca", {}).pop(nombre, None)
+    ss.mensajes.append(f"🗑️ Se eliminó «{nombre}» de tus datasets guardados. Puedes subir otro cuando quieras.")
+
+
+def quitar_tabla(nombre):
+    """Cierra una tabla en esta pantalla (si está guardada, sigue en «Tus datasets guardados»)."""
+    ss.tablas.pop(nombre, None)
+    ss.terminos = [x for x in ss.terminos if x["tabla"] != nombre]
+    if isinstance(ss.get("conexiones"), dict):
+        ss.conexiones.pop(nombre, None)
+    ss.activa = next(iter(ss.tablas), None)
 
 
 def recuperar_sesion():
@@ -1347,6 +1437,12 @@ def recuperar_sesion():
         sesion.limpiar_viejos()
         datos_, extra_ = sesion.cargar(sid)
         if not datos_:
+            guardados_ = biblioteca.listar(sid)[:5]
+            for g_ in reversed(guardados_):
+                abrir_de_biblioteca(g_["id"], ir=False)
+            if ss.tablas:
+                ss.mensajes.append(f"💾 Abrimos tus datasets guardados: {', '.join(ss.tablas)}.")
+                ss["_firma_guardada"] = sesion.firma(ss.tablas, {k: ss.get(k) for k in (*proyecto.CLAVES_SESION, "aclaraciones")})
             return
         n_msj = len(ss.mensajes)
         abrir_proyecto(datos_, "sesión")
@@ -1364,14 +1460,16 @@ def recuperar_sesion():
 
 
 def olvidar_datos():
-    """Cierra todo y borra la copia guardada de este navegador."""
+    """Cierra todo y borra la copia guardada y los datasets guardados de este navegador o cuenta."""
     sesion.borrar(_sesion_id())
+    biblioteca.eliminar_todo(_sesion_id())
+    ss["_firmas_biblioteca"] = {}
     for k_ in ("tablas", "docs", "conexiones", "verif_res"):
         ss[k_] = {}
     ss.activa = None
     ss.pagina = P_INICIO
     ss["_firma_guardada"] = None
-    ss.mensajes.append("🗑️ Se cerraron tus datos y se borró la copia guardada. Puedes cargar otros cuando quieras.")
+    ss.mensajes.append("🗑️ Se cerraron tus datos y se borraron tus datasets guardados. Puedes cargar otros cuando quieras.")
 
 
 # ─────────────── Cuentas de usuario: ingreso con usuario y contraseña ───────────────
@@ -1387,6 +1485,7 @@ def entrar_como(usuario, llave):
     """Deja a la persona dentro de la app con su cuenta y prepara sus datos guardados."""
     ss.usuario, ss["_llave"], ss["_cookie_ingreso"] = cuentas.normalizar(usuario), llave, llave
     ss["_recuperada"], ss["_firma_guardada"], ss["_pantalla_guardada"] = False, None, None
+    ss["_firmas_biblioteca"] = {}
 
 
 def cerrar_sesion():
@@ -1473,8 +1572,9 @@ if _cookie_idioma != IDIOMA and ss.get("_idioma_cookie") != IDIOMA:   # recuerda
     st.html(f"<script>document.cookie = '{idioma.COOKIE}={IDIOMA}; path=/; max-age=31536000; SameSite=Lax';</script>",
             unsafe_allow_javascript=True)
     ss["_idioma_cookie"] = IDIOMA
-if not ss.get("_sid_cookie"):          # deja la cookie en el navegador (dura 7 días)
-    st.html(f"<script>document.cookie = '{sesion.COOKIE}={_sesion_id()}; path=/; max-age=604800; SameSite=Lax';</script>",
+if not ss.get("_sid_cookie") or not ss.get("_sid_renovada"):   # deja (o renueva) la cookie en el navegador: dura 1 año
+    ss["_sid_renovada"] = True
+    st.html(f"<script>document.cookie = '{sesion.COOKIE}={_id_navegador()}; path=/; max-age=31536000; SameSite=Lax';</script>",
             unsafe_allow_javascript=True)
     ss["_sid_cookie"] = True
 
@@ -1572,9 +1672,9 @@ with st.sidebar:
             st.error(ss.pop("error_proyecto"))
         if ss.tablas:
             st.divider()
-            st.caption("Tus datos se mantienen aunque recargues la página (F5). Si usas un computador compartido, "
-                       "ciérralos al terminar.")
-            st.button("🗑️ Cerrar y olvidar mis datos", width="stretch", key="btn_olvidar", on_click=olvidar_datos)
+            st.caption("Tus datasets quedan guardados aunque recargues la página o actualices DataLab. Si usas un "
+                       "computador compartido, bórralos al terminar.")
+            st.button("🗑️ Cerrar y borrar todos mis datos", width="stretch", key="btn_olvidar", on_click=olvidar_datos)
     with st.popover("🏢  Logo y color de tu empresa", width="stretch"):
         if ss.pagina == P_INFORME:
             st.caption("Está arriba en esta página, en «🏢 Marca de tu empresa».")
@@ -1594,6 +1694,37 @@ comercial.bloquear_si_vencida()      # versión instalada: si terminó la prueba
 comercial.aviso_del_dueno()          # aviso escrito en el Panel de administración (si hay uno)
 if pagina != P_LICENCIA:
     comercial.banner_prueba(lambda: ir_a(P_LICENCIA))   # últimos 7 días de prueba o de licencia: botón «Contratar ahora»
+
+def seccion_biblioteca():
+    """«Tus datasets guardados»: quedan aunque se recargue la página o se actualice DataLab, hasta que se eliminen."""
+    guardados_ = biblioteca.listar(_sesion_id())
+    if not guardados_:
+        return
+    st.markdown(f"### 💾 Tus datasets guardados ({len(guardados_)})")
+    st.caption("Cada dataset que cargas queda guardado y se actualiza solo cuando lo limpias o cambia. No se borra al recargar "
+               "la página ni al actualizar DataLab: solo cuando pulses «Eliminar»."
+               + (" Entra con tu cuenta desde otro equipo o tu teléfono y los verás igual." if ss.get("usuario") else ""))
+    for g_ in guardados_:
+        nom_ = g_.get("nombre", "")
+        abierto_ = nom_ in ss.tablas
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([5, 2, 2], vertical_alignment="center")
+            filas_ = f"{g_['filas']:,}".replace(",", ".") if isinstance(g_.get("filas"), int) else "?"
+            fecha_ = str(g_.get("actualizado", ""))[:16].replace("T", " ")
+            c1.markdown(f"**{'▶ ' if nom_ == ss.activa else ''}{nom_}**  \n"
+                        f"<span style='font-size:.8rem;opacity:.75'>{filas_} filas · {g_.get('columnas', '?')} columnas · "
+                        f"{g_.get('fuente') or ''} · guardado {fecha_}{' · abierto' if abierto_ else ''}</span>",
+                        unsafe_allow_html=True)
+            if abierto_:
+                c2.button("Ver", key=f"bib_ver_{g_['id']}", width="stretch", on_click=abrir, args=(nom_, P_DASHBOARD))
+            else:
+                c2.button("📂 Abrir", key=f"bib_abrir_{g_['id']}", width="stretch", type="primary",
+                          on_click=abrir_de_biblioteca, args=(g_["id"],))
+            with c3.popover("🗑️ Eliminar", width="stretch"):
+                st.markdown(f"¿Eliminar **{nom_}** de tus datasets guardados? No se puede deshacer.")
+                st.button("Sí, eliminar", key=f"bib_borrar_{g_['id']}", type="primary", width="stretch",
+                          on_click=eliminar_de_biblioteca, args=(g_["id"], nom_))
+
 
 # ═════════════════════════════ INICIO Y CARGA ═════════════════════════════
 if pagina == P_INICIO:
@@ -1762,6 +1893,8 @@ if pagina == P_INICIO:
                         st.error(f"No se pudo cargar: {e}")
 
 
+    seccion_biblioteca()
+
     st.markdown("### 📚 Tus archivos")
     if not ss.tablas:
         st.markdown('<div class="vacio"><h3>Aquí aparecerán tus archivos</h3><p>Sube uno arriba o prueba con un ejemplo.</p></div>',
@@ -1784,11 +1917,8 @@ if pagina == P_INICIO:
                 b1.button("Abrir", key=f"ab_{n}", width="stretch", type="primary" if n == ss.activa else "secondary",
                           on_click=abrir, args=(n, P_LIMPIEZA))
                 b2.button("Dashboard", key=f"db_{n}", width="stretch", on_click=abrir, args=(n, P_DASHBOARD))
-                if b3.button("Quitar", key=f"rm_{n}", width="stretch"):
-                    del ss.tablas[n]
-                    ss.terminos = [x for x in ss.terminos if x["tabla"] != n]
-                    ss.activa = next(iter(ss.tablas), None)
-                    st.rerun()
+                b3.button("Cerrar", key=f"rm_{n}", width="stretch", on_click=quitar_tabla, args=(n,),
+                          help="Lo cierra en esta pantalla. Sigue en «Tus datasets guardados» hasta que lo elimines.")
         if ss.activa in ss.tablas:
             pq_ini = [p for p in preguntas_de(ss.activa) if not p["error"]]
             if pq_ini:
@@ -3742,6 +3872,7 @@ elif pagina == P_CUENTAS:
                     if k1 != k2:
                         raise ValueError("Las contraseñas no coinciden.")
                     cuentas.crear(u_n, k1, n_n, "admin")
+                    biblioteca.mover(_id_navegador(), cuentas.id_sesion(u_n))    # sus datasets guardados pasan a su cuenta
                     entrar_como(u_n, cuentas.abrir_ingreso(u_n))
                     ss.mensajes.append("🔐 Cuentas activadas. Desde ahora DataLab pide usuario y contraseña al abrirse.")
                     st.rerun()
@@ -3816,6 +3947,7 @@ elif pagina == P_CUENTAS:
                     if b4.button("🗑️ Eliminar", key="cta_btn_borrar", width="stretch", disabled=sel_u == yo_):
                         cuentas.eliminar(sel_u)
                         sesion.borrar(cuentas.id_sesion(sel_u))
+                        biblioteca.eliminar_todo(cuentas.id_sesion(sel_u))
                         ss.mensajes.append(f"🗑️ Cuenta «{sel_u}» eliminada junto con sus datos guardados.")
                         st.rerun()
                 except ValueError as e:

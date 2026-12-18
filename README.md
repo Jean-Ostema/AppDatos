@@ -36,6 +36,16 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 - El administrador crea las cuentas del equipo (rol *Usuario* o *Administrador*), asigna contraseñas nuevas, desactiva o
   elimina cuentas. Siempre queda al menos un administrador.
 - Cada cuenta guarda aparte sus datos, limpieza, dashboard, conexiones y envíos. Al volver a entrar, todo está como lo dejó.
+
+### 💾 Tus datasets guardados
+
+- Cada dataset que cargas queda guardado solo y se vuelve a guardar cuando cambia (limpieza, transformación, actualización).
+- No se borra al recargar la página ni al **actualizar DataLab**: vive en la carpeta de datos (`%USERPROFILE%\.datalab\biblioteca`),
+  fuera de la carpeta de la aplicación. Si no hay nada abierto, DataLab vuelve a abrir tus últimos datasets.
+- En **Inicio → 💾 Tus datasets guardados** puedes abrir varios a la vez, verlos o **🗑️ Eliminar** uno para subir otro.
+  «Cerrar» en una tarjeta solo lo cierra en pantalla; sigue guardado.
+- Cada cuenta (o cada navegador, si no hay cuentas) ve solo sus datasets. Con una cuenta, los ves igual desde otro
+  equipo o desde el teléfono. En la app en línea, `DATALAB_DATOS` debe apuntar a un disco que no se borre al reiniciar.
 - Seguridad: las contraseñas se guardan como huella PBKDF2-SHA256 con sal (nunca en texto); 5 intentos fallidos
   bloquean la cuenta 5 minutos; el ingreso se recuerda 7 días en ese navegador o hasta pulsar «Salir».
 - Los archivos están en la carpeta de DataLab: `%USERPROFILE%\.datalab` en Windows (o la variable `DATALAB_DATOS`).
@@ -441,6 +451,10 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 - **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
   portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
   (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
+  - Cada artículo termina con un recuadro según su tema («¿Quieres tus datos limpios sin fórmulas?»…) con el botón de
+    descarga para el equipo de quien lee (Windows, Mac o teléfono) y «Ver planes»; en el celular hay además una barra fija.
+  - Al compartir se usa `docs/a/<dirección>.html`: trae el título, resumen e imagen del artículo para la vista previa de
+    LinkedIn, WhatsApp, X y Facebook, y lleva al artículo. El panel la crea o borra sola al guardar y la sube al publicar.
 - **Política de privacidad y términos:** `docs/privacidad.md` y `docs/terminos.md`. Se ven en la app (página «🛟 Ayuda y
   privacidad») y en la web (`privacidad.html`, `terminos.html`).
 - **Licencia por empresa con prueba gratis:** está lista pero **apagada** (`"cobro_activo": false`). Al ponerla en `true`

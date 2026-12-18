@@ -668,7 +668,7 @@ def pagina_web(u: dict) -> None:
         st.subheader("Enlaces")
         c1, c2 = st.columns(2)
         descarga = c1.text_input("Enlace de descarga del instalador", prod.get("descarga", ""))
-        en_linea = c2.text_input("Enlace de la app en línea (vacío = no se muestra)", prod.get("app_en_linea", ""))
+        en_linea = c2.text_input("Enlace de la app en línea (https; también activa la versión para teléfono. Vacío = no se muestra)", prod.get("app_en_linea", ""))
         malos = [f"{p.get('nombre')} ({k})" for p in planes for k in ("pago_mes", "pago_anio")
                  if str(p.get(k) or "").strip() and not P.enlace_valido(p.get(k))]
         if st.form_submit_button("💾 Guardar", type="primary"):

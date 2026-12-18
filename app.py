@@ -85,7 +85,7 @@ IDIOMA = idioma.fijar(st.session_state["idioma"])
 
 st.set_page_config(page_title=idioma.t("DataLab · Datos confiables"), page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
                    layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")   # en el computador se abre el menú; en el teléfono queda guardado tras ☰
 
 # ─────────────────────────── Estilo visual ───────────────────────────
 st.markdown("""
@@ -235,6 +235,30 @@ footer { visibility: hidden; }
              background:#eef4ff; color:#1d4ed8; font-weight:800; margin-right:8px; }
 .pie { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--borde); color:#94a3b8; font-size:.78rem;
        display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+
+/* ── Teléfono: márgenes y letras más compactos, pestañas y pasos que se deslizan de lado ── */
+@media (max-width: 640px) {
+  .block-container { padding: 3rem .85rem 2rem .85rem !important; }
+  .titulo { font-size: 1.4rem; letter-spacing: -.2px; }
+  .subtitulo { font-size: .9rem; }
+  .activa-chip { white-space: normal; }
+  .hero { padding: 20px 18px; border-radius: 16px; margin-bottom: 14px; }
+  .hero h1 { font-size: 1.45rem; }
+  .hero p { font-size: .94rem; }
+  .hero::after { width: 200px; height: 200px; right: -70px; top: -70px; }
+  .flujo, .pasos { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .flujo .p, .paso { white-space: nowrap; flex: none; }
+  .kpi { padding: 11px 13px; }
+  .kpi .v { font-size: 1.3rem; }
+  .tarjeta { padding: 12px 13px; }
+  .stTabs [data-baseweb="tab-list"] { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .stTabs [data-baseweb="tab"] { padding: 8px 11px !important; white-space: nowrap; }
+  [data-testid="stFileUploaderDropzone"] { min-height: 150px; }
+  [data-testid="stFileUploaderDropzoneInstructions"]::before { font-size: 1.02rem; }
+  [data-testid="stPlotlyChart"] { padding: 4px 2px; }
+  .js-plotly-plot .plotly .modebar { display: none !important; }
+  .vacio { padding: 28px 14px; }
+}
 </style>
 """, unsafe_allow_html=True)
 

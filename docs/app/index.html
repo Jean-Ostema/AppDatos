@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DataLab</title>
+<meta name="description" content="DataLab en tu teléfono: carga tus datos, límpialos y mira tu dashboard e informe donde estés.">
+<meta name="theme-color" content="#0b1f44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DataLab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<style>
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:#0b1f44; color:#e6ecf8; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; }
+body { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+.barra { flex:none; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 8px) 12px 8px; background:#0b1f44; border-bottom:1px solid #1c2c4d; }
+.barra img { width:28px; height:28px; border-radius:7px; }
+.barra b { font-size:1.02rem; letter-spacing:.2px; }
+.barra .acc { margin-left:auto; display:flex; gap:6px; }
+.barra button, .barra a { background:transparent; border:1px solid #2b4479; color:#dbe4f3; border-radius:9px; min-width:38px; height:34px; padding:0 10px;
+  font:600 .85rem inherit; text-decoration:none; display:inline-grid; place-items:center; cursor:pointer; }
+main { flex:1; position:relative; background:#f4f6fb; }
+iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#f4f6fb; }
+.pantalla { position:absolute; inset:0; display:grid; place-items:center; padding:28px 24px calc(env(safe-area-inset-bottom) + 28px); text-align:center;
+  background:linear-gradient(160deg,#0b1f44 0%,#163a7a 100%); color:#fff; }
+.pantalla > div { max-width:420px; }
+.pantalla img { width:84px; height:84px; border-radius:20px; box-shadow:0 14px 34px rgba(0,0,0,.35); }
+.pantalla h1 { font-size:1.45rem; margin:18px 0 8px; }
+.pantalla p { color:#cfdaf0; margin:0 0 20px; line-height:1.5; }
+.btn { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:700; text-decoration:none; background:#2563eb; color:#fff; border:0; font-size:1rem; cursor:pointer; }
+.btn.sec { background:transparent; border:1px solid rgba(255,255,255,.35); margin-top:10px; }
+.giro { width:34px; height:34px; border:3px solid rgba(255,255,255,.25); border-top-color:#60a5fa; border-radius:50%; margin:22px auto 0; animation:g 1s linear infinite; }
+@keyframes g { to { transform:rotate(360deg); } }
+.instalar { flex:none; display:flex; align-items:center; gap:10px; padding:10px 12px calc(env(safe-area-inset-bottom) + 10px); background:#16213a; border-top:1px solid #26344f; font-size:.9rem; }
+.instalar span { flex:1; color:#dbe4f3; line-height:1.35; }
+.instalar .btn { padding:8px 14px; font-size:.9rem; }
+.instalar .cerrar { background:transparent; border:0; color:#9fb3d9; font-size:1.2rem; cursor:pointer; padding:4px 6px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="barra">
+  <img src="../img/logo.png" alt=""><b>DataLab</b>
+  <div class="acc">
+    <button id="recargar" type="button" aria-label="Recargar" title="Recargar" hidden>⟳</button>
+    <a id="navegador" href="#" target="_blank" rel="noopener" aria-label="Abrir en el navegador" title="Abrir en el navegador" hidden>↗</a>
+    <a href="../" id="web" data-t="web">Web</a>
+  </div>
+</header>
+
+<main>
+  <iframe id="app" title="DataLab" allow="clipboard-read; clipboard-write; fullscreen" hidden></iframe>
+
+  <div class="pantalla" id="cargando"><div>
+    <img src="../img/icono-192.png" alt="">
+    <h1 data-t="cargando">Abriendo DataLab…</h1>
+    <p data-t="cargando_d">La primera vez puede tardar unos segundos.</p>
+    <div class="giro"></div>
+    <p id="lento" style="margin-top:22px" hidden><a class="btn sec" id="lento-btn" href="#" target="_blank" rel="noopener" data-t="lento">¿Tarda mucho? Ábrela en el navegador</a></p>
+  </div></div>
+
+  <div class="pantalla" id="sin-red" hidden><div>
+    <img src="../img/icono-192.png" alt="">
+    <h1 data-t="sin_red">Sin conexión a internet</h1>
+    <p data-t="sin_red_d">DataLab en el teléfono necesita internet para abrir tus datos. Revisa tu Wi-Fi o tus datos móviles y vuelve a intentar.</p>
+    <button class="btn" type="button" id="reintentar" data-t="reintentar">Reintentar</button>
+  </div></div>
+
+  <div class="pantalla" id="pronto" hidden><div>
+    <img src="../img/icono-192.png" alt="">
+    <h1 data-t="pronto">La versión para teléfono llega pronto</h1>
+    <p data-t="pronto_d">Mientras tanto, instala DataLab en tu computador (Windows o Mac) y pruébalo gratis.</p>
+    <a class="btn" href="../#descargar" data-t="ir_desc">Ver descargas</a><br>
+    <a class="btn sec" href="../#contacto" data-t="avisar">Escríbenos</a>
+  </div></div>
+</main>
+
+<div class="instalar" id="instalar" hidden>
+  <span id="instalar-txt" data-t="inst_android">Instala DataLab en tu teléfono para abrirlo desde su ícono, como cualquier app.</span>
+  <button class="btn" type="button" id="instalar-btn" data-t="instalar" hidden>Instalar</button>
+  <button class="cerrar" type="button" id="instalar-cerrar" aria-label="Cerrar">✕</button>
+</div>
+
+<script>
+const T = {
+  en: { web:"Website", cargando:"Opening DataLab…", cargando_d:"The first time it may take a few seconds.", sin_red:"No internet connection",
+    sin_red_d:"DataLab on your phone needs internet to open your data. Check your Wi-Fi or mobile data and try again.", reintentar:"Try again",
+    pronto:"The phone version is coming soon", pronto_d:"Meanwhile, install DataLab on your computer (Windows or Mac) and try it for free.",
+    ir_desc:"See downloads", lento:"Taking too long? Open it in the browser", avisar:"Contact us", instalar:"Install",
+    inst_android:"Install DataLab on your phone to open it from its icon, like any app.",
+    inst_ios:"To install it: tap Share ⬆ in Safari and then “Add to Home Screen”." },
+  pt: { web:"Site", cargando:"Abrindo o DataLab…", cargando_d:"Na primeira vez pode levar alguns segundos.", sin_red:"Sem conexão com a internet",
+    sin_red_d:"O DataLab no celular precisa de internet para abrir seus dados. Verifique o Wi-Fi ou os dados móveis e tente de novo.", reintentar:"Tentar de novo",
+    pronto:"A versão para celular chega em breve", pronto_d:"Enquanto isso, instale o DataLab no seu computador (Windows ou Mac) e teste grátis.",
+    ir_desc:"Ver downloads", lento:"Demorando? Abra no navegador", avisar:"Fale conosco", instalar:"Instalar",
+    inst_android:"Instale o DataLab no celular para abri-lo pelo ícone, como qualquer app.",
+    inst_ios:"Para instalar: toque em Compartilhar ⬆ no Safari e depois em “Adicionar à Tela de Início”." },
+  es: { inst_ios:"Para instalarla: toca Compartir ⬆ en Safari y luego «Agregar a inicio»." }
+};
+const ES = {};
+document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = e.textContent; });
+let idioma = "es";
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+document.documentElement.lang = idioma;
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+
+const $ = id => document.getElementById(id);
+const pantalla = id => ["cargando", "sin-red", "pronto"].forEach(p => { $(p).hidden = p !== id; });
+let URL_APP = "";
+
+function enlaceSeguro(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https?:\/\//i.test(u) ? u : ""; }
+function conParametros(u) {
+  try { const x = new URL(u); x.searchParams.set("embed", "true"); x.searchParams.set("lang", idioma); return x.toString(); }
+  catch (e) { return u; }
+}
+function abrir() {
+  if (!URL_APP) { pantalla("pronto"); return; }
+  if (!navigator.onLine) { pantalla("sin-red"); return; }
+  pantalla("cargando");
+  const f = $("app");
+  $("lento").hidden = true; $("lento-btn").href = URL_APP;
+  clearTimeout(abrir.reloj); abrir.reloj = setTimeout(() => { $("lento").hidden = false; }, 20000);
+  f.onload = () => { clearTimeout(abrir.reloj); f.hidden = false; pantalla(null); };
+  f.src = conParametros(URL_APP);
+  $("navegador").href = URL_APP; $("navegador").hidden = false; $("recargar").hidden = false;
+}
+$("recargar").addEventListener("click", () => { $("app").hidden = true; abrir(); });
+$("reintentar").addEventListener("click", abrir);
+window.addEventListener("online", () => { if ($("sin-red").hidden === false) abrir(); });
+
+fetch("../producto.json", { cache: "no-store" }).then(r => r.json()).then(P => { URL_APP = enlaceSeguro(P.app_en_linea); abrir(); })
+  .catch(() => { pantalla(navigator.onLine ? "pronto" : "sin-red"); });
+
+// ── Ofrecer instalarla (solo en el navegador, no cuando ya se abre desde el ícono) ──
+const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let aviso = null, cerrado = false;
+try { cerrado = sessionStorage.getItem("datalab_instalar_cerrado") === "1"; } catch (e) {}
+if (!instalada && !cerrado && ios) { $("instalar-txt").textContent = t("inst_ios"); $("instalar").hidden = false; }
+window.addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault(); aviso = ev;
+  if (instalada || cerrado) return;
+  $("instalar-txt").textContent = t("inst_android"); $("instalar-btn").hidden = false; $("instalar").hidden = false;
+});
+$("instalar-btn").addEventListener("click", async () => {
+  if (!aviso) return;
+  aviso.prompt(); try { await aviso.userChoice; } catch (e) {}
+  aviso = null; $("instalar").hidden = true;
+});
+$("instalar-cerrar").addEventListener("click", () => {
+  $("instalar").hidden = true; try { sessionStorage.setItem("datalab_instalar_cerrado", "1"); } catch (e) {}
+});
+window.addEventListener("appinstalled", () => { $("instalar").hidden = true; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+</script>
+</body>
+</html>

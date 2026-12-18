@@ -11,6 +11,10 @@
 <meta property="og:image" content="img/dashboard_por_pais.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1f44">
+<meta name="apple-mobile-web-app-title" content="DataLab">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js"></script>
 <style>
@@ -140,6 +144,11 @@ footer .cols a:hover { color:#fff; }
 footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; }
 .menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
 [hidden] { display:none !important; }
+.botones-tel { display:flex; flex-wrap:wrap; gap:10px; }
+.botones-tel button { border:0; cursor:pointer; font:inherit; font-weight:700; }
+.botones-tel .btn.borde { border:1px solid var(--borde); background:#fff; color:var(--texto); }
+.botones-tel .btn.borde:hover { border-color:var(--azul); color:var(--azul2); }
+html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(--texto); border-color:var(--borde); }
 @media (max-width: 860px) {
   .cifras .cont, .perfiles { grid-template-columns:1fr 1fr; }
   .blog, footer .cols { grid-template-columns:1fr; }
@@ -298,6 +307,22 @@ footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; displ
   <p style="margin-top:28px"><a class="btn prim" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
     <a class="btn sec" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></p>
   <p class="nota" style="color:var(--suave)"><span data-t="req_mac">Requisitos: macOS 12 o superior, 2 GB libres.</span> <span class="version"></span></p>
+</div></section>
+
+<section id="telefono" class="gris" hidden><div class="cont">
+  <h2 data-t="tel_titulo">Usa DataLab en tu teléfono</h2>
+  <p class="sub" data-t="tel_sub">Mira tus datos, tu dashboard y tu informe desde el celular, estés donde estés. Se instala desde esta página, sin pasar por la tienda de apps, y ocupa casi nada de espacio.</p>
+  <div class="pasos">
+    <div class="tarjeta"><div class="ico">🤖</div><h3 data-t="tel1">Android (Chrome)</h3><p data-t="tel1d">Pulsa «Instalar DataLab» aquí abajo. Si no aparece, abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Agregar a la pantalla principal».</p></div>
+    <div class="tarjeta"><div class="ico">🍎</div><h3 data-t="tel2">iPhone y iPad (Safari)</h3><p data-t="tel2d">Abre DataLab en el teléfono, toca Compartir ⬆ y luego «Agregar a inicio». El ícono queda junto a tus otras apps.</p></div>
+    <div class="tarjeta"><div class="ico">✨</div><h3 data-t="tel3">Ábrelo desde el ícono</h3><p data-t="tel3d">Se abre a pantalla completa, como cualquier app: cargas tu archivo, se limpia solo y ves tu dashboard. Siempre está al día.</p></div>
+  </div>
+  <p style="margin-top:28px" class="botones-tel">
+    <button class="btn prim" type="button" id="tel-instalar" data-t="tel_instalar" hidden>📲 Instalar DataLab</button>
+    <a class="btn prim" id="tel-abrir" href="app/" data-t="tel_abrir">📱 Abrir DataLab en el teléfono</a>
+    <button class="btn borde" type="button" id="tel-compartir" data-t="tel_compartir">📩 Enviar el enlace a mi teléfono</button>
+  </p>
+  <p class="nota" style="color:var(--suave)" data-t="tel_nota">En el teléfono DataLab funciona en línea: tus archivos se procesan en el servidor de DataLab y no en tu equipo, y nunca se envían filas de datos a una IA. Si prefieres que nada salga de tu computador, usa la versión para Windows o Mac, que funciona sin internet.</p>
 </div></section>
 
 <section id="privacidad"><div class="cont">
@@ -510,6 +535,7 @@ function dibujar() {
   document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = P.descarga; });
   dibujarPlanes();
   dibujarExtras();
+  if (typeof dibujarTelefono === "function") dibujarTelefono();
 }
 
 let ciclo = "mes";
@@ -669,5 +695,6 @@ dibujar();
 fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});
 </script>
+<script src="telefono.js"></script>
 </body>
 </html>

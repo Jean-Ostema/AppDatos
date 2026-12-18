@@ -16,12 +16,33 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+# En la app en línea, Python guarda en memoria los módulos ya importados. Después de una actualización, app.py es nuevo
+# pero «modulos/…» puede seguir siendo la versión antigua (error «module has no attribute …»). Si un archivo de
+# «modulos» cambió desde que se cargó, se vuelve a cargar antes de usarlo.
+import importlib as _importlib  # noqa: E402
+import sys as _sys  # noqa: E402
+import time as _time  # noqa: E402
+
+for _n in sorted(k for k in list(_sys.modules) if k.startswith("modulos.")):
+    _m = _sys.modules.get(_n)
+    _f = getattr(_m, "__file__", None)
+    try:
+        if _f and Path(_f).stat().st_mtime > getattr(_m, "_cargado_en", 0):
+            _m = _importlib.reload(_m)
+            _m._cargado_en = _time.time()
+    except Exception:  # noqa: BLE001
+        pass
+
 from modulos import analisis as an
 from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, recomendaciones as rc, tablero_html)
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
+
+for _n in [k for k in list(_sys.modules) if k.startswith("modulos.")]:      # marca la hora de carga de los recién importados
+    if not hasattr(_sys.modules[_n], "_cargado_en"):
+        _sys.modules[_n]._cargado_en = _time.time()
 
 CARPETA = Path(__file__).parent
 EJEMPLOS = CARPETA / "datos_ejemplo"

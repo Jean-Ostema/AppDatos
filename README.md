@@ -36,6 +36,16 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 - El administrador crea las cuentas del equipo (rol *Usuario* o *Administrador*), asigna contraseñas nuevas, desactiva o
   elimina cuentas. Siempre queda al menos un administrador.
 - Cada cuenta guarda aparte sus datos, limpieza, dashboard, conexiones y envíos. Al volver a entrar, todo está como lo dejó.
+
+### 💾 Tus datasets guardados
+
+- Cada dataset que cargas queda guardado solo y se vuelve a guardar cuando cambia (limpieza, transformación, actualización).
+- No se borra al recargar la página ni al **actualizar DataLab**: vive en la carpeta de datos (`%USERPROFILE%\.datalab\biblioteca`),
+  fuera de la carpeta de la aplicación. Si no hay nada abierto, DataLab vuelve a abrir tus últimos datasets.
+- En **Inicio → 💾 Tus datasets guardados** puedes abrir varios a la vez, verlos o **🗑️ Eliminar** uno para subir otro.
+  «Cerrar» en una tarjeta solo lo cierra en pantalla; sigue guardado.
+- Cada cuenta (o cada navegador, si no hay cuentas) ve solo sus datasets. Con una cuenta, los ves igual desde otro
+  equipo o desde el teléfono. En la app en línea, `DATALAB_DATOS` debe apuntar a un disco que no se borre al reiniciar.
 - Seguridad: las contraseñas se guardan como huella PBKDF2-SHA256 con sal (nunca en texto); 5 intentos fallidos
   bloquean la cuenta 5 minutos; el ingreso se recuerda 7 días en ese navegador o hasta pulsar «Salir».
 - Los archivos están en la carpeta de DataLab: `%USERPROFILE%\.datalab` en Windows (o la variable `DATALAB_DATOS`).

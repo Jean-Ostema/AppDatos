@@ -1,0 +1,162 @@
+"""Panel de administración: usuarios con contraseña, bloqueo, publicar en GitHub (simulado) y licencias."""
+import base64
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "herramientas"))
+import panel as P  # noqa: E402
+
+PANEL = str(RAIZ / "herramientas" / "panel_admin.py")
+LLAVE = bytes(range(32))
+
+
+@pytest.fixture
+def priv(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATALAB_PANEL_PRIVADO", str(tmp_path / "priv"))
+    monkeypatch.delenv("DATALAB_GITHUB_TOKEN", raising=False)
+    return tmp_path / "priv"
+
+
+@pytest.fixture
+def docs(tmp_path, monkeypatch):
+    """Copia de docs/ para que las pruebas no cambien los archivos reales."""
+    raiz = tmp_path / "raiz"
+    shutil.copytree(RAIZ / "docs", raiz / "docs", ignore=shutil.ignore_patterns("img"))
+    monkeypatch.setattr(P, "RAIZ", raiz)
+    return raiz
+
+
+def test_usuario_y_contrasena(priv):
+    assert not P.hay_usuarios()
+    with pytest.raises(ValueError):
+        P.crear_usuario("jean", "corta", "Jean")
+    with pytest.raises(ValueError):
+        P.crear_usuario("jean", "solamenteletras", "Jean")
+    P.crear_usuario("Jean", "Clave2026!", "Jean")
+    guardado = (priv / "panel_usuarios.json").read_text(encoding="utf-8")
+    assert "Clave2026" not in guardado                      # la contraseña no se guarda
+    assert P.ingresar("JEAN ", "Clave2026!")["rol"] == "admin"
+    with pytest.raises(ValueError, match="incorrectos"):
+        P.ingresar("jean", "otra12345")
+    with pytest.raises(ValueError, match="incorrectos"):
+        P.ingresar("nadie", "Clave2026!")
+    with pytest.raises(ValueError, match="Ya existe"):
+        P.crear_usuario("jean", "Clave2026!")
+
+
+def test_bloqueo_tras_5_intentos(priv):
+    P.crear_usuario("jean", "Clave2026!")
+    for _ in range(5):
+        with pytest.raises(ValueError):
+            P.ingresar("jean", "mala12345", ahora=1000)
+    with pytest.raises(ValueError, match="Espera"):
+        P.ingresar("jean", "Clave2026!", ahora=1000 + 60)    # bloqueado aunque la contraseña sea buena
+    assert P.ingresar("jean", "Clave2026!", ahora=1000 + 11 * 60)
+
+
+def test_roles_y_ultimo_admin(priv):
+    P.crear_usuario("jean", "Clave2026!")
+    P.crear_usuario("ana", "Editora2026", rol="editor")
+    with pytest.raises(ValueError, match="al menos un administrador"):
+        P.cambiar_rol("jean", "editor")
+    with pytest.raises(ValueError, match="propio"):
+        P.borrar_usuario("jean", "jean")
+    P.restablecer_clave("ana", "NuevaAna99")
+    assert P.ingresar("ana", "NuevaAna99")["rol"] == "editor"
+    P.cambiar_clave("jean", "Clave2026!", "OtraClave77")
+    assert P.ingresar("jean", "OtraClave77")
+    P.borrar_usuario("ana", "jean")
+    assert list(P.usuarios()) == ["jean"]
+
+
+class GitHubFalso:
+    def __init__(self, archivos):
+        self.archivos = {k: (v, f"sha{i}") for i, (k, v) in enumerate(archivos.items())}
+        self.puts = []
+
+    def __call__(self, metodo, ruta, datos=None, tok=None):
+        if metodo == "GET" and "/contents/" in ruta:
+            rel = ruta.split("/contents/")[1].split("?")[0]
+            if rel not in self.archivos:
+                raise FileNotFoundError(rel)
+            texto, sha = self.archivos[rel]
+            return {"content": base64.b64encode(texto.encode()).decode(), "sha": sha}
+        if metodo == "PUT":
+            rel = ruta.split("/contents/")[1]
+            assert datos["branch"] == "main" and datos.get("sha") == self.archivos[rel][1]
+            self.archivos[rel] = (base64.b64decode(datos["content"]).decode(), "nuevo")
+            self.puts.append(rel)
+            return {}
+        raise AssertionError(ruta)
+
+
+def test_publicar_solo_lo_cambiado(priv, docs, monkeypatch):
+    gh = GitHubFalso({rel: (docs / rel).read_text(encoding="utf-8") for rel in P.ARCHIVOS_WEB})
+    monkeypatch.setattr(P, "_api", gh)
+    assert P.pendientes() == []
+    prod = P.producto()
+    prod["soporte"]["correo"] = "ventas@ejemplo.cl"
+    prod["planes"][0]["precio_mes"] = 0                       # 0 = a convenir → se guarda como null
+    P.guardar_producto(prod)
+    assert json.loads((docs / "docs/producto.json").read_text(encoding="utf-8"))["planes"][0]["precio_mes"] is None
+    assert [p["archivo"] for p in P.pendientes()] == ["docs/producto.json"]
+    assert P.publicar("jean") == ["docs/producto.json"]
+    assert gh.puts == ["docs/producto.json"] and "ventas@ejemplo.cl" in gh.archivos["docs/producto.json"][0]
+    assert P.pendientes() == []
+    assert "Publicó en la web" in P.bitacora()[0]["accion"]
+
+
+def test_traer_publicado(priv, docs, monkeypatch):
+    gh = GitHubFalso({"docs/novedades.md": "## DataLab 9.9.9\nNuevo\n"})
+    monkeypatch.setattr(P, "_api", gh)
+    assert P.traer_publicado("jean") == ["docs/novedades.md"]
+    assert "9.9.9" in (docs / "docs/novedades.md").read_text(encoding="utf-8")
+
+
+def test_version_mal_escrita(priv):
+    with pytest.raises(ValueError, match="2.1.0"):
+        P.publicar_version("jean", "2.1", "")
+
+
+def test_licencias(priv, docs, monkeypatch):
+    monkeypatch.setattr(P.L, "LLAVE_PUBLICA", P.L.publica_de(LLAVE).hex())
+    P.carpeta_privada()
+    (priv / "llave_privada.txt").write_text(LLAVE.hex(), encoding="utf-8")
+    assert P.hay_llave()
+    r = P.emitir_licencia("jean", "Ferretería Ñuñoa", "pyme", 1, "a@b.cl")
+    assert P.L.leer_clave(r["clave"])["empresa"] == "Ferretería Ñuñoa"
+    filas = P.licencias_emitidas()
+    assert filas[0]["empresa"] == "Ferretería Ñuñoa" and 28 <= filas[0]["dias"] <= 31 and filas[0]["estado"] in ("Vigente", "Vence pronto")
+    with pytest.raises(ValueError):
+        P.emitir_licencia("jean", "  ", "pyme", 12)
+
+
+def test_pantallas(priv, docs):
+    at = AppTest.from_file(PANEL, default_timeout=60).run()
+    assert "primera vez" in at.info[0].value                 # primer uso: crear administrador
+    at.text_input(key="pu_nombre").input("Jean")
+    at.text_input(key="pu_usuario").input("jean")
+    at.text_input(key="pu_c1").input("Clave2026!")
+    at.text_input(key="pu_c2").input("Clave2026!")
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("Hola, Jean" in t.value for t in at.title)
+    for pagina in at.radio(key="pagina").options:
+        at.radio(key="pagina").set_value(pagina).run()
+        assert not at.exception, pagina
+    # Otra sesión: pide usuario y contraseña
+    at2 = AppTest.from_file(PANEL, default_timeout=60).run()
+    assert at2.title[0].value == "Panel de administración"
+    at2.text_input(key="in_usuario").input("jean")
+    at2.text_input(key="in_clave").input("equivocada1")
+    at2.button[0].click().run()
+    assert "incorrectos" in at2.error[0].value
+    at2.text_input(key="in_clave").input("Clave2026!")
+    at2.button[0].click().run()
+    assert any("Hola, Jean" in t.value for t in at2.title)

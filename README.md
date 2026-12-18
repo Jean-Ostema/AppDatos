@@ -421,6 +421,24 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
     respaldo: sin ella no se pueden emitir claves que acepten las copias ya instaladas.
   - Las claves emitidas quedan anotadas en `licencias_privado/licencias_emitidas.csv`.
 
+## Panel de administración (solo para el dueño)
+
+Doble clic en **`panel_admin.bat`**: se abre en el navegador (http://localhost:8502) y pide **usuario y contraseña**.
+La primera vez pide crear el usuario administrador. Solo funciona en el computador donde se abre y **no va en el instalador**.
+
+- **🌐 Página web:** nombre, lema, correo y WhatsApp de soporte, planes y precios, enlaces de descarga.
+- **📝 Novedades y textos legales:** novedades, política de privacidad y términos, con vista previa.
+- **🧩 Aplicación:** versión, días de prueba, cobro de licencias encendido/apagado, y botón para publicar una versión
+  nueva del instalador (GitHub lo arma y lo prueba solo).
+- **🔑 Licencias:** emitir claves, ver las emitidas (vigentes, por vencer, vencidas) y revisar una clave.
+- **🚀 Publicar:** muestra qué cambió y lo sube a GitHub; la página web se actualiza en 1 o 2 minutos. Se conecta una
+  sola vez con una clave de acceso de GitHub (permiso *Contents: Read and write* solo para `appdatos`).
+- **👥 Usuarios del panel:** agregar personas como *Administrador* (todo) o *Editor* (solo web y textos), cambiar
+  contraseñas y borrar usuarios. Cada cambio queda anotado con quién lo hizo.
+
+Las contraseñas se guardan como huella cifrada (PBKDF2), y tras 5 intentos fallidos el usuario queda bloqueado
+10 minutos. Usuarios, clave de GitHub, llave privada y registros quedan en `licencias_privado/`, que nunca se sube a GitHub.
+
 ## Usarla en cualquier empresa (y licencias)
 
 La app no depende de un dataset: detecta columnas, fechas, métricas, segmentos y geografía en cualquier archivo, y cada

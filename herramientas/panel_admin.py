@@ -30,7 +30,7 @@ CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
     "Inicio", "Dashboard de la web", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
     "Portada y consultor", "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
-    "Publicar", "Usuarios del panel", "Mi cuenta")
+    "Publicar", "Usuarios del panel", "Mi perfil")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
@@ -126,12 +126,32 @@ section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"], sect
 .check b { font-weight: 650; }
 .check.hecho b { color: var(--suave); text-decoration: line-through; }
 .check small { display: block; color: var(--suave); }
-/* Botón día / noche */
-.modo-btn { width: 100%; margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; cursor: pointer; text-align: left;
-  font: 600 .9rem Inter, 'Segoe UI', sans-serif; color: #e6ecf8; background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.16); }
-.modo-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(147,197,253,.6); }
-.st-key-rerun_tema { display: none !important; }
+/* Interruptor día / noche */
+.modo-switch { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tarjeta);
+  border: 1px solid var(--borde); width: 100%; }
+.modo-switch button { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 5px 8px; cursor: pointer;
+  font: 600 .82rem Inter, 'Segoe UI', sans-serif; color: var(--suave); white-space: nowrap; }
+.modo-switch button:hover { color: inherit; }
+.modo-switch button.activo { background: #2563eb; color: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.25); cursor: default; }
+section[data-testid="stSidebar"] .modo-switch { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); margin-top: 6px; }
+section[data-testid="stSidebar"] .modo-switch button { color: #c7d4ee; }
+[class*="st-key-rerun_tema"] { display: none !important; }
+/* Portada de «Mi perfil» */
+.hero { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
+.hero-portada { height: 92px; background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%); }
+.hero-cuerpo { display: flex; gap: 20px; padding: 0 24px 20px; align-items: flex-start; }
+.hero-foto { margin-top: -48px; }
+.hero-foto .avatar { box-shadow: 0 0 0 4px var(--tarjeta), 0 6px 18px rgba(15,23,42,.22); }
+.hero-texto { padding-top: 10px; min-width: 0; }
+.hero-texto h2 { margin: 0 !important; padding: 0 !important; font-size: 1.45rem !important; }
+.rol-chip { display: inline-block; vertical-align: middle; font-size: .72rem; font-weight: 700; color: var(--rol-texto);
+  background: var(--rol-fondo); border-radius: 999px; padding: 2px 9px; margin-left: 6px; letter-spacing: 0; }
+.hero-sub { color: var(--suave); font-weight: 600; margin: 2px 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: .8rem; border: 1px solid var(--borde); border-radius: 999px; padding: 2px 10px; }
+.chips a { text-decoration: none; }
+.hero .bio { margin: 10px 0 0; max-width: 70ch; line-height: 1.5; }
+@media (max-width: 640px) { .hero-cuerpo { flex-direction: column; gap: 6px; } }
 /* Migas (dónde estoy) y títulos de sección */
 .migas { font-size: .78rem; font-weight: 600; color: var(--suave); letter-spacing: .02em; margin-bottom: -6px; }
 .migas b { color: #2563eb; }
@@ -217,6 +237,9 @@ def pantalla_primer_usuario() -> None:
 
 
 def pantalla_ingreso() -> None:
+    _, der = st.columns([5, 1.2])
+    with der:
+        selector_modo("ingreso")
     _, centro, _ = st.columns([1, 1.2, 1])
     with centro:
         if LOGO.exists():
@@ -1457,18 +1480,39 @@ def _subir_foto(quien: str, archivo, autor: str) -> None:
     P.anotar(autor, "Cambió su foto" if quien == autor else f"Cambió la foto de {quien}")
 
 
-def _campos_perfil(pf: dict, clave: str) -> dict:
+def _campos_perfil(pf: dict, clave: str, completo: bool = False) -> dict:
+    """Campos del perfil. «completo» agrega lo personal (cumpleaños, LinkedIn, web y «Sobre mí»)."""
     c1, c2 = st.columns(2)
-    nombre = c1.text_input("Nombre completo", pf.get("nombre", ""), key=f"{clave}_nombre")
-    cargo = c2.text_input("Cargo", pf.get("cargo", ""), key=f"{clave}_cargo", placeholder="Ej.: Gerente comercial")
-    correo = c1.text_input("Correo", pf.get("correo", ""), key=f"{clave}_correo", placeholder="nombre@empresa.cl")
-    telefono = c2.text_input("Teléfono o WhatsApp", pf.get("telefono", ""), key=f"{clave}_tel",
-                             placeholder="+56 9 1234 5678")
-    return {"nombre": nombre, "cargo": cargo, "correo": correo, "telefono": telefono}
+    datos = {
+        "nombre": c1.text_input("Nombre completo", pf.get("nombre", ""), key=f"{clave}_nombre"),
+        "cargo": c2.text_input("Cargo", pf.get("cargo", ""), key=f"{clave}_cargo", placeholder="Ej.: Gerente comercial"),
+        "area": c1.text_input("Área o equipo", pf.get("area", ""), key=f"{clave}_area", placeholder="Ej.: Ventas, Soporte, Marketing"),
+        "ciudad": c2.text_input("Ciudad y país", pf.get("ciudad", ""), key=f"{clave}_ciudad", placeholder="Ej.: Santiago, Chile"),
+        "correo": c1.text_input("Correo", pf.get("correo", ""), key=f"{clave}_correo", placeholder="nombre@empresa.cl"),
+        "telefono": c2.text_input("Teléfono o WhatsApp", pf.get("telefono", ""), key=f"{clave}_tel",
+                                  placeholder="+56 9 1234 5678"),
+    }
+    if completo:
+        datos["linkedin"] = c1.text_input("LinkedIn", pf.get("linkedin", ""), key=f"{clave}_in",
+                                          placeholder="https://linkedin.com/in/tu-nombre")
+        datos["sitio"] = c2.text_input("Sitio web o portafolio", pf.get("sitio", ""), key=f"{clave}_web",
+                                       placeholder="https://…")
+        try:
+            cumple = dt.date.fromisoformat(pf.get("cumpleanos") or "")
+        except ValueError:
+            cumple = None
+        fecha = c1.date_input("Cumpleaños (opcional)", cumple, min_value=dt.date(1930, 1, 1), max_value=dt.date.today(),
+                              format="DD/MM/YYYY", key=f"{clave}_cumple")
+        datos["cumpleanos"] = fecha.isoformat() if fecha else ""
+        datos["bio"] = st.text_area("Sobre mí", pf.get("bio", ""), key=f"{clave}_bio", max_chars=P.LARGO["bio"],
+                                    placeholder="Ej.: Me encargo de las ventas y de acompañar a los clientes nuevos.",
+                                    height=90)
+    return datos
 
 
 def tarjeta_persona(pf: dict) -> None:
-    detalle = " · ".join(html.escape(x) for x in (pf.get("cargo"), pf.get("correo"), pf.get("telefono")) if x)
+    detalle = " · ".join(html.escape(x) for x in (pf.get("cargo"), pf.get("area"), pf.get("ciudad"),
+                                                  pf.get("correo"), pf.get("telefono")) if x)
     st.markdown(f'<div class="persona">{avatar(pf["usuario"], pf["nombre"], 56)}<div><b>{html.escape(pf["nombre"])}</b>'
                 f'<span class="rol">{html.escape(P.ROLES.get(pf["rol"], "").split(" (")[0])}</span>'
                 f'<small>@{html.escape(pf["usuario"])}{" · " + detalle if detalle else ""}</small>'
@@ -1493,7 +1537,7 @@ def pagina_usuarios(u: dict) -> None:
         c1, c2, c3 = st.columns(3)
         usuario = c1.text_input("Usuario (para entrar)", key="nu_usuario", placeholder="ej.: maria.soto")
         clave = c2.text_input("Contraseña inicial", type="password", key="nu_clave",
-                              help="Mínimo 8, con letras y números. La persona puede cambiarla en «Mi cuenta».")
+                              help="Mínimo 8, con letras y números. La persona puede cambiarla en «Mi perfil».")
         rol = c3.selectbox("Rol", list(P.ROLES), format_func=P.ROLES.get, key="nu_rol")
         archivo = st.file_uploader("Foto (opcional)", type=["jpg", "jpeg", "png", "webp"], key="nu_foto")
         if st.form_submit_button("Inscribir", type="primary"):
@@ -1562,90 +1606,240 @@ def pagina_usuarios(u: dict) -> None:
                     st.error(str(e))
 
 
+def _enlace(url: str, texto: str) -> str:
+    if not url.lower().startswith("https://"):
+        return ""
+    return f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{texto}</a>'
+
+
+def cabecera_perfil(pf: dict) -> None:
+    """Portada del perfil: foto grande, nombre, cargo, rol, contacto y «Sobre mí»."""
+    rol = html.escape(P.ROLES.get(pf["rol"], "").split(" (")[0])
+    sub = " · ".join(html.escape(x) for x in (pf.get("cargo"), pf.get("area")) if x) or "Completa tu cargo y tu área"
+    chips = []
+    if pf.get("ciudad"):
+        chips.append(f'<span>📍 {html.escape(pf["ciudad"])}</span>')
+    if pf.get("correo"):
+        chips.append(f'<span>✉️ {html.escape(pf["correo"])}</span>')
+    if pf.get("telefono"):
+        chips.append(f'<span>📞 {html.escape(pf["telefono"])}</span>')
+    for k, t in (("linkedin", "in LinkedIn"), ("sitio", "🔗 Sitio web")):
+        e = _enlace(pf.get(k, ""), t)
+        if e:
+            chips.append(f"<span>{e}</span>")
+    if pf.get("cumpleanos"):
+        try:
+            d = dt.date.fromisoformat(pf["cumpleanos"])
+            chips.append(f"<span>🎂 {d.day} de {MESES_ES[d.month - 1]}</span>")
+        except ValueError:
+            pass
+    bio = f'<p class="bio">{html.escape(pf["bio"])}</p>' if pf.get("bio") else ""
+    st.markdown(f'''<div class="hero"><div class="hero-portada"></div><div class="hero-cuerpo">
+<div class="hero-foto">{avatar(pf["usuario"], pf["nombre"], 112)}</div>
+<div class="hero-texto"><h2>{html.escape(pf["nombre"])} <span class="rol-chip">{rol}</span></h2>
+<div class="hero-sub">{sub}</div><div class="chips">{"".join(chips)}</div>{bio}</div></div></div>''',
+                unsafe_allow_html=True)
+
+
 def pagina_cuenta(u: dict) -> None:
-    st.title("Mi cuenta")
+    st.title("Mi perfil")
     pf = P.perfil(u["usuario"])
+    cabecera_perfil(pf)
+    pct, faltan = P.completitud(pf)
     with st.container(border=True):
-        c1, c2 = st.columns([1, 3])
+        a, b = st.columns([4, 1], vertical_alignment="center")
+        a.markdown(f"**Tu perfil está {pct}% completo**" + ("  🎉" if pct == 100 else ""))
+        a.progress(pct / 100)
+        if faltan:
+            a.caption("Te falta: " + ", ".join(faltan) + ". Así tu equipo sabe quién eres y cómo ubicarte.")
+        try:
+            desde = dt.date.fromisoformat(pf.get("creado") or "")
+            desde = f"{desde.day} de {MESES_ES[desde.month - 1]} de {desde.year}"
+        except ValueError:
+            desde = "—"
+        b.caption(f"Miembro desde\n\n**{desde}**")
+
+    t1, t2, t3, t4, t5 = st.tabs(["✏️ Mis datos", "📷 Foto", "⚙️ Preferencias", "🔒 Seguridad", "🕘 Mi actividad"])
+    with t1, st.form("mi_perfil"):
+        datos = _campos_perfil(pf, "mi", completo=True)
+        if st.form_submit_button("💾 Guardar mis datos", type="primary"):
+            try:
+                P.actualizar_perfil(u["usuario"], **datos)
+                u["nombre"] = datos["nombre"].strip()
+                P.anotar(u["usuario"], "Actualizó sus datos")
+                aviso("Tus datos quedaron guardados.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+
+    with t2:
+        c1, c2 = st.columns([1, 2])
         with c1:
-            st.markdown(avatar(u["usuario"], pf["nombre"], 140), unsafe_allow_html=True)
-            if pf["foto"] and st.button("Quitar mi foto", key="mi_quitar"):
+            st.markdown(avatar(u["usuario"], pf["nombre"], 160), unsafe_allow_html=True)
+            if pf["foto"] and st.button("Quitar mi foto", key="mi_quitar", icon=":material/delete:"):
                 P.quitar_foto(u["usuario"])
                 P.anotar(u["usuario"], "Quitó su foto")
+                aviso("Quitaste tu foto.", "info")
                 st.rerun()
         with c2:
-            st.subheader(pf["nombre"])
-            st.caption(f"@{pf['usuario']} · {P.ROLES[pf['rol']]} · en el panel desde {pf['creado'] or '—'}")
-            with st.form("mi_perfil"):
-                datos = _campos_perfil(pf, "mi")
-                archivo = st.file_uploader("Mi foto", type=["jpg", "jpeg", "png", "webp"], key="mi_foto",
-                                           help="Se recorta cuadrada y queda solo en este computador (no se publica).")
-                if st.form_submit_button("💾 Guardar mis datos", type="primary"):
+            archivo = st.file_uploader("Elige una foto (JPG, PNG o WEBP)", type=["jpg", "jpeg", "png", "webp"],
+                                       key="mi_foto", help="Se recorta cuadrada sola y queda solo en este computador (no se publica).")
+            if archivo is not None:
+                st.image(archivo, caption="Así se ve antes de guardar", width=160)
+                if st.button("💾 Usar esta foto", type="primary", key="mi_foto_ok"):
                     try:
-                        P.actualizar_perfil(u["usuario"], **datos)
                         _subir_foto(u["usuario"], archivo, u["usuario"])
-                        u["nombre"] = datos["nombre"].strip()
-                        P.anotar(u["usuario"], "Actualizó sus datos")
-                        aviso("Tus datos quedaron guardados.")
+                        aviso("Tu foto quedó guardada.")
+                        st.session_state.pop("mi_foto", None)
                         st.rerun()
                     except ValueError as e:
                         st.error(str(e))
-    with st.form("mi_clave", clear_on_submit=True):
-        st.subheader("Cambiar mi contraseña")
-        actual = st.text_input("Contraseña actual", type="password")
-        n1 = st.text_input("Contraseña nueva", type="password")
-        n2 = st.text_input("Repite la nueva", type="password")
-        if st.form_submit_button("Cambiar", type="primary"):
-            if n1 != n2:
-                st.error("Las contraseñas nuevas no son iguales.")
-            else:
-                try:
-                    P.cambiar_clave(u["usuario"], actual, n1)
-                    P.anotar(u["usuario"], "Cambió su contraseña")
-                    aviso("Contraseña cambiada.")
-                    st.rerun()
-                except ValueError as e:
-                    st.error(str(e))
+            st.caption("Consejo: una foto de frente, con buena luz, se ve mejor en el círculo.")
+
+    with t3, st.form("mis_preferencias"):
+        modo = st.radio("Al entrar al panel, usar", list(P.MODOS), format_func=P.MODOS.get, horizontal=True,
+                        index=list(P.MODOS).index(pf.get("modo") or "sistema"), key="pref_modo",
+                        help="También puedes cambiarlo en cualquier momento con el botón ☀️/🌙 del menú o de arriba.")
+        paginas = PAGINAS[u["rol"]]
+        inicio = st.selectbox("Página que se abre al entrar", paginas,
+                              index=paginas.index(pf["inicio"]) if pf.get("inicio") in paginas else 0, key="pref_inicio")
+        idioma = st.selectbox("Idioma preferido (para los textos que escribes en la web)", list(P.IDIOMA_PERFIL),
+                              format_func=P.IDIOMA_PERFIL.get, index=list(P.IDIOMA_PERFIL).index(pf.get("idioma") or ""), key="pref_idioma")
+        if st.form_submit_button("💾 Guardar preferencias", type="primary"):
+            P.actualizar_perfil(u["usuario"], modo=modo, inicio=inicio, idioma=idioma)
+            P.anotar(u["usuario"], "Cambió sus preferencias")
+            st.session_state.pop("_modo_aplicado", None)          # aplica el modo elegido ahora mismo
+            aviso("Preferencias guardadas.")
+            st.rerun()
+
+    with t4:
+        c1, c2 = st.columns(2)
+        c1.metric("Último ingreso", pf.get("ultimo_ingreso") or "—")
+        c2.metric("Usuario para entrar", f"@{pf['usuario']}")
+        with st.form("mi_clave", clear_on_submit=True):
+            st.subheader("Cambiar mi contraseña")
+            actual = st.text_input("Contraseña actual", type="password")
+            n1 = st.text_input("Contraseña nueva", type="password", help="Mínimo 8, con letras y números.")
+            n2 = st.text_input("Repite la nueva", type="password")
+            if st.form_submit_button("Cambiar", type="primary"):
+                if n1 != n2:
+                    st.error("Las contraseñas nuevas no son iguales.")
+                else:
+                    try:
+                        P.cambiar_clave(u["usuario"], actual, n1)
+                        P.anotar(u["usuario"], "Cambió su contraseña")
+                        aviso("Contraseña cambiada.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+
+    with t5:
+        mias = [x for x in P.bitacora(500) if x.get("usuario") == u["usuario"]][:30]
+        if mias:
+            st.dataframe(pd.DataFrame(mias)[["fecha", "accion"]].rename(columns={"fecha": "Fecha", "accion": "Qué hiciste"}),
+                         hide_index=True, use_container_width=True)
+        else:
+            st.caption("Todavía no hay cambios tuyos anotados.")
 
 
-def boton_modo() -> None:
-    """Modo día / modo noche (menos brillo para la vista). Usa el selector de tema de Streamlit, igual que la app,
-    y vuelve a dibujar la página para que tarjetas y gráficos tomen los colores del modo nuevo."""
-    destino = "Light" if oscuro() else "Dark"
-    etiqueta = "☀️  Modo día" if oscuro() else "🌙  Modo noche"
+def _js_tema(destino: str) -> str:
+    """JavaScript que cambia el tema con el selector propio de Streamlit (Light, Dark o System)."""
+    return f"""
+    const menu = document.querySelector('[data-testid="stMainMenuButton"]');
+    if (menu) {{
+      menu.click();
+      let n = 0;
+      const t = setInterval(function() {{
+        const b = document.querySelector('[data-testid="stMainMenuItem-theme-{destino}"]');
+        if (b) {{
+          clearInterval(t); b.click();
+          setTimeout(function() {{
+            if (document.querySelector('[data-testid="stMainMenuPopover"]')) menu.click();
+            const r = document.querySelector('.st-key-rerun_tema_{destino.lower()} button');
+            if (r) r.click();
+          }}, 150);
+        }} else if (++n > 40) {{ clearInterval(t); if (document.querySelector('[data-testid="stMainMenuPopover"]')) menu.click(); }}
+      }}, 25);
+    }}"""
+
+
+def _guardar_modo(modo: str) -> None:
+    u = st.session_state.get("usuario")
+    if u and u["usuario"] in P.usuarios():
+        P.actualizar_perfil(u["usuario"], modo=modo)        # se recuerda para la próxima vez
+
+
+def selector_modo(clave: str) -> None:
+    """Interruptor «☀️ Día | 🌙 Noche». Usa el tema de Streamlit (igual que la app) y vuelve a dibujar la página
+    para que tarjetas y gráficos tomen los colores del modo nuevo. La elección queda guardada en el perfil."""
+    noche = oscuro()
     st.html(f"""
-<button class="modo-btn" id="modo-btn" type="button" title="Cambia entre fondo claro y fondo oscuro (descansa la vista)">{etiqueta}</button>
+<div class="modo-switch" id="modo-{clave}" role="group" aria-label="Modo de color">
+  <button type="button" data-d="Light" class="{'' if noche else 'activo'}" title="Fondo claro">☀️ Día</button>
+  <button type="button" data-d="Dark" class="{'activo' if noche else ''}" title="Fondo oscuro, descansa la vista">🌙 Noche</button>
+</div>
 <script>
 (function() {{
-  const btn = document.getElementById('modo-btn');
-  if (!btn || btn.dataset.listo) return;
-  btn.dataset.listo = '1';
-  btn.addEventListener('click', function() {{
-    const menu = document.querySelector('[data-testid="stMainMenuButton"]');
-    if (!menu) return;
-    menu.click();
-    let n = 0;
-    const t = setInterval(function() {{
-      const b = document.querySelector('[data-testid="stMainMenuItem-theme-{destino}"]');
-      if (b) {{
-        clearInterval(t); b.click();
-        setTimeout(function() {{
-          if (document.querySelector('[data-testid="stMainMenuPopover"]')) menu.click();
-          const r = document.querySelector('.st-key-rerun_tema button');
-          if (r) r.click();
-        }}, 150);
-      }} else if (++n > 40) clearInterval(t);
-    }}, 25);
+  const caja = document.getElementById('modo-{clave}');
+  if (!caja || caja.dataset.listo) return;
+  caja.dataset.listo = '1';
+  caja.querySelectorAll('button').forEach(function(btn) {{
+    btn.addEventListener('click', function() {{
+      if (btn.classList.contains('activo')) return;
+      if (btn.dataset.d === 'Dark') {{ {_js_tema("Dark")} }} else {{ {_js_tema("Light")} }}
+    }});
   }});
 }})();
 </script>""", unsafe_allow_javascript=True)
-    st.button("tema", key="rerun_tema")          # oculto: el botón día/noche lo pulsa para refrescar los colores
+
+
+def botones_tema_ocultos() -> None:
+    """Botones invisibles que el interruptor pulsa después de cambiar el tema: refrescan y guardan la elección."""
+    st.button("dia", key="rerun_tema_light", on_click=_guardar_modo, args=("dia",))
+    st.button("noche", key="rerun_tema_dark", on_click=_guardar_modo, args=("noche",))
+    st.button("sistema", key="rerun_tema_system")
+
+
+def aplicar_modo_preferido(pf: dict) -> None:
+    """Al entrar, pone el modo que la persona eligió en «Mi perfil» (una sola vez por sesión)."""
+    if st.session_state.get("_modo_aplicado"):
+        return
+    st.session_state["_modo_aplicado"] = True
+    modo = pf.get("modo")
+    destino = {"dia": "Light", "noche": "Dark"}.get(modo)
+    if destino and (destino == "Dark") != oscuro():
+        st.html(f"<script>setTimeout(function() {{ {_js_tema(destino)} }}, 300);</script>", unsafe_allow_javascript=True)
+
+
+def menu_persona(u: dict, pf: dict) -> None:
+    """Arriba a la derecha: tu foto y tu nombre; al abrir, tu tarjeta, editar perfil y cerrar sesión."""
+    pct, _ = P.completitud(pf)
+    with st.popover(pf["nombre"].split()[0] if pf["nombre"] else u["usuario"], icon=":material/account_circle:"):
+        tarjeta_persona(pf)
+        st.progress(pct / 100, text=f"Perfil {pct}% completo")
+        st.button("Editar mi perfil", icon=":material/edit:", on_click=ir_a, args=(PAG_CUENTA,),
+                  use_container_width=True, type="primary", key="top_editar")
+        st.button("Cerrar sesión", icon=":material/logout:", on_click=cerrar_sesion,
+                  use_container_width=True, key="top_salir")
+
+
+def cerrar_sesion() -> None:
+    for k in list(st.session_state):
+        del st.session_state[k]
 
 
 # ─────────────────────────── Armado ───────────────────────────
 def main() -> None:
     st.markdown(estilo(), unsafe_allow_html=True)
+    try:
+        armar()
+    finally:
+        botones_tema_ocultos()          # al final, invisibles: el interruptor día/noche los pulsa
+
+
+def armar() -> None:
     if not P.hay_usuarios():
+        selector_modo("ingreso")
         pantalla_primer_usuario()
         return
     u = st.session_state.get("usuario")
@@ -1654,9 +1848,11 @@ def main() -> None:
         pantalla_ingreso()
         return
     u["rol"] = P.usuarios()[u["usuario"]]["rol"]      # si otro admin le cambió el rol, se aplica al instante
+    pf = P.perfil(u["usuario"])
+    aplicar_modo_preferido(pf)
     paginas = PAGINAS[u["rol"]]
     if st.session_state.get("pagina") not in paginas:
-        st.session_state["pagina"] = paginas[0]
+        st.session_state["pagina"] = pf.get("inicio") if pf.get("inicio") in paginas else paginas[0]
     pagina = st.session_state["pagina"]
     with st.sidebar:
         if LOGO.exists():
@@ -1671,21 +1867,26 @@ def main() -> None:
                 st.button(x, key=f"nav_{x}", icon=ICONOS[x], on_click=ir_a, args=(x,), use_container_width=True,
                           type="primary" if x == pagina else "tertiary")
         st.divider()
-        nombre = P.usuarios()[u["usuario"]].get("nombre", u["nombre"])
-        st.markdown(f'<div class="perfil">{avatar(u["usuario"], nombre, 38)}<div><b>{html.escape(nombre)}</b>'
-                    f'<span>{P.ROLES[u["rol"]].split(" (")[0]}</span></div></div>', unsafe_allow_html=True)
-        boton_modo()
+        cargo = pf.get("cargo") or P.ROLES[u["rol"]].split(" (")[0]
+        st.markdown(f'<div class="perfil">{avatar(u["usuario"], pf["nombre"], 42)}<div><b>{html.escape(pf["nombre"])}</b>'
+                    f'<span>{html.escape(cargo)}</span></div></div>', unsafe_allow_html=True)
+        st.button("Editar mi perfil", key="side_editar", icon=":material/edit:", on_click=ir_a, args=(PAG_CUENTA,),
+                  type="tertiary", use_container_width=True)
+        selector_modo("menu")
         st.link_button("Ver la página web", WEB, icon=":material/open_in_new:", type="tertiary", use_container_width=True)
-        if st.button("Cerrar sesión", icon=":material/logout:", type="tertiary", use_container_width=True):
-            for k in list(st.session_state):
-                del st.session_state[k]
-            st.rerun()
-    mostrar_aviso()
+        st.button("Cerrar sesión", icon=":material/logout:", type="tertiary", use_container_width=True,
+                  on_click=cerrar_sesion, key="side_salir")
     grupo = next((g for g, lista in GRUPOS.items() if pagina in lista), "")
-    if pagina != PAG_INICIO:
-        st.markdown(f'<div class="migas">{grupo} › <b>{pagina}</b></div>', unsafe_allow_html=True)
+    izq, der1, der2 = st.columns([6, 1.6, 1.3], vertical_alignment="center")
+    with izq:
+        if pagina != PAG_INICIO:
+            st.markdown(f'<div class="migas">{grupo} › <b>{pagina}</b></div>', unsafe_allow_html=True)
+    with der1:
+        selector_modo("arriba")
+    with der2:
+        menu_persona(u, pf)
+    mostrar_aviso()
     {PAG_INICIO: pagina_inicio, PAG_WEB_DASH: pagina_dashboard_web, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_PORT: pagina_portada, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
-
 
 main()

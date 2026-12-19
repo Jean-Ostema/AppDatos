@@ -1,6 +1,6 @@
 """Panel de administración de DataLab: la página web y la aplicación, con usuario y contraseña.
 
-Se abre con «panel_admin.bat» (o: streamlit run herramientas/panel_admin.py --server.port 8502).
+Se abre con «panel_admin.bat» (o: streamlit run herramientas/panel_admin.py --server.port 8599).
 Solo funciona en el computador donde se abre (no queda visible en internet) y NO va en el instalador.
 """
 from __future__ import annotations

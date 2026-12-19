@@ -511,6 +511,7 @@ def pagina_portada(u: dict) -> None:
         st.subheader("Arriba de todo")
         eti = st.text_input("Texto pequeño sobre la frase", x.get("eti", ""), key=k + "eti")
         titulo = st.text_area("Frase principal (la más grande)", x.get("titulo", ""), height=70, key=k + "tit")
+        formatos = st.text_input("Línea pequeña con los tipos de archivo", x.get("formatos", ""), key=k + "for")
         bajada = st.text_area("Frase de apoyo", x.get("bajada", ""), height=80, key=k + "baj")
         c1, c2 = st.columns(2)
         boton = c1.text_input("Texto del botón", x.get("boton", ""), key=k + "bot")
@@ -537,7 +538,7 @@ def pagina_portada(u: dict) -> None:
         if st.form_submit_button("💾 Guardar", type="primary"):
             try:
                 P.guardar_portada(u["usuario"], idioma, {
-                    "eti": eti, "titulo": titulo, "bajada": bajada, "boton": boton, "demo_archivo": archivo,
+                    "eti": eti, "titulo": titulo, "formatos": formatos, "bajada": bajada, "boton": boton, "demo_archivo": archivo,
                     "demo_pasos": demo_pasos,
                     "preguntas": [{"pregunta": txt(r["Pregunta"]), "respuesta": txt(r["Respuesta"])} for _, r in preg.iterrows()],
                     "consultor": {"titulo": cs_titulo, "sub": cs_sub, "puntos": puntos.splitlines(), "ejemplo_titulo": ej,

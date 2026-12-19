@@ -449,7 +449,7 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
   sigue la preferencia del sistema.
 - **Portada y consultor de datos:** el inicio de la página lee `docs/portada.json` (3 idiomas): la frase principal
-  («Sube tu Excel. En segundos tienes tu informe…»), el botón «Pruébalo gratis», un ejemplo animado de las preguntas que
+  («Sube tus datos. En segundos tienes tu informe…») con una línea de los tipos de archivo que acepta, el botón «Pruébalo gratis», un ejemplo animado de las preguntas que
   DataLab responde solo y la sección «Tu consultor de datos» (alerta, por qué pasó, pronóstico y qué hacer). Se edita
   desde el panel en «Portada y consultor».
 - **Quiénes somos y por qué DataLab:** `docs/nosotros.html` lee `docs/nosotros.json` (3 idiomas): quiénes somos, qué

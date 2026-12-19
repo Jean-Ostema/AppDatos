@@ -28,3 +28,7 @@ html[data-tema="noche"] .aviso, html[data-tema="noche"] .aviso-idioma { backgrou
 html[data-tema="noche"] .plan.destacado { box-shadow:0 18px 40px rgba(0,0,0,.35); }
 html[data-tema="noche"] #form-ok { color:#6ee7b7; }
 html[data-tema="noche"] .capturas img { border-color:var(--borde); }
+html[data-tema="noche"] .consejo { background:#13223f; border-color:var(--borde); }
+html[data-tema="noche"] .cs-fila { border-color:var(--borde); }
+html[data-tema="noche"] .cs-fila.alerta { background:#3a2414; } html[data-tema="noche"] .cs-fila.alerta p { color:#fdba74; }
+html[data-tema="noche"] .puntos li::before { background:#064e3b; color:#6ee7b7; }

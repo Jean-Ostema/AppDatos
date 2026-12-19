@@ -36,7 +36,7 @@ from modulos import licencia as L  # noqa: E402
 
 REPO = "jean-ostema/appdatos"
 RAMA = "main"
-ARCHIVOS_WEB = ["docs/producto.json", "docs/articulos.json", "docs/nosotros.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
+ARCHIVOS_WEB = ["docs/producto.json", "docs/articulos.json", "docs/nosotros.json", "docs/portada.json", "docs/novedades.md", "docs/privacidad.md", "docs/terminos.md"]
 IDIOMAS = {"es": "Español", "en": "Inglés", "pt": "Portugués"}
 TIPOS_ARTICULO = {"articulo": "Artículo", "noticia": "Noticia"}
 ROLES = {"admin": "Administrador (todo)", "editor": "Editor (solo la página web)",
@@ -443,6 +443,32 @@ def paginas_para_compartir() -> list[str]:
 def archivos_web() -> list[str]:
     """Lo que «Publicar» revisa y sube: los archivos fijos más la página para compartir de cada artículo."""
     return ARCHIVOS_WEB + sorted(f"docs/a/{f.name}" for f in ruta_doc("docs/a").glob("*.html"))
+
+
+# ─────────────────────────── Portada: frase principal y «consultor» ───────────────────────────
+def portada() -> dict:
+    return _leer_json(ruta_doc("docs/portada.json"), {})
+
+
+def guardar_portada(usuario: str, idioma: str, datos: dict) -> None:
+    """Guarda los textos de la parte de arriba de la portada y de «Tu consultor de datos» de un idioma."""
+    if idioma not in IDIOMAS:
+        raise ValueError("Idioma no válido.")
+    limpio = lambda v: str(v or "").replace("\r\n", "\n").strip()  # noqa: E731
+    lineas = lambda v: [limpio(x) for x in (v or []) if limpio(x)]  # noqa: E731
+    c = datos.get("consultor") or {}
+    x = {k: limpio(datos.get(k)) for k in ("eti", "titulo", "bajada", "boton", "demo_archivo")}
+    x["demo_pasos"] = [limpio(v) for v in (datos.get("demo_pasos") or [])][:3]
+    x["preguntas"] = [{"pregunta": limpio(q.get("pregunta")), "respuesta": limpio(q.get("respuesta"))}
+                      for q in datos.get("preguntas") or [] if limpio(q.get("pregunta"))]
+    x["consultor"] = {k: limpio(c.get(k)) for k in ("titulo", "sub", "ejemplo_titulo", "alerta", "causa", "pronostico", "nota")}
+    x["consultor"].update(puntos=lineas(c.get("puntos")), consejos=lineas(c.get("consejos")))
+    if idioma == "es" and not x["titulo"]:
+        raise ValueError("Escribe la frase principal en español.")
+    d = portada()
+    d[idioma] = x
+    _escribir_json(ruta_doc("docs/portada.json"), d)
+    anotar(usuario, f"Editó la portada ({IDIOMAS[idioma].lower()})")
 
 
 # ─────────────────────────── Quiénes somos y diferencias ───────────────────────────

@@ -479,10 +479,20 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 Doble clic en **`panel_admin.bat`**: se abre en el navegador (http://localhost:8599, un puerto distinto al de la app para que puedan estar abiertos a la vez) y pide **usuario y contraseña**.
 La primera vez pide crear el usuario administrador. Solo funciona en el computador donde se abre y **no va en el instalador**.
 
-El menú está agrupado por área (**General, Negocio, Página web, Aplicación, Cuenta**). El **Inicio** muestra
-«¿Listo para vender?»: la lista de lo que falta para que un cliente pueda contratar solo (precios, enlaces de pago,
+El menú está agrupado por área (**General, Dashboards, Negocio, Página web, Aplicación, Cuenta**). El **Inicio** muestra
+el resumen del día (negocio, página web de los últimos 7 días y aplicación) y «¿Listo para vender?»: la lista de lo que falta para que un cliente pueda contratar solo (precios, enlaces de pago,
 contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un botón «Ir» a la página donde se completa.
 
+- **📈 Dashboard de la web:** cuántas personas visitan la página y cómo cambia frente al período anterior, visitas por
+  día, día y hora con más visitas, páginas y artículos más vistos, de dónde llegan (buscadores, redes, directo, sitios y
+  campañas `?utm_campaign=`), mapa de países, equipo, sistema, navegador e idioma, **descargas reales del instalador**
+  por versión y por sistema (GitHub Releases, con una foto diaria para ver las descargas de cada día), clics en
+  Descargar, Contratar, WhatsApp, correo y redes, y el **embudo** visita → planes → descarga → contacto. Período de 7, 30,
+  90 días o 12 meses, exportar todo a Excel y «datos de ejemplo» para verlo antes de conectar el contador.
+  - Las visitas se cuentan con **GoatCounter** (gratis, sin cookies, sin datos personales) desde `docs/analitica.js`,
+    que todas las páginas cargan. Se conecta en la pestaña **⚙️ Configurar**: código del contador (va en
+    `producto.json` → `analitica`, hay que publicarlo) y clave de la API (queda solo en `licencias_privado/`). Respeta
+    «No rastrear» y no cuenta en `localhost`.
 - **📊 Dashboard de clientes:** clientes activos, ingreso mensual recurrente, cobrado del mes y del año, quién está al
   día, quién vence en 7 días y quién está atrasado (y cuánto debe), ingresos de los últimos 12 meses, por plan y por país.
 - **🤝 Clientes y pagos:** la lista de clientes (empresa, contacto, plan, precio, cada cuánto paga, estado), registrar

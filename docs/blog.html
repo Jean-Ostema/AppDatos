@@ -402,5 +402,6 @@ fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   DESCARGA = p.descarga || ""; EN_LINEA = /^https:\/\//i.test(String(p.app_en_linea || "").trim()); if (D) dibujar();
 }).catch(() => {});
 </script>
+<script src="analitica.js" defer></script>
 </body>
 </html>

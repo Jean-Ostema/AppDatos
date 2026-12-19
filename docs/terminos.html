@@ -37,5 +37,6 @@ function md(txt) {
 fetch("terminos.md", { cache: "no-store" }).then(r => r.text()).then(t => { document.getElementById("doc").innerHTML = md(t); })
   .catch(() => { document.getElementById("doc").textContent = "No se pudo cargar el documento."; });
 </script>
+<script src="analitica.js" defer></script>
 </body>
 </html>

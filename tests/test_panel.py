@@ -156,7 +156,7 @@ def test_pantallas(priv, docs):
     at.button[0].click().run()
     assert not at.exception
     assert any("Hola, Jean" in t.value for t in at.title)
-    assert len(paginas_del_menu(at)) == 14
+    assert len(paginas_del_menu(at)) == 15
     assert any("Listo para vender" in x.value for x in at.subheader)
     for pagina in paginas_del_menu(at):
         abrir(at, pagina)
@@ -217,7 +217,7 @@ def test_pantallas_con_clientes(priv, docs):
         at.text_input(key="in_clave").input(clave)
         at.button[0].click().run()
         opciones = paginas_del_menu(at)
-        assert len(opciones) == (14 if usuario == "jean" else 4)
+        assert len(opciones) == (15 if usuario == "jean" else 4)
         if usuario == "cobra":
             assert not any(o in ("Datos, precios y contacto", "Publicar", "Licencias") for o in opciones)
         for pagina in opciones:

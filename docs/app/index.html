@@ -158,5 +158,6 @@ $("instalar-cerrar").addEventListener("click", () => {
 window.addEventListener("appinstalled", () => { $("instalar").hidden = true; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 </script>
+<script src="../analitica.js" defer></script>
 </body>
 </html>

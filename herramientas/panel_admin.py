@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import difflib
 import html
+import re
 import sys
 from urllib.parse import quote
 from pathlib import Path
@@ -18,6 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import panel as P  # noqa: E402
+import analitica as A  # noqa: E402
 
 st.set_page_config(page_title="Panel de administración · DataLab", page_icon="🛠️", layout="wide")
 
@@ -25,28 +27,29 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
-    "Inicio", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
+PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+    "Inicio", "Dashboard de la web", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
     "Portada y consultor", "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
     "Publicar", "Usuarios del panel", "Mi cuenta")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
-    "Negocio": [PAG_DASH, PAG_CLI, PAG_LIC],
+    "Dashboards": [PAG_WEB_DASH, PAG_DASH],
+    "Negocio": [PAG_CLI, PAG_LIC],
     "Página web": [PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
     "Aplicación": [PAG_APP],
     "Cuenta": [PAG_USU, PAG_CUENTA],
 }
 ICONOS = {
-    PAG_INICIO: ":material/space_dashboard:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
+    PAG_INICIO: ":material/space_dashboard:", PAG_WEB_DASH: ":material/insights:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
     PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:", PAG_NOS: ":material/diversity_3:", PAG_PORT: ":material/home:",
     PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
     PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
 }
 DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
-    "editor": [PAG_INICIO, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "editor": [PAG_INICIO, PAG_WEB_DASH, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
     "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
 }
 AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
@@ -129,6 +132,31 @@ section[data-testid="stSidebar"] [data-testid="stBaseLinkButton-tertiary"], sect
   border: 1px solid rgba(255,255,255,.16); }
 .modo-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(147,197,253,.6); }
 .st-key-rerun_tema { display: none !important; }
+/* Migas (dónde estoy) y títulos de sección */
+.migas { font-size: .78rem; font-weight: 600; color: var(--suave); letter-spacing: .02em; margin-bottom: -6px; }
+.migas b { color: #2563eb; }
+.seccion { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 750; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--suave); margin: 22px 0 6px; }
+.seccion::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+/* Pestañas como píldoras */
+.stTabs [role="tablist"] { gap: 6px; flex-wrap: wrap; border-bottom: 0 !important; box-shadow: none !important; padding-bottom: 4px; }
+.stTabs [data-testid="stTab"] { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px;
+  padding: 6px 14px !important; height: auto; margin: 0 !important; }
+.stTabs [data-testid="stTab"]:hover { border-color: #93c5fd; }
+.stTabs [data-testid="stTab"][aria-selected="true"] { background: #2563eb; border-color: #2563eb; }
+.stTabs [data-testid="stTab"][aria-selected="true"] p { color: #fff !important; }
+.stTabs [role="tablist"] + div:empty, .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+/* Indicadores: se levantan un poco al pasar el mouse */
+[data-testid="stMetric"] { transition: box-shadow .15s, transform .15s; }
+[data-testid="stMetric"]:hover { box-shadow: 0 6px 18px rgba(15,23,42,.08); transform: translateY(-1px); }
+[data-testid="stMetricLabel"] p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Tablas y tarjetas con bordes más suaves */
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 14px !important; }
+.stButton button, .stDownloadButton button, .stLinkButton a { border-radius: 10px; }
+/* Bienvenida */
+.bienvenida { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 6px; }
+.bienvenida small { color: var(--suave); font-size: .9rem; }
 </style>
 """
 
@@ -140,17 +168,19 @@ def dinero(v) -> str:
     return f"{mon} {float(v or 0):,.2f}"
 
 
-def _grafico(fig, alto=300):
+def _grafico(fig, alto=300, leyenda=False):
     fig.update_layout(height=alto, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="rgba(0,0,0,0)",
-                      paper_bgcolor="rgba(0,0,0,0)", showlegend=False,
+                      paper_bgcolor="rgba(0,0,0,0)", showlegend=bool(leyenda),
+                      legend=leyenda if isinstance(leyenda, dict) else dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text=""),
                       font=dict(size=13, color="#e2e8f0" if oscuro() else "#0f172a"))
     fig.update_yaxes(gridcolor="rgba(100,116,139,.18)", zeroline=False)
     fig.update_xaxes(showgrid=False)
     for tr in fig.data:
         if getattr(tr, "orientation", None) == "h" and len(tr.x):
-            fig.update_xaxes(range=[0, max(tr.x) * 1.3], showticklabels=False)
+            fig.update_xaxes(range=[0, max(tr.x) * 1.45], showticklabels=False)
             tr.cliponaxis = False
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    _grafico.n = getattr(_grafico, "n", 0) + 1       # cada gráfico con su clave: el mismo gráfico puede salir en dos pestañas
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False}, key=f"g{_grafico.n}")
 
 
 def aviso(msj: str, tipo: str = "success") -> None:
@@ -231,25 +261,59 @@ def lista_para_vender(u: dict, prod: dict) -> None:
                 b.button("Ir", key=f"ir_{i}", on_click=ir_a, args=(DESTINO[x["donde"]],), use_container_width=True)
 
 
+MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+DIAS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def seccion(texto: str) -> None:
+    st.markdown(f'<div class="seccion">{texto}</div>', unsafe_allow_html=True)
+
+
 def pagina_inicio(u: dict) -> None:
+    hoy = dt.date.today()
     st.title(f"Hola, {u['nombre']} 👋")
+    st.caption(f"{DIAS_ES[hoy.weekday()].capitalize()} {hoy.day} de {MESES_ES[hoy.month - 1]} de {hoy.year} · así está DataLab hoy.")
     prod = P.producto()
     lic = P.licencias_emitidas()
     if u["rol"] in ("admin", "cobranza"):
+        seccion("💼 Negocio")
         k = P.indicadores()
         c = st.columns(4)
         c[0].metric("Clientes activos", k["activos"])
         c[1].metric("Ingreso mensual", dinero(k["ingreso_mensual"]))
         c[2].metric("Cobrado este mes", dinero(k["cobrado_mes"]))
         c[3].metric("Atrasados", k["atrasados"], f"deben {dinero(k['deuda'])}" if k["atrasados"] else None, delta_color="inverse")
+        st.button("Ver el dashboard de clientes", icon=":material/monitoring:", on_click=ir_a, args=(PAG_DASH,), key="ini_dash")
         if u["rol"] == "cobranza":
             return
+    seccion("🌐 Página web · últimos 7 días")
+    try:
+        r = _datos_web(7, False, A.codigo(), hash(A.clave_api()))
+    except Exception:  # noqa: BLE001  (sin internet: el inicio igual se abre)
+        r = None
+    c = st.columns(4)
+    if r and A.configurado():
+        var = r["variacion"]
+        c[0].metric("👥 Visitas", _numero(r["visitas"]), None if var is None else f"{var:+.0f}% vs. semana anterior")
+        c[1].metric("⬇️ Botón Descargar", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas", delta_color="off")
+    else:
+        c[0].metric("👥 Visitas", "—", help="Abre el Dashboard de la web → Configurar para empezar a contar las visitas.")
+        c[1].metric("⬇️ Botón Descargar", "—")
+    c[2].metric("📦 Descargas reales", _numero(r["descargas_total"]) if r and not r["descargas"].empty else "—",
+                help="Total de descargas del instalador en GitHub, desde la primera versión.")
+    pagina_top = A.principal(r["paginas"], "pagina")[0] if r else "—"
+    c[3].metric("📄 Página más vista", pagina_top)
+    b = st.columns([1.3, 1.1, 1.1, 2])
+    b[0].button("Abrir el dashboard de la web", icon=":material/insights:", type="primary", on_click=ir_a, args=(PAG_WEB_DASH,), key="ini_web")
+    b[1].link_button("Ver la página web", WEB, icon=":material/open_in_new:")
+    if prod.get("descarga"):
+        b[2].link_button("Bajar el instalador", prod["descarga"], icon=":material/download:")
+    seccion("🧩 Aplicación y licencias")
     c = st.columns(4)
     c[0].metric("Versión de la app", prod.get("version", "—"))
     c[1].metric("Cobro de licencias", "Activo" if prod.get("cobro_activo") else "Apagado")
     c[2].metric("Licencias vigentes", sum(x["estado"] in ("Vigente", "Vence pronto") for x in lic))
     c[3].metric("Vencen en 30 días", sum(x["estado"] == "Vence pronto" for x in lic))
-    st.markdown(f"**Página web:** [{WEB}]({WEB}) · **Descarga:** [{prod.get('descarga', '')}]({prod.get('descarga', '')})")
     lista_para_vender(u, prod)
     st.subheader("Últimos cambios")
     b = P.bitacora(15)
@@ -992,6 +1056,390 @@ def pagina_publicar(u: dict) -> None:
             st.error(str(e))
 
 
+# ─────────────────────────── Dashboard de la página web ───────────────────────────
+# Colores por categoría (orden fijo, validado para daltonismo), en modo día y noche
+SERIES = {False: ["#257de0", "#f47230", "#00b894", "#f2a600"], True: ["#338ced", "#e76624", "#00a888", "#d28e05"]}
+COLOR_PLATAFORMA = {"Windows": 0, "Mac (chip Apple)": 1, "Mac (Intel)": 2, "Mac": 1, "Otro archivo": 3}
+
+
+def _serie(i: int) -> str:
+    return SERIES[oscuro()][i % 4]
+
+
+def _numero(v) -> str:
+    return f"{int(round(float(v or 0))):,}".replace(",", ".")
+
+
+def _pct(v, dec=1) -> str:
+    return "—" if v is None else f"{v:.{dec}f}".replace(".", ",") + " %"
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _datos_web(dias: int, ejemplo: bool, codigo: str, huella: int) -> dict:   # noqa: ARG001 (codigo y huella: llave del caché)
+    return A.datos_ejemplo(dias) if ejemplo else A.resumen(dias)
+
+
+def _barras(df: pd.DataFrame, etiqueta: str, valor: str, alto: int | None = None, color: str | None = None, maximo: int = 10,
+            sufijo: str = "visitas") -> None:
+    if df.empty or not df[valor].sum():
+        st.caption("Todavía no hay datos en este período.")
+        return
+    d = df.groupby(etiqueta, as_index=False)[valor].sum().sort_values(valor, ascending=False).head(maximo).iloc[::-1]
+    total = df[valor].sum()
+    fig = go.Figure(go.Bar(y=d[etiqueta], x=d[valor], orientation="h", marker_color=color or AZUL, marker_cornerradius=4,
+                           text=[f"{_numero(v)} · {v / total * 100:.0f}%" for v in d[valor]], textposition="outside",
+                           hovertemplate="%{y}<br>%{x:,} " + sufijo + "<extra></extra>"))
+    _grafico(fig, alto or max(180, 34 * len(d) + 30))
+
+
+def _dona(df: pd.DataFrame, etiqueta: str, valor: str = "visitas", alto: int = 260) -> None:
+    """Hasta 4 partes con colores fijos; el resto se junta en «Otros»."""
+    if df.empty or not df[valor].sum():
+        st.caption("Todavía no hay datos en este período.")
+        return
+    g = df.groupby(etiqueta)[valor].sum().sort_values(ascending=False)
+    if len(g) > 4:
+        g = pd.concat([g.iloc[:3], pd.Series({"Otros": g.iloc[3:].sum()})])
+    fig = go.Figure(go.Pie(labels=g.index, values=g.values, hole=.62, sort=False, direction="clockwise",
+                           marker=dict(colors=[_serie(i) for i in range(len(g))],
+                                       line=dict(color=COLORES[oscuro()]["tarjeta"], width=2)),
+                           textinfo="percent", textposition="inside", texttemplate="<b>%{percent:.0%}</b>",
+                           insidetextfont=dict(color="#ffffff"),
+                           hovertemplate="%{label}<br>%{value:,} (%{percent:.1%})<extra></extra>"))
+    _grafico(fig, alto, leyenda=dict(orientation="v", yanchor="middle", y=.5, x=1.0, xanchor="left"))
+
+
+def _tabla(df: pd.DataFrame, columnas: dict, valor: str | None = None, alto: int | None = None) -> None:
+    if df.empty:
+        st.caption("Sin filas en este período.")
+        return
+    d = df[list(columnas)].rename(columns=columnas)
+    conf = {}
+    if valor:
+        total = df[valor].sum() or 1
+        d["% del total"] = df[valor] / total * 100
+        conf["% del total"] = st.column_config.ProgressColumn("% del total", format="%.1f %%", min_value=0, max_value=100)
+    st.dataframe(d, hide_index=True, use_container_width=True, column_config=conf, height=alto or "auto")
+
+
+def _kpi(col, titulo: str, valor: str, detalle: str | None = None, ayuda: str | None = None, delta_color: str = "normal") -> None:
+    col.metric(titulo, valor, detalle, help=ayuda, delta_color=delta_color)
+
+
+def pagina_dashboard_web(u: dict) -> None:
+    st.title("Dashboard de la página web")
+    st.caption("Cuántas personas visitan la web, qué páginas ven, de dónde llegan, desde qué equipo y cuántas descargan DataLab.")
+    listo = A.configurado()
+    arriba = st.columns([1.3, 1.3, 1, 1], vertical_alignment="bottom")
+    dias = arriba[0].selectbox("Período", list(A.PERIODOS), index=1, format_func=A.PERIODOS.get, key="web_dias")
+    ejemplo = arriba[1].toggle("Ver con datos de ejemplo", value=not listo, key="web_ejemplo",
+                               help="Números inventados para ver cómo se verá el dashboard. No son visitas reales.")
+    if arriba[2].button("Actualizar", icon=":material/refresh:", use_container_width=True):
+        _datos_web.clear()
+    with st.spinner("Leyendo las visitas y las descargas…"):
+        r = _datos_web(dias, ejemplo, A.codigo(), hash(A.clave_api()))
+    arriba[3].download_button("Exportar a Excel", A.exportar_excel(r), f"analitica_web_{r['fin']}.xlsx",
+                              icon=":material/download:", use_container_width=True,
+                              mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if r["ejemplo"]:
+        st.warning("**Estás viendo datos de ejemplo**, no visitas reales. " +
+                   ("Apaga «Ver con datos de ejemplo» para ver los tuyos." if listo else
+                    "Para ver las visitas reales, conecta el contador gratis en la pestaña **⚙️ Configurar** (5 minutos)."),
+                   icon=":material/science:")
+    elif not listo:
+        st.info("Las **descargas** ya son reales (vienen de GitHub). Para ver **visitas, páginas, países y clics**, conecta el "
+                "contador en la pestaña **⚙️ Configurar**.", icon=":material/info:")
+    for e in r["errores"]:
+        st.error(e, icon=":material/error:")
+    st.caption(f"Del {r['inicio']:%d-%m-%Y} al {r['fin']:%d-%m-%Y} · comparado con los {dias} días anteriores")
+
+    # Indicadores principales
+    c = st.columns(5)
+    var = r["variacion"]
+    _kpi(c[0], "👥 Visitas", _numero(r["visitas"]), None if var is None else f"{var:+.0f}% vs. antes",
+         "Cada persona se cuenta una vez por página en cada visita. No usa cookies.")
+    _kpi(c[1], "📅 Promedio por día", _numero(r["promedio_diario"]))
+    _kpi(c[2], "⬇️ Botón Descargar", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas",
+         "Personas que pulsaron un botón de descarga en la web (Windows o Mac) en este período.", "off")
+    _kpi(c[3], "📦 Descargas reales", _numero(r["descargas_total"]),
+         None if r["descargas_periodo"] is None else f"+{_numero(r['descargas_periodo'])} en el período",
+         "Descargas reales del instalador desde que se publicó (GitHub). El aumento por período se calcula con una foto diaria.")
+    _kpi(c[4], "💬 Contactos", _numero(r["clics_contacto"]), None,
+         "Clics en WhatsApp, correo, teléfono, formulario y botones «Contratar».")
+    c = st.columns(4)
+    pag, pag_pct = A.principal(r["paginas"], "pagina")
+    org, org_pct = A.principal(r["origen"], "canal")
+    pais, pais_pct = A.principal(r["paises"], "pais")
+    _kpi(c[0], "📄 Página más vista", pag, f"{pag_pct:.0f}% de las visitas" if pag_pct else None, delta_color="off")
+    _kpi(c[1], "🧭 Llegan sobre todo por", org, f"{org_pct:.0f}%" if org_pct else None, delta_color="off")
+    _kpi(c[2], "🌎 País principal", pais, f"{pais_pct:.0f}%" if pais_pct else None, delta_color="off")
+    _kpi(c[3], "📱 Desde el teléfono", _pct(r["pct_telefono"], 0), None, "Parte de las visitas hechas desde un teléfono.")
+
+    t = st.tabs(["📈 Resumen", "📄 Páginas", "🌎 Origen y países", "📱 Dispositivos", "⬇️ Descargas", "🎯 Clics y embudo", "⚙️ Configurar"])
+    with t[0]:
+        _web_resumen(r)
+    with t[1]:
+        _web_paginas(r)
+    with t[2]:
+        _web_origen(r)
+    with t[3]:
+        _web_dispositivos(r)
+    with t[4]:
+        _web_descargas(r)
+    with t[5]:
+        _web_embudo(r)
+    with t[6]:
+        _web_configurar(u)
+
+
+def _web_resumen(r: dict) -> None:
+    with st.container(border=True):
+        st.markdown("**Visitas por día**")
+        d = r["por_dia"].copy()
+        if d.empty or not d["visitas"].sum():
+            st.caption("Todavía no hay visitas en este período.")
+        else:
+            d["fecha"] = pd.to_datetime(d["fecha"])
+            d["media"] = d["visitas"].rolling(7, min_periods=1).mean()
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(x=d["fecha"], y=d["visitas"], mode="lines", line=dict(color=_serie(0), width=2),
+                                     fill="tozeroy", fillcolor="rgba(37,125,224,.12)", name="Visitas",
+                                     hovertemplate="%{x|%d-%m-%Y}<br>%{y} visitas<extra></extra>"))
+            fig.add_trace(go.Scatter(x=d["fecha"], y=d["media"], mode="lines", line=dict(color=GRIS, width=2, dash="dot"),
+                                     name="Promedio de 7 días", hovertemplate="Promedio 7 días: %{y:.1f}<extra></extra>"))
+            fig.update_layout(hovermode="x unified")
+            fig.update_xaxes(tickformat="%d-%m", hoverformat="%d-%m-%Y")
+            _grafico(fig, 300, leyenda=True)
+    izq, der = st.columns([1.5, 1])
+    with izq, st.container(border=True):
+        st.markdown("**¿Qué día y a qué hora visitan?**")
+        cal = r["calor"]
+        if cal.empty:
+            st.caption("Todavía no hay datos.")
+        else:
+            m = cal.pivot_table(index="dia_semana", columns="hora", values="visitas", aggfunc="sum").reindex(index=range(7), columns=range(24)).fillna(0)
+            fig = go.Figure(go.Heatmap(z=m.values, x=[f"{h:02d}" for h in range(24)], y=A.DIAS, colorscale="Blues",
+                                       showscale=False, xgap=2, ygap=2,
+                                       hovertemplate="%{y} a las %{x}:00<br>%{z} visitas<extra></extra>"))
+            fig.update_yaxes(autorange="reversed", showgrid=False)
+            _grafico(fig, 260)
+            st.caption("Más oscuro = más visitas. Sirve para elegir cuándo publicar en redes. Horas según la zona horaria del contador.")
+    with der, st.container(border=True):
+        st.markdown("**¿Cómo llegan?**")
+        _dona(r["origen"], "canal")
+    with st.container(border=True):
+        st.markdown("**Las 5 páginas más vistas**")
+        _barras(r["paginas"], "pagina", "visitas", maximo=5)
+
+
+def _web_paginas(r: dict) -> None:
+    izq, der = st.columns([1.3, 1])
+    with izq, st.container(border=True):
+        st.markdown("**Visitas por página**")
+        _barras(r["paginas"], "pagina", "visitas", maximo=12)
+    with der, st.container(border=True):
+        st.markdown("**Artículos del blog más leídos**")
+        art = r["paginas"][r["paginas"]["pagina"].str.startswith("Artículo: ")].copy()
+        art["pagina"] = art["pagina"].str.replace("Artículo: ", "", regex=False)
+        _tabla(art, {"pagina": "Artículo", "visitas": "Visitas"}, "visitas")
+    st.markdown("**Todas las páginas**")
+    _tabla(r["paginas"], {"pagina": "Página", "visitas": "Visitas"}, "visitas")
+
+
+def _web_origen(r: dict) -> None:
+    izq, der = st.columns(2)
+    with izq, st.container(border=True):
+        st.markdown("**Canales de llegada**")
+        _dona(r["origen"], "canal")
+    with der, st.container(border=True):
+        st.markdown("**Sitios que más visitas envían**")
+        _barras(r["origen"], "sitio", "visitas", maximo=8, color=_serie(1))
+    with st.container(border=True):
+        st.markdown("**¿Desde qué países visitan?**")
+        p = r["paises"]
+        if p.empty or not p["visitas"].sum():
+            st.caption("Todavía no hay datos en este período.")
+        else:
+            izq, der = st.columns([1.6, 1])
+            with izq:
+                fig = go.Figure(go.Choropleth(locations=p["pais"], locationmode="country names", z=p["visitas"],
+                                              colorscale="Blues", marker_line_color="rgba(148,163,184,.6)", marker_line_width=.5,
+                                              showscale=False, hovertemplate="%{location}<br>%{z} visitas<extra></extra>"))
+                fig.update_geos(showframe=False, showcoastlines=False, projection_type="natural earth",
+                                bgcolor="rgba(0,0,0,0)", landcolor="rgba(148,163,184,.15)", showland=True)
+                _grafico(fig, 340)
+            with der:
+                _tabla(p, {"pais": "País", "visitas": "Visitas"}, "visitas", alto=340)
+    izq, der = st.columns(2)
+    with izq:
+        st.markdown("**Todos los orígenes**")
+        _tabla(r["origen"], {"sitio": "Sitio", "canal": "Canal", "visitas": "Visitas"}, "visitas")
+    with der:
+        st.markdown("**Campañas** (enlaces con `?utm_campaign=…`)")
+        _tabla(r["campanas"], {"nombre": "Campaña", "visitas": "Visitas"}, "visitas")
+        st.caption("Para saber cuánto trae cada publicación, comparte la web con `?utm_campaign=nombre` al final, por ejemplo "
+                   f"`{WEB}?utm_campaign=linkedin-enero`.")
+
+
+def _web_dispositivos(r: dict) -> None:
+    c = st.columns(3)
+    with c[0], st.container(border=True):
+        st.markdown("**Tipo de equipo**")
+        _dona(r["pantallas"], "nombre", alto=240)
+    with c[1], st.container(border=True):
+        st.markdown("**Sistema operativo**")
+        _barras(r["sistemas"], "nombre", "visitas", maximo=6)
+    with c[2], st.container(border=True):
+        st.markdown("**Navegador**")
+        _barras(r["navegadores"], "nombre", "visitas", maximo=6)
+    izq, der = st.columns(2)
+    with izq, st.container(border=True):
+        st.markdown("**Idioma del navegador**")
+        _barras(r["idiomas"], "nombre", "visitas", maximo=6)
+    with der, st.container(border=True):
+        st.markdown("**Qué significa para DataLab**")
+        tel = r["pct_telefono"]
+        win = r["sistemas"].loc[r["sistemas"]["nombre"].str.contains("Windows", na=False), "visitas"].sum()
+        mac = r["sistemas"].loc[r["sistemas"]["nombre"].str.contains("mac|OS X", case=False, na=False), "visitas"].sum()
+        tot = r["sistemas"]["visitas"].sum() or 1
+        st.markdown(
+            f"- **{_pct(tel, 0)}** entra desde el teléfono: ahí la app en línea y el botón «Instalar en tu teléfono» importan.\n"
+            f"- **{win / tot * 100:.0f}%** usa Windows y **{mac / tot * 100:.0f}%** Mac: así se reparten las descargas posibles.\n"
+            "- Si un navegador o idioma crece, revisa que la web se vea bien en él.")
+
+
+def _web_descargas(r: dict) -> None:
+    d = r["descargas"]
+    if d.empty:
+        st.info("Todavía no hay versiones publicadas con instalador en GitHub, o no se pudo leer GitHub.", icon=":material/info:")
+    else:
+        por_plat = d.groupby("plataforma")["descargas"].sum()
+        c = st.columns(len(por_plat) + 1)
+        c[0].metric("📦 Total histórico", _numero(d["descargas"].sum()))
+        for i, (plat, n) in enumerate(por_plat.sort_values(ascending=False).items(), 1):
+            c[i].metric(plat, _numero(n), f"{n / max(por_plat.sum(), 1) * 100:.0f}% del total", delta_color="off")
+        izq, der = st.columns([1.4, 1])
+        with izq, st.container(border=True):
+            st.markdown("**Descargas por versión**")
+            versiones = d.groupby("version")["publicada"].first().sort_values().index.tolist()
+            fig = go.Figure()
+            for plat in por_plat.sort_values(ascending=False).index:
+                x = d[d["plataforma"] == plat].groupby("version")["descargas"].sum().reindex(versiones).fillna(0)
+                fig.add_trace(go.Bar(x=versiones, y=x.values, name=plat, marker_color=_serie(COLOR_PLATAFORMA.get(plat, 3)),
+                                     marker_line=dict(color=COLORES[oscuro()]["tarjeta"], width=2),
+                                     hovertemplate=plat + " · %{x}<br>%{y:,} descargas<extra></extra>"))
+            fig.update_layout(barmode="stack")
+            _grafico(fig, 280, leyenda=len(por_plat) > 1)
+        with der, st.container(border=True):
+            st.markdown("**Reparto por sistema**")
+            _dona(d.rename(columns={"descargas": "visitas"}), "plataforma", alto=260)
+    with st.container(border=True):
+        st.markdown("**Descargas nuevas por día**")
+        dd = r["descargas_dia"]
+        if dd.empty:
+            st.caption("GitHub solo entrega el total acumulado. El panel guarda una foto cada día que lo abres; desde la segunda "
+                       "foto verás aquí cuántas descargas hubo cada día.")
+        else:
+            g = dd.groupby("fecha", as_index=False)["descargas"].sum()
+            fig = go.Figure(go.Bar(x=pd.to_datetime(g["fecha"]), y=g["descargas"], marker_color=_serie(0), marker_cornerradius=4,
+                                   hovertemplate="%{x|%d-%m-%Y}<br>%{y} descargas<extra></extra>"))
+            fig.update_xaxes(tickformat="%d-%m")
+            _grafico(fig, 240)
+    izq, der = st.columns(2)
+    with izq:
+        st.markdown("**Detalle por archivo**")
+        _tabla(d, {"version": "Versión", "archivo": "Archivo", "descargas": "Descargas"}, "descargas")
+    with der:
+        st.markdown("**De la web a la descarga (este período)**")
+        ev = r["eventos"]
+        clics = ev[ev["clave"].str.startswith("descarga-")] if not ev.empty else ev
+        _tabla(clics, {"accion": "Botón", "clics": "Clics"}, "clics")
+        st.caption("Clics en los botones de descarga de la web. Las descargas de GitHub incluyen también enlaces compartidos directo.")
+    with st.expander("🐙 Visitas a la página de GitHub del proyecto (últimos 14 días)"):
+        if r["ejemplo"]:
+            st.caption("Con datos reales, aquí aparecen las visitas y de dónde llegan a github.com/jean-ostema/appdatos.")
+        else:
+            try:
+                g = A.trafico_github()
+                c = st.columns(2)
+                c[0].metric("Visitas", _numero(g["visitas"]))
+                c[1].metric("Personas distintas", _numero(g["personas"]))
+                izq, der = st.columns(2)
+                izq.dataframe(g["origen"], hide_index=True, use_container_width=True)
+                der.dataframe(g["paginas"], hide_index=True, use_container_width=True)
+            except ValueError as e:
+                st.caption(f"{e} (la clave necesita además el permiso «Administration: Read-only»).")
+
+
+def _web_embudo(r: dict) -> None:
+    izq, der = st.columns([1.3, 1])
+    with izq, st.container(border=True):
+        st.markdown("**Embudo: de la visita al cliente**")
+        e = r["embudo"]
+        if not e["personas"].sum():
+            st.caption("Todavía no hay datos en este período.")
+        else:
+            fig = go.Figure(go.Funnel(y=e["paso"], x=e["personas"], textinfo="value+percent initial",
+                                      marker=dict(color=[_serie(0)] * len(e)), connector=dict(fillcolor="rgba(100,116,139,.18)", line=dict(width=0)),
+                                      hovertemplate="%{y}<br>%{x:,} (%{percentInitial:.1%} de las visitas)<extra></extra>"))
+            fig.update_xaxes(showticklabels=False)
+            _grafico(fig, 320)
+            pasos = e["personas"].tolist()
+            peor = min(range(1, len(pasos)), key=lambda i: (pasos[i] / pasos[i - 1]) if pasos[i - 1] else 1)
+            st.caption(f"Donde más personas se pierden: entre «{e['paso'][peor - 1]}» y «{e['paso'][peor]}». Ahí conviene mejorar "
+                       "el texto o el botón.")
+    with der, st.container(border=True):
+        st.markdown("**Todos los clics y momentos**")
+        _tabla(r["eventos"], {"accion": "Qué hizo", "clics": "Veces"}, alto=340)
+    st.caption("«Vio» cuenta a quien bajó hasta esa sección de la portada. Los clics se cuentan solos desde que el contador está conectado.")
+
+
+def _web_configurar(u: dict) -> None:
+    listo = A.configurado()
+    if listo:
+        st.success(f"El contador está conectado: **{A.codigo()}.goatcounter.com**. Los números se actualizan cada 10 minutos.",
+                   icon=":material/check_circle:")
+    st.markdown(
+        "Las visitas se cuentan con **GoatCounter**, un contador gratuito para sitios pequeños, **sin cookies** y sin guardar "
+        "datos personales (no hace falta el aviso de cookies). La política de privacidad de la web ya lo explica.\n\n"
+        f"1. Crea tu cuenta en [goatcounter.com/signup]({A.CREAR_CUENTA}). En *Code* escribe un nombre corto, por ejemplo "
+        "**datalab** (tu contador quedará en datalab.goatcounter.com).\n"
+        "2. Entra a tu contador → **Settings** → **API** → *New API key*. Marca **Read statistics** y pulsa *Create*.\n"
+        "3. Pega abajo el código y la clave, y pulsa **Conectar**.\n"
+        "4. Ve a **Publicar** y publica `docs/producto.json`: desde ese momento la web empieza a contar.\n\n"
+        "Recomendado en GoatCounter → Settings: zona horaria **America/Santiago**, para que las horas coincidan.")
+    with st.form("form_analitica"):
+        cod = st.text_input("Código del contador", value=A.codigo(), placeholder="datalab")
+        tok = st.text_input("Clave de la API" + (" (ya guardada: déjala vacía para mantenerla)" if A.clave_api() else ""),
+                            type="password")
+        if st.form_submit_button("Conectar", type="primary"):
+            try:
+                clave = tok.strip() or A.clave_api()
+                cod_limpio = re.sub(r"^https?://", "", cod.strip().lower()).split(".goatcounter.com")[0].strip("/ ")
+                if cod_limpio and clave:
+                    n = A.probar_conexion(cod_limpio, clave)
+                    A.guardar_clave_api(clave)
+                    A.guardar_codigo(u["usuario"], cod_limpio)
+                    _datos_web.clear()
+                    aviso(f"Contador conectado ({_numero(n)} visitas en los últimos 7 días). Publica producto.json en «Publicar» "
+                          "para que la web empiece a contar.")
+                    st.rerun()
+                elif cod_limpio:
+                    A.guardar_codigo(u["usuario"], cod_limpio)
+                    aviso("Código guardado. Falta la clave de la API para ver los números en el panel.", "info")
+                    st.rerun()
+                else:
+                    st.error("Escribe el código del contador.")
+            except ValueError as e:
+                st.error(str(e))
+    if A.codigo() and st.button("Apagar el contador de la web", icon=":material/block:"):
+        A.guardar_codigo(u["usuario"], "")
+        _datos_web.clear()
+        aviso("Contador apagado. Publica producto.json para que la web deje de contar.", "info")
+        st.rerun()
+    st.caption("Las descargas del instalador no necesitan nada de esto: se leen directo de GitHub Releases.")
+
+
 def avatar(usuario: str, nombre: str, tam: int = 40) -> str:
     """Foto redonda de la persona; si no subió foto, sus iniciales."""
     b64 = P.foto_base64(usuario)
@@ -1233,7 +1681,10 @@ def main() -> None:
                 del st.session_state[k]
             st.rerun()
     mostrar_aviso()
-    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_PORT: pagina_portada, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
+    grupo = next((g for g, lista in GRUPOS.items() if pagina in lista), "")
+    if pagina != PAG_INICIO:
+        st.markdown(f'<div class="migas">{grupo} › <b>{pagina}</b></div>', unsafe_allow_html=True)
+    {PAG_INICIO: pagina_inicio, PAG_WEB_DASH: pagina_dashboard_web, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_PORT: pagina_portada, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 

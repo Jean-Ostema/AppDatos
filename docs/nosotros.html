@@ -222,5 +222,6 @@ fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   if (p.descarga) document.querySelectorAll('a[href="./#descargar"].btn.blanco').forEach(a => { a.href = p.descarga; });
 }).catch(() => {});
 </script>
+<script src="analitica.js" defer></script>
 </body>
 </html>

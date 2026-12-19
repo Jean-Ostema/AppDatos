@@ -196,5 +196,8 @@
       "pregunta": "¿Qué pasa si tengo un problema?",
       "respuesta": "Escríbenos por el formulario, correo o WhatsApp. Te ayudamos a instalar, cargar tus datos y armar tu primer informe."
     }
-  ]
+  ],
+  "analitica": {
+    "goatcounter": ""
+  }
 }

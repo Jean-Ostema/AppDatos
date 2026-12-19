@@ -1,0 +1,168 @@
+{
+  "_nota": "Textos de la parte de arriba de la portada (frase principal, ejemplo animado de preguntas) y de la sección «Tu consultor de datos». Se editan desde el panel; si falta un idioma o un campo, se usa el español.",
+  "es": {
+    "eti": "TU CONSULTOR DE DATOS",
+    "titulo": "Sube tu Excel. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.",
+    "bajada": "¿Qué te están diciendo tus ventas? Sube tus datos y DataLab te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
+    "boton": "Pruébalo gratis",
+    "demo_archivo": "ventas_2025.xlsx",
+    "demo_pasos": [
+      "Datos revisados y limpios",
+      "Informe listo para descargar",
+      "Preguntas clave para tu negocio:"
+    ],
+    "preguntas": [
+      {
+        "pregunta": "¿Qué producto vende más?",
+        "respuesta": "Zapatillas urbanas: 32% de tus ventas"
+      },
+      {
+        "pregunta": "¿Qué cliente dejó de comprar?",
+        "respuesta": "3 clientes grandes compran 30% menos"
+      },
+      {
+        "pregunta": "¿Cuánto venderé el próximo mes?",
+        "respuesta": "Entre $38 y $44 millones"
+      },
+      {
+        "pregunta": "¿Qué sucursal crece más?",
+        "respuesta": "Sucursal Norte: +21% frente al año pasado"
+      },
+      {
+        "pregunta": "¿Cuál es mi mejor mes del año?",
+        "respuesta": "Noviembre: vendes el doble que en un mes promedio"
+      }
+    ],
+    "consultor": {
+      "titulo": "Como tener un consultor de datos en tu equipo",
+      "sub": "Después de analizar tus datos, DataLab te avisa qué cambió, te muestra lo que viene y te dice qué hacer para vender más. En palabras simples.",
+      "puntos": [
+        "Te avisa cuando algo se sale de lo normal: una baja, un cliente que dejó de comprar, un monto raro.",
+        "Te explica de dónde viene el cambio: qué producto, sucursal o cliente lo causó.",
+        "Pronostica los próximos meses con un rango probable.",
+        "Te da consejos concretos, con prioridad, plazo y cuánto podrías ganar.",
+        "Todo queda en un informe que descargas en Word, PDF o PowerPoint."
+      ],
+      "ejemplo_titulo": "Ejemplo con los datos de una tienda",
+      "alerta": "Tus ventas bajaron 18% en marzo. La mayor parte de la baja viene de la sucursal Sur.",
+      "causa": "3 clientes grandes compraron al menos 30% menos que en los 3 meses anteriores.",
+      "pronostico": "Si nada cambia, abril cerraría entre $38 y $44 millones.",
+      "consejos": [
+        "Llama esta semana a esos 3 clientes y pregunta si la competencia les ofreció algo. Podrías recuperar $9 millones.",
+        "Ofrece packs o combos en las compras pequeñas: subir 10% su monto suma $3 millones.",
+        "Prepara noviembre, tu mejor mes: compra stock y define promociones en octubre."
+      ],
+      "nota": "Cifras de ejemplo. Con tus datos, DataLab calcula las tuyas."
+    }
+  },
+  "en": {
+    "eti": "YOUR DATA CONSULTANT",
+    "titulo": "Upload your Excel file. In seconds you get your report and the questions your business needs to answer.",
+    "bajada": "What are your sales telling you? Upload your data and DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
+    "boton": "Try it free",
+    "demo_archivo": "sales_2025.xlsx",
+    "demo_pasos": [
+      "Data checked and cleaned",
+      "Report ready to download",
+      "Key questions for your business:"
+    ],
+    "preguntas": [
+      {
+        "pregunta": "Which product sells the most?",
+        "respuesta": "Urban sneakers: 32% of your sales"
+      },
+      {
+        "pregunta": "Which customer stopped buying?",
+        "respuesta": "3 large customers are buying 30% less"
+      },
+      {
+        "pregunta": "How much will I sell next month?",
+        "respuesta": "Between $38 and $44 million"
+      },
+      {
+        "pregunta": "Which branch is growing the most?",
+        "respuesta": "North branch: +21% vs. last year"
+      },
+      {
+        "pregunta": "What is my best month of the year?",
+        "respuesta": "November: you sell twice an average month"
+      }
+    ],
+    "consultor": {
+      "titulo": "Like having a data consultant on your team",
+      "sub": "After analyzing your data, DataLab tells you what changed, shows you what is coming and tells you what to do to sell more. In plain words.",
+      "puntos": [
+        "It alerts you when something looks unusual: a drop, a customer who stopped buying, an odd amount.",
+        "It explains where the change comes from: which product, branch or customer caused it.",
+        "It forecasts the coming months with a likely range.",
+        "It gives you concrete advice, with priority, timing and how much you could gain.",
+        "Everything goes into a report you download in Word, PDF or PowerPoint."
+      ],
+      "ejemplo_titulo": "Example with a store’s data",
+      "alerta": "Your sales fell 18% in March. Most of the drop comes from the South branch.",
+      "causa": "3 large customers bought at least 30% less than in the previous 3 months.",
+      "pronostico": "If nothing changes, April would close between $38 and $44 million.",
+      "consejos": [
+        "Call those 3 customers this week and ask whether a competitor made them an offer. You could recover $9 million.",
+        "Offer bundles on small purchases: raising their amount by 10% adds $3 million.",
+        "Get ready for November, your best month: buy stock and plan promotions in October."
+      ],
+      "nota": "Sample figures. With your data, DataLab calculates yours."
+    }
+  },
+  "pt": {
+    "eti": "SEU CONSULTOR DE DADOS",
+    "titulo": "Envie seu Excel. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.",
+    "bajada": "O que suas vendas estão dizendo? Envie seus dados e o DataLab conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
+    "boton": "Teste grátis",
+    "demo_archivo": "vendas_2025.xlsx",
+    "demo_pasos": [
+      "Dados revisados e limpos",
+      "Relatório pronto para baixar",
+      "Perguntas-chave para o seu negócio:"
+    ],
+    "preguntas": [
+      {
+        "pregunta": "Qual produto vende mais?",
+        "respuesta": "Tênis urbanos: 32% das suas vendas"
+      },
+      {
+        "pregunta": "Qual cliente parou de comprar?",
+        "respuesta": "3 clientes grandes compram 30% menos"
+      },
+      {
+        "pregunta": "Quanto vou vender no próximo mês?",
+        "respuesta": "Entre R$ 380 mil e R$ 440 mil"
+      },
+      {
+        "pregunta": "Qual filial cresce mais?",
+        "respuesta": "Filial Norte: +21% frente ao ano passado"
+      },
+      {
+        "pregunta": "Qual é meu melhor mês do ano?",
+        "respuesta": "Novembro: você vende o dobro de um mês médio"
+      }
+    ],
+    "consultor": {
+      "titulo": "Como ter um consultor de dados na sua equipe",
+      "sub": "Depois de analisar seus dados, o DataLab avisa o que mudou, mostra o que vem por aí e diz o que fazer para vender mais. Em palavras simples.",
+      "puntos": [
+        "Avisa quando algo sai do normal: uma queda, um cliente que parou de comprar, um valor estranho.",
+        "Explica de onde vem a mudança: qual produto, filial ou cliente a causou.",
+        "Prevê os próximos meses com uma faixa provável.",
+        "Dá conselhos concretos, com prioridade, prazo e quanto você poderia ganhar.",
+        "Tudo fica em um relatório que você baixa em Word, PDF ou PowerPoint."
+      ],
+      "ejemplo_titulo": "Exemplo com os dados de uma loja",
+      "alerta": "Suas vendas caíram 18% em março. A maior parte da queda vem da filial Sul.",
+      "causa": "3 clientes grandes compraram pelo menos 30% menos que nos 3 meses anteriores.",
+      "pronostico": "Se nada mudar, abril fecharia entre R$ 380 mil e R$ 440 mil.",
+      "consejos": [
+        "Ligue esta semana para esses 3 clientes e pergunte se a concorrência ofereceu algo. Você poderia recuperar R$ 90 mil.",
+        "Ofereça kits ou combos nas compras pequenas: subir 10% o valor delas soma R$ 30 mil.",
+        "Prepare novembro, seu melhor mês: compre estoque e defina promoções em outubro."
+      ],
+      "nota": "Números de exemplo. Com seus dados, o DataLab calcula os seus."
+    }
+  }
+}

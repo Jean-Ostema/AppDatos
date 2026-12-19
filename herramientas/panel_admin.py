@@ -25,28 +25,28 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
     "Inicio", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
-    "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
+    "Portada y consultor", "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
     "Publicar", "Usuarios del panel", "Mi cuenta")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
     "Negocio": [PAG_DASH, PAG_CLI, PAG_LIC],
-    "Página web": [PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
+    "Página web": [PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
     "Aplicación": [PAG_APP],
     "Cuenta": [PAG_USU, PAG_CUENTA],
 }
 ICONOS = {
     PAG_INICIO: ":material/space_dashboard:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
-    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:", PAG_NOS: ":material/diversity_3:",
+    PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:", PAG_NOS: ":material/diversity_3:", PAG_PORT: ":material/home:",
     PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
     PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
 }
 DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
-    "editor": [PAG_INICIO, PAG_WEB, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "editor": [PAG_INICIO, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
     "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
 }
 AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
@@ -495,6 +495,59 @@ def pagina_contenido(u: dict) -> None:
 
 
 NUEVO = "➕ Escribir un artículo o noticia nueva"
+
+
+def pagina_portada(u: dict) -> None:
+    st.title("Portada y consultor")
+    st.caption("Lo primero que ve quien entra a la página: la frase principal, el ejemplo animado de preguntas y la "
+               "sección «Tu consultor de datos». Escribe en simple, sin palabras técnicas. Si dejas un idioma vacío, "
+               "se muestra el español. Luego pulsa «Publicar».")
+    idioma = st.radio("Idioma", list(P.IDIOMAS), format_func=P.IDIOMAS.get, horizontal=True, key="po_idioma")
+    x = P.portada().get(idioma) or {}
+    c = x.get("consultor") or {}
+    k = f"po_{idioma}_"
+    txt = lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip()  # noqa: E731
+    with st.form(k + "form"):
+        st.subheader("Arriba de todo")
+        eti = st.text_input("Texto pequeño sobre la frase", x.get("eti", ""), key=k + "eti")
+        titulo = st.text_area("Frase principal (la más grande)", x.get("titulo", ""), height=70, key=k + "tit")
+        bajada = st.text_area("Frase de apoyo", x.get("bajada", ""), height=80, key=k + "baj")
+        c1, c2 = st.columns(2)
+        boton = c1.text_input("Texto del botón", x.get("boton", ""), key=k + "bot")
+        archivo = c2.text_input("Nombre del archivo del ejemplo", x.get("demo_archivo", ""), key=k + "arch")
+        pasos = (x.get("demo_pasos") or []) + ["", "", ""]
+        cc = st.columns(3)
+        demo_pasos = [cc[i].text_input(f"Paso {i + 1} del ejemplo", pasos[i], key=k + f"paso{i}") for i in range(3)]
+        st.markdown("**Preguntas que aparecen solas en el ejemplo** (con su respuesta)")
+        preg = pd.DataFrame([{"Pregunta": q.get("pregunta", ""), "Respuesta": q.get("respuesta", "")} for q in x.get("preguntas", [])],
+                            columns=["Pregunta", "Respuesta"])
+        preg = st.data_editor(preg, num_rows="dynamic", use_container_width=True, hide_index=True, key=k + "preg")
+        st.subheader("Tu consultor de datos")
+        cs_titulo = st.text_input("Título", c.get("titulo", ""), key=k + "ct")
+        cs_sub = st.text_area("Texto", c.get("sub", ""), height=70, key=k + "cs")
+        puntos = st.text_area("Lo que hace (una línea por punto)", "\n".join(c.get("puntos", [])), height=130, key=k + "cp")
+        st.markdown("**Ejemplo** (que se note que es un ejemplo: las cifras reales las calcula la app con los datos de cada cliente)")
+        ej = st.text_input("Título del ejemplo", c.get("ejemplo_titulo", ""), key=k + "ce")
+        alerta = st.text_input("🔔 Alerta", c.get("alerta", ""), key=k + "ca")
+        causa = st.text_input("🔍 Por qué pasó", c.get("causa", ""), key=k + "cc")
+        pron = st.text_input("🔮 Pronóstico", c.get("pronostico", ""), key=k + "cpr")
+        consejos = st.text_area("💡 Qué hacer para vender más (una línea por consejo)", "\n".join(c.get("consejos", [])),
+                                height=110, key=k + "cco")
+        nota = st.text_input("Nota bajo el ejemplo", c.get("nota", ""), key=k + "cn")
+        if st.form_submit_button("💾 Guardar", type="primary"):
+            try:
+                P.guardar_portada(u["usuario"], idioma, {
+                    "eti": eti, "titulo": titulo, "bajada": bajada, "boton": boton, "demo_archivo": archivo,
+                    "demo_pasos": demo_pasos,
+                    "preguntas": [{"pregunta": txt(r["Pregunta"]), "respuesta": txt(r["Respuesta"])} for _, r in preg.iterrows()],
+                    "consultor": {"titulo": cs_titulo, "sub": cs_sub, "puntos": puntos.splitlines(), "ejemplo_titulo": ej,
+                                  "alerta": alerta, "causa": causa, "pronostico": pron, "consejos": consejos.splitlines(),
+                                  "nota": nota}})
+                aviso(f"Guardado ({P.IDIOMAS[idioma].lower()}). Ve a «Publicar» para subirlo a la página web.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+    st.link_button("Ver la portada", WEB, icon=":material/open_in_new:")
 
 
 def pagina_nosotros(u: dict) -> None:
@@ -1179,7 +1232,7 @@ def main() -> None:
                 del st.session_state[k]
             st.rerun()
     mostrar_aviso()
-    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
+    {PAG_INICIO: pagina_inicio, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_PORT: pagina_portada, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
      PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 

@@ -156,7 +156,7 @@ def test_pantallas(priv, docs):
     at.button[0].click().run()
     assert not at.exception
     assert any("Hola, Jean" in t.value for t in at.title)
-    assert len(paginas_del_menu(at)) == 13
+    assert len(paginas_del_menu(at)) == 14
     assert any("Listo para vender" in x.value for x in at.subheader)
     for pagina in paginas_del_menu(at):
         abrir(at, pagina)
@@ -217,7 +217,7 @@ def test_pantallas_con_clientes(priv, docs):
         at.text_input(key="in_clave").input(clave)
         at.button[0].click().run()
         opciones = paginas_del_menu(at)
-        assert len(opciones) == (13 if usuario == "jean" else 4)
+        assert len(opciones) == (14 if usuario == "jean" else 4)
         if usuario == "cobra":
             assert not any(o in ("Datos, precios y contacto", "Publicar", "Licencias") for o in opciones)
         for pagina in opciones:
@@ -414,3 +414,37 @@ def test_pantalla_quienes_somos(priv, docs):
     assert not at.exception
     assert P.nosotros()["es"]["mision"] == "Nueva misión de prueba"
     assert len(P.nosotros()["es"]["comparacion"]) >= 8               # la tabla se conserva al guardar
+
+
+def test_portada_y_consultor(priv, docs):
+    d = json.loads((RAIZ / "docs" / "portada.json").read_text(encoding="utf-8"))
+    for i in ("es", "en", "pt"):
+        x = d[i]
+        assert x["titulo"] and x["bajada"] and x["boton"] and len(x["preguntas"]) >= 3 and len(x["demo_pasos"]) == 3, i
+        c = x["consultor"]
+        assert c["alerta"] and c["causa"] and c["pronostico"] and len(c["consejos"]) >= 2 and c["nota"], i
+    assert d["es"]["titulo"].startswith("Sube tu Excel")
+    html = (RAIZ / "docs" / "index.html").read_text(encoding="utf-8")
+    assert 'id="consultor"' in html and "portada.json" in html and 'data-p="titulo"' in html and 'id="demo"' in html
+    assert "docs/portada.json" in P.ARCHIVOS_WEB
+    with pytest.raises(ValueError):
+        P.guardar_portada("jean", "es", {"titulo": " "})
+    P.guardar_portada("jean", "pt", {"titulo": "Olá", "preguntas": [{"pregunta": "A?", "respuesta": "B"}, {"pregunta": ""}],
+                                     "consultor": {"consejos": ["um", " ", "dois"]}})
+    pt = P.portada()["pt"]
+    assert pt["titulo"] == "Olá" and len(pt["preguntas"]) == 1 and pt["consultor"]["consejos"] == ["um", "dois"]
+    assert P.portada()["es"]["titulo"].startswith("Sube tu Excel")
+
+
+def test_pantalla_portada(priv, docs):
+    P.crear_usuario("ana", "Editora2026", "Ana", rol="editor")
+    at = AppTest.from_file(PANEL, default_timeout=60)
+    at.session_state["usuario"] = {"usuario": "ana", "nombre": "Ana", "rol": "editor"}
+    at.run()
+    abrir(at, "Portada y consultor")
+    assert not at.exception
+    at.text_input(key="po_es_ca").input("Tus ventas bajaron 10% en abril.")
+    next(b for b in at.button if b.label == "💾 Guardar").click().run()
+    assert not at.exception
+    es = P.portada()["es"]
+    assert es["consultor"]["alerta"] == "Tus ventas bajaron 10% en abril." and len(es["preguntas"]) >= 3

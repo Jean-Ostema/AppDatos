@@ -36,13 +36,44 @@ nav a:hover { color:#fff; }
 .hero { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:72px 0 64px; }
 .hero .cont { display:grid; grid-template-columns: 1.05fr 1fr; gap:48px; align-items:center; }
 .eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; }
-.hero h1 { font-size:2.7rem; line-height:1.12; margin:12px 0 16px; }
+.hero h1 { font-size:2.35rem; line-height:1.15; margin:12px 0 16px; }
 .hero p { color:#cfdaf0; font-size:1.08rem; margin:0 0 28px; }
 .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; }
 .btn.prim { background:var(--azul); color:#fff; }
 .btn.prim:hover { background:var(--azul2); }
 .btn.sec { border:1px solid rgba(255,255,255,.35); color:#fff; margin-left:10px; }
 .nota { font-size:.84rem; color:#a9bbdf; margin-top:14px; }
+/* Ejemplo animado: lo que pasa al subir un archivo */
+.app-demo { background:#fff; color:#0f172a; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.35); overflow:hidden; font-size:.95rem; }
+.ad-barra { background:#eef2f8; padding:10px 14px; display:flex; gap:6px; align-items:center; }
+.ad-barra span { width:10px; height:10px; border-radius:50%; background:#cbd5e1; } .ad-barra b { margin-left:8px; font-size:.85rem; color:#475569; }
+.ad-cuerpo { padding:18px 20px 22px; min-height:330px; }
+.ad-archivo { font-weight:700; padding:10px 12px; border:1px dashed #93c5fd; border-radius:10px; background:#eff6ff; margin-bottom:12px; }
+.ad-paso { padding:7px 2px; opacity:0; transform:translateY(6px); transition:all .45s; }
+.ad-paso.ver { opacity:1; transform:none; }
+.ad-paso em { font-style:normal; font-size:.78rem; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:999px; margin-left:4px; white-space:nowrap; }
+.ad-titulo { font-weight:700; margin-top:6px; }
+.ad-preguntas { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
+.ad-preguntas span { border:1px solid #cbd5e1; border-radius:999px; padding:6px 12px; font-size:.86rem; background:#fff; opacity:0; transition:all .35s; }
+.ad-preguntas span.ver { opacity:1; } .ad-preguntas span.activa { background:#2563eb; border-color:#2563eb; color:#fff; }
+.ad-respuesta { min-height:48px; background:#f1f5f9; border-radius:10px; padding:12px 14px; font-weight:650; color:#065f46; }
+.ad-cursor { display:inline-block; width:2px; height:1em; background:#065f46; vertical-align:-2px; animation:parpadeo 1s steps(1) infinite; }
+@keyframes parpadeo { 50% { opacity:0; } }
+.video-demo { width:100%; border-radius:14px; margin:0 0 24px; background:#0b1f44; box-shadow:0 14px 34px rgba(15,23,42,.18); }
+/* Consultor */
+.consultor { display:grid; grid-template-columns:1fr 1.05fr; gap:48px; align-items:center; }
+.puntos { list-style:none; padding:0; margin:0 0 26px; }
+.puntos li { padding:7px 0 7px 30px; position:relative; }
+.puntos li::before { content:"✓"; position:absolute; left:0; top:8px; width:20px; height:20px; border-radius:50%; background:#d1fae5; color:#047857; font-size:.75rem; font-weight:800; display:grid; place-items:center; }
+.consejo { background:#fff; border:1px solid var(--borde); border-radius:16px; box-shadow:0 18px 44px rgba(15,23,42,.10); overflow:hidden; }
+.cs-cab { background:var(--noche); color:#fff; padding:12px 18px; font-size:.9rem; }
+.cs-fila { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid var(--borde); }
+.cs-fila small { display:block; font-weight:700; color:var(--suave); text-transform:uppercase; letter-spacing:.6px; font-size:.72rem; }
+.cs-fila p { margin:2px 0 0; } .cs-fila.alerta { background:#fff7ed; } .cs-fila.alerta p { color:#9a3412; font-weight:650; }
+.cs-ico { font-size:1.35rem; line-height:1.2; }
+.cs-fila ol { margin:6px 0 0; padding-left:18px; } .cs-fila ol li { margin:5px 0; }
+.cs-nota { margin:0; padding:10px 18px; font-size:.8rem; color:var(--suave); }
+@media (prefers-reduced-motion: reduce) { .ad-paso, .ad-preguntas span { transition:none; } .ad-cursor { animation:none; } }
 .hero video, .hero img { width:100%; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.35); background:#0b1f44; }
 section { padding:72px 0; scroll-margin-top:64px; }
 section.gris { background:var(--fondo); }
@@ -159,9 +190,11 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   header.abierto .menu-boton { margin-left:auto; }
   nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
   .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
+  .consultor { grid-template-columns:1fr; gap:28px; }
+  .ad-cuerpo { min-height:0; }
   .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2, .comprar { grid-template-columns:1fr; }
   .confianza { grid-template-columns:1fr 1fr; }
-  .hero h1 { font-size:2rem; }
+  .hero h1 { font-size:1.65rem; } .hero { padding:44px 0 48px; }
   nav a.menu { display:none; }
   nav { gap:10px; } .idiomas { margin-left:0; } .idiomas button { padding:3px 6px; }
   .btn.sec { margin-left:0; margin-top:10px; }
@@ -191,15 +224,24 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
 
 <div class="hero"><div class="cont">
   <div>
-    <div class="eti" data-t="eti">DE LOS DATOS A LA DECISIÓN</div>
-    <h1 data-t="titulo">Tus datos limpios, tu dashboard y tu informe en minutos</h1>
-    <p data-t="bajada">Sube un Excel, un CSV o conecta tu base de datos. DataLab corrige faltantes y duplicados, arma el dashboard, pronostica tus ventas y te entrega el informe en Word, PDF y PowerPoint. Sin fórmulas y sin programar.</p>
-    <a class="btn prim enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
-    <a class="btn sec" href="#mac" data-t="btn_mac">⬇ Descargar para Mac</a>
+    <div class="eti" data-t="hero_eti" data-p="eti">TU CONSULTOR DE DATOS</div>
+    <h1 data-t="hero_titulo" data-p="titulo">Sube tu Excel. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.</h1>
+    <p data-t="hero_bajada" data-p="bajada">¿Qué te están diciendo tus ventas? Sube tus datos y DataLab te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.</p>
+    <a class="btn prim probar" id="hero-boton" href="#descargar" data-t="hero_boton" data-p="boton">Pruébalo gratis</a>
     <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
-    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">sin tarjeta</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a> · <span class="version"></span></div>
+    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">sin tarjeta</span> · <span data-t="hero_equipos">Windows, Mac y teléfono</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a></div>
   </div>
-  <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
+  <div class="app-demo" aria-hidden="true">
+    <div class="ad-barra"><span></span><span></span><span></span><b>DataLab</b></div>
+    <div class="ad-cuerpo">
+      <div class="ad-archivo">📂 <span id="ad-archivo">ventas_2025.xlsx</span></div>
+      <div class="ad-paso" data-i="0">✅ <span class="ad-txt"></span></div>
+      <div class="ad-paso" data-i="1">📄 <span class="ad-txt"></span> <em>⬇ Word · PDF · PowerPoint</em></div>
+      <div class="ad-paso ad-titulo" data-i="2">💬 <span class="ad-txt"></span></div>
+      <div class="ad-preguntas" id="ad-preguntas"></div>
+      <div class="ad-respuesta" id="ad-respuesta"><span class="ad-cursor"></span></div>
+    </div>
+  </div>
 </div></div>
 
 <div class="cifras"><div class="cont">
@@ -209,7 +251,35 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <div><b data-t="k4">3 idiomas</b><span data-t="k4d">español, inglés y portugués</span></div>
 </div></div>
 
-<section id="funciones"><div class="cont">
+<section id="consultor"><div class="cont consultor">
+  <div>
+    <h2 data-p="consultor.titulo">Como tener un consultor de datos en tu equipo</h2>
+    <p class="sub" data-p="consultor.sub">Después de analizar tus datos, DataLab te avisa qué cambió, te muestra lo que viene y te dice qué hacer para vender más. En palabras simples.</p>
+    <ul class="puntos" id="cs-puntos">
+        <li>Te avisa cuando algo se sale de lo normal: una baja, un cliente que dejó de comprar, un monto raro.</li>
+        <li>Te explica de dónde viene el cambio: qué producto, sucursal o cliente lo causó.</li>
+        <li>Pronostica los próximos meses con un rango probable.</li>
+        <li>Te da consejos concretos, con prioridad, plazo y cuánto podrías ganar.</li>
+        <li>Todo queda en un informe que descargas en Word, PDF o PowerPoint.</li>
+    </ul>
+    <a class="btn prim probar" href="#descargar" data-t="hero_boton" data-p="boton">Pruébalo gratis</a>
+  </div>
+  <div class="consejo">
+    <div class="cs-cab"><b data-p="consultor.ejemplo_titulo">Ejemplo con los datos de una tienda</b></div>
+    <div class="cs-fila alerta"><span class="cs-ico">🔔</span><div><small data-t="cs_alerta">Alerta</small><p data-p="consultor.alerta">Tus ventas bajaron 18% en marzo. La mayor parte de la baja viene de la sucursal Sur.</p></div></div>
+    <div class="cs-fila"><span class="cs-ico">🔍</span><div><small data-t="cs_causa">Por qué pasó</small><p data-p="consultor.causa">3 clientes grandes compraron al menos 30% menos que en los 3 meses anteriores.</p></div></div>
+    <div class="cs-fila"><span class="cs-ico">🔮</span><div><small data-t="cs_pron">Pronóstico</small><p data-p="consultor.pronostico">Si nada cambia, abril cerraría entre $38 y $44 millones.</p></div></div>
+    <div class="cs-fila consejos"><span class="cs-ico">💡</span><div><small data-t="cs_hacer">Qué hacer para vender más</small>
+      <ol id="cs-consejos">
+          <li>Llama esta semana a esos 3 clientes y pregunta si la competencia les ofreció algo. Podrías recuperar $9 millones.</li>
+          <li>Ofrece packs o combos en las compras pequeñas: subir 10% su monto suma $3 millones.</li>
+          <li>Prepara noviembre, tu mejor mes: compra stock y define promociones en octubre.</li>
+      </ol></div></div>
+    <p class="cs-nota" data-p="consultor.nota">Cifras de ejemplo. Con tus datos, DataLab calcula las tuyas.</p>
+  </div>
+</div></section>
+
+<section id="funciones" class="gris"><div class="cont">
   <h2 data-t="f_titulo">Todo lo que necesitas, en una sola app</h2>
   <p class="sub" data-t="f_sub">Pensada para pymes y equipos que trabajan con Excel y necesitan respuestas confiables sin depender de un analista.</p>
   <div class="grid3">
@@ -222,7 +292,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   </div>
 </div></section>
 
-<section id="para-quien" class="gris"><div class="cont">
+<section id="para-quien"><div class="cont">
   <h2 data-t="q_titulo">Para quién es DataLab</h2>
   <p class="sub" data-t="q_sub">Para cualquier equipo que hoy pierde horas ordenando planillas antes de poder responder una pregunta simple.</p>
   <div class="perfiles">
@@ -233,8 +303,9 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   </div>
 </div></section>
 
-<section><div class="cont">
+<section class="gris"><div class="cont">
   <h2 data-t="c_titulo">Así se ve</h2>
+  <video id="demo" class="video-demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
   <div class="capturas">
     <figure><img src="img/dashboard_por_pais.jpg" alt="" loading="lazy"><figcaption data-t="c1">Dashboard segmentado por país</figcaption></figure>
     <figure><img src="img/preguntale_a_tus_datos.jpg" alt="" loading="lazy"><figcaption data-t="c2">Preguntas en lenguaje natural</figcaption></figure>
@@ -243,7 +314,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   </div>
 </div></section>
 
-<section id="por-que" class="gris" hidden><div class="cont">
+<section id="por-que" hidden><div class="cont">
   <div class="blog-cab">
     <div><h2 data-t="pq_titulo">Por qué DataLab y no otra herramienta</h2>
     <p class="sub" data-t="pq_sub">Power BI y Tableau son para armar reportes. DataLab es para que cualquier persona tenga una cifra limpia, comprobada y explicada, lista para decidir.</p></div>
@@ -252,7 +323,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <div class="perfiles" id="lista-por-que"></div>
 </div></section>
 
-<section id="comparar"><div class="cont">
+<section id="comparar" class="gris"><div class="cont">
   <h2 data-t="v_titulo">Antes y después de DataLab</h2>
   <p class="sub" data-t="v_sub">Lo mismo que haces hoy en Excel, pero en minutos y sin errores de copiar y pegar.</p>
   <table class="comparar">
@@ -268,7 +339,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   </table>
 </div></section>
 
-<section id="como-funciona" class="gris"><div class="cont">
+<section id="como-funciona"><div class="cont">
   <h2 data-t="cf_titulo">Cómo funciona, paso a paso</h2>
   <p class="sub" data-t="cf_sub">Desde que abres tu archivo hasta que entregas el informe, sin fórmulas y sin programar.</p>
   <div class="detalle" id="lista-detalle"></div>
@@ -406,7 +477,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
 
 <script>
 const T = {
-  en: { nav_nos:"About us", pq_titulo:"Why DataLab and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataLab is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataLab", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
+  en: { hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your Excel file. In seconds you get your report and the questions your business needs to answer.", hero_bajada:"What are your sales telling you? Upload your data and DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows, Mac and phone", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataLab and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataLab is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataLab", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
     q_titulo:"Who DataLab is for", q_sub:"For any team that loses hours tidying spreadsheets before it can answer a simple question.",
     q1:"Small businesses and retail", q1d:"Sales by month, product and branch without depending on an analyst.",
     q2:"Accounting and finance", q2d:"Month-end close, SII register, UF and verified figures for the board.",
@@ -461,7 +532,7 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { nav_nos:"Quem somos", pq_titulo:"Por que o DataLab e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataLab é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataLab", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
+  pt: { hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seu Excel. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.", hero_bajada:"O que suas vendas estão dizendo? Envie seus dados e o DataLab conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows, Mac e telefone", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataLab e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataLab é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataLab", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
     q_titulo:"Para quem é o DataLab", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
     q1:"Pequenas empresas e comércio", q1d:"Vendas por mês, produto e filial sem depender de um analista.",
     q2:"Contabilidade e finanças", q2d:"Fechamento do mês, registro do SII, UF e números verificados para a diretoria.",
@@ -538,11 +609,15 @@ function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
-  if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); }
+  if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); dibujarPortada(); }
   if (!P) return;
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
   document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = P.descarga; });
+  // «Pruébalo gratis» según el equipo: Windows descarga directo, Mac va a su sección y el teléfono a la suya
+  const ua = navigator.userAgent || "", movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua), mac = !movil && /Macintosh|Mac OS X/i.test(ua);
+  const telVisible = /^https:\/\//i.test(String(P.app_en_linea || "").trim());   // la sección del teléfono se ve solo con app en línea
+  document.querySelectorAll("a.probar").forEach(a => { a.href = movil ? (telVisible ? "#telefono" : "#descargar") : mac ? "#mac" : (P.descarga || "#descargar"); });
   dibujarPlanes();
   dibujarExtras();
   if (typeof dibujarTelefono === "function") dibujarTelefono();
@@ -675,6 +750,54 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
 // Últimos artículos y noticias (docs/articulos.json, se editan en el panel)
 let ART = null;
 const LOCALE = { es: "es-CL", en: "en-US", pt: "pt-BR" };
+// Portada (docs/portada.json, se edita en el panel): textos de arriba, ejemplo animado y «consultor»
+let PORT = null;
+function pv(ruta) {                                   // valor del idioma elegido o, si falta, del español
+  const de = o => ruta.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+  const x = PORT && de(PORT[idioma] || {}), e = PORT && de(PORT.es || {});
+  return (Array.isArray(x) ? x.length : String(x || "").trim()) ? x : e;
+}
+function dibujarPortada() {
+  if (!PORT) return;
+  document.querySelectorAll("[data-p]").forEach(e => { const v = pv(e.dataset.p); if (typeof v === "string" && v.trim()) e.textContent = v; });
+  const lista = (ids, items) => { const c = document.getElementById(ids); c.replaceChildren(...(items || []).map(x => el("li", x))); };
+  lista("cs-puntos", pv("consultor.puntos")); lista("cs-consejos", pv("consultor.consejos"));
+  document.getElementById("ad-archivo").textContent = pv("demo_archivo") || "";
+  animarDemo(true);
+}
+let demoTimer = null, demoPaso = 0;
+function animarDemo(reiniciar) {
+  if (!PORT) return;
+  const pasos = pv("demo_pasos") || [], preg = pv("preguntas") || [];
+  const filas = document.querySelectorAll(".ad-paso"), caja = document.getElementById("ad-preguntas"), resp = document.getElementById("ad-respuesta");
+  filas.forEach((f, i) => { f.querySelector(".ad-txt").textContent = pasos[i] || ""; });
+  caja.replaceChildren(...preg.map(q => el("span", q.pregunta)));
+  const quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  clearTimeout(demoTimer);
+  if (quieto || !preg.length) {                       // sin animación: todo visible
+    filas.forEach(f => f.classList.add("ver")); caja.querySelectorAll("span").forEach(s => s.classList.add("ver"));
+    if (preg.length) { caja.firstChild.classList.add("activa"); resp.textContent = "→ " + preg[0].respuesta; }
+    return;
+  }
+  if (reiniciar) demoPaso = 0;
+  filas.forEach(f => f.classList.remove("ver"));
+  const chips = [...caja.children];
+  let paso = 0;
+  const sig = () => {
+    if (paso < filas.length) { filas[paso].classList.add("ver"); paso++; demoTimer = setTimeout(sig, 650); return; }
+    chips.forEach((c, i) => setTimeout(() => c.classList.add("ver"), i * 120));
+    demoTimer = setTimeout(pregunta, 700);
+  };
+  const pregunta = () => {
+    const i = demoPaso % preg.length; demoPaso++;
+    chips.forEach((c, j) => c.classList.toggle("activa", j === i));
+    const txt = "→ " + preg[i].respuesta; let n = 0;
+    const cursor = el("span", null, "ad-cursor");
+    const escribir = () => { resp.textContent = txt.slice(0, n); resp.append(cursor); if (n++ < txt.length) demoTimer = setTimeout(escribir, 28); else demoTimer = setTimeout(pregunta, 2300); };
+    escribir();
+  };
+  sig();
+}
 // «Por qué DataLab»: las 4 primeras diferencias de nosotros.json (se editan en el panel)
 let NOS = null;
 function dibujarPorQue() {
@@ -711,6 +834,7 @@ document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("cl
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
+fetch("portada.json", { cache: "no-store" }).then(r => r.json()).then(j => { PORT = j; dibujarPortada(); }).catch(() => {});
 fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { NOS = j; dibujarPorQue(); }).catch(() => {});
 fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});

@@ -188,21 +188,44 @@ def borrar_usuario(usuario: str, quien: str) -> None:
 
 
 # ─────────────────────────── Perfil y foto ───────────────────────────
-PERFIL = {"cargo": "Cargo", "correo": "Correo", "telefono": "Teléfono o WhatsApp"}
+PERFIL = {"cargo": "Cargo", "area": "Área o equipo", "correo": "Correo", "telefono": "Teléfono o WhatsApp",
+          "ciudad": "Ciudad y país", "linkedin": "LinkedIn", "sitio": "Sitio web o portafolio",
+          "cumpleanos": "Cumpleaños", "bio": "Sobre mí", "idioma": "Idioma preferido",
+          "modo": "Modo al entrar", "inicio": "Página al entrar"}
+LARGO = {"bio": 400}                      # el resto: 120 caracteres
+MODOS = {"sistema": "Como mi computador", "dia": "☀️ Modo día", "noche": "🌙 Modo noche"}
+IDIOMA_PERFIL = {"": "—", **IDIOMAS}
+# Lo que cuenta para «perfil completo» (la foto también cuenta)
+COMPLETAR = ["cargo", "area", "correo", "telefono", "ciudad", "linkedin", "bio"]
 FOTO_MAX_MB = 8
 FOTO_LADO = 320
 
 
 def _limpiar_perfil(perfil: dict) -> dict:
-    datos = {k: str(perfil.get(k) or "").strip()[:120] for k in PERFIL if k in perfil}
+    datos = {k: str(perfil.get(k) or "").strip()[:LARGO.get(k, 120)] for k in PERFIL if k in perfil}
     correo = datos.get("correo", "")
     if correo and ("@" not in correo or "." not in correo.split("@")[-1] or " " in correo):
         raise ValueError("El correo no parece válido (ej.: nombre@empresa.cl).")
+    for k in ("linkedin", "sitio"):
+        v = datos.get(k, "")
+        if v and not v.lower().startswith(("http://", "https://")):
+            v = datos[k] = "https://" + v
+        if v and (" " in v or "." not in v.split("//", 1)[-1] or not v.lower().startswith("https://")):
+            raise ValueError(f"El enlace de «{PERFIL[k]}» no parece válido (ej.: https://linkedin.com/in/tu-nombre).")
+    if datos.get("cumpleanos"):
+        try:
+            dt.date.fromisoformat(datos["cumpleanos"])
+        except ValueError as e:
+            raise ValueError("La fecha de cumpleaños no es válida.") from e
+    if datos.get("modo") and datos["modo"] not in MODOS:
+        raise ValueError("Modo no válido.")
+    if datos.get("idioma") and datos["idioma"] not in IDIOMA_PERFIL:
+        raise ValueError("Idioma no válido.")
     return datos
 
 
 def perfil(usuario: str) -> dict:
-    """Nombre, rol, cargo, correo, teléfono, fechas y si tiene foto (sin la contraseña)."""
+    """Nombre, rol, datos de contacto, preferencias, fechas y si tiene foto (sin la contraseña)."""
     u = _normalizar(usuario)
     d = usuarios().get(u)
     if not d:
@@ -210,6 +233,13 @@ def perfil(usuario: str) -> dict:
     return {"usuario": u, "nombre": d.get("nombre", u), "rol": d.get("rol", ""), "creado": d.get("creado", ""),
             "ultimo_ingreso": d.get("ultimo_ingreso", ""), **{k: d.get(k, "") for k in PERFIL},
             "foto": foto(u) is not None}
+
+
+def completitud(pf: dict) -> tuple[int, list[str]]:
+    """Porcentaje del perfil completo y lo que falta (en palabras)."""
+    faltan = (["Foto"] if not pf.get("foto") else []) + [PERFIL[k] for k in COMPLETAR if not pf.get(k)]
+    total = len(COMPLETAR) + 1
+    return round(100 * (total - len(faltan)) / total), faltan
 
 
 def actualizar_perfil(usuario: str, nombre: str | None = None, **campos) -> dict:

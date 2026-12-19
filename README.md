@@ -511,9 +511,9 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
 - **🔑 Licencias:** emitir claves, ver las emitidas (vigentes, por vencer, vencidas) y revisar una clave.
 - **🚀 Publicar:** muestra qué cambió y lo sube a GitHub; la página web se actualiza en 1 o 2 minutos. Se conecta una
   sola vez con una clave de acceso de GitHub (permiso *Contents: Read and write* solo para `appdatos`).
-- **🙍 Mi cuenta:** tu foto (se recorta cuadrada), nombre, cargo, correo y teléfono, y cambiar tu contraseña. Tu foto
+- **🙍 Mi perfil:** se abre con el botón «Editar mi perfil» (bajo tu nombre en el menú, o arriba a la derecha). Tiene tu foto (se recorta cuadrada, con vista previa), nombre, cargo, área, ciudad, correo, teléfono, LinkedIn, sitio web, cumpleaños y «Sobre mí»; una barra que dice cuánto te falta para completarlo; tus preferencias (modo día o noche al entrar, página que se abre al entrar, idioma); tu contraseña y tu actividad reciente. Tu foto
   aparece en el menú lateral. Las fotos quedan en `licencias_privado/fotos/` y nunca se publican.
-- **🌙 Modo día / modo noche:** botón en el menú lateral; descansa la vista y se recuerda en ese navegador.
+- **🌙 Modo día / modo noche:** interruptor «☀️ Día | 🌙 Noche» en el menú lateral, arriba de cada página y en la pantalla de ingreso. Descansa la vista y queda guardado en tu perfil para la próxima vez que entres.
 - **👥 Usuarios del panel:** tarjetas con la foto, el rol y el último ingreso de cada persona; inscribir a alguien
   con nombre, cargo, correo, teléfono, usuario, contraseña inicial, rol y foto, y editar sus datos o su foto.
 - **👥 Usuarios del panel:** agregar personas como *Administrador* (todo), *Editor* (solo web y textos) o *Ventas y

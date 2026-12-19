@@ -449,3 +449,44 @@ def test_pantalla_portada(priv, docs):
     assert not at.exception
     es = P.portada()["es"]
     assert es["consultor"]["alerta"] == "Tus ventas bajaron 10% en abril." and len(es["preguntas"]) >= 3
+
+
+def test_perfil_completo_y_preferencias(priv):
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    pct, faltan = P.completitud(P.perfil("jean"))
+    assert pct == 0 and "Foto" in faltan and "LinkedIn" in faltan
+    P.actualizar_perfil("jean", cargo="Dueño", area="Gerencia", correo="jean@datalab.cl", telefono="+56 9 1",
+                        ciudad="Santiago, Chile", linkedin="linkedin.com/in/jean", bio="Hola" * 200,
+                        cumpleanos="1990-05-04", modo="noche", inicio="Licencias", idioma="es")
+    pf = P.perfil("jean")
+    assert pf["linkedin"] == "https://linkedin.com/in/jean"             # se completa el https://
+    assert len(pf["bio"]) == P.LARGO["bio"] and pf["modo"] == "noche" and pf["inicio"] == "Licencias"
+    assert P.completitud(pf) == (88, ["Foto"])
+    for malo in ({"linkedin": "javascript:alert(1)"}, {"sitio": "http://inseguro.cl"}, {"cumpleanos": "31-31-2000"},
+                 {"modo": "rosado"}, {"idioma": "xx"}):
+        with pytest.raises(ValueError):
+            P.actualizar_perfil("jean", **malo)
+
+
+def test_pantalla_mi_perfil(priv, docs):
+    P.crear_usuario("jean", "Clave2026!", "Jean", inicio="Licencias")
+    at = AppTest.from_file(PANEL, default_timeout=60)
+    at.session_state["usuario"] = {"usuario": "jean", "nombre": "Jean", "rol": "admin"}
+    at.run()
+    assert at.session_state["pagina"] == "Licencias"                   # abre la página que eligió al entrar
+    next(b for b in at.sidebar.button if b.key == "side_editar").click().run()   # «Editar mi perfil» bajo el nombre
+    assert not at.exception and at.title[0].value == "Mi perfil"
+    at.text_input(key="mi_cargo").input("Dueño")
+    at.text_input(key="mi_in").input("linkedin.com/in/jean")
+    at.text_area(key="mi_bio").input("Creo DataLab <script>")
+    next(b for b in at.button if b.label == "💾 Guardar mis datos").click().run()
+    assert not at.exception
+    pf = P.perfil("jean")
+    assert pf["cargo"] == "Dueño" and pf["linkedin"] == "https://linkedin.com/in/jean"
+    hero = next(m.value for m in at.markdown if 'class="hero"' in m.value)
+    assert "&lt;script&gt;" in hero and "<script>" not in hero          # lo que escribe la persona se muestra como texto
+    at.radio(key="pref_modo").set_value("noche")
+    next(b for b in at.button if b.label == "💾 Guardar preferencias").click().run()
+    assert P.perfil("jean")["modo"] == "noche"
+    at.button(key="rerun_tema_light").click().run()                    # el interruptor ☀️ Día guarda la elección
+    assert P.perfil("jean")["modo"] == "dia"

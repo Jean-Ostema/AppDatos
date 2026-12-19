@@ -457,7 +457,7 @@ def guardar_portada(usuario: str, idioma: str, datos: dict) -> None:
     limpio = lambda v: str(v or "").replace("\r\n", "\n").strip()  # noqa: E731
     lineas = lambda v: [limpio(x) for x in (v or []) if limpio(x)]  # noqa: E731
     c = datos.get("consultor") or {}
-    x = {k: limpio(datos.get(k)) for k in ("eti", "titulo", "bajada", "boton", "demo_archivo")}
+    x = {k: limpio(datos.get(k)) for k in ("eti", "titulo", "formatos", "bajada", "boton", "demo_archivo")}
     x["demo_pasos"] = [limpio(v) for v in (datos.get("demo_pasos") or [])][:3]
     x["preguntas"] = [{"pregunta": limpio(q.get("pregunta")), "respuesta": limpio(q.get("respuesta"))}
                       for q in datos.get("preguntas") or [] if limpio(q.get("pregunta"))]

@@ -2,8 +2,9 @@
   "_nota": "Textos de la parte de arriba de la portada (frase principal, ejemplo animado de preguntas) y de la sección «Tu consultor de datos». Se editan desde el panel; si falta un idioma o un campo, se usa el español.",
   "es": {
     "eti": "TU CONSULTOR DE DATOS",
-    "titulo": "Sube tu Excel. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.",
-    "bajada": "¿Qué te están diciendo tus ventas? Sube tus datos y DataLab te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
+    "titulo": "Sube tus datos. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.",
+    "formatos": "Sirve con Excel, CSV, JSON, Parquet o tu base de datos (PostgreSQL, MySQL, SQL Server, SQLite).",
+    "bajada": "¿Qué te están diciendo tus ventas? DataLab te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
     "boton": "Pruébalo gratis",
     "demo_archivo": "ventas_2025.xlsx",
     "demo_pasos": [
@@ -57,8 +58,9 @@
   },
   "en": {
     "eti": "YOUR DATA CONSULTANT",
-    "titulo": "Upload your Excel file. In seconds you get your report and the questions your business needs to answer.",
-    "bajada": "What are your sales telling you? Upload your data and DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
+    "titulo": "Upload your data. In seconds you get your report and the questions your business needs to answer.",
+    "formatos": "Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).",
+    "bajada": "What are your sales telling you? DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
     "boton": "Try it free",
     "demo_archivo": "sales_2025.xlsx",
     "demo_pasos": [
@@ -112,8 +114,9 @@
   },
   "pt": {
     "eti": "SEU CONSULTOR DE DADOS",
-    "titulo": "Envie seu Excel. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.",
-    "bajada": "O que suas vendas estão dizendo? Envie seus dados e o DataLab conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
+    "titulo": "Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.",
+    "formatos": "Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).",
+    "bajada": "O que suas vendas estão dizendo? O DataLab conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
     "boton": "Teste grátis",
     "demo_archivo": "vendas_2025.xlsx",
     "demo_pasos": [

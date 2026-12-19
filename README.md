@@ -476,7 +476,7 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 
 ## Panel de administración (solo para el dueño)
 
-Doble clic en **`panel_admin.bat`**: se abre en el navegador (http://localhost:8502) y pide **usuario y contraseña**.
+Doble clic en **`panel_admin.bat`**: se abre en el navegador (http://localhost:8599, un puerto distinto al de la app para que puedan estar abiertos a la vez) y pide **usuario y contraseña**.
 La primera vez pide crear el usuario administrador. Solo funciona en el computador donde se abre y **no va en el instalador**.
 
 El menú está agrupado por área (**General, Negocio, Página web, Aplicación, Cuenta**). El **Inicio** muestra

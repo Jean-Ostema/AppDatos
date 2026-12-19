@@ -3,6 +3,13 @@ setlocal
 title DataLab - Analiza tus datos
 cd /d "%~dp0"
 
+rem --- 0. Si DataLab ya esta abierto, solo abre el navegador (no inicia otra copia) ---
+powershell -NoProfile -Command "try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 8501)).Close(); exit 0 } catch { exit 1 }" >nul 2>nul
+if not errorlevel 1 (
+  start "" http://localhost:8501
+  exit /b 0
+)
+
 rem --- 1. Buscar Python (python o el lanzador py) ---
 set "PYBASE="
 python --version >nul 2>nul && set "PYBASE=python"
@@ -49,5 +56,5 @@ if errorlevel 1 (
 rem --- 4. Abrir la app ---
 echo.
 echo Abriendo DataLab en el navegador. Para cerrar la app, cierra esta ventana.
-"%VENVPY%" -m streamlit run "%~dp0app.py"
+"%VENVPY%" -m streamlit run "%~dp0app.py" --server.port 8501
 pause

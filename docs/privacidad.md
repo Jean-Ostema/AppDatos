@@ -38,4 +38,10 @@ IA externa, para que tu empresa pueda revisar el uso. No se envía a ninguna par
 **8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo
 que lo acordemos.
 
-**9. Cambios.** Si cambiamos esta política, publicaremos la nueva versión en la app y en la página de DataLab, con su fecha.
+**9. Estadísticas de la página web.** Para saber cuántas personas visitan la página, de dónde llegan y cuántas
+descargan DataLab, la página web usa GoatCounter, un contador de visitas sin cookies. No guarda tu dirección IP ni
+datos que te identifiquen: solo la página vista, el sitio desde donde llegaste, el país, el idioma, el tipo de navegador
+y el tamaño de pantalla, y los clics en botones como «Descargar» o «Contratar». Si tu navegador tiene activado «No
+rastrear», no se cuenta nada. La app instalada no usa este contador.
+
+**10. Cambios.** Si cambiamos esta política, publicaremos la nueva versión en la app y en la página de DataLab, con su fecha.

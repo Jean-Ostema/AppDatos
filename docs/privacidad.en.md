@@ -37,5 +37,11 @@ external AI was used, so your company can review usage. It is not sent anywhere.
 **8. Support.** If you write to us, we use your email or number only to answer you. Don't send your data files unless we
 agree on it.
 
-**9. Changes.** If we change this policy, we will publish the new version in the app and on the DataLab page, with its
+**9. Website statistics.** To know how many people visit the page, where they come from and how many download
+DataLab, the website uses GoatCounter, a cookie-free visit counter. It does not store your IP address or anything that
+identifies you: only the page viewed, the site you came from, the country, the language, the browser type and screen
+size, and clicks on buttons such as «Download» or «Buy». If your browser has «Do Not Track» turned on, nothing is
+counted. The installed app does not use this counter.
+
+**10. Changes.** If we change this policy, we will publish the new version in the app and on the DataLab page, with its
 date.

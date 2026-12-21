@@ -7,6 +7,7 @@ Los datos se procesan en este computador; no se envían a ningún servidor.
 from __future__ import annotations
 
 import datetime as dt
+from dataclasses import replace
 import base64
 import io
 import json
@@ -40,6 +41,7 @@ from modulos import (alertas as al, cierre, cifras, chile, pronostico as pr, rec
 from modulos import (carga, consultas, controles, detalles, nube, transformacion, documentos, graficos as gr, informe, nl, periodos, plantillas, privacidad,
                      validaciones, verificacion, lectura, gobierno, mapas, proyecto, visuales, preguntas as pq, explicacion)
 from modulos import comercial
+from modulos import informe_req, requerimiento as rq
 from modulos import idioma
 from modulos.limpieza import (REGLAS_FECHA, REGLAS_NUM, REGLAS_TEXTO, Opciones, bitacora_df, limpiar,
                               tipo_columna)
@@ -355,6 +357,7 @@ ss.setdefault("preguntas_sel", {})     # tabla -> ids de preguntas clave que van
 ss.setdefault("preguntas_propias", {})  # tabla -> preguntas escritas por la persona [{pregunta, sql}]
 ss.setdefault("marca", {})              # marca de la empresa para los informes: logo (base64), color oficial, área
 ss.setdefault("pq_graficos", {})        # tabla -> {id de pregunta: tipo de gráfico elegido}
+ss.setdefault("requerimientos", {})      # tabla -> {texto, archivo, modo («auto» o «req»), firma}: lo que pidió el jefe
 ss.setdefault("visuales", {})            # tabla -> gráficos que el usuario agregó al dashboard          # tabla -> {nombre de batería: [{pregunta, sql_control}]}
 
 # Nombres del menú en lenguaje simple (sin palabras técnicas)
@@ -363,13 +366,14 @@ P_CONSULTAS, P_PERIODOS, P_INFORME, P_DASHBOARD, P_AJUSTES = ("💬  Pregúntale
                                                               "📊  Dashboard", "⚙️  Plantillas y ajustes")
 P_TRANSFORMAR, P_VERIF, P_RIESGOS = "🔧  Preparar columnas", "✅  Comprobar cifras", "🔒  Seguridad"
 P_DETALLES = "📋  Ficha de los datos"
+P_REQ = "📝  Requerimiento"
 P_ENVIOS, P_CUENTAS = "📬  Envío automático", "👥  Usuarios y accesos"
 P_LICENCIA, P_SOPORTE = "🔑  Licencia y planes", "🛟  Ayuda y privacidad"
 P_PREGUNTAS = "💡  Preguntas clave"
 P_PRONOSTICO, P_CONSEJOS, P_CIERRE, P_CHILE = ("🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes",
                                                "🇨🇱  Chile: RUT, UF y SII")
 # Menú por grupos. Las páginas marcadas con True son avanzadas: aparecen con «Ver todas las herramientas».
-MENU = [("DATOS", [(P_INICIO, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_DETALLES, True), (P_TRANSFORMAR, True),
+MENU = [("DATOS", [(P_INICIO, False), (P_REQ, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_DETALLES, True), (P_TRANSFORMAR, True),
                    (P_VALIDACION, True), (P_EXPLORAR, True)]),
         ("ANÁLISIS", [(P_DASHBOARD, False), (P_PREGUNTAS, False), (P_CONSULTAS, False), (P_PRONOSTICO, False),
                       (P_PERIODOS, True)]),
@@ -380,7 +384,7 @@ MENU = [("DATOS", [(P_INICIO, False), (P_LIMPIEZA, False), (P_CHILE, False), (P_
 PAGINAS = [p for _, ps in MENU for p, _ in ps]
 AVANZADAS = {p for _, ps in MENU for p, av in ps if av}
 GRUPO = {p: g.capitalize() for g, ps in MENU for p, _ in ps}
-FLUJO = [(P_INICIO, "Carga"), (P_LIMPIEZA, "Limpieza"), (P_DASHBOARD, "Dashboard"), (P_PRONOSTICO, "Pronóstico"),
+FLUJO = [(P_INICIO, "Carga"), (P_REQ, "Requerimiento"), (P_LIMPIEZA, "Limpieza"), (P_DASHBOARD, "Dashboard"), (P_PRONOSTICO, "Pronóstico"),
          (P_CONSEJOS, "Recomendaciones"), (P_CIERRE, "Cierre de mes"), (P_INFORME, "Informe")]
 
 
@@ -510,6 +514,7 @@ def encabezado(titulo, sub=""):
     hay = bool(ss.get("tablas"))
     t_act = ss.tablas.get(activa) if hay and activa in ss.tablas else None
     hecho = {P_INICIO: hay, P_LIMPIEZA: hay, P_VALIDACION: hay, P_DASHBOARD: hay,
+             P_REQ: bool(activa and (ss.get("requerimientos", {}).get(activa) or {}).get("texto", "").strip()),
              P_PRONOSTICO: bool(activa and ss.get("pron_visto", {}).get(activa)),
              P_CONSEJOS: bool(activa and ss.get("consejos_visto", {}).get(activa)),
              P_CIERRE: bool(activa and ss.get("cierre_visto", {}).get(activa)),
@@ -724,7 +729,7 @@ def abrir_proyecto(datos: bytes, archivo: str):
     p = proyecto.abrir(datos)
     for k in ("tablas", "metricas", "terminos", "contexto", "segmento_pref", "comparables", "diccionario", "verificaciones",
               "detalles", "auditoria", "aprobacion", "baterias", "visuales", "aclaraciones", "docs", "verif_res", "conexiones",
-              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos", "marca", "negocio"):
+              "comparacion_modelos", "preguntas_sel", "preguntas_propias", "pq_graficos", "marca", "negocio", "requerimientos"):
         ss[k] = [] if k in ("metricas", "terminos", "auditoria") else {}
     for k, v in p["sesion"].items():
         if v is not None:
@@ -981,6 +986,133 @@ def preguntas_para_documento(nombre):
                  grafico=None if not p["grafico_datos"] or tipos.get(p["id"]) == "📋 Solo tabla"
                  else {**p["grafico_datos"], "elegido": tipos.get(p["id"], "")})
             for p in preguntas_elegidas(nombre)]
+
+
+# ─────────────── Requerimiento del jefe: modo «Automático» o «Automático según el requerimiento» ───────────────
+def req_de(nombre) -> dict:
+    """Requerimiento guardado de una tabla: {texto, archivo, modo, firma}. El modo por defecto es «Automático»."""
+    r = ss.requerimientos.setdefault(nombre, {})
+    r.setdefault("texto", "")
+    r.setdefault("modo", rq.MODO_AUTO)
+    return r
+
+
+def modo_req(nombre) -> bool:
+    """¿La tabla trabaja «según el requerimiento»? (solo si hay un requerimiento escrito)."""
+    r = ss.requerimientos.get(nombre) or {}
+    return r.get("modo") == rq.MODO_REQ and bool((r.get("texto") or "").strip())
+
+
+@st.cache_data(show_spinner=False)
+def _req_cache(texto, df, nombre, metricas_json, dicc_json, terminos_json):
+    return rq.resolver(texto, df, nombre, json.loads(metricas_json), json.loads(dicc_json) or None, json.loads(terminos_json))
+
+
+def requerimiento_resuelto(nombre):
+    """Tareas del requerimiento ya resueltas con los datos limpios (None si no hay requerimiento)."""
+    texto = req_de(nombre)["texto"]
+    if not texto.strip():
+        return None
+    return _req_cache(texto, ss.tablas[nombre]["limpia"], nombre, json.dumps(ss.metricas, default=str),
+                      json.dumps(ss.diccionario.get(nombre) or {}, default=str), json.dumps(ss.terminos, default=str))
+
+
+def aplicar_modo(nombre):
+    """Deja la tabla como pide el modo elegido. «Automático»: la limpieza y las preguntas de siempre.
+    «Según el requerimiento»: la limpieza que se pidió y, en el informe, solo las preguntas del requerimiento.
+    No hace nada si el texto y el modo no cambiaron desde la última vez."""
+    if nombre not in ss.tablas:
+        return
+    r, t = req_de(nombre), ss.tablas[nombre]
+    firma = json.dumps([r["modo"], r["texto"]])
+    if r.get("firma") == firma:
+        return
+    # 1. Deshace lo que dejó el requerimiento anterior
+    base_op = t.pop("opciones_auto", None) or t["opciones"]
+    ss.preguntas_propias[nombre] = [x for x in ss.preguntas_propias.get(nombre, []) if x.get("origen") != "requerimiento"]
+    if "sel_previa" in r:
+        ss.preguntas_sel[nombre] = r.pop("sel_previa")
+        if ss.preguntas_sel[nombre] is None:
+            ss.preguntas_sel.pop(nombre, None)
+    objetivo = base_op
+    if modo_req(nombre):
+        # 2. Limpieza pedida (duplicados, faltantes, datos personales…) sobre las reglas automáticas
+        cambios, _ = rq.pedido_limpieza(r["texto"])
+        if cambios:
+            objetivo = replace(base_op, **cambios)
+            t["opciones_auto"] = base_op
+    if objetivo != t["opciones"]:
+        procesar(nombre, objetivo)
+    if modo_req(nombre):
+        # 3. El informe lleva las preguntas del requerimiento (y solo ellas)
+        res = requerimiento_resuelto(nombre)
+        resueltas = [x for x in res["tareas"] if x["tipo"] != "sin_resolver"]
+        conocidas_ = {x["pregunta"].lower() for x in ss.preguntas_propias.get(nombre, [])}
+        ss.preguntas_propias[nombre] = ss.preguntas_propias.get(nombre, []) + [
+            dict(pregunta=x["texto"], sql=x["sql"], origen="requerimiento") for x in resueltas if x["texto"].lower() not in conocidas_]
+        r["sel_previa"] = ss.preguntas_sel.get(nombre)
+        ss.preguntas_sel[nombre] = [x["id"] for x in resueltas]
+    r["firma"] = firma
+
+
+def elegir_modo(nombre, modo, ir=None):
+    req_de(nombre)["modo"] = modo
+    aplicar_modo(nombre)
+    if ir:
+        ss.pagina = ir
+
+
+def visual_req(nombre, x) -> dict:
+    """Gráfico del Dashboard para una tarea del requerimiento, con el tipo que eligió la persona (si lo cambió)."""
+    v = visuales.nuevo(**{**x["visual"], "id": f"req_{carga.nombre_tabla(nombre)}_{x['n']}"})
+    elegido = (req_de(nombre).get("tipos") or {}).get(str(x["n"]))
+    if elegido in visuales.TIPOS and v["tipo"] != "🔢 Tarjeta (KPI)":
+        v["tipo"] = elegido
+    return v
+
+
+def tablero_req(nombre, df, res, clave, editable=True):
+    """Indicadores y gráficos que pidió el requerimiento, en el orden en que se pidieron."""
+    indicadores = [x for x in res["tareas"] if x["tipo"] == "indicador"]
+    graficos = [x for x in res["tareas"] if x["tipo"] == "pregunta" and x.get("visual")]
+    if indicadores:
+        valores = []
+        for x in indicadores:
+            v0 = x["tabla"].iloc[0, 0]
+            valores.append((an.fmt(v0) if isinstance(v0, (int, float, np.number)) else str(v0), x["texto"].rstrip(".")))
+        for i in range(0, len(valores), 4):
+            fila_kpis(valores[i:i + 4])
+    for i in range(0, len(graficos), 2):
+        cols_ = st.columns(2, gap="medium")
+        for col_, x in zip(cols_, graficos[i:i + 2]):
+            with col_, st.container(border=True):
+                v = visual_req(nombre, x)
+                if editable:
+                    ops_ = visuales.compatibles(df, v)
+                    nuevo_ = st.selectbox("Tipo de gráfico", ops_, index=ops_.index(v["tipo"]) if v["tipo"] in ops_ else 0,
+                                          key=f"req_tipo_{clave}_{nombre}_{x['n']}", label_visibility="collapsed")
+                    if nuevo_ != v["tipo"]:
+                        req_de(nombre).setdefault("tipos", {})[str(x["n"])] = nuevo_
+                        st.rerun()
+                falta_ = visuales.valido(df, v)
+                if falta_:
+                    st.warning(falta_)
+                else:
+                    mostrar_visual(df, v)
+    sin_graf = [x for x in res["tareas"] if x["tipo"] == "pregunta" and not x.get("visual")]
+    for x in sin_graf:
+        with st.container(border=True):
+            st.markdown(f"**{x['texto']}**  \n{x['respuesta']}")
+            st.dataframe(pq.tabla_presentable(x["tabla"]), hide_index=True, width="stretch", height=min(38 * (len(x["tabla"]) + 1) + 4, 300))
+
+
+def informe_req_archivos(nombre, res):
+    t = ss.tablas[nombre]
+    marca_doc = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None,
+                     color=ss.marca.get("color"), area=ss.marca.get("area", ""))
+    _, notas_ = rq.pedido_limpieza(req_de(nombre)["texto"]) if modo_req(nombre) else ({}, [])
+    return informe_req.armar(nombre, t["fuente"], req_de(nombre)["texto"], res, t["resumen"], notas_, marca=marca_doc,
+                             empresa=ss.marca.get("empresa", ""), autor=ss.get("usuario") or "")
 
 
 # ─────────────── Negocio: columnas, pronóstico, alertas y recomendaciones ───────────────
@@ -1690,6 +1822,8 @@ with st.sidebar:
     comercial.pie_lateral()
 
 pagina = ss.pagina
+if ss.get("activa") in ss.tablas:
+    aplicar_modo(ss.activa)          # el modo elegido (automático o según el requerimiento) se mantiene en todas las páginas
 comercial.bloquear_si_vencida()      # versión instalada: si terminó la prueba o la licencia, solo se ve la pantalla para activarla
 comercial.aviso_del_dueno()          # aviso escrito en el Panel de administración (si hay uno)
 if pagina != P_LICENCIA:
@@ -1920,6 +2054,24 @@ if pagina == P_INICIO:
                 b3.button("Cerrar", key=f"rm_{n}", width="stretch", on_click=quitar_tabla, args=(n,),
                           help="Lo cierra en esta pantalla. Sigue en «Tus datasets guardados» hasta que lo elimines.")
         if ss.activa in ss.tablas:
+            r_ini = req_de(ss.activa)
+            st.markdown(f"### 🧭 ¿Cómo quieres trabajar con «{ss.activa}»?")
+            with st.container(border=True):
+                m1, m2 = st.columns(2, gap="large")
+                with m1:
+                    st.button(rq.NOMBRE_MODO[rq.MODO_AUTO], key="modo_ini_auto", width="stretch",
+                              type="primary" if r_ini["modo"] == rq.MODO_AUTO else "secondary",
+                              on_click=elegir_modo, args=(ss.activa, rq.MODO_AUTO))
+                    st.caption("La app limpia, analiza y arma sola el dashboard y el informe con todo lo que encuentra en los datos.")
+                with m2:
+                    st.button(rq.NOMBRE_MODO[rq.MODO_REQ], key="modo_ini_req", width="stretch",
+                              type="primary" if r_ini["modo"] == rq.MODO_REQ else "secondary",
+                              on_click=elegir_modo, args=(ss.activa, rq.MODO_REQ, P_REQ))
+                    st.caption("Sube o escribe lo que pidió tu jefe: la app lo lee y arma sola la limpieza, las preguntas, "
+                               "los indicadores, los gráficos, el dashboard y el informe que se piden.")
+                if r_ini["modo"] == rq.MODO_REQ:
+                    st.caption("✅ Modo actual: **según el requerimiento**"
+                               + ("." if r_ini["texto"].strip() else ". Falta cargar o escribir el requerimiento en «Requerimiento»."))
             pq_ini = [p for p in preguntas_de(ss.activa) if not p["error"]]
             if pq_ini:
                 st.markdown(f"### 💡 Preguntas clave para «{ss.activa}»")
@@ -1930,6 +2082,160 @@ if pagina == P_INICIO:
                         st.markdown(f"- **{p['pregunta']}**  \n  {p['respuesta']}")
                     st.button("💡 Ver todas las preguntas clave y armar el informe", type="primary", key="ir_preguntas",
                               on_click=abrir, args=(ss.activa, P_PREGUNTAS))
+
+# ═════════════════════════════ REQUERIMIENTO DEL JEFE ═════════════════════════════
+elif pagina == P_REQ:
+    encabezado("📝 Requerimiento", "Sube o escribe lo que pidió tu jefe. La app lo lee y arma sola la limpieza, las preguntas, "
+                                  "los indicadores, los gráficos, el dashboard y el informe que se piden.")
+    if not ss.tablas:
+        sin_datos()
+        st.stop()
+    nombre = selector_tabla("sel_req")
+    r = req_de(nombre)
+    clave_txt = f"req_txt_{nombre}"
+    with st.container(border=True):
+        st.markdown("#### 🧭 ¿Cómo quieres que trabaje la app?")
+        m1, m2 = st.columns(2, gap="large")
+        with m1:
+            st.button(rq.NOMBRE_MODO[rq.MODO_AUTO], key="modo_req_auto", width="stretch",
+                      type="primary" if r["modo"] == rq.MODO_AUTO else "secondary", on_click=elegir_modo, args=(nombre, rq.MODO_AUTO))
+            st.caption("Limpieza, preguntas clave, dashboard e informe completos, armados solos con lo que la app encuentra en los datos.")
+        with m2:
+            st.button(rq.NOMBRE_MODO[rq.MODO_REQ], key="modo_req_req", width="stretch",
+                      type="primary" if r["modo"] == rq.MODO_REQ else "secondary", on_click=elegir_modo, args=(nombre, rq.MODO_REQ))
+            st.caption("La app lee el requerimiento y arma sola solo lo que se pide: la limpieza, las preguntas, los indicadores, "
+                       "los gráficos, el dashboard y el informe.")
+
+    def _req_escrito(n_, k_):
+        r_ = req_de(n_)
+        r_["texto"] = ss.get(k_, "")
+        if r_["texto"].strip():
+            r_["modo"] = rq.MODO_REQ           # al escribir un requerimiento, la app pasa sola a trabajar según él
+        aplicar_modo(n_)
+
+    def _req_ejemplo(n_, k_):
+        ss[k_] = rq.ejemplo(ss.tablas[n_]["limpia"])
+        req_de(n_)["archivo"] = None
+        _req_escrito(n_, k_)
+
+    izq, der = st.columns([3, 2], gap="large")
+    with der:
+        st.markdown("##### 📎 Subir el archivo del requerimiento")
+        st.markdown('<style>[class*="st-key-req_up_"] [data-testid="stFileUploaderDropzoneInstructions"]::after '
+                    f'{{ content: "{idioma.t("Word (.docx) · PDF · texto (.txt)")}" !important; }}</style>', unsafe_allow_html=True)
+        arch_r = st.file_uploader("Word, PDF o texto", type=rq.EXTENSIONES, key=f"req_up_{nombre}_{ss.uploader_key}")
+        if arch_r is not None and r.get("archivo_id") != arch_r.file_id:
+            try:
+                ss[clave_txt] = rq.leer_archivo(arch_r.name, arch_r.getvalue())
+                r["archivo"], r["archivo_id"] = arch_r.name, arch_r.file_id
+                _req_escrito(nombre, clave_txt)
+                ss.mensajes.append(f"📎 Se leyó «{arch_r.name}». Puedes corregir el texto en el cuadro: la lista se actualiza sola.")
+            except Exception as e:  # noqa: BLE001
+                st.error(f"No se pudo leer «{arch_r.name}»: {e}")
+        if r.get("archivo"):
+            st.caption(f"Último archivo leído: **{r['archivo']}**")
+        st.button("🧪 Probar con un requerimiento de ejemplo", key=f"req_ej_{nombre}", width="stretch",
+                  on_click=_req_ejemplo, args=(nombre, clave_txt))
+        with st.expander("💡 Cómo escribir un buen requerimiento"):
+            st.markdown("- Un pedido por línea (con viñetas o números).\n"
+                        "- Nombra las columnas como aparecen en los datos: *Total de Venta por categoria*, *Top 5 cliente por Venta*, "
+                        "*Venta por mes*, *¿Cuántos pedidos hay por estado?*.\n"
+                        "- Para la limpieza: *eliminar duplicados*, *rellenar faltantes con cero / promedio / mediana*, "
+                        "*eliminar filas con faltantes*, *quitar datos personales*.\n"
+                        "- Para el gráfico: *(gráfico de torta)*, *(barras)*, *(línea)*.\n"
+                        "- Para el entregable: *dashboard*, *informe en Word / PDF / PowerPoint*.")
+    with izq:
+        if clave_txt not in ss:
+            ss[clave_txt] = r["texto"]
+        st.markdown("##### ✍️ Lo que pidió tu jefe (puedes escribirlo o editarlo)")
+        st.text_area("Requerimiento", key=clave_txt, height=260, label_visibility="collapsed", on_change=_req_escrito,
+                     args=(nombre, clave_txt),
+                     placeholder="Ej.:\n- Eliminar los duplicados y rellenar los faltantes con cero.\n- Total de Venta por categoria (gráfico de torta)."
+                                 "\n- Venta por mes.\n- Top 5 cliente por Venta.\n- Armar un dashboard y enviarme el informe en PDF.")
+        st.caption("Pulsa fuera del cuadro (o Ctrl+Enter) y la lista de tareas de abajo se arma sola.")
+    for m in ss.mensajes:
+        st.success(m)
+    ss.mensajes = []
+
+    aplicar_modo(nombre)
+    res = requerimiento_resuelto(nombre)
+    if res is None:
+        st.info("Sube el archivo del requerimiento o escríbelo arriba. Apenas lo hagas, aquí aparece todo lo que pide, ya resuelto con los datos.")
+        st.stop()
+    t = ss.tablas[nombre]
+    df = t["limpia"]
+    tareas = res["tareas"]
+    ok_ = [x for x in tareas if x["tipo"] != "sin_resolver"]
+    cambios_l, notas_l = res["limpieza"]
+    if not modo_req(nombre):
+        st.warning("Estás en modo **⚡ Automático**: la lista de abajo es solo una vista previa. Pulsa **📝 Automático según el "
+                   "requerimiento** para que la limpieza, el dashboard y el informe sigan este pedido.")
+    fila_kpis([(str(len(tareas)), "Pedidos con datos"), (str(len(ok_)), "Resueltos con los datos"),
+               (str(len(tareas) - len(ok_)), "Sin resolver"), (str(len(notas_l)), "Reglas de limpieza pedidas"),
+               (", ".join(res["formatos"]) or "—", "Formato del informe")])
+    st.write("")
+
+    st.markdown("#### 🧹 Limpieza pedida")
+    with st.container(border=True):
+        a_, d_ = t["resumen"]["antes"], t["resumen"]["despues"]
+        if notas_l:
+            st.markdown("\n".join(f"- {x}" for x in notas_l))
+        else:
+            st.markdown("- El requerimiento no pide reglas especiales: se usa la limpieza automática completa.")
+        st.caption(f"Resultado: {an.fmt(a_['filas'])} → {an.fmt(d_['filas'])} filas · {an.fmt(a_['duplicados'])} duplicados eliminados · "
+                   f"{an.fmt(a_['faltantes'])} → {an.fmt(d_['faltantes'])} celdas faltantes"
+                   + ("" if modo_req(nombre) or not cambios_l else " (con las reglas automáticas: activa el modo según el requerimiento para aplicar las pedidas)"))
+
+    st.markdown(f"#### ✅ Lo que hay que hacer ({len(tareas)})")
+    if not tareas:
+        st.info("No encontré pedidos de datos en el texto. Escribe un pedido por línea, por ejemplo «Total de Venta por categoria».")
+    for x in tareas:
+        with st.container(border=True):
+            if x["tipo"] == "sin_resolver":
+                st.markdown(f"**⚠️ {x['n']}. {x['texto']}**")
+                st.warning(x["aviso"])
+                continue
+            st.markdown(f"**{'🔢' if x['tipo'] == 'indicador' else '✔️'} {x['n']}. {x['texto']}**")
+            st.markdown(x["respuesta"])
+            if x.get("aviso"):
+                st.caption("⚠️ " + x["aviso"])
+            if x["tipo"] == "pregunta":
+                with st.expander("Ver la tabla y la consulta"):
+                    st.dataframe(pq.tabla_presentable(x["tabla"]), hide_index=True, width="stretch",
+                                 height=min(38 * (len(x["tabla"]) + 1) + 4, 320))
+                    st.code(x["sql"], language="sql")
+                    st.caption(f"Respondida con: {'🤖 IA' if x.get('motor') == 'IA' else '📏 reglas en español (sin IA)'}")
+    if res["contexto"]:
+        with st.expander(f"📎 Frases que se tomaron como contexto ({len(res['contexto'])})"):
+            st.markdown("\n".join(f"- {x}" for x in res["contexto"]))
+
+    st.markdown("#### 📊 Dashboard del requerimiento")
+    tablero_req(nombre, df, res, "pag")
+    st.write("")
+    st.markdown("#### 📄 Informe del requerimiento")
+    with st.container(border=True):
+        st.caption("Solo lo que se pidió: el pedido, la limpieza aplicada, cada respuesta con su tabla y su gráfico, y lo que no se pudo resolver."
+                   + (f" El jefe pidió: **{', '.join(res['formatos'])}**." if res["formatos"] else ""))
+        base_ = carga.nombre_tabla(nombre) or "informe"
+        f1, f2, f3, f4 = st.columns(4)
+        f1.download_button("⬇️ Word", data=lambda: informe_req.a_word(informe_req_archivos(nombre, res)), width="stretch",
+                           file_name=f"requerimiento_{base_}.docx", key=f"req_word_{nombre}",
+                           type="primary" if "Word" in res["formatos"] else "secondary",
+                           mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        f2.download_button("⬇️ PDF", data=lambda: informe_req.a_pdf(informe_req_archivos(nombre, res)), width="stretch",
+                           file_name=f"requerimiento_{base_}.pdf", key=f"req_pdf_{nombre}", mime="application/pdf",
+                           type="primary" if "PDF" in res["formatos"] else "secondary")
+        f3.download_button("⬇️ PowerPoint", data=lambda: informe_req.a_ppt(informe_req_archivos(nombre, res)), width="stretch",
+                           file_name=f"requerimiento_{base_}.pptx", key=f"req_ppt_{nombre}",
+                           type="primary" if "PowerPoint" in res["formatos"] else "secondary",
+                           mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
+        f4.download_button("⬇️ Excel (datos limpios)", data=lambda: excel_bytes({"datos": df}), width="stretch",
+                           file_name=f"datos_{base_}.xlsx", key=f"req_xlsx_{nombre}",
+                           type="primary" if "Excel" in res["formatos"] else "secondary",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        b1, b2 = st.columns(2)
+        b1.button("📊 Abrir el dashboard", key=f"req_ir_dash_{nombre}", width="stretch", on_click=abrir, args=(nombre, P_DASHBOARD))
+        b2.button("📄 Abrir la página Informe", key=f"req_ir_inf_{nombre}", width="stretch", on_click=abrir, args=(nombre, P_INFORME))
 
 # ═════════════════════════════ DETALLES DEL DATASET ═════════════════════════════
 elif pagina == P_DETALLES:
@@ -3551,7 +3857,14 @@ elif pagina == P_INFORME:
     c1, c2, c3 = st.columns([1, 1, 2])
     with c1:
         nombre = selector_tabla("sel_informe")
+    aplicar_modo(nombre)
     t = ss.tablas[nombre]
+    if modo_req(nombre):
+        with st.container(border=True):
+            i1_, i2_ = st.columns([4, 1.3], vertical_alignment="center")
+            i1_.markdown("📝 **Modo según el requerimiento.** Las preguntas de este informe son solo las que pidió tu jefe. "
+                         "En «Requerimiento» puedes descargar el informe corto, con solo lo pedido, en Word, PDF o PowerPoint.")
+            i2_.button("📝 Ir al requerimiento", key=f"inf_ir_req_{nombre}", width="stretch", on_click=ir_a, args=(P_REQ,))
     df = t["limpia"]
     cands = an.candidatas_segmento(df)
     auto = ss.segmento_pref.get(nombre) or an.mejor_segmento(df)
@@ -4403,212 +4716,228 @@ elif pagina == P_DASHBOARD:
     colores = ({str(v): gr.AZUL for v in df_full[seg].dropna().unique()} if muchos_seg
                else gr.colores_para(df_full[seg]) if seg else {})
 
-    # KPIs
-    if met:
-        s = df[met]
-        n_at = an.atipicos_iqr(s)[0]
-        fila_kpis([
-            (an.fmt(len(df)), "Registros" + (f" · {filtro}" if filtro != "Todos" else "")),
-            (an.pct(q["completitud"]), "Completitud original"),
-            (f"{q['indice']:.0f}", "Índice de calidad /100"),
-            (str(df_full[seg].nunique()) if seg else "—", "Segmentos"),
-            (an.fmt(s.mean()), f"Promedio de {met}", f"Mediana {an.fmt(s.median())}"),
-            (an.pct(n_at / max(s.notna().sum(), 1)), f"Atípicos en {met}"),
-        ])
-    else:
-        fila_kpis([(an.fmt(len(df)), "Registros"), (an.pct(q["completitud"]), "Completitud original"),
-                   (f"{q['indice']:.0f}", "Índice de calidad /100")])
-        st.info("Esta tabla no tiene columnas numéricas para graficar métricas. Usa Explorar o Consultas.")
     alertas_d, _ = alertas_y_consejos(nombre)
     cols_neg = columnas_negocio(nombre)
-    with st.expander(f"🚨 Alertas ({len(alertas_d)})", expanded=any(a_["nivel"] in ("rojo", "amarillo") for a_ in alertas_d)):
-        mostrar_alertas(alertas_d, 4)
-        if len(alertas_d) > 4:
-            st.caption(f"Hay {len(alertas_d) - 4} alertas más en «Cierre de mes». Los consejos para actuar están en «Recomendaciones».")
-        st.button("🎯 Ver recomendaciones para vender más", key=f"dash_ir_consejos_{nombre}", on_click=ir_a, args=(P_CONSEJOS,))
-    st.write("")
-    st.markdown("#### 📈 Gráficos automáticos")
-    st.caption("Se arman solos con tus datos. Si no te gusta un gráfico, cámbialo con la lista que tiene arriba. "
-               "Más abajo, en «Mis gráficos», puedes agregar los tuyos.")
-
-    def tipo_auto_de(clave, opciones):
-        return st.selectbox("Tipo de gráfico", opciones, key=f"{k}_auto_{clave}", label_visibility="collapsed",
-                            help="Cambia el tipo de este gráfico automático. «Automático» vuelve al original.")
-
-    def categoria_cambiable(clave, fig_auto, etiquetas, valores, titulo, eje_cat, eje_val, tipo_g="barras"):
-        tipo = tipo_auto_de(clave, gr.TIPOS_CATEGORIA)
-        if tipo != "✨ Automático":
-            g_ = {"tipo": tipo_g, "etiquetas": [str(e) for e in etiquetas], "valores": [float(v) for v in valores],
-                  "titulo": titulo, "eje_cat": eje_cat, "eje_val": eje_val, "porcentaje": False}
-            fig_auto = gr.grafico_respuesta(g_, tipo) or fig_auto
-        st.plotly_chart(fig_auto, width="stretch")
-
-    def distribucion_cambiable(clave, serie, titulo):
-        tipo = tipo_auto_de(clave, gr.TIPOS_DISTRIBUCION)
-        st.plotly_chart(gr.histograma(serie, titulo) if tipo == "✨ Automático" else gr.grafico_distribucion(serie, tipo, titulo),
-                        width="stretch")
-
-    if met:
-        r1a, r1b = st.columns(2, gap="medium")
-        with r1a, st.container(border=True):
-            if seg:
-                tit = f"Distribución por {seg}"
-                if muchos_seg:      # una dona con tantas porciones no se lee: barras ordenadas de mayor a menor
-                    comp = df_full[seg].astype(str).value_counts()
-                    fig_dist = gr.barras_h(comp.index.tolist(), comp.values.tolist(), tit, formato="%{x:,.0f} registros")
-                else:
-                    comp = df_full[seg].astype(str).value_counts().sort_index()
-                    fig_dist = gr.dona(comp.values, comp.index.tolist(), tit, colores)
-                categoria_cambiable("dist_seg", fig_dist, comp.index, comp.values, tit, seg, "Registros")
-            else:
-                distribucion_cambiable("dist_met", df[met], f"Distribución de {met}")
-        with r1b, st.container(border=True):
-            if seg:
-                g = df_full.groupby(df_full[seg].astype(str))[met].mean().reset_index()
-                tit = f"Promedio de {met} por {seg}"
-                if muchos_seg:      # muchos grupos (p. ej. países): barras horizontales de mayor a menor, se leen todos
-                    g = g.sort_values(met, ascending=False)
-                    fig_prom = gr.barras_h(g[seg].tolist(), g[met].tolist(),
-                                           f"{tit}<br><span style='font-size:12px'>promedio global {an.fmt(df_full[met].mean())}</span>")
-                else:
-                    fig_prom = gr.barras_segmento(g, seg, met, df_full[met].mean(), tit, colores)
-                categoria_cambiable("prom_seg", fig_prom, g[seg], g[met], tit, seg, f"Promedio de {met}", "barras_v")
-            else:
-                fechas = an.columnas_fecha(df)
-                if fechas:
-                    tt = df.groupby(df[fechas[0]].dt.to_period("M").astype(str))[met].sum().reset_index()
-                    tit = f"{met} por mes (suma)"
-                    categoria_cambiable("mes", gr.linea_tiempo(tt, fechas[0], met, tit), tt[fechas[0]], tt[met], tit, "Mes",
-                                        f"Suma de {met}", "linea")
-                else:
-                    st.plotly_chart(gr.mini_histograma(df[met], "número", 340), width="stretch")
-
-        r2a, r2b = st.columns(2, gap="medium")
-        with r2a, st.container(border=True):
-            distribucion_cambiable("hist", df[met], f"Histograma de {met} (20 intervalos)")
-        with r2b, st.container(border=True):
-            if seg:
-                tm = a_full["tabla"].dropna(subset=["η²"])
-                tit = "Qué diferencia a los segmentos (η²)"
-                categoria_cambiable("eta", gr.barras_h(tm["Métrica"].tolist(), tm["η²"].tolist(), tit, resaltar=met),
-                                    tm["Métrica"], tm["η²"], tit, "Métrica", "η² (0 a 1)")
-            else:
-                st.markdown("**Elige “Segmentar por” para ver qué variables diferencian los grupos (η²).**")
-
-        fechas = an.columnas_fecha(df)
-        if fechas and seg:
-            with st.container(border=True):
-                fc = fechas[0]
-                tt = df.groupby(df[fc].dt.to_period("M").astype(str))[met].sum().reset_index()
-                tit = f"{met} por mes (suma){' · ' + filtro if filtro != 'Todos' else ''}"
-                categoria_cambiable("mes_seg", gr.linea_tiempo(tt, fc, met, tit), tt[fc], tt[met], tit, "Mes", f"Suma de {met}",
-                                    "linea")
-
-        if cols_neg.get("fecha") and cols_neg.get("monto"):
-            pron_d, _ = pronostico_de(nombre, cols_neg)
-            if pron_d:
-                with st.container(border=True):
-                    p1_, p2_ = st.columns([2.2, 1], gap="medium")
-                    p1_.plotly_chart(pr.figura(pron_d, f"🔮 Pronóstico de {cols_neg['monto']} (próximos 3 meses)",
-                                               cols_neg["monto"], 340), width="stretch")
-                    with p2_:
-                        st.markdown("##### 🔮 Qué se espera")
-                        st.markdown(pr.resumen_corto(pron_d, cols_neg["monto"]))
-                        st.caption(f"Método: {pron_d['metodo']}. El detalle está en la página «Pronóstico».")
-                        st.button("Ver el pronóstico completo", key=f"dash_ir_pron_{nombre}", on_click=ir_a, args=(P_PRONOSTICO,))
-
-        if len(ms_validas) >= 2:
-            r3a, r3b = st.columns([1, 1], gap="medium")
-            r, pares = an.correlaciones(df, ms_validas)
-            with r3a, st.container(border=True):
-                tipo_c = tipo_auto_de("corr", gr.TIPOS_CORRELACION)
-                st.plotly_chart(gr.heatmap_corr(r, "Matriz de correlación (Pearson)") if tipo_c == "✨ Automático" or not pares
-                                else gr.pares_correlacion(pares), width="stretch")
-            with r3b, st.container(border=True):
-                px_def, py_def = (pares[0][0], pares[0][1]) if pares else (ms_validas[0], ms_validas[1])
-                tipo_d = tipo_auto_de("disp", gr.TIPOS_DISPERSION)
-                d1, d2 = st.columns(2)
-                x = d1.selectbox("Eje X", ms_validas, index=ms_validas.index(px_def), key=f"{k}_x")
-                y = d2.selectbox("Eje Y", ms_validas, index=ms_validas.index(py_def), key=f"{k}_y")
-                st.plotly_chart(gr.dispersion(df, x, y, seg if seg and df_full[seg].nunique() <= 8 else None)
-                                if tipo_d == "✨ Automático" else gr.densidad_xy(df, x, y), width="stretch")
-
-    # Mapa: aparece solo si la tabla tiene ubicación (país, estado de EE. UU. o latitud/longitud)
-    if mapas.hay_mapa(geo):
+    req_d = modo_req(nombre)
+    if req_d:
+        res_d = requerimiento_resuelto(nombre)
         with st.container(border=True):
-            st.markdown("##### 🌍 Mapa")
-            oficiales_m = [m for m in ss.metricas if m["tabla"] == nombre]
-            medidas = ([f"Métrica oficial «{m['nombre']}»" for m in oficiales_m] + [f"Suma de {c}" for c in ms_all]
-                       + ["Número de registros"])
-            vistas = (["Por país"] if geo["pais"] else []) + (["Por estado (EE. UU.)"] if geo["estado_usa"] else []) + \
-                     (["Puntos (latitud y longitud)"] if geo["lat"] else [])
-            m1, m2 = st.columns([1.2, 1])
-            medida = m1.selectbox("Qué mostrar", medidas, key=f"{k}_mapa_med")
-            vista = m2.radio("Vista", vistas, horizontal=True, key=f"{k}_mapa_vista")
-            filtros_m = {seg: [filtro]} if seg and filtro != "Todos" else None
-            etiqueta_m = medida.replace("Métrica oficial ", "").strip("«»")
-            cfg_mapa = {"topojsonURL": mapas.TOPOJSON_URL, "displaylogo": False}
+            h1_, h2_ = st.columns([4, 1.2], vertical_alignment="center")
+            h1_.markdown(f"##### 📝 Dashboard según el requerimiento · {len(res_d['tareas'])} pedidos")
+            h1_.caption("Muestra solo lo que pidió tu jefe. Para volver al dashboard completo, elige «⚡ Automático» en «Requerimiento».")
+            h2_.button("✏️ Editar el requerimiento", key=f"dash_ir_req_{nombre}", width="stretch", on_click=ir_a, args=(P_REQ,))
+        tablero_req(nombre, df_full, res_d, "dash")
+        pend_ = [x for x in res_d["tareas"] if x["tipo"] == "sin_resolver"]
+        if pend_:
+            st.caption("⚠️ Sin resolver: " + " · ".join(x["texto"] for x in pend_))
+        ver_auto = st.toggle("Mostrar también los gráficos automáticos", key=f"{k}_ver_auto", value=False)
+    else:
+        ver_auto = True
+    if ver_auto:
+        # KPIs
+        if met:
+            s = df[met]
+            n_at = an.atipicos_iqr(s)[0]
+            fila_kpis([
+                (an.fmt(len(df)), "Registros" + (f" · {filtro}" if filtro != "Todos" else "")),
+                (an.pct(q["completitud"]), "Completitud original"),
+                (f"{q['indice']:.0f}", "Índice de calidad /100"),
+                (str(df_full[seg].nunique()) if seg else "—", "Segmentos"),
+                (an.fmt(s.mean()), f"Promedio de {met}", f"Mediana {an.fmt(s.median())}"),
+                (an.pct(n_at / max(s.notna().sum(), 1)), f"Atípicos en {met}"),
+            ])
+        else:
+            fila_kpis([(an.fmt(len(df)), "Registros"), (an.pct(q["completitud"]), "Completitud original"),
+                       (f"{q['indice']:.0f}", "Índice de calidad /100")])
+            st.info("Esta tabla no tiene columnas numéricas para graficar métricas. Usa Explorar o Consultas.")
+        with st.expander(f"🚨 Alertas ({len(alertas_d)})", expanded=any(a_["nivel"] in ("rojo", "amarillo") for a_ in alertas_d)):
+            mostrar_alertas(alertas_d, 4)
+            if len(alertas_d) > 4:
+                st.caption(f"Hay {len(alertas_d) - 4} alertas más en «Cierre de mes». Los consejos para actuar están en «Recomendaciones».")
+            st.button("🎯 Ver recomendaciones para vender más", key=f"dash_ir_consejos_{nombre}", on_click=ir_a, args=(P_CONSEJOS,))
+        st.write("")
+        st.markdown("#### 📈 Gráficos automáticos")
+        st.caption("Se arman solos con tus datos. Si no te gusta un gráfico, cámbialo con la lista que tiene arriba. "
+                   "Más abajo, en «Mis gráficos», puedes agregar los tuyos.")
 
-            def agregar_por(col_):
-                if medida.startswith("Métrica oficial"):
-                    m_ = oficiales_m[medidas.index(medida)]
-                    sql_m = consultas.compilar(nombre, m_["sql"], m_.get("filtro", ""), [col_], filtros_m, alias="valor")
-                    return consultas.ejecutar(sql_m, tablas_limpias()).rename(columns={col_: "clave"}), m_
-                if medida == "Número de registros":
-                    return df.groupby(df[col_].astype(str)).size().rename("valor").reset_index().rename(columns={col_: "clave"}), None
-                c_ = medida.replace("Suma de ", "", 1)
-                return df.groupby(df[col_].astype(str))[c_].sum().rename("valor").reset_index().rename(columns={col_: "clave"}), None
+        def tipo_auto_de(clave, opciones):
+            return st.selectbox("Tipo de gráfico", opciones, key=f"{k}_auto_{clave}", label_visibility="collapsed",
+                                help="Cambia el tipo de este gráfico automático. «Automático» vuelve al original.")
 
-            try:
-                if vista == "Por país":
-                    base_m, m_us = agregar_por(geo["pais"])
-                    base_m["iso3"] = base_m["clave"].map(mapas.iso3)
-                    agg = (base_m.dropna(subset=["iso3"]).groupby("iso3").agg(pais=("clave", "first"), valor=("valor", "sum"))
-                           .reset_index().sort_values("valor", ascending=False))
-                    g1, g2 = st.columns([2.2, 1], gap="medium")
-                    g1.plotly_chart(gr.mapa_paises(agg, etiqueta_m), width="stretch", config=cfg_mapa)
-                    top = agg.head(10)
-                    g2.plotly_chart(gr.barras_h(top["pais"].tolist(), top["valor"].tolist(), f"Top {len(top)} países",
-                                                formato="%{x:,.2f}", alto=440), width="stretch")
-                    fuera = mapas.no_reconocidos(base_m["clave"])
-                    if fuera:
-                        st.caption("No se ubicaron en el mapa (nombre no reconocido): " + ", ".join(fuera[:10]))
-                elif vista == "Por estado (EE. UU.)":
-                    base_m, m_us = agregar_por(geo["estado_usa"])
-                    base_m["estado"] = base_m["clave"].str.strip().str.upper()
-                    agg = base_m[base_m["estado"].isin(mapas.ESTADOS_USA)].groupby("estado", as_index=False)["valor"].sum()
-                    st.plotly_chart(gr.mapa_estados_usa(agg, etiqueta_m), width="stretch", config=cfg_mapa)
+        def categoria_cambiable(clave, fig_auto, etiquetas, valores, titulo, eje_cat, eje_val, tipo_g="barras"):
+            tipo = tipo_auto_de(clave, gr.TIPOS_CATEGORIA)
+            if tipo != "✨ Automático":
+                g_ = {"tipo": tipo_g, "etiquetas": [str(e) for e in etiquetas], "valores": [float(v) for v in valores],
+                      "titulo": titulo, "eje_cat": eje_cat, "eje_val": eje_val, "porcentaje": False}
+                fig_auto = gr.grafico_respuesta(g_, tipo) or fig_auto
+            st.plotly_chart(fig_auto, width="stretch")
+
+        def distribucion_cambiable(clave, serie, titulo):
+            tipo = tipo_auto_de(clave, gr.TIPOS_DISTRIBUCION)
+            st.plotly_chart(gr.histograma(serie, titulo) if tipo == "✨ Automático" else gr.grafico_distribucion(serie, tipo, titulo),
+                            width="stretch")
+
+        if met:
+            r1a, r1b = st.columns(2, gap="medium")
+            with r1a, st.container(border=True):
+                if seg:
+                    tit = f"Distribución por {seg}"
+                    if muchos_seg:      # una dona con tantas porciones no se lee: barras ordenadas de mayor a menor
+                        comp = df_full[seg].astype(str).value_counts()
+                        fig_dist = gr.barras_h(comp.index.tolist(), comp.values.tolist(), tit, formato="%{x:,.0f} registros")
+                    else:
+                        comp = df_full[seg].astype(str).value_counts().sort_index()
+                        fig_dist = gr.dona(comp.values, comp.index.tolist(), tit, colores)
+                    categoria_cambiable("dist_seg", fig_dist, comp.index, comp.values, tit, seg, "Registros")
                 else:
-                    m_us = None
-                    c_val = medida.replace("Suma de ", "", 1) if medida.startswith("Suma de ") else None
-                    st.plotly_chart(gr.mapa_puntos(df, geo["lat"], geo["lon"], c_val, geo["ciudad"]), width="stretch",
-                                    config=cfg_mapa)
-                    if len(df) > 5000:
-                        st.caption("Se muestran 5.000 puntos elegidos al azar para que el mapa sea legible.")
-                st.markdown('<div class="sello">🔖 ' + consultas.sello(
-                    t["fuente"], nombre, etiqueta_m + (f" por {geo['pais'] if vista == 'Por país' else geo['estado_usa']}"
-                                                       if vista != "Puntos (latitud y longitud)" else " · ubicación por latitud y longitud"),
-                    filtros_m, m_us["dueno"] if m_us else None, m_us["version"] if m_us else None, len(df)) + "</div>",
-                    unsafe_allow_html=True)
-            except Exception as e:  # noqa: BLE001
-                st.warning(f"No se pudo dibujar el mapa: {e}")
-    elif geo["ciudad"]:
-        st.caption(f"🌍 Para ver un mapa, la tabla necesita una columna de país, de estado o de latitud y longitud. "
-                   f"«{geo['ciudad']}» tiene ciudades: se pueden ubicar si agregas sus coordenadas (latitud y longitud).")
+                    distribucion_cambiable("dist_met", df[met], f"Distribución de {met}")
+            with r1b, st.container(border=True):
+                if seg:
+                    g = df_full.groupby(df_full[seg].astype(str))[met].mean().reset_index()
+                    tit = f"Promedio de {met} por {seg}"
+                    if muchos_seg:      # muchos grupos (p. ej. países): barras horizontales de mayor a menor, se leen todos
+                        g = g.sort_values(met, ascending=False)
+                        fig_prom = gr.barras_h(g[seg].tolist(), g[met].tolist(),
+                                               f"{tit}<br><span style='font-size:12px'>promedio global {an.fmt(df_full[met].mean())}</span>")
+                    else:
+                        fig_prom = gr.barras_segmento(g, seg, met, df_full[met].mean(), tit, colores)
+                    categoria_cambiable("prom_seg", fig_prom, g[seg], g[met], tit, seg, f"Promedio de {met}", "barras_v")
+                else:
+                    fechas = an.columnas_fecha(df)
+                    if fechas:
+                        tt = df.groupby(df[fechas[0]].dt.to_period("M").astype(str))[met].sum().reset_index()
+                        tit = f"{met} por mes (suma)"
+                        categoria_cambiable("mes", gr.linea_tiempo(tt, fechas[0], met, tit), tt[fechas[0]], tt[met], tit, "Mes",
+                                            f"Suma de {met}", "linea")
+                    else:
+                        st.plotly_chart(gr.mini_histograma(df[met], "número", 340), width="stretch")
 
-    r4a, r4b = st.columns([1, 1], gap="medium")
-    with r4a, st.container(border=True):
-        perfil_orig = an.perfil_columnas(t["original"])
-        perfil_orig["Columna"] = perfil_orig["Columna"].astype(str).str.strip()
-        st.plotly_chart(gr.barras_completitud(perfil_orig, len(t["original"]), "Calidad por columna (datos originales)"),
-                        width="stretch")
-    with r4b, st.container(border=True):
-        st.markdown("##### 💡 Insights destacados")
-        colores_tag = {"Contexto": "#5b6b84", "Fortaleza": "#1a8f5a", "Oportunidad": "#b7791f", "Riesgo": "#c53030"}
-        import re as _re
-        for et, tx in a_full["hallazgos"][:5]:
-            st.markdown(f'<div class="hallazgo"><span class="tag" style="background:{colores_tag[et]}">{et}</span>'
-                        f'{_re.sub(r"[*][*](.+?)[*][*]", r"<b>\1</b>", tx)}</div>', unsafe_allow_html=True)
+            r2a, r2b = st.columns(2, gap="medium")
+            with r2a, st.container(border=True):
+                distribucion_cambiable("hist", df[met], f"Histograma de {met} (20 intervalos)")
+            with r2b, st.container(border=True):
+                if seg:
+                    tm = a_full["tabla"].dropna(subset=["η²"])
+                    tit = "Qué diferencia a los segmentos (η²)"
+                    categoria_cambiable("eta", gr.barras_h(tm["Métrica"].tolist(), tm["η²"].tolist(), tit, resaltar=met),
+                                        tm["Métrica"], tm["η²"], tit, "Métrica", "η² (0 a 1)")
+                else:
+                    st.markdown("**Elige “Segmentar por” para ver qué variables diferencian los grupos (η²).**")
+
+            fechas = an.columnas_fecha(df)
+            if fechas and seg:
+                with st.container(border=True):
+                    fc = fechas[0]
+                    tt = df.groupby(df[fc].dt.to_period("M").astype(str))[met].sum().reset_index()
+                    tit = f"{met} por mes (suma){' · ' + filtro if filtro != 'Todos' else ''}"
+                    categoria_cambiable("mes_seg", gr.linea_tiempo(tt, fc, met, tit), tt[fc], tt[met], tit, "Mes", f"Suma de {met}",
+                                        "linea")
+
+            if cols_neg.get("fecha") and cols_neg.get("monto"):
+                pron_d, _ = pronostico_de(nombre, cols_neg)
+                if pron_d:
+                    with st.container(border=True):
+                        p1_, p2_ = st.columns([2.2, 1], gap="medium")
+                        p1_.plotly_chart(pr.figura(pron_d, f"🔮 Pronóstico de {cols_neg['monto']} (próximos 3 meses)",
+                                                   cols_neg["monto"], 340), width="stretch")
+                        with p2_:
+                            st.markdown("##### 🔮 Qué se espera")
+                            st.markdown(pr.resumen_corto(pron_d, cols_neg["monto"]))
+                            st.caption(f"Método: {pron_d['metodo']}. El detalle está en la página «Pronóstico».")
+                            st.button("Ver el pronóstico completo", key=f"dash_ir_pron_{nombre}", on_click=ir_a, args=(P_PRONOSTICO,))
+
+            if len(ms_validas) >= 2:
+                r3a, r3b = st.columns([1, 1], gap="medium")
+                r, pares = an.correlaciones(df, ms_validas)
+                with r3a, st.container(border=True):
+                    tipo_c = tipo_auto_de("corr", gr.TIPOS_CORRELACION)
+                    st.plotly_chart(gr.heatmap_corr(r, "Matriz de correlación (Pearson)") if tipo_c == "✨ Automático" or not pares
+                                    else gr.pares_correlacion(pares), width="stretch")
+                with r3b, st.container(border=True):
+                    px_def, py_def = (pares[0][0], pares[0][1]) if pares else (ms_validas[0], ms_validas[1])
+                    tipo_d = tipo_auto_de("disp", gr.TIPOS_DISPERSION)
+                    d1, d2 = st.columns(2)
+                    x = d1.selectbox("Eje X", ms_validas, index=ms_validas.index(px_def), key=f"{k}_x")
+                    y = d2.selectbox("Eje Y", ms_validas, index=ms_validas.index(py_def), key=f"{k}_y")
+                    st.plotly_chart(gr.dispersion(df, x, y, seg if seg and df_full[seg].nunique() <= 8 else None)
+                                    if tipo_d == "✨ Automático" else gr.densidad_xy(df, x, y), width="stretch")
+
+        # Mapa: aparece solo si la tabla tiene ubicación (país, estado de EE. UU. o latitud/longitud)
+        if mapas.hay_mapa(geo):
+            with st.container(border=True):
+                st.markdown("##### 🌍 Mapa")
+                oficiales_m = [m for m in ss.metricas if m["tabla"] == nombre]
+                medidas = ([f"Métrica oficial «{m['nombre']}»" for m in oficiales_m] + [f"Suma de {c}" for c in ms_all]
+                           + ["Número de registros"])
+                vistas = (["Por país"] if geo["pais"] else []) + (["Por estado (EE. UU.)"] if geo["estado_usa"] else []) + \
+                         (["Puntos (latitud y longitud)"] if geo["lat"] else [])
+                m1, m2 = st.columns([1.2, 1])
+                medida = m1.selectbox("Qué mostrar", medidas, key=f"{k}_mapa_med")
+                vista = m2.radio("Vista", vistas, horizontal=True, key=f"{k}_mapa_vista")
+                filtros_m = {seg: [filtro]} if seg and filtro != "Todos" else None
+                etiqueta_m = medida.replace("Métrica oficial ", "").strip("«»")
+                cfg_mapa = {"topojsonURL": mapas.TOPOJSON_URL, "displaylogo": False}
+
+                def agregar_por(col_):
+                    if medida.startswith("Métrica oficial"):
+                        m_ = oficiales_m[medidas.index(medida)]
+                        sql_m = consultas.compilar(nombre, m_["sql"], m_.get("filtro", ""), [col_], filtros_m, alias="valor")
+                        return consultas.ejecutar(sql_m, tablas_limpias()).rename(columns={col_: "clave"}), m_
+                    if medida == "Número de registros":
+                        return df.groupby(df[col_].astype(str)).size().rename("valor").reset_index().rename(columns={col_: "clave"}), None
+                    c_ = medida.replace("Suma de ", "", 1)
+                    return df.groupby(df[col_].astype(str))[c_].sum().rename("valor").reset_index().rename(columns={col_: "clave"}), None
+
+                try:
+                    if vista == "Por país":
+                        base_m, m_us = agregar_por(geo["pais"])
+                        base_m["iso3"] = base_m["clave"].map(mapas.iso3)
+                        agg = (base_m.dropna(subset=["iso3"]).groupby("iso3").agg(pais=("clave", "first"), valor=("valor", "sum"))
+                               .reset_index().sort_values("valor", ascending=False))
+                        g1, g2 = st.columns([2.2, 1], gap="medium")
+                        g1.plotly_chart(gr.mapa_paises(agg, etiqueta_m), width="stretch", config=cfg_mapa)
+                        top = agg.head(10)
+                        g2.plotly_chart(gr.barras_h(top["pais"].tolist(), top["valor"].tolist(), f"Top {len(top)} países",
+                                                    formato="%{x:,.2f}", alto=440), width="stretch")
+                        fuera = mapas.no_reconocidos(base_m["clave"])
+                        if fuera:
+                            st.caption("No se ubicaron en el mapa (nombre no reconocido): " + ", ".join(fuera[:10]))
+                    elif vista == "Por estado (EE. UU.)":
+                        base_m, m_us = agregar_por(geo["estado_usa"])
+                        base_m["estado"] = base_m["clave"].str.strip().str.upper()
+                        agg = base_m[base_m["estado"].isin(mapas.ESTADOS_USA)].groupby("estado", as_index=False)["valor"].sum()
+                        st.plotly_chart(gr.mapa_estados_usa(agg, etiqueta_m), width="stretch", config=cfg_mapa)
+                    else:
+                        m_us = None
+                        c_val = medida.replace("Suma de ", "", 1) if medida.startswith("Suma de ") else None
+                        st.plotly_chart(gr.mapa_puntos(df, geo["lat"], geo["lon"], c_val, geo["ciudad"]), width="stretch",
+                                        config=cfg_mapa)
+                        if len(df) > 5000:
+                            st.caption("Se muestran 5.000 puntos elegidos al azar para que el mapa sea legible.")
+                    st.markdown('<div class="sello">🔖 ' + consultas.sello(
+                        t["fuente"], nombre, etiqueta_m + (f" por {geo['pais'] if vista == 'Por país' else geo['estado_usa']}"
+                                                           if vista != "Puntos (latitud y longitud)" else " · ubicación por latitud y longitud"),
+                        filtros_m, m_us["dueno"] if m_us else None, m_us["version"] if m_us else None, len(df)) + "</div>",
+                        unsafe_allow_html=True)
+                except Exception as e:  # noqa: BLE001
+                    st.warning(f"No se pudo dibujar el mapa: {e}")
+        elif geo["ciudad"]:
+            st.caption(f"🌍 Para ver un mapa, la tabla necesita una columna de país, de estado o de latitud y longitud. "
+                       f"«{geo['ciudad']}» tiene ciudades: se pueden ubicar si agregas sus coordenadas (latitud y longitud).")
+
+        r4a, r4b = st.columns([1, 1], gap="medium")
+        with r4a, st.container(border=True):
+            perfil_orig = an.perfil_columnas(t["original"])
+            perfil_orig["Columna"] = perfil_orig["Columna"].astype(str).str.strip()
+            st.plotly_chart(gr.barras_completitud(perfil_orig, len(t["original"]), "Calidad por columna (datos originales)"),
+                            width="stretch")
+        with r4b, st.container(border=True):
+            st.markdown("##### 💡 Insights destacados")
+            colores_tag = {"Contexto": "#5b6b84", "Fortaleza": "#1a8f5a", "Oportunidad": "#b7791f", "Riesgo": "#c53030"}
+            import re as _re
+            for et, tx in a_full["hallazgos"][:5]:
+                st.markdown(f'<div class="hallazgo"><span class="tag" style="background:{colores_tag[et]}">{et}</span>'
+                            f'{_re.sub(r"[*][*](.+?)[*][*]", r"<b>\1</b>", tx)}</div>', unsafe_allow_html=True)
     st.write("")
     mis_graficos(nombre, df_full)
     sello_d = (f'Fuente: {t["fuente"]} · tabla «{nombre}» (datos limpios) · {an.fmt(len(df))} filas'
@@ -4621,6 +4950,9 @@ elif pagina == P_DASHBOARD:
     for c_ in cifras_d[1:]:
         kpis_d.append((c_["texto"] + " ✔", c_["etiqueta"]))
     kpis_d += [(an.pct(q["completitud"]), "Completitud original"), (f"{q['indice']:.0f}/100", "Índice de calidad")]
+    if req_d:
+        kpis_d = [(an.fmt(x["tabla"].iloc[0, 0]) if isinstance(x["tabla"].iloc[0, 0], (int, float, np.number)) else str(x["tabla"].iloc[0, 0]),
+                   x["texto"].rstrip(".")) for x in res_d["tareas"] if x["tipo"] == "indicador"] or kpis_d
     marca_html = dict(ss.marca)
     with zona_descarga:
         z1, z2 = st.columns([3, 1.3], vertical_alignment="center")

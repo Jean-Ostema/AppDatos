@@ -131,6 +131,33 @@ https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Int
 | 🔒 Controles de riesgo | Cómo la herramienta controla los 6 riesgos (datos personales, exactitud, seguridad, sesgo, proveedor, responsables), con evidencia calculada en vivo: **prueba de seguridad** (DELETE/DROP/UPDATE e inyección de instrucciones), columnas personales que nunca salen hacia la IA y resultado de la verificación. |
 | 📊 Dashboard | Resumen de todos los archivos y, para el que elijas: KPIs, dona por segmento, promedios por segmento, histograma, η², matriz de correlación, dispersión con tendencia, evolución mensual y calidad por columna. **Mapa de ventas** si los datos traen país, estado de EE. UU. o latitud/longitud (ver abajo). |
 
+## Requerimiento del jefe: «Automático» o «Automático según el requerimiento»
+
+Después de cargar el dataset, la página **📝 Requerimiento** recibe lo que pidió el jefe: se sube el archivo (Word `.docx`,
+PDF o `.txt`) o se escribe y edita en el cuadro. Hay dos modos, y los dos son automáticos:
+
+- **⚡ Automático:** el flujo de siempre. La app limpia, analiza y arma sola el dashboard y el informe completos.
+- **📝 Automático según el requerimiento:** la app lee el pedido y arma sola solo lo que se pide.
+
+Apenas se carga o se edita el requerimiento aparece la lista de lo que hay que hacer, ya resuelta con los datos:
+
+- **Limpieza pedida:** «eliminar duplicados», «no eliminar duplicados», «rellenar faltantes con cero / promedio / mediana»,
+  «eliminar filas con faltantes», «dejar los faltantes en blanco», «quitar datos personales». Se aplica sobre las reglas
+  automáticas y se deshace al volver a «Automático».
+- **Preguntas e indicadores:** cada línea se responde con el mismo motor de «Pregúntale a tus datos» (reglas en español o IA,
+  si está configurada). Un resultado de un solo número es un indicador (tarjeta); los demás llevan tabla, consulta SQL y gráfico.
+  Los saludos y frases de contexto no se toman como tareas, y si una línea nombra un grupo que no existe en los datos
+  («por región») se avisa en vez de inventar la respuesta. Los pedidos de borrar o modificar datos no se ejecutan.
+- **Gráficos:** el tipo se deduce de la pregunta (meses → líneas, top N → barras) o del pedido («gráfico de torta», «barras»,
+  «línea») y se puede cambiar en la misma tarjeta.
+- **Dashboard:** en modo requerimiento muestra arriba solo los indicadores y gráficos pedidos (los automáticos quedan detrás
+  de un interruptor) y el archivo `.html` descargable lleva esos mismos gráficos.
+- **Informe:** el «Informe del requerimiento» (Word, PDF, PowerPoint y Excel de datos limpios) lleva el pedido, la limpieza
+  aplicada, cada respuesta con su tabla y gráfico, y lo que no se pudo resolver. La página «Informe» usa solo las preguntas
+  del requerimiento. Se resalta el formato que pidió el jefe.
+
+El requerimiento y el modo se guardan con el proyecto y en «Tus datasets guardados».
+
 ## Reglas de limpieza (en este orden)
 
 1. Encabezados: quita espacios sobrantes (`"Proline "` → `"Proline"`), nombres vacíos o repetidos.

@@ -41,7 +41,7 @@ if not exist "%VENVPY%" (
 )
 
 rem --- 3. Instalar las librerias si falta alguna ---
-"%VENVPY%" -c "import streamlit, pandas, plotly, duckdb, openpyxl, sqlalchemy, docx, fpdf, matplotlib, pptx" >nul 2>nul
+"%VENVPY%" -c "import streamlit, pandas, plotly, duckdb, openpyxl, sqlalchemy, docx, fpdf, matplotlib, pptx, pypdf" >nul 2>nul
 if errorlevel 1 (
   echo Instalando o actualizando librerias. Esto solo pasa la primera vez o tras una actualizacion...
   "%VENVPY%" -m pip install --upgrade pip

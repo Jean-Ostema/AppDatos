@@ -630,3 +630,19 @@ def test_precios_en_dolares_y_paises():
     assert '"pago_registrado"' in gs and '"pausar", "reanudar", "eliminar"' in gs and "api.mercadopago.com/preapproval/" in gs
     # pausar/eliminar no marcan la cuenta si Mercado Pago no confirmó el cambio
     assert "avisoUrgente_" in gs and "\"mercado_pago\"" in gs and "leida.status !== estadoMp" in gs
+
+
+def test_iva_chile():
+    assert P.precio_con_iva(29990, {"tasa": 19, "modo": "incluido"}) == 29990
+    assert P.precio_con_iva(10000, {"tasa": 19, "modo": "suma"}) == 11900
+    assert P.precio_con_iva(10000, {"tasa": 0, "modo": "suma"}) == 10000
+    assert P.desglose_iva(11900, 19) == (10000, 1900)
+    assert "neto $25.202 + IVA $4.788" in P.texto_iva({"tasa": 19, "modo": "incluido"}, [{"nombre": "Pyme", "precio_mes": 29990}])
+    prod = json.loads((RAIZ / "docs" / "producto.json").read_text(encoding="utf-8"))
+    assert prod["iva"] == {"tasa": 19, "modo": "incluido"}
+    js = (RAIZ / "docs" / "cuenta.js").read_text(encoding="utf-8")
+    assert "function desglose" in js and "iva: iva" in js
+    gs = (RAIZ / "herramientas" / "registro_google.gs").read_text(encoding="utf-8")
+    assert "const IVA = 19" in gs and "desgloseIva_" in gs and '"neto", "iva"' in gs
+    for f in ("index.html", "registro.html"):
+        assert "iva_inc" in (RAIZ / "docs" / f).read_text(encoding="utf-8")

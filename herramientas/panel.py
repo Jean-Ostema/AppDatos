@@ -1142,3 +1142,39 @@ def lista_para_vender(prod: dict | None = None) -> list[dict]:
          "tarea": "Conectar GitHub para publicar",
          "detalle": "Así los cambios que haces aquí llegan a la página web."},
     ]
+
+
+# ─────────────────────────── IVA ───────────────────────────
+def precio_con_iva(precio, iva: dict | None) -> int:
+    """Lo que paga un cliente del país: el precio tal cual (IVA incluido) o precio + IVA (modo «suma»)."""
+    tasa = float((iva or {}).get("tasa") or 0)
+    precio = int(precio or 0)
+    if not precio or not tasa or (iva or {}).get("modo") != "suma":
+        return precio
+    return round(precio * (1 + tasa / 100))
+
+
+def desglose_iva(total, tasa) -> tuple[int, int]:
+    """(neto, iva) de un total que ya incluye el IVA."""
+    total, tasa = round(float(total or 0)), float(tasa or 0)
+    if not total or not tasa:
+        return total, 0
+    neto = round(total / (1 + tasa / 100))
+    return neto, total - neto
+
+
+def texto_iva(iva: dict | None, planes: list) -> str:
+    """Explicación para el Panel: cuánto cobrar en Mercado Pago por cada plan."""
+    tasa = float((iva or {}).get("tasa") or 0)
+    if not tasa:
+        return "Sin IVA: la web cobra exactamente tus precios."
+    partes = []
+    for pl in planes or []:
+        v = precio_con_iva(pl.get("precio_mes"), iva)
+        if v:
+            neto, imp = desglose_iva(v, tasa)
+            partes.append(f"{pl.get('nombre', pl.get('id'))}: ${v:,.0f}/mes (neto ${neto:,.0f} + IVA ${imp:,.0f})".replace(",", "."))
+    modo = "La web muestra «IVA incluido»." if (iva or {}).get("modo") != "suma" else "La web suma el IVA a tus precios."
+    return (f"IVA {tasa:g} %. {modo} En Mercado Pago, cada suscripción debe cobrar el total con IVA: "
+            + ("; ".join(partes) if partes else "pon precios para ver los montos") + ". "
+            "El comprobante separa neto e IVA. Para que sea legal emite además la boleta o factura electrónica del SII.")

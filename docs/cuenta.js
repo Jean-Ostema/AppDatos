@@ -72,12 +72,32 @@
     return !r || r === paisLocal(P) ? local(P) : "USD";
   }
   function recordar(m) { try { localStorage.setItem(LLAVE, m); } catch (e) { /* sin almacenamiento */ } }
+  // IVA (solo clientes del país local, en su moneda). P.iva = { tasa: 19, modo: "incluido" | "suma" }
+  //  · incluido: el precio guardado ya trae el IVA (lo que exige mostrar la ley chilena al consumidor)
+  //  · suma: el precio guardado es neto y a la persona se le cobra precio + IVA
+  function iva(P, mon) {
+    var c = (P && P.iva) || {}, tasa = Number(c.tasa) || 0;
+    if (!tasa || (mon && mon !== local(P))) return null;
+    return { tasa: tasa, modo: c.modo === "suma" ? "suma" : "incluido" };
+  }
+  function conIva(P, v, mon) {
+    var i = iva(P, mon);
+    return v && i && i.modo === "suma" ? Math.round(v * (1 + i.tasa / 100)) : v;
+  }
+  // Neto e IVA de un total que ya incluye el impuesto
+  function desglose(P, total, mon) {
+    var i = iva(P, mon); if (!i || !total) return null;
+    var neto = Math.round(total / (1 + i.tasa / 100));
+    return { neto: neto, iva: total - neto, total: total, tasa: i.tasa };
+  }
   function precio(P, pl, ciclo, mon) {
     var anio = ciclo === "anio", base = anio ? pl.precio_anio : pl.precio_mes;
-    if (mon !== "USD" || mon === local(P)) return base || 0;
+    if (mon !== "USD" || mon === local(P)) return conIva(P, base || 0, mon || local(P));
     var usd = anio ? pl.precio_anio_usd : pl.precio_mes_usd;
     if (usd) return usd;
-    var tc = Number(P && P.tipo_cambio_usd) || 0;
+    var tc = Number(P && P.tipo_cambio_usd) || 0, loc = iva(P, local(P));
+    // fuera del país no se cobra el IVA local: si el precio lo traía incluido, se convierte el neto
+    if (base && loc && loc.modo === "incluido") base = base / (1 + loc.tasa / 100);
     return base && tc ? Math.round(base / tc) : 0;
   }
   function pago(P, pl, ciclo, mon) {
@@ -91,5 +111,6 @@
     if (mon === "USD") return "US$" + (Math.round(v * 100) / 100).toLocaleString("en-US") ;
     return mon + " " + Number(v).toLocaleString();
   }
-  window.DLMoneda = { elegir: elegir, recordar: recordar, precio: precio, pago: pago, formato: formato, local: local };
+  window.DLMoneda = { elegir: elegir, recordar: recordar, precio: precio, pago: pago, formato: formato, local: local,
+                     iva: iva, desglose: desglose };
 })();

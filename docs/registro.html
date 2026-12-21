@@ -306,7 +306,7 @@ const T = {
     crear:"Create my account and continue", ya_tengo:"Already have an account?", entrar:"Sign in", entrar_t:"Sign in to your account", entrar_d:"Use the email and password you signed up with.",
     no_tengo:"Don’t have an account yet?", crear_corto:"Create my account", l_desc:"Download DataLab", d_win:"⬇ Windows", d_mac_as:"⬇ Mac with Apple chip", d_mac_in:"⬇ Mac with Intel", d_tel:"📱 Phone",
     como_instalar:"How do I install it?", inicio:"Home",
-    p_prueba:"Free trial · {d} days", p_prueba_d:"All features, no credit card", p_plan_d:"{p}", a_convenir:"Let’s talk", al_mes:"/month", al_anio:"/year",
+    p_prueba:"Free trial · {d} days", p_prueba_d:"All features, no credit card", p_plan_d:"{p}", a_convenir:"Let’s talk", al_mes:"/month", al_anio:"/year", iva_inc:"VAT ({t}%) included", sin_iva:"No Chilean VAT outside Chile",
     e_falta:"Please fill in: {c}.", e_correo:"Check your email address.", e_tel:"Check your phone number (at least 8 digits).", e_clave:"The password must have at least 8 characters.", e_clave2:"The passwords don’t match.",
     e_acepta:"To continue, accept the terms and the privacy policy.", e_red:"We couldn’t create your account. Check your internet connection and try again.", e_existe:"There is already an account with that email. Sign in instead.",
     e_entrar:"Wrong email or password.", e_sin_entrar:"Signing in isn’t available yet. Create your account again with the same email.", enviando:"Creating your account…", entrando:"Signing in…",
@@ -345,7 +345,7 @@ const T = {
     crear:"Criar minha conta e continuar", ya_tengo:"Já tem conta?", entrar:"Entrar", entrar_t:"Entre na sua conta", entrar_d:"Use o e-mail e a senha com que criou sua conta.",
     no_tengo:"Ainda não tem conta?", crear_corto:"Criar minha conta", l_desc:"Baixe o DataLab", d_win:"⬇ Windows", d_mac_as:"⬇ Mac com chip Apple", d_mac_in:"⬇ Mac com Intel", d_tel:"📱 Telefone",
     como_instalar:"Como instalar?", inicio:"Início",
-    p_prueba:"Teste grátis · {d} dias", p_prueba_d:"Todas as funções, sem cartão", p_plan_d:"{p}", a_convenir:"Sob consulta", al_mes:"/mês", al_anio:"/ano",
+    p_prueba:"Teste grátis · {d} dias", p_prueba_d:"Todas as funções, sem cartão", p_plan_d:"{p}", a_convenir:"Sob consulta", al_mes:"/mês", al_anio:"/ano", iva_inc:"IVA ({t}%) incluído", sin_iva:"Sem IVA chileno fora do Chile",
     e_falta:"Preencha: {c}.", e_correo:"Revise seu e-mail.", e_tel:"Revise seu telefone (pelo menos 8 dígitos).", e_clave:"A senha deve ter pelo menos 8 caracteres.", e_clave2:"As senhas não são iguais.",
     e_acepta:"Para continuar, aceite os termos e a política de privacidade.", e_red:"Não foi possível criar sua conta. Verifique sua internet e tente de novo.", e_existe:"Já existe uma conta com esse e-mail. Entre com ela.",
     e_entrar:"E-mail ou senha incorretos.", e_sin_entrar:"Ainda não é possível entrar. Crie sua conta de novo com o mesmo e-mail.", enviando:"Criando sua conta…", entrando:"Entrando…",
@@ -370,7 +370,7 @@ const T = {
     msj_pausar:"Hola, quiero pausar mi cuenta de DataLab ({e}, {c}).", msj_reanudar:"Hola, quiero reanudar mi cuenta de DataLab ({e}, {c}).", msj_eliminar:"Hola, quiero eliminar mi cuenta de DataLab y cancelar el cobro automático ({e}, {c}).",
     l_prueba:"Ya puedes descargar DataLab. Tu prueba gratis de {d} días ya empezó. Te escribiremos a {c} antes de que termine.",
     uso_ej:"Ej.: informe mensual de ventas",
-    p_prueba:"Prueba gratis · {d} días", p_prueba_d:"Todas las funciones, sin tarjeta", p_plan_d:"{p}", a_convenir:"A convenir", al_mes:"/mes", al_anio:"/año",
+    p_prueba:"Prueba gratis · {d} días", p_prueba_d:"Todas las funciones, sin tarjeta", p_plan_d:"{p}", a_convenir:"A convenir", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
     e_falta:"Completa: {c}.", e_correo:"Revisa tu correo.", e_tel:"Revisa tu teléfono (al menos 8 dígitos).", e_clave:"La contraseña debe tener al menos 8 caracteres.", e_clave2:"Las contraseñas no son iguales.",
     e_acepta:"Para continuar, acepta los términos y la política de privacidad.", e_red:"No pudimos crear tu cuenta. Revisa tu conexión a internet e inténtalo de nuevo.", e_existe:"Ya existe una cuenta con ese correo. Entra con ella.",
     e_entrar:"Correo o contraseña incorrectos.", e_sin_entrar:"Todavía no se puede entrar. Crea tu cuenta de nuevo con el mismo correo.", enviando:"Creando tu cuenta…", entrando:"Entrando…",
@@ -427,11 +427,12 @@ function finPrueba(desde) {
   const f = desde ? new Date(desde + "T12:00:00") : new Date(); f.setDate(f.getDate() + ((P && P.prueba_dias) || 14));
   return f.toLocaleDateString({ es: "es-CL", en: "en-US", pt: "pt-BR" }[idioma], { day: "numeric", month: "long", year: "numeric" });
 }
+function ivaTxt(mon) { const iv = DLMoneda.iva(P, mon); return iv ? ", " + t("iva_inc").replace("{t}", iv.tasa) : ""; }
 function textoCobro(idPlan, ciclo, mon, desde) {
   const pl = ((P && P.planes) || []).find(p => p.id === idPlan); if (!pl) return "";
   const v = DLMoneda.precio(P, pl, ciclo, mon), dias = (P && P.prueba_dias) || 14;
   return t("aviso_cobro").replace("{d}", dias).replace("{f}", finPrueba(desde)).replace("{p}", pl.nombre)
-    .replace("{m}", v ? precio(v, mon) + (ciclo === "anio" ? t("al_anio") : t("al_mes")) : t("a_convenir"));
+    .replace("{m}", v ? precio(v, mon) + (ciclo === "anio" ? t("al_anio") : t("al_mes")) + ivaTxt(mon) : t("a_convenir"));
 }
 function dibujarAviso() {
   const ciclo = document.querySelector('input[name="ciclo"]:checked').value;

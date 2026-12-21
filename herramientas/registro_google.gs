@@ -48,8 +48,10 @@ const COLUMNAS = ["id", "fecha", "plan", "ciclo", "empresa", "rut", "rubro", "ta
                   "idioma", "estado", "ultimo_ingreso", "clave", "tipo", "pais_codigo", "moneda", "pago_registrado",
                   "suscripcion", "fin_prueba"];
 const DIAS_PRUEBA = 14;
+const IVA = 19;                   // % de IVA de Chile (0 = no separar IVA). Se aplica solo a pagos en pesos chilenos (CLP).
+                                  // El monto cobrado se toma como total con IVA: el comprobante muestra neto + IVA = total.
 const COLUMNAS_PAGOS = ["comprobante", "fecha", "origen", "id_pago", "cuenta", "empresa", "correo", "plan", "monto",
-                        "moneda", "medio", "detalle", "enviado_a"];
+                        "moneda", "medio", "detalle", "enviado_a", "neto", "iva"];
 const VUELTAS = 2000;
 
 function libro_() { return ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet(); }
@@ -99,6 +101,13 @@ function numeroComprobante_() {
   p.setProperty("ultimo_comprobante", String(n));
   return "C-" + ("00000" + n).slice(-6);
 }
+// Neto e IVA de un monto que ya incluye el IVA (solo pesos chilenos)
+function desgloseIva_(monto, moneda) {
+  const total = Math.round(Number(monto) || 0);
+  if (!IVA || !total || String(moneda || "CLP").toUpperCase() !== "CLP") return null;
+  const neto = Math.round(total / (1 + IVA / 100));
+  return { neto: neto, iva: total - neto };
+}
 function monto_(v, moneda) {
   const n = Number(v) || 0;
   if (moneda === "CLP") return "$" + Math.round(n).toLocaleString("es-CL") + " CLP";
@@ -114,6 +123,7 @@ function enviarComprobante_(p) {
   const filas = [["Comprobante", numero], ["Fecha", fechaTxt], ["Cliente", p.empresa || p.nombre], ["Contacto", p.nombre],
                  ["Identificación tributaria", p.rut], ["Plan", p.plan], ["Medio de pago", p.medio],
                  ["N° de operación", p.id_pago], ["Detalle", p.detalle]].filter(f => String(f[1] || "").trim());
+  const des = desgloseIva_(p.monto, p.moneda);
   const cuerpo =
     '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">' +
     '<h2 style="color:#1d4ed8;margin:0 0 4px">' + html_(NEGOCIO) + '</h2>' +
@@ -121,7 +131,10 @@ function enviarComprobante_(p) {
     '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
     filas.map(f => '<tr><td style="padding:7px 0;color:#475569;border-bottom:1px solid #e3e8f1">' + html_(f[0]) +
                    '</td><td style="padding:7px 0;text-align:right;border-bottom:1px solid #e3e8f1"><b>' + html_(f[1]) + '</b></td></tr>').join("") +
-    '<tr><td style="padding:12px 0;font-size:16px">Total pagado</td><td style="padding:12px 0;text-align:right;font-size:18px"><b>' +
+    (des ? '<tr><td style="padding:7px 0;color:#475569;border-bottom:1px solid #e3e8f1">Monto neto</td><td style="padding:7px 0;text-align:right;border-bottom:1px solid #e3e8f1">' +
+           html_(monto_(des.neto, "CLP")) + '</td></tr><tr><td style="padding:7px 0;color:#475569;border-bottom:1px solid #e3e8f1">IVA (' + IVA +
+           ' %)</td><td style="padding:7px 0;text-align:right;border-bottom:1px solid #e3e8f1">' + html_(monto_(des.iva, "CLP")) + '</td></tr>' : "") +
+    '<tr><td style="padding:12px 0;font-size:16px">Total pagado' + (des ? ' (IVA incluido)' : '') + '</td><td style="padding:12px 0;text-align:right;font-size:18px"><b>' +
     html_(monto_(p.monto, p.moneda)) + '</b></td></tr></table>' +
     '<p style="color:#475569;font-size:12px;margin-top:18px">Gracias por confiar en ' + html_(NEGOCIO) + '. Guarda este comprobante. ' +
     'Este documento acredita el pago recibido; no reemplaza la boleta o factura electrónica, que se emite por separado.</p></div>';
@@ -132,7 +145,8 @@ function enviarComprobante_(p) {
   agregar_(hojaPagos_(), { comprobante: numero, fecha: fecha, origen: celda_(p.origen, 30), id_pago: celda_(p.id_pago, 60),
                            cuenta: celda_(p.cuenta, 30), empresa: celda_(p.empresa || p.nombre, 120), correo: celda_(p.correo, 120),
                            plan: celda_(p.plan, 60), monto: Number(p.monto) || 0, moneda: celda_(p.moneda, 5),
-                           medio: celda_(p.medio, 40), detalle: celda_(p.detalle, 200), enviado_a: para.join(", ") });
+                           medio: celda_(p.medio, 40), detalle: celda_(p.detalle, 200), enviado_a: para.join(", "),
+                           neto: des ? des.neto : "", iva: des ? des.iva : "" });
   return numero;
 }
 
@@ -331,7 +345,7 @@ function doPost(e) {
 // El Panel de DataLab pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 3 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 4 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

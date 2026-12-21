@@ -571,7 +571,8 @@ def test_web_pide_cuenta_antes_de_descargar():
     docs = RAIZ / "docs"
     reg = (docs / "registro.html").read_text(encoding="utf-8")
     for k in ('name="empresa"', 'name="rubro"', 'name="tamano"', 'name="correo"', 'name="telefono"', 'name="acepta"',
-              'name="cobro_automatico"', 'id="form-entrar"', 'src="cuenta.js"', "DLCuenta.guardar"):
+              'name="acepta_cobro"', 'id="form-entrar"', 'src="cuenta.js"', "DLCuenta.guardar",
+              'id="paso-pago"', 'id="mc-pausar"', 'id="mc-eliminar"', "preapproval_id", "function faltaPago"):
         assert k in reg, k
     idx = (docs / "index.html").read_text(encoding="utf-8")
     assert 'src="cuenta.js"' in idx and "DLCuenta.proteger" in idx and "DLCuenta.enlace(pl.id, ciclo)" in idx
@@ -626,3 +627,4 @@ def test_precios_en_dolares_y_paises():
     assert "window.DLMoneda" in cuenta and "pago_mes_usd" in cuenta
     gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
     assert 'accion === "comprobante"' in gs and "api.mercadopago.com/v1/payments" in gs and "MP_ACCESS_TOKEN" in gs
+    assert '"pago_registrado"' in gs and '"pausar", "reanudar", "eliminar"' in gs and "api.mercadopago.com/preapproval/" in gs

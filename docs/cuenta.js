@@ -44,3 +44,48 @@
   window.DLCuenta = { leer: function () { return memoria || leer(); }, guardar: guardar, salir: salir,
                       registrado: registrado, enlace: enlace, proteger: proteger };
 })();
+
+// Moneda de los precios. En el país de DataLab (Chile) se cobra en pesos (CLP); en cualquier otro país, en dólares (USD).
+// El precio en dólares sale del plan («precio_mes_usd» / «precio_anio_usd») o, si está vacío, del precio en pesos
+// dividido por el tipo de cambio de producto.json. Cada moneda tiene su propio enlace de pago (Mercado Pago en pesos;
+// PayPal, Lemon Squeezy, Paddle o Stripe en dólares). Si falta el enlace en dólares se usa el de pesos: el banco de la
+// persona convierte el cobro a su moneda.
+(function () {
+  "use strict";
+  var LLAVE = "datalab_moneda";
+  function regionNavegador() {
+    var ls = [navigator.language || ""].concat(navigator.languages || []);
+    for (var i = 0; i < ls.length; i++) { var r = (ls[i].split("-")[1] || "").toUpperCase(); if (/^[A-Z]{2}$/.test(r)) return r; }
+    return "";
+  }
+  function local(P) { return (P && P.moneda) || "CLP"; }
+  function paisLocal(P) { return String((P && P.pais_codigo) || "CL").toUpperCase(); }
+  // Moneda para un país (código ISO). Sin país: la elegida antes en este navegador o la del idioma del navegador.
+  function elegir(P, pais) {
+    if (pais) return String(pais).toUpperCase() === paisLocal(P) ? local(P) : "USD";
+    try { var g = localStorage.getItem(LLAVE); if (g === "USD" || g === local(P)) return g; } catch (e) { /* sin almacenamiento */ }
+    var r = regionNavegador();
+    return !r || r === paisLocal(P) ? local(P) : "USD";
+  }
+  function recordar(m) { try { localStorage.setItem(LLAVE, m); } catch (e) { /* sin almacenamiento */ } }
+  function precio(P, pl, ciclo, mon) {
+    var anio = ciclo === "anio", base = anio ? pl.precio_anio : pl.precio_mes;
+    if (mon !== "USD" || mon === local(P)) return base || 0;
+    var usd = anio ? pl.precio_anio_usd : pl.precio_mes_usd;
+    if (usd) return usd;
+    var tc = Number(P && P.tipo_cambio_usd) || 0;
+    return base && tc ? Math.round(base / tc) : 0;
+  }
+  function pago(P, pl, ciclo, mon) {
+    var anio = ciclo === "anio", f = function (a, b) { return String(pl[a] || pl[b] || "").trim(); };
+    var usd = mon === "USD" && mon !== local(P) ? (anio ? f("pago_anio_usd", "pago_mes_usd") : f("pago_mes_usd", "pago_anio_usd")) : "";
+    return usd || (anio ? f("pago_anio", "pago_mes") : f("pago_mes", "pago_anio"));
+  }
+  function formato(v, mon) {
+    if (!v) return "";
+    if (mon === "CLP") return "$" + Math.round(v).toLocaleString("es-CL") + " CLP";
+    if (mon === "USD") return "US$" + (Math.round(v * 100) / 100).toLocaleString("en-US") ;
+    return mon + " " + Number(v).toLocaleString();
+  }
+  window.DLMoneda = { elegir: elegir, recordar: recordar, precio: precio, pago: pago, formato: formato, local: local };
+})();

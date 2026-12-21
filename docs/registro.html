@@ -105,7 +105,7 @@ html[data-tema="noche"] .error { color:#fca5a5; }
 
 <div class="portada"><div class="cont">
   <div class="eti" data-t="eti">Crea tu cuenta</div>
-  <h1 data-t="h1">Cuéntanos de tu empresa o negocio</h1>
+  <h1 data-t="h1">Cuéntanos quién eres</h1>
   <p data-t="h1_sub">Para descargar DataLab, probarlo gratis o contratar un plan, primero crea tu cuenta. Así te acompañamos en la instalación, te avisamos antes de que termine tu prueba y te ayudamos si tienes un problema.</p>
   <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Descarga DataLab</span><span id="paso3" data-t="paso3">3. Paga cuando quieras</span></div>
 </div></div>
@@ -120,17 +120,19 @@ html[data-tema="noche"] .error { color:#fca5a5; }
       <label><input type="radio" name="ciclo" value="anio"> <span data-t="anual">Pago anual</span></label>
     </div>
 
-    <h2 data-t="s_empresa">Datos de la empresa o negocio</h2>
+    <h2 data-t="s_empresa">Tu empresa, negocio o institución</h2>
+    <p class="ayuda" data-t="s_empresa_d">DataLab sirve para empresas, pymes, personas independientes, colegios, universidades y organizaciones de cualquier país.</p>
+    <label for="r-tipo" data-t="tipo">¿Quién eres?</label><select id="r-tipo" name="tipo" required></select>
     <div class="fila2">
-      <div><label for="r-empresa" data-t="empresa">Nombre de la empresa o negocio</label><input id="r-empresa" name="empresa" required autocomplete="organization" maxlength="120"></div>
-      <div><label for="r-rut"><span data-t="rut">RUT o identificación tributaria</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-rut" name="rut" maxlength="30" placeholder="76.123.456-7"></div>
+      <div><label for="r-empresa"><span data-t="empresa">Nombre de la empresa, negocio o institución</span> <span class="opc" id="empresa-opc" data-t="opcional" hidden>(opcional)</span></label><input id="r-empresa" name="empresa" required autocomplete="organization" maxlength="120"></div>
+      <div><label for="r-rut"><span data-t="rut">Identificación tributaria (RUT, RFC, NIT, CUIT, CNPJ…)</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-rut" name="rut" maxlength="30"></div>
     </div>
     <div class="fila2">
       <div><label for="r-rubro" data-t="rubro">Rubro</label><select id="r-rubro" name="rubro" required></select></div>
-      <div><label for="r-tamano" data-t="tamano">¿Cuántas personas trabajan?</label><select id="r-tamano" name="tamano" required></select></div>
+      <div><label for="r-tamano"><span data-t="tamano">¿Cuántas personas trabajan?</span> <span class="opc" id="tamano-opc" data-t="opcional" hidden>(opcional)</span></label><select id="r-tamano" name="tamano" required></select></div>
     </div>
     <div class="fila3">
-      <div><label for="r-pais" data-t="pais">País</label><input id="r-pais" name="pais" required autocomplete="country-name" maxlength="60" value="Chile"></div>
+      <div><label for="r-pais" data-t="pais">País</label><select id="r-pais" name="pais_codigo" required autocomplete="country"></select></div>
       <div><label for="r-ciudad" data-t="ciudad">Ciudad</label><input id="r-ciudad" name="ciudad" required autocomplete="address-level2" maxlength="60"></div>
       <div><label for="r-web"><span data-t="sitio">Sitio web</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-web" name="web" maxlength="120" placeholder="www.tuempresa.cl"></div>
     </div>
@@ -209,13 +211,32 @@ const RUBROS = {
   en: ["Retail or shop", "Services", "Restaurant or food", "Construction", "Manufacturing", "Agriculture", "Mining", "Transport and logistics", "Health", "Education", "Technology", "Accounting or consulting", "Real estate", "Public sector or NGO", "Other"],
   pt: ["Comércio ou loja", "Serviços", "Restaurante ou alimentos", "Construção", "Indústria", "Agrícola", "Mineração", "Transporte e logística", "Saúde", "Educação", "Tecnologia", "Contabilidade ou consultoria", "Imobiliária", "Setor público ou ONG", "Outro"]
 };
+const TIPOS = {
+  es: ["Empresa", "Pyme o negocio", "Persona o independiente", "Colegio, universidad o instituto", "Estudiante o docente", "ONG o sector público"],
+  en: ["Company", "Small business", "Individual or freelancer", "School, university or institute", "Student or teacher", "NGO or public sector"],
+  pt: ["Empresa", "Pequeno negócio", "Pessoa ou autônomo", "Escola, universidade ou instituto", "Estudante ou professor", "ONG ou setor público"]
+};
+const PERSONAS = ["Persona o independiente", "Estudiante o docente"];   // no necesitan nombre de empresa ni tamaño
+// Todos los países y territorios (ISO 3166-1). El nombre se muestra en el idioma elegido con Intl.DisplayNames.
+const PAISES = ("AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ " +
+  "DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP " +
+  "KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ " +
+  "OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
+  "UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW").split(" ");
+function nombrePais(codigo, lengua) {
+  try { return new Intl.DisplayNames([lengua], { type: "region" }).of(codigo) || codigo; } catch (e) { return codigo; }
+}
+function paisInicial() {
+  const l = [navigator.language || ""].concat(navigator.languages || []).map(x => (x.split("-")[1] || "").toUpperCase()).find(x => PAISES.includes(x));
+  return l || "CL";
+}
 const TAMANOS = { es: ["Solo yo", "2 a 10", "11 a 50", "51 a 200", "Más de 200"], en: ["Just me", "2 to 10", "11 to 50", "51 to 200", "More than 200"], pt: ["Só eu", "2 a 10", "11 a 50", "51 a 200", "Mais de 200"] };
 const ORIGENES = { es: ["Google", "Redes sociales", "Recomendación", "LinkedIn", "YouTube", "Evento o curso", "Otro"], en: ["Google", "Social media", "Recommendation", "LinkedIn", "YouTube", "Event or course", "Other"], pt: ["Google", "Redes sociais", "Indicação", "LinkedIn", "YouTube", "Evento ou curso", "Outro"] };
 const T = {
-  en: { nav_planes:"Plans", nav_cont:"Contact", eti:"Create your account", h1:"Tell us about your company or business",
+  en: { nav_planes:"Plans", nav_cont:"Contact", eti:"Create your account", h1:"Tell us who you are",
     h1_sub:"To download DataLab, try it free or buy a plan, first create your account. That way we can help you install it, remind you before your trial ends and help you if something goes wrong.",
     paso1:"1. Create your account", paso2:"2. Download DataLab", paso3:"3. Pay whenever you want", s_plan:"What would you like to do?",
-    mensual:"Monthly payment", anual:"Yearly payment", s_empresa:"Company or business details", empresa:"Company or business name", rut:"Tax ID", opcional:"(optional)",
+    mensual:"Monthly payment", anual:"Yearly payment", s_empresa:"Your company, business or institution", s_empresa_d:"DataLab works for companies, small businesses, freelancers, schools, universities and organizations in any country.", tipo:"Who are you?", empresa:"Company, business or institution name", rut:"Tax ID (EIN, VAT, RUT, RFC…)", opcional:"(optional)",
     rubro:"Industry", tamano:"How many people work there?", pais:"Country", ciudad:"City", sitio:"Website", s_persona:"Your contact details",
     s_persona_d:"We use these details to help you get started and to follow up on your trial or plan.", nombre:"First and last name", cargo:"Job title",
     correo:"Email", telefono:"Phone or WhatsApp", clave:"Password", clave2:"Repeat the password", origen:"How did you hear about us?", uso:"What do you want to solve with DataLab?",
@@ -234,10 +255,10 @@ const T = {
     p_boton:"Pay {p} plan", p_boton_auto:"Activate automatic billing", p_contacto:"We’ll send you the payment link. If you prefer, write to us now:", p_wa:"Write on WhatsApp", p_correo:"Write by email", p_form:"Go to the contact form",
     p_prueba_t:"Want to keep using it after the trial?", p_prueba_x:"You can sign up for automatic billing now: nothing is charged until the {d} days are over.", mes:"month", anio:"year",
     cuenta:"Account {i} · {e} · {c}.", no_soy:"Not you? Use another account", msj_pago:"Hi, I created my DataLab account ({e}) and I want to pay for the {p} plan ({c})." },
-  pt: { nav_planes:"Planos", nav_cont:"Contato", eti:"Crie sua conta", h1:"Conte-nos sobre sua empresa ou negócio",
+  pt: { nav_planes:"Planos", nav_cont:"Contato", eti:"Crie sua conta", h1:"Conte-nos quem você é",
     h1_sub:"Para baixar o DataLab, testá-lo grátis ou contratar um plano, primeiro crie sua conta. Assim ajudamos na instalação, avisamos antes do fim do teste e ajudamos se tiver algum problema.",
     paso1:"1. Crie sua conta", paso2:"2. Baixe o DataLab", paso3:"3. Pague quando quiser", s_plan:"O que você quer fazer?",
-    mensual:"Pagamento mensal", anual:"Pagamento anual", s_empresa:"Dados da empresa ou negócio", empresa:"Nome da empresa ou negócio", rut:"CNPJ ou identificação fiscal", opcional:"(opcional)",
+    mensual:"Pagamento mensal", anual:"Pagamento anual", s_empresa:"Sua empresa, negócio ou instituição", s_empresa_d:"O DataLab serve para empresas, pequenos negócios, autônomos, escolas, universidades e organizações de qualquer país.", tipo:"Quem é você?", empresa:"Nome da empresa, negócio ou instituição", rut:"Identificação fiscal (CNPJ, CPF, NIF…)", opcional:"(opcional)",
     rubro:"Setor", tamano:"Quantas pessoas trabalham?", pais:"País", ciudad:"Cidade", sitio:"Site", s_persona:"Seus dados de contato",
     s_persona_d:"Usamos estes dados para ajudar você a começar e para o acompanhamento do seu teste ou plano.", nombre:"Nome e sobrenome", cargo:"Cargo",
     correo:"E-mail", telefono:"Telefone ou WhatsApp", clave:"Senha", clave2:"Repita a senha", origen:"Como nos conheceu?", uso:"O que quer resolver com o DataLab?",
@@ -275,7 +296,8 @@ const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
 const $ = id => document.getElementById(id);
 function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 function enlaceSeguro(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https:\/\//i.test(u) ? u : ""; }
-function precio(v) { if (!v) return ""; const m = (P && P.moneda) || "CLP"; return m === "CLP" ? "$" + Math.round(v).toLocaleString("es-CL") : m + " " + v.toLocaleString(); }
+function monedaDe(pais) { return DLMoneda.elegir(P, pais || ($("r-pais") && $("r-pais").value)); }   // CLP en Chile, USD fuera
+function precio(v, mon) { return v ? DLMoneda.formato(v, mon || monedaDe()) : ""; }
 
 const q = new URLSearchParams(location.search);
 let planElegido = q.get("plan") || "prueba";
@@ -295,7 +317,7 @@ function dibujarPlanes() {
   const items = [{ id: "prueba", nombre: t("p_prueba").replace("{d}", dias), det: t("p_prueba_d") }];
   ((P && P.planes) || []).forEach(pl => {
     const anual = document.querySelector('input[name="ciclo"]:checked').value === "anio";
-    const v = anual ? pl.precio_anio : pl.precio_mes;
+    const v = DLMoneda.precio(P, pl, anual ? "anio" : "mes", monedaDe());
     items.push({ id: pl.id, nombre: pl.nombre, det: v ? precio(v) + (anual ? t("al_anio") : t("al_mes")) : t("a_convenir") });
   });
   if (P && !items.some(x => x.id === planElegido)) planElegido = "prueba";   // plan desconocido (recién con los planes cargados)
@@ -320,6 +342,15 @@ function dibujar() {
     L[idioma].forEach((x, i) => { const o = el("option", x); o.value = L.es[i]; s.append(o); });   // se guarda en español
     s.selectedIndex = Math.max(previo, 0);
   });
+  const tipo = $("r-tipo"), tPrevio = tipo.value; tipo.replaceChildren();
+  const t0 = el("option", "—"); t0.value = ""; tipo.append(t0);
+  TIPOS[idioma].forEach((x, i) => { const o = el("option", x); o.value = TIPOS.es[i]; tipo.append(o); });
+  tipo.value = tPrevio;
+  const pais = $("r-pais"), pPrevio = pais.value || paisInicial();
+  const lista = PAISES.map(c => [c, nombrePais(c, idioma)]).sort((a, b) => a[1].localeCompare(b[1], idioma));
+  pais.replaceChildren(...lista.map(([c, n]) => { const o = el("option", n); o.value = c; return o; }));
+  pais.value = pPrevio;
+  ajustarTipo();
   dibujarPlanes();
   $("claves").hidden = !conClave();
   $("ir-entrar").hidden = !conClave();
@@ -329,11 +360,21 @@ document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("cl
   idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
 }));
 
+function esPersona() { return PERSONAS.includes($("r-tipo").value); }
+function ajustarTipo() {
+  const p = esPersona();
+  $("empresa-opc").hidden = !p; $("tamano-opc").hidden = !p;
+  $("r-empresa").required = !p; $("r-tamano").required = !p;
+}
+$("r-tipo").addEventListener("change", ajustarTipo);
+$("r-pais").addEventListener("change", dibujarPlanes);              // el precio cambia a dólares fuera de Chile
+
 function error(id, k, extra) { const e = $(id); e.textContent = extra ? t(k).replace("{c}", extra) : t(k); e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
 
 function revisar(d) {
-  const obligatorios = [["empresa", "empresa"], ["rubro", "rubro"], ["tamano", "tamano"], ["pais", "pais"], ["ciudad", "ciudad"],
-                        ["nombre", "nombre"], ["correo", "correo"], ["telefono", "telefono"]];
+  const obligatorios = [["tipo", "tipo"], ["empresa", "empresa"], ["rubro", "rubro"], ["tamano", "tamano"], ["pais_codigo", "pais"],
+                        ["ciudad", "ciudad"], ["nombre", "nombre"], ["correo", "correo"], ["telefono", "telefono"]]
+    .filter(([k]) => !(esPersona() && (k === "empresa" || k === "tamano")));
   const faltan = obligatorios.filter(([k]) => !String(d[k] || "").trim()).map(([, e]) => t(e));
   if (faltan.length) return ["e_falta", faltan.join(", ")];
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo.trim())) return ["e_correo"];
@@ -369,6 +410,9 @@ $("form-registro").addEventListener("submit", ev => {
   const mal = revisar(d); if (mal) return error("r-error", mal[0], mal[1]);
   d.plan = planElegido; d.ciclo = planElegido === "prueba" ? "" : (d.ciclo === "anio" ? "anual" : "mensual");
   d.web = d.web ? enlaceSeguro(d.web) : "";
+  d.pais = nombrePais(d.pais_codigo, "es");
+  d.moneda = monedaDe(d.pais_codigo);                      // en la planilla, el país en español y su código
+  if (!String(d.empresa || "").trim()) d.empresa = String(d.nombre || "").trim();   // persona o estudiante: su nombre
   d.idioma = idioma; d.pagina = location.href.split("?")[0]; d.accion = "crear";
   ["empresa", "rut", "pais", "ciudad", "nombre", "cargo", "correo", "telefono", "uso"].forEach(k => { d[k] = String(d[k] || "").trim(); });
   d.correo = d.correo.toLowerCase();
@@ -378,7 +422,7 @@ $("form-registro").addEventListener("submit", ev => {
   enviar(d).then(r => {
     if (!r || !r.ok) throw new Error(r && r.error || "");
     const cuenta = { id: r.id || "", empresa: d.empresa, nombre: d.nombre, correo: d.correo, telefono: d.telefono,
-                     plan: d.plan, ciclo: d.ciclo, cobro_automatico: d.cobro_automatico, fecha: new Date().toISOString().slice(0, 10) };
+                     plan: d.plan, ciclo: d.ciclo, cobro_automatico: d.cobro_automatico, pais_codigo: d.pais_codigo, moneda: d.moneda, fecha: new Date().toISOString().slice(0, 10) };
     DLCuenta.guardar(cuenta);
     if (window.datalabEvento) window.datalabEvento("registro-" + (d.plan || "prueba"), "Creó su cuenta (" + d.plan + ")");
     mostrarListo(cuenta);
@@ -427,7 +471,9 @@ function mostrarListo(c) {
   const plPago = pl || planes.find(p => p.destacado) || planes[0];
   caja.hidden = !plPago;
   if (plPago) {
-    const link = enlaceSeguro(anual ? (plPago.pago_anio || plPago.pago_mes) : (plPago.pago_mes || plPago.pago_anio));
+    const mon = c.moneda || monedaDe(c.pais_codigo);
+    const link = enlaceSeguro(DLMoneda.pago(P, plPago, anual ? "anio" : "mes", mon));
+    const monto = DLMoneda.precio(P, plPago, anual ? "anio" : "mes", mon);
     const auto = !!c.cobro_automatico;
     $("p-titulo").textContent = pl ? t("p_pagar_t").replace("{p}", plPago.nombre) : t("p_prueba_t");
     boton.hidden = false; boton.onclick = null; boton.target = "_blank";
@@ -436,7 +482,7 @@ function mostrarListo(c) {
     if (link) {
       $("p-texto").textContent = pl ? (auto ? t("p_pagar_auto").replace("{c}", anual ? t("anio") : t("mes")) : t("p_pagar"))
                                     : t("p_prueba_x").replace("{d}", dias);
-      boton.textContent = auto || !pl ? t("p_boton_auto") : t("p_boton").replace("{p}", plPago.nombre);
+      boton.textContent = (auto || !pl ? t("p_boton_auto") : t("p_boton").replace("{p}", plPago.nombre)) + (monto ? " · " + precio(monto, mon) : "");
       boton.href = link;
     } else if (!pl) {
       caja.hidden = true;                             // prueba sin enlace de pago todavía: no hay nada que pagar ahora

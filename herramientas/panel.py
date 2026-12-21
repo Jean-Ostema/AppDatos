@@ -841,6 +841,15 @@ def registrar_pago(usuario: str, cid: str, monto: float, fecha: dt.date | str, p
     return pago
 
 
+def marcar_comprobante(pid: str, numero: str) -> None:
+    """Anota en el pago el número del comprobante enviado por correo."""
+    d = _datos_clientes()
+    for p in d["pagos"]:
+        if p["id"] == pid:
+            p["comprobante"] = numero
+    _guardar_clientes(d)
+
+
 def borrar_pago(usuario: str, pid: str) -> None:
     d = _datos_clientes()
     p = next((x for x in d["pagos"] if x["id"] == pid), None)
@@ -964,26 +973,38 @@ def guardar_clave_registro(valor: str) -> None:
     _escribir_json(_archivo_clave_registro(), {"clave": str(valor or "").strip()})
 
 
-def traer_cuentas(url: str | None = None, clave: str | None = None, abrir=None) -> list[dict]:
-    """Lee las cuentas de la planilla de Google. Lanza ValueError con un mensaje claro si algo falla."""
+def _planilla(url: str | None, clave: str | None) -> tuple[str, str]:
     url = (url if url is not None else destino_registro()).strip()
     clave = clave if clave is not None else clave_registro()
     if not url.startswith("https://script.google.com/"):
         raise ValueError("Primero pega la dirección de la planilla de Google (termina en /exec) en «Datos, precios y contacto».")
     if not clave:
         raise ValueError("Falta la clave del panel (la misma frase que pusiste en CLAVE_PANEL del script de Google).")
-    from urllib.parse import urlencode
+    return url, clave
+
+
+def _respuesta_planilla(pedido, abrir=None) -> dict:
     pedir = abrir or urllib.request.urlopen
     try:
-        with pedir(url + ("&" if "?" in url else "?") + urlencode({"accion": "listar", "clave": clave}), timeout=30) as r:
+        with pedir(pedido, timeout=60) as r:
             datos = json.loads(r.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise ValueError(f"No se pudo conectar con la planilla de Google ({e}). Revisa tu internet.") from e
     except ValueError as e:
         raise ValueError("La planilla respondió algo inesperado. ¿Implementaste el script como «Aplicación web»?") from e
     if not datos.get("ok"):
+        err = datos.get("error")
         raise ValueError("La planilla no aceptó la clave del panel. Revisa que sea igual a CLAVE_PANEL del script."
-                         if datos.get("error") == "clave_panel" else f"La planilla respondió un error: {datos.get('error')}")
+                         if err == "clave_panel" else "El cliente no tiene un correo válido." if err == "correo"
+                         else f"La planilla respondió un error: {err}. ¿Actualizaste el script a la última versión?")
+    return datos
+
+
+def leer_planilla(url: str | None = None, clave: str | None = None, abrir=None) -> dict:
+    """Cuentas y pagos de la planilla de Google: {'cuentas': [...], 'pagos': [...]}."""
+    url, clave = _planilla(url, clave)
+    from urllib.parse import urlencode
+    datos = _respuesta_planilla(url + ("&" if "?" in url else "?") + urlencode({"accion": "listar", "clave": clave}), abrir)
     cuentas = []
     for c in datos.get("cuentas") or []:
         c = {k: ("" if v is None else v) for k, v in c.items() if k != "clave"}
@@ -991,7 +1012,47 @@ def traer_cuentas(url: str | None = None, clave: str | None = None, abrir=None) 
             c[k] = c.get(k) in (True, "TRUE", "true", 1)
         c["fecha"] = str(c.get("fecha") or "")[:10]
         cuentas.append(c)
-    return sorted(cuentas, key=lambda c: c["fecha"], reverse=True)
+    pagos = [{**{k: ("" if v is None else v) for k, v in p.items()}, "fecha": str(p.get("fecha") or "")[:10]}
+             for p in datos.get("pagos") or []]
+    return {"cuentas": sorted(cuentas, key=lambda c: c["fecha"], reverse=True),
+            "pagos": sorted(pagos, key=lambda p: p["fecha"], reverse=True)}
+
+
+def traer_cuentas(url: str | None = None, clave: str | None = None, abrir=None) -> list[dict]:
+    """Lee las cuentas de la planilla de Google. Lanza ValueError con un mensaje claro si algo falla."""
+    return leer_planilla(url, clave, abrir)["cuentas"]
+
+
+def enviar_comprobante(c: dict, pago: dict, moneda: str = "CLP", url: str | None = None, clave: str | None = None,
+                       abrir=None) -> str:
+    """Pide a la planilla de Google que envíe el comprobante de un pago al correo del cliente (con copia para ti).
+    Devuelve el número de comprobante. c: el cliente; pago: el registrado en «Clientes y pagos»."""
+    url, clave = _planilla(url, clave)
+    correo = str(c.get("correo") or "").strip()
+    if "@" not in correo:
+        raise ValueError(f"«{c.get('empresa')}» no tiene correo: agrégalo en «Clientes» para enviarle el comprobante.")
+    meses = int(pago.get("meses") or 0)
+    detalle = f"{meses} mes(es) de servicio" if meses else ""
+    if pago.get("nota"):
+        detalle = (detalle + " · " if detalle else "") + str(pago["nota"])
+    datos = {"accion": "comprobante", "clave": clave, "correo": correo, "empresa": c.get("empresa", ""),
+             "nombre": c.get("contacto", ""), "plan": c.get("plan", ""), "monto": float(pago.get("monto") or 0),
+             "moneda": moneda, "medio": pago.get("medio", ""), "fecha": pago.get("fecha", ""), "detalle": detalle,
+             "id_pago": pago.get("id", "")}
+    pedido = urllib.request.Request(url, data=json.dumps(datos).encode("utf-8"), method="POST",
+                                    headers={"Content-Type": "text/plain;charset=utf-8"})
+    return str(_respuesta_planilla(pedido, abrir).get("comprobante") or "")
+
+
+def tipo_cambio_dolar(abrir=None) -> float:
+    """Pesos chilenos por dólar (dólar observado del Banco Central, vía mindicador.cl)."""
+    pedir = abrir or urllib.request.urlopen
+    try:
+        with pedir("https://mindicador.cl/api/dolar", timeout=20) as r:
+            serie = json.loads(r.read().decode("utf-8")).get("serie") or []
+        return round(float(serie[0]["valor"]), 2)
+    except Exception as e:  # noqa: BLE001
+        raise ValueError("No se pudo obtener el dólar de hoy. Escríbelo a mano.") from e
 
 
 def cuenta_ya_es_cliente(c: dict, lista: list[dict] | None = None) -> bool:

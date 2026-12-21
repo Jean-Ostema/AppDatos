@@ -517,13 +517,28 @@ def pagina_clientes(u: dict) -> None:
                 fecha = c3.date_input("Fecha del pago", dt.date.today(), format="DD/MM/YYYY")
                 medio = c1.selectbox("Medio de pago", P.MEDIOS)
                 nota = c2.text_input("Nota (n° de boleta, comprobante…)")
+                planilla = P.destino_registro().startswith("https://script.google.com/") and bool(P.clave_registro())
+                mandar = c3.checkbox("📧 Enviar comprobante por correo", value=planilla and "@" in str(f.get("correo")),
+                                     disabled=not planilla,
+                                     help="Se envía al correo del cliente (con copia para ti) desde tu planilla de Google, "
+                                          "con el detalle del pago y un PDF." if planilla else
+                                          "Conecta primero la planilla de Google en «Datos, precios y contacto».")
                 if st.form_submit_button("💵 Registrar pago", type="primary"):
                     try:
-                        P.registrar_pago(u["usuario"], cid, monto, fecha.isoformat(), periodos, medio, nota)
-                        aviso(f"Pago de {dinero(monto)} registrado para {f['empresa']}.")
-                        st.rerun()
+                        pago = P.registrar_pago(u["usuario"], cid, monto, fecha.isoformat(), periodos, medio, nota)
                     except ValueError as e:
                         st.error(str(e))
+                    else:
+                        texto = f"Pago de {dinero(monto)} registrado para {f['empresa']}."
+                        if mandar:
+                            try:
+                                numero = P.enviar_comprobante(f, pago, P.producto().get("moneda", "CLP"))
+                                P.marcar_comprobante(pago["id"], numero)
+                                texto += f" Comprobante {numero} enviado a {f['correo']}."
+                            except ValueError as e:
+                                texto += f" No se pudo enviar el comprobante: {e}"
+                        aviso(texto, "success" if "No se pudo" not in texto else "warning")
+                        st.rerun()
     with t4:
         pg = P.pagos()
         if not pg:
@@ -531,11 +546,25 @@ def pagina_clientes(u: dict) -> None:
         else:
             nombres = {c["id"]: c["empresa"] for c in P.clientes()}
             df = pd.DataFrame([{"Fecha": p["fecha"], "Cliente": nombres.get(p["cliente_id"], "?"), "Monto": float(p["monto"]),
-                                "Meses que cubre": p["meses"], "Medio": p["medio"], "Nota": p["nota"], "id": p["id"]}
+                                "Meses que cubre": p["meses"], "Medio": p["medio"], "Nota": p["nota"],
+                                "Comprobante": p.get("comprobante", "—"), "id": p["id"]}
                                for p in sorted(pg, key=lambda x: x["fecha"], reverse=True)])
             st.dataframe(df.drop(columns="id").assign(Monto=df["Monto"].map(dinero)), hide_index=True, use_container_width=True)
             st.download_button("⬇️ Descargar pagos (CSV para Excel)", df.drop(columns="id").to_csv(index=False, sep=";").encode("utf-8-sig"),
                                "pagos_datalab.csv", "text/csv")
+            with st.expander("📧 Enviar o reenviar el comprobante de un pago"):
+                pid_c = st.selectbox("Pago", df["id"], key="pago_comprobante", format_func=lambda x: " · ".join(
+                    str(v) for v in df.loc[df["id"] == x, ["Fecha", "Cliente", "Monto"]].iloc[0].map(lambda v: dinero(v) if isinstance(v, float) else v)))
+                if st.button("📧 Enviar comprobante"):
+                    pago = next(p for p in pg if p["id"] == pid_c)
+                    cli = P.cliente(pago["cliente_id"]) or {}
+                    try:
+                        numero = P.enviar_comprobante(cli, pago, P.producto().get("moneda", "CLP"))
+                        P.marcar_comprobante(pid_c, numero)
+                        aviso(f"Comprobante {numero} enviado a {cli.get('correo')}.")
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
             with st.expander("Borrar un pago anotado por error"):
                 pid = st.selectbox("Pago", df["id"], format_func=lambda x: " · ".join(
                     str(v) for v in df.loc[df["id"] == x, ["Fecha", "Cliente", "Monto"]].iloc[0].map(lambda v: dinero(v) if isinstance(v, float) else v)))
@@ -560,14 +589,23 @@ def cuentas_web(u: dict) -> None:
         return
     if st.button("🔄 Traer cuentas nuevas", type="primary") or "cuentas_web" not in st.session_state:
         try:
-            st.session_state["cuentas_web"] = P.traer_cuentas()
+            datos = P.leer_planilla()
+            st.session_state["cuentas_web"], st.session_state["pagos_web"] = datos["cuentas"], datos["pagos"]
             st.session_state.pop("cuentas_web_error", None)
         except ValueError as e:
-            st.session_state["cuentas_web"], st.session_state["cuentas_web_error"] = [], str(e)
+            st.session_state["cuentas_web"], st.session_state["pagos_web"] = [], []
+            st.session_state["cuentas_web_error"] = str(e)
     if st.session_state.get("cuentas_web_error"):
         st.error(st.session_state["cuentas_web_error"])
         return
     cuentas = st.session_state["cuentas_web"]
+    pagos_web = st.session_state.get("pagos_web") or []
+    if pagos_web:
+        with st.expander(f"🧾 Comprobantes enviados ({len(pagos_web)}) · Mercado Pago automático y los del panel"):
+            st.dataframe(pd.DataFrame([{"Fecha": p["fecha"], "Comprobante": p.get("comprobante"), "Cliente": p.get("empresa"),
+                                        "Monto": p.get("monto"), "Moneda": p.get("moneda"), "Medio": p.get("medio"),
+                                        "Origen": p.get("origen"), "Enviado a": p.get("enviado_a")} for p in pagos_web]),
+                         hide_index=True, use_container_width=True)
     if not cuentas:
         st.caption("Todavía nadie ha creado una cuenta.")
         return
@@ -578,7 +616,8 @@ def cuentas_web(u: dict) -> None:
     c2.metric("En prueba", sum(c.get("plan") in ("", "prueba") for c in cuentas))
     c3.metric("Quieren contratar", sum(c.get("plan") not in ("", "prueba") for c in cuentas))
     c4.metric("Sin pasar a clientes", len(nuevas))
-    df = pd.DataFrame([{"Fecha": c["fecha"], "Empresa": c.get("empresa"), "Plan": c.get("plan"), "Contacto": c.get("nombre"),
+    df = pd.DataFrame([{"Fecha": c["fecha"], "Tipo": c.get("tipo"), "Empresa": c.get("empresa"), "Plan": c.get("plan"),
+                        "Moneda": c.get("moneda"), "Contacto": c.get("nombre"),
                         "Correo": c.get("correo"), "Teléfono": c.get("telefono"), "Rubro": c.get("rubro"),
                         "Personas": c.get("tamano"), "Ciudad": c.get("ciudad"), "País": c.get("pais"),
                         "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
@@ -866,6 +905,18 @@ def pagina_web(u: dict) -> None:
                "Al guardar quedan en este computador; luego pulsa «Publicar» para subirlos a la web.")
     prod = P.producto()
     s = prod.setdefault("soporte", {})
+    c1, c2 = st.columns([3, 1], vertical_alignment="center")
+    tc_txt = f"{float(prod.get('tipo_cambio_usd') or 0):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    c1.caption(f"Clientes fuera de {prod.get('pais') or 'tu país'} ven los precios en dólares. "
+               f"Tipo de cambio guardado: {tc_txt} por US$.")
+    if prod.get("moneda", "CLP") == "CLP" and c2.button("🔄 Usar el dólar de hoy", use_container_width=True):
+        try:
+            prod["tipo_cambio_usd"] = P.tipo_cambio_dolar()
+            P.guardar_producto(prod)
+            aviso(f"Dólar de hoy: ${prod['tipo_cambio_usd']:.2f}. Pulsa «Publicar» para llevarlo a la web.")
+            st.rerun()
+        except ValueError as e:
+            st.error(str(e))
     with st.form("web"):
         st.subheader("Producto")
         c1, c2 = st.columns(2)
@@ -915,8 +966,14 @@ def pagina_web(u: dict) -> None:
                                   placeholder="Ej.: Lanzamiento: 20% de descuento en el plan anual hasta fin de mes")
         st.subheader("Planes y precios")
         monedas = ["CLP", "USD", "EUR", "PEN", "COP", "MXN", "ARS"]
-        moneda = st.selectbox("Moneda", monedas, index=monedas.index(prod.get("moneda", "CLP"))
+        c1, c2 = st.columns(2)
+        moneda = c1.selectbox("Moneda (en tu país)", monedas, index=monedas.index(prod.get("moneda", "CLP"))
                               if prod.get("moneda", "CLP") in monedas else 0)
+        tipo_cambio = c2.number_input("Tipo de cambio: cuántos de tu moneda vale 1 dólar", 0.0, None,
+                                      float(prod.get("tipo_cambio_usd") or 0), step=1.0, format="%.2f",
+                                      help="Fuera de tu país la web muestra los precios en dólares. Si un plan no tiene "
+                                           "precio en dólares, se calcula con este tipo de cambio. Actualízalo con el botón "
+                                           "«Usar el dólar de hoy», arriba de este formulario.")
         planes = prod.get("planes", [])
         for i, p in enumerate(planes):
             with st.container(border=True):
@@ -929,6 +986,15 @@ def pagina_web(u: dict) -> None:
                                                    step=1000, key=f"pl_a{i}")
                 p["usuarios"] = c4.number_input("Computadores (0 = ilimitados)", 0, None, int(p.get("usuarios") or 0),
                                                 key=f"pl_u{i}")
+                c1, c2, c3, c4 = st.columns(4)
+                p["precio_mes_usd"] = c1.number_input("Precio mensual en US$ (0 = calcular)", 0.0, None,
+                                                      float(p.get("precio_mes_usd") or 0), step=1.0, key=f"pl_mu{i}")
+                p["precio_anio_usd"] = c2.number_input("Precio anual en US$ (0 = calcular)", 0.0, None,
+                                                       float(p.get("precio_anio_usd") or 0), step=1.0, key=f"pl_au{i}")
+                p["pago_mes_usd"] = c3.text_input("Enlace de pago mensual en US$", p.get("pago_mes_usd", ""), key=f"pl_pmu{i}",
+                                                  placeholder="PayPal, Lemon Squeezy, Paddle…")
+                p["pago_anio_usd"] = c4.text_input("Enlace de pago anual en US$", p.get("pago_anio_usd", ""), key=f"pl_pau{i}",
+                                                   placeholder="https://…")
                 p["incluye"] = [x.strip() for x in st.text_area("Qué incluye (una línea por punto)",
                                                                 "\n".join(p.get("incluye", [])), key=f"pl_i{i}").splitlines() if x.strip()]
                 c1, c2, c3 = st.columns([2, 2, 1], vertical_alignment="bottom")
@@ -942,12 +1008,14 @@ def pagina_web(u: dict) -> None:
                    "(«Payment link») con el precio del plan. Los botones «Contratar» de la web y de la app llevan ahí. "
                    "**Cobro automático:** si pegas un enlace de suscripción (Mercado Pago → «Suscripciones», Flow → "
                    "«Suscripciones» o Stripe con precio recurrente), el cliente queda pagando solo cada mes o año. "
-                   "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …».")
+                   "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …». "
+                   "**Clientes de otros países:** ven el precio en dólares y pagan con el enlace en US$ (PayPal, Lemon "
+                   "Squeezy, Paddle o Stripe); si está vacío, usan el enlace en pesos y su banco convierte el cobro.")
         st.subheader("Enlaces")
         c1, c2 = st.columns(2)
         descarga = c1.text_input("Enlace de descarga del instalador", prod.get("descarga", ""))
         en_linea = c2.text_input("Enlace de la app en línea (https; también activa la versión para teléfono. Vacío = no se muestra)", prod.get("app_en_linea", ""))
-        malos = [f"{p.get('nombre')} ({k})" for p in planes for k in ("pago_mes", "pago_anio")
+        malos = [f"{p.get('nombre')} ({k})" for p in planes for k in ("pago_mes", "pago_anio", "pago_mes_usd", "pago_anio_usd")
                  if str(p.get(k) or "").strip() and not P.enlace_valido(p.get(k))]
         if st.form_submit_button("💾 Guardar", type="primary"):
             if destino_reg.strip() and not P.enlace_registro_valido(destino_reg):
@@ -957,7 +1025,7 @@ def pagina_web(u: dict) -> None:
                 st.error("Estos enlaces de pago no son válidos (deben empezar con https://): " + ", ".join(malos))
                 return
             prod.update(nombre=nombre.strip(), lema=lema.strip(), empresa=empresa.strip(), pais=pais.strip(),
-                        moneda=moneda, descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
+                        moneda=moneda, tipo_cambio_usd=round(float(tipo_cambio), 2), descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
             prod["soporte"] = {"correo": correo.strip(), "whatsapp": whatsapp.strip(), "horario": horario.strip(),
                                "telefono": telefono.strip(), "direccion": direccion.strip()}
             prod["redes"] = {k: v.strip() for k, v in nuevas_redes.items()}

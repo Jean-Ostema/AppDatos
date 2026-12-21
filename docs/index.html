@@ -356,6 +356,8 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <div class="ciclo" id="ciclo" role="group" aria-label="Ciclo de pago" hidden>
     <button data-ciclo="mes" aria-pressed="true" data-t="ciclo_mes">Mensual</button><button data-ciclo="anio" aria-pressed="false"><span data-t="ciclo_anio">Anual</span><span class="ahorro" id="ahorro"></span></button>
   </div>
+  <div class="ciclo" id="moneda" role="group" aria-label="Moneda" style="margin-left:10px" hidden><button aria-pressed="true">CLP</button><button aria-pressed="false">USD</button></div>
+  <p class="nota" id="nota-moneda" style="color:var(--suave);margin:-14px 0 20px" data-t="nota_usd" hidden>Precios en dólares para clientes fuera de Chile. Pagas con tarjeta internacional y tu banco lo convierte a tu moneda.</p>
   <div class="planes" id="lista-planes"></div>
   <div class="confianza">
     <div><span class="i">🔒</span><span><b data-t="cf1">Pago seguro</b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></span></div>
@@ -506,7 +508,7 @@ const T = {
     equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataLab {n} plan ({c}).",
     cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
     cf3:"We help you get started", cf3d:"Guided installation and first report, in your language.", cf4:"No lock-in", cf4d:"Monthly with no contract: stop paying whenever you want.",
-    cp1:"Create your account and pay", cp1d:"With the “Buy” button: fill in your company details and choose how to pay, automatic billing included. Takes two minutes.", d_cuenta:"To download, first create your account with your company or business details. It takes a minute.", d_cuenta_btn:"Create my account", cp2:"Get your license key", cp2d:"It arrives by email, usually the same business day.",
+    cp1:"Create your account and pay", cp1d:"With the “Buy” button: fill in your company details and choose how to pay, automatic billing included. Takes two minutes.", d_cuenta:"To download, first create your account with your company or business details. It takes a minute.", d_cuenta_btn:"Create my account", nota_usd:"Prices in US dollars for customers outside Chile. You pay with an international card and your bank converts it to your currency.", cp2:"Get your license key", cp2d:"It arrives by email, usually the same business day.",
     cp3:"Paste it into DataLab", cp3d:"In “License and plans”. Your trial data and settings are kept.", mensual:"monthly", anual:"yearly", nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
     titulo:"Clean data, a dashboard and a report in minutes",
     bajada:"Upload an Excel or CSV file, or connect your database. DataLab fixes missing values and duplicates, builds the dashboard, forecasts your sales and delivers the report in Word, PDF and PowerPoint. No formulas, no code.",
@@ -561,7 +563,7 @@ const T = {
     equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataLab ({c}).",
     cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
     cf3:"Ajudamos você a começar", cf3d:"Instalação e primeiro relatório acompanhados, no seu idioma.", cf4:"Sem fidelidade", cf4d:"Mensal sem contrato: pare de pagar quando quiser.",
-    cp1:"Crie sua conta e pague", cp1d:"Com o botão “Contratar”: preencha os dados da sua empresa e escolha como pagar, inclusive com cobrança automática. Leva dois minutos.", d_cuenta:"Para baixar, primeiro crie sua conta com os dados da sua empresa ou negócio. Leva um minuto.", d_cuenta_btn:"Criar minha conta", cp2:"Receba sua chave de licença", cp2d:"Chega por e-mail, normalmente no mesmo dia útil.",
+    cp1:"Crie sua conta e pague", cp1d:"Com o botão “Contratar”: preencha os dados da sua empresa e escolha como pagar, inclusive com cobrança automática. Leva dois minutos.", d_cuenta:"Para baixar, primeiro crie sua conta com os dados da sua empresa ou negócio. Leva um minuto.", d_cuenta_btn:"Criar minha conta", nota_usd:"Preços em dólares para clientes fora do Chile. Você paga com cartão internacional e seu banco converte para sua moeda.", cp2:"Receba sua chave de licença", cp2d:"Chega por e-mail, normalmente no mesmo dia útil.",
     cp3:"Cole no DataLab", cp3d:"Em “Licença e planos”. Seus dados e ajustes do teste continuam.", mensual:"mensal", anual:"anual", nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
     titulo:"Dados limpos, dashboard e relatório em minutos",
     bajada:"Envie um Excel ou CSV, ou conecte seu banco de dados. O DataLab corrige valores faltantes e duplicados, monta o dashboard, prevê suas vendas e entrega o relatório em Word, PDF e PowerPoint. Sem fórmulas e sem programar.",
@@ -606,10 +608,10 @@ document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.data
 let P = null, idioma = "es";
 const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
 
+let moneda = null;                                   // CLP en Chile, USD en cualquier otro país (cuenta.js → DLMoneda)
 function precio(v) {
   if (!v) return null;
-  const mon = (P && P.moneda) || "CLP";
-  return mon === "CLP" ? "$" + Math.round(v).toLocaleString("es-CL") + " CLP" : mon + " " + v.toLocaleString();
+  return DLMoneda.formato(v, moneda || (P && P.moneda) || "CLP");
 }
 function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
 
@@ -639,7 +641,7 @@ function dibujar() {
 let ciclo = "mes";
 function enlaceContratar(pl, cic) {
   // 1) enlace de pago del plan (Mercado Pago, Flow, Stripe…); 2) WhatsApp; 3) correo; 4) formulario de contacto
-  const pago = enlaceSeguro(cic === "anio" ? (pl.pago_anio || pl.pago_mes) : (pl.pago_mes || pl.pago_anio));
+  const pago = enlaceSeguro(DLMoneda.pago(P, pl, cic, moneda));
   if (/^https:\/\//i.test(pago)) return { href: pago, externo: true };
   const s = P.soporte || {}, wa = String(s.whatsapp || "").replace(/\D/g, "");
   const msj = t("msj_contratar").replace("{n}", pl.nombre).replace("{c}", t(cic === "anio" ? "anual" : "mensual"));
@@ -651,6 +653,11 @@ function enlaceContratar(pl, cic) {
 }
 function dibujarPlanes() {
   const planes = P.planes || [], lista = document.getElementById("lista-planes");
+  moneda = moneda || DLMoneda.elegir(P);
+  const loc = DLMoneda.local(P), bm = document.getElementById("moneda");
+  bm.hidden = loc === "USD";
+  bm.querySelectorAll("button").forEach((b, i) => { b.dataset.moneda = i ? "USD" : loc; b.textContent = i ? "USD" : loc; b.setAttribute("aria-pressed", b.dataset.moneda === moneda); });
+  document.getElementById("nota-moneda").hidden = moneda !== "USD" || loc === "USD";
   const ambos = planes.some(pl => pl.precio_mes) && planes.some(pl => pl.precio_anio);
   document.getElementById("ciclo").hidden = !ambos;
   if (!ambos) ciclo = planes.some(pl => pl.precio_mes) || !planes.some(pl => pl.precio_anio) ? "mes" : "anio";
@@ -663,13 +670,14 @@ function dibujarPlanes() {
     const c = el("div", null, "tarjeta plan" + (pl.destacado ? " destacado" : ""));
     if (pl.destacado) c.append(el("span", t("destacado"), "insignia"));
     c.append(el("h3", pl.nombre));
-    const v = ciclo === "anio" ? pl.precio_anio : pl.precio_mes, pv = precio(v);
+    const v = DLMoneda.precio(P, pl, ciclo, moneda), pv = precio(v);
     const caja = el("div", null, "precio");
     if (pv) { caja.append(document.createTextNode(pv + " "), el("small", t(ciclo === "anio" ? "al_anio" : "al_mes"))); }
     else caja.textContent = (pl.precio_mes || pl.precio_anio) ? t("a_convenir") : t("pronto");
     c.append(caja);
-    if (ciclo === "anio" && pl.precio_anio) c.append(el("div", t("equivale").replace("{p}", precio(pl.precio_anio / 12)), "nota"));
-    else if (ciclo === "mes" && pl.precio_anio && !ambos) c.append(el("div", t("anio").replace("{p}", precio(pl.precio_anio)), "nota"));
+    const va = DLMoneda.precio(P, pl, "anio", moneda);
+    if (ciclo === "anio" && va) c.append(el("div", t("equivale").replace("{p}", precio(va / 12)), "nota"));
+    else if (ciclo === "mes" && va && !ambos) c.append(el("div", t("anio").replace("{p}", precio(va)), "nota"));
     const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
     // Sin cuenta, «Contratar» lleva primero a crear la cuenta con los datos de la empresa (y desde ahí, a pagar)
     const e = DLCuenta.registrado() ? enlaceContratar(pl, ciclo) : { href: DLCuenta.enlace(pl.id, ciclo) };
@@ -682,6 +690,7 @@ function dibujarPlanes() {
   });
 }
 document.querySelectorAll("#ciclo button").forEach(b => b.addEventListener("click", () => { ciclo = b.dataset.ciclo; if (P) dibujarPlanes(); }));
+document.querySelectorAll("#moneda button").forEach(b => b.addEventListener("click", () => { moneda = b.dataset.moneda; DLMoneda.recordar(moneda); if (P) dibujarPlanes(); }));
 
 const REDES = {
   facebook: ["Facebook", "M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"],

@@ -581,3 +581,48 @@ def test_web_pide_cuenta_antes_de_descargar():
     assert "DLCuenta.registrado()" in (docs / "app" / "index.html").read_text(encoding="utf-8")
     gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
     assert "function doPost" in gs and "function doGet" in gs and "CLAVE_PANEL" in gs
+
+
+def test_comprobante_y_dolar(priv):
+    """El comprobante de un pago se pide a la planilla de Google; el dólar del día se lee de mindicador.cl."""
+    url = "https://script.google.com/macros/s/abc/exec"
+    pedidos = []
+
+    def abrir(req, timeout=0):
+        pedidos.append(json.loads(req.data.decode("utf-8")))
+        return _Resp({"ok": True, "comprobante": "C-000007"})
+
+    cli = P.guardar_cliente("jean", {"empresa": "Ferretería Sur", "contacto": "Ana", "correo": "ana@sur.cl", "plan": "Pyme",
+                                     "precio": 29990, "inicio": "2026-12-01"})
+    pago = P.registrar_pago("jean", cli["id"], 29990, "2026-12-21", 1, "Transferencia", "op 123")
+    assert P.enviar_comprobante(cli, pago, "CLP", url, "frase", abrir=abrir) == "C-000007"
+    d = pedidos[-1]
+    assert d["accion"] == "comprobante" and d["clave"] == "frase" and d["correo"] == "ana@sur.cl" and d["monto"] == 29990
+    assert "1 mes" in d["detalle"] and "op 123" in d["detalle"]
+    P.marcar_comprobante(pago["id"], "C-000007")
+    assert P.pagos()[0]["comprobante"] == "C-000007"
+    with pytest.raises(ValueError, match="no tiene correo"):
+        P.enviar_comprobante({**cli, "correo": ""}, pago, "CLP", url, "frase", abrir=abrir)
+    with pytest.raises(ValueError, match="Actualizaste el script"):
+        P.enviar_comprobante(cli, pago, "CLP", url, "frase", abrir=lambda r, timeout=0: _Resp({"ok": False, "error": "faltan"}))
+    datos = P.leer_planilla(url, "frase", abrir=lambda u, timeout=0: _Resp({"ok": True, "cuentas": [], "pagos": [
+        {"comprobante": "C-000001", "fecha": "2026-12-21T12:00:00Z", "monto": 32, "moneda": "USD", "origen": "Mercado Pago"}]}))
+    assert datos["pagos"][0]["fecha"] == "2026-12-21" and datos["cuentas"] == []
+    assert P.tipo_cambio_dolar(abrir=lambda u, timeout=0: _Resp({"serie": [{"valor": 951.237}]})) == 951.24
+    with pytest.raises(ValueError):
+        P.tipo_cambio_dolar(abrir=lambda u, timeout=0: _Resp({}))
+
+
+def test_precios_en_dolares_y_paises():
+    docs = RAIZ / "docs"
+    prod = json.loads((docs / "producto.json").read_text(encoding="utf-8"))
+    assert prod["pais_codigo"] == "CL" and prod["tipo_cambio_usd"] > 0
+    assert all({"precio_mes_usd", "precio_anio_usd", "pago_mes_usd", "pago_anio_usd"} <= set(pl) for pl in prod["planes"])
+    reg = (docs / "registro.html").read_text(encoding="utf-8")
+    assert 'id="r-tipo"' in reg and 'id="r-pais"' in reg and "Intl.DisplayNames" in reg
+    paises = reg.split('const PAISES = (')[1].split(').split')[0].replace('"', "").replace("+", " ").split()
+    assert len(paises) > 240 and {"CL", "US", "MX", "HT", "ES", "BR"} <= set(paises)
+    cuenta = (docs / "cuenta.js").read_text(encoding="utf-8")
+    assert "window.DLMoneda" in cuenta and "pago_mes_usd" in cuenta
+    gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
+    assert 'accion === "comprobante"' in gs and "api.mercadopago.com/v1/payments" in gs and "MP_ACCESS_TOKEN" in gs

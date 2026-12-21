@@ -1,12 +1,21 @@
 /**
- * Cuentas de DataLab en una planilla de Google (gratis, en tu propia cuenta de Google).
+ * Cuentas, pagos y comprobantes de DataLab en una planilla de Google (gratis, en tu propia cuenta de Google).
  *
  * Qué hace:
  *  - Recibe cada cuenta que se crea en la página web (registro.html) y la anota en la hoja «Cuentas».
  *  - Guarda la contraseña protegida (con «sal» y miles de vueltas de SHA-256): nadie, ni tú, puede leerla.
  *  - Permite que la persona «entre» con su correo y contraseña desde otro computador o navegador.
  *  - Te manda un correo por cada cuenta nueva y (opcional) le manda a la persona un correo de bienvenida.
- *  - Le entrega al Panel de DataLab la lista de cuentas, solo si el Panel envía la CLAVE_PANEL de abajo.
+ *  - Le entrega al Panel de DataLab la lista de cuentas y pagos, solo si el Panel envía la CLAVE_PANEL de abajo.
+ *  - COMPROBANTES DE PAGO: cuando un pago queda verificado, envía un comprobante (correo + PDF) al cliente y te
+ *    manda copia. Funciona de dos formas:
+ *      a) Automático con Mercado Pago: pega tu «Access Token» en MP_ACCESS_TOKEN y, en Mercado Pago →
+ *         Tus integraciones → Webhooks, pon la URL de esta aplicación web (termina en /exec) con el evento «Pagos».
+ *         Cada pago APROBADO se comprueba con la API de Mercado Pago antes de enviar el comprobante.
+ *      b) Desde el Panel: al registrar un pago (cualquier medio: transferencia, PayPal, etc.) el Panel pide a este
+ *         script que envíe el comprobante.
+ *    Ojo: es un comprobante de pago, no una boleta o factura electrónica del SII. Esas se emiten con tu sistema de
+ *    facturación (por ejemplo, el del SII o tu proveedor de boletas).
  *
  * Cómo se instala (5 minutos, una sola vez):
  *  1. Crea una planilla nueva en https://sheets.google.com (por ejemplo «Cuentas DataLab»).
@@ -16,27 +25,45 @@
  *     Ejecutar como: «Yo».  Quién tiene acceso: «Cualquier persona».  Pulsa Implementar y autoriza.
  *  5. Copia la «URL de la aplicación web» (termina en /exec) y pégala en el Panel → «Datos, precios y contacto»
  *     → «Cuentas de la página web». Guarda y publica.
- * Si cambias este código, vuelve a Implementar → Gestionar implementaciones → editar → «Nueva versión».
+ * Si cambias este código: Implementar → Gestionar implementaciones → ✏️ editar → Versión: «Nueva versión» →
+ * Implementar. Así la URL /exec sigue siendo la misma.
  */
 const CLAVE_PANEL = "CAMBIA-ESTA-FRASE-POR-UNA-LARGA-Y-SECRETA";
-const AVISARME = true;            // te llega un correo por cada cuenta nueva
+const MP_ACCESS_TOKEN = "";       // Mercado Pago → Tus integraciones → Credenciales de producción → Access Token
+const AVISARME = true;            // te llega un correo por cada cuenta nueva y copia de cada comprobante
 const BIENVENIDA = true;          // la persona recibe un correo de bienvenida con los enlaces de descarga
+const NEGOCIO = "DataLab";        // nombre que aparece en el comprobante
 const WEB = "https://jean-ostema.github.io/AppDatos/";
 const HOJA = "Cuentas";
+const HOJA_PAGOS = "Pagos";
 // Si el script NO se creó desde la planilla (Extensiones → Apps Script), pega aquí el ID de la planilla:
 // es la parte de su dirección entre /d/ y /edit.
 const ID_PLANILLA = "";
 const COLUMNAS = ["id", "fecha", "plan", "ciclo", "empresa", "rut", "rubro", "tamano", "pais", "ciudad", "web",
                   "nombre", "cargo", "correo", "telefono", "origen", "uso", "cobro_automatico", "novedades",
-                  "idioma", "estado", "ultimo_ingreso", "clave"];
+                  "idioma", "estado", "ultimo_ingreso", "clave", "tipo", "pais_codigo", "moneda"];
+const COLUMNAS_PAGOS = ["comprobante", "fecha", "origen", "id_pago", "cuenta", "empresa", "correo", "plan", "monto",
+                        "moneda", "medio", "detalle", "enviado_a"];
 const VUELTAS = 2000;
 
-function hoja_() {
-  const libro = ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet();
-  let h = libro.getSheetByName(HOJA);
-  if (!h) { h = libro.insertSheet(HOJA); }
-  if (h.getLastRow() === 0) { h.appendRow(COLUMNAS); h.setFrozenRows(1); }
+function libro_() { return ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet(); }
+// La hoja con sus columnas; si faltan columnas nuevas (versión anterior del script), se agregan al final.
+function hojaCon_(nombre, columnas) {
+  const libro = libro_();
+  let h = libro.getSheetByName(nombre);
+  if (!h) h = libro.insertSheet(nombre);
+  if (h.getLastRow() === 0) { h.appendRow(columnas); h.setFrozenRows(1); return h; }
+  const cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
+  const faltan = columnas.filter(c => cab.indexOf(c) < 0);
+  if (faltan.length) h.getRange(1, cab.length + 1, 1, faltan.length).setValues([faltan]);
   return h;
+}
+function hoja_() { return hojaCon_(HOJA, COLUMNAS); }
+function hojaPagos_() { return hojaCon_(HOJA_PAGOS, COLUMNAS_PAGOS); }
+// Agrega una fila respetando el orden de las columnas que ya tiene la hoja
+function agregar_(h, obj) {
+  const cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
+  h.appendRow(cab.map(c => (obj[c] === undefined ? "" : obj[c])));
 }
 function respuesta_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -44,40 +71,135 @@ function respuesta_(obj) {
 function texto_(v, max) { return String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").trim().slice(0, max || 200); }
 // Evita que una celda que empieza con = + - @ se ejecute como fórmula en la planilla
 function celda_(v, max) { const t = texto_(v, max); return /^[=+\-@]/.test(t) ? "'" + t : t; }
+function html_(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function hash_(clave, sal) {
   let b = Utilities.newBlob(sal + ":" + clave).getBytes();
   for (let i = 0; i < VUELTAS; i++) b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b.concat(Utilities.newBlob(sal).getBytes()));
   return Utilities.base64Encode(b);
 }
-function filas_() {
-  const h = hoja_(), datos = h.getDataRange().getValues(), cab = datos.shift();
+function leer_(h) {
+  const datos = h.getDataRange().getValues(), cab = datos.shift();
   return datos.map((f, i) => { const o = { _fila: i + 2 }; cab.forEach((c, j) => { o[c] = f[j]; }); return o; });
 }
+function filas_() { return leer_(hoja_()); }
 function publico_(o) { const c = Object.assign({}, o); delete c.clave; delete c._fila; return c; }
+const esCorreo_ = c => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c || ""));
+const clavePanelOk_ = c => !!CLAVE_PANEL && CLAVE_PANEL.indexOf("CAMBIA-ESTA") !== 0 && c === CLAVE_PANEL;
+
+// ─────────────────────────── Comprobante de pago ───────────────────────────
+function numeroComprobante_() {
+  const p = PropertiesService.getScriptProperties();
+  const n = Number(p.getProperty("ultimo_comprobante") || 0) + 1;
+  p.setProperty("ultimo_comprobante", String(n));
+  return "C-" + ("00000" + n).slice(-6);
+}
+function monto_(v, moneda) {
+  const n = Number(v) || 0;
+  if (moneda === "CLP") return "$" + Math.round(n).toLocaleString("es-CL") + " CLP";
+  return (moneda === "USD" ? "US$" : (moneda || "") + " ") + n.toFixed(2);
+}
+// p: {empresa, nombre, correo, copia, rut, plan, monto, moneda, medio, detalle, id_pago, origen, fecha, cuenta}
+function enviarComprobante_(p) {
+  const para = [p.correo].concat(p.copia || []).filter(esCorreo_).filter((c, i, a) => a.indexOf(c) === i);
+  if (!para.length) throw new Error("sin_correo");
+  const numero = numeroComprobante_();
+  const fecha = p.fecha ? new Date(p.fecha) : new Date();
+  const fechaTxt = Utilities.formatDate(fecha, Session.getScriptTimeZone(), "dd-MM-yyyy HH:mm");
+  const filas = [["Comprobante", numero], ["Fecha", fechaTxt], ["Cliente", p.empresa || p.nombre], ["Contacto", p.nombre],
+                 ["Identificación tributaria", p.rut], ["Plan", p.plan], ["Medio de pago", p.medio],
+                 ["N° de operación", p.id_pago], ["Detalle", p.detalle]].filter(f => String(f[1] || "").trim());
+  const cuerpo =
+    '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">' +
+    '<h2 style="color:#1d4ed8;margin:0 0 4px">' + html_(NEGOCIO) + '</h2>' +
+    '<p style="margin:0 0 18px;color:#475569">Comprobante de pago</p>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
+    filas.map(f => '<tr><td style="padding:7px 0;color:#475569;border-bottom:1px solid #e3e8f1">' + html_(f[0]) +
+                   '</td><td style="padding:7px 0;text-align:right;border-bottom:1px solid #e3e8f1"><b>' + html_(f[1]) + '</b></td></tr>').join("") +
+    '<tr><td style="padding:12px 0;font-size:16px">Total pagado</td><td style="padding:12px 0;text-align:right;font-size:18px"><b>' +
+    html_(monto_(p.monto, p.moneda)) + '</b></td></tr></table>' +
+    '<p style="color:#475569;font-size:12px;margin-top:18px">Gracias por confiar en ' + html_(NEGOCIO) + '. Guarda este comprobante. ' +
+    'Este documento acredita el pago recibido; no reemplaza la boleta o factura electrónica, que se emite por separado.</p></div>';
+  const pdf = Utilities.newBlob(cuerpo, "text/html", numero + ".html").getAs("application/pdf").setName("Comprobante_" + numero + ".pdf");
+  const opciones = { to: para.join(","), subject: "Comprobante de pago " + numero + " · " + NEGOCIO, htmlBody: cuerpo, attachments: [pdf] };
+  if (AVISARME) opciones.bcc = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(opciones);
+  agregar_(hojaPagos_(), { comprobante: numero, fecha: fecha, origen: celda_(p.origen, 30), id_pago: celda_(p.id_pago, 60),
+                           cuenta: celda_(p.cuenta, 30), empresa: celda_(p.empresa || p.nombre, 120), correo: celda_(p.correo, 120),
+                           plan: celda_(p.plan, 60), monto: Number(p.monto) || 0, moneda: celda_(p.moneda, 5),
+                           medio: celda_(p.medio, 40), detalle: celda_(p.detalle, 200), enviado_a: para.join(", ") });
+  return numero;
+}
+
+// Mercado Pago avisa cada pago (webhook). Se consulta el pago en su API y, si está aprobado, se envía el comprobante.
+function pagoMercadoPago_(id) {
+  if (!MP_ACCESS_TOKEN || !id) return { ok: false, error: "sin_token" };
+  if (leer_(hojaPagos_()).some(f => String(f.id_pago) === String(id) && f.origen === "Mercado Pago")) return { ok: true, repetido: true };
+  const r = UrlFetchApp.fetch("https://api.mercadopago.com/v1/payments/" + encodeURIComponent(id),
+                              { headers: { Authorization: "Bearer " + MP_ACCESS_TOKEN }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, error: "mp_" + r.getResponseCode() };
+  const pago = JSON.parse(r.getContentText());
+  if (pago.status !== "approved") return { ok: true, estado: pago.status };
+  const correoMp = String((pago.payer && pago.payer.email) || "").toLowerCase();
+  const ref = String(pago.external_reference || "");
+  const cuenta = filas_().find(f => (ref && String(f.id) === ref) || (correoMp && String(f.correo).toLowerCase() === correoMp)) || {};
+  const numero = enviarComprobante_({
+    origen: "Mercado Pago", id_pago: String(pago.id), cuenta: cuenta.id || "", empresa: cuenta.empresa || "",
+    nombre: cuenta.nombre || [pago.payer && pago.payer.first_name, pago.payer && pago.payer.last_name].filter(Boolean).join(" "),
+    rut: cuenta.rut || "", correo: cuenta.correo || correoMp, copia: [correoMp], plan: pago.description || cuenta.plan || "",
+    monto: pago.transaction_amount, moneda: pago.currency_id, medio: "Mercado Pago (" + (pago.payment_type_id || "") + ")",
+    fecha: pago.date_approved || pago.date_created });
+  if (cuenta._fila) {
+    const h = hoja_(), cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
+    h.getRange(cuenta._fila, cab.indexOf("estado") + 1).setValue("Pagado");
+  }
+  return { ok: true, comprobante: numero };
+}
 
 function doPost(e) {
   const candado = LockService.getScriptLock();
   try {
-    candado.waitLock(10000);
-    const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    candado.waitLock(20000);
+    const q = (e && e.parameter) || {};
+    let d = {};
+    try { d = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { d = {}; }
+
+    // Aviso (webhook) de Mercado Pago: ?type=payment&data.id=123 o {type:"payment", data:{id}} / {topic, resource}
+    const tipoMp = String(q.type || q.topic || d.type || d.topic || "");
+    if (/payment/.test(tipoMp) && !d.accion) {
+      const id = q["data.id"] || q.id || (d.data && d.data.id) || String(d.resource || "").split("/").pop();
+      return respuesta_(pagoMercadoPago_(id));
+    }
+
     if (d._gotcha) return respuesta_({ ok: true });
+
+    // El Panel pide enviar un comprobante de un pago que registraste a mano (transferencia, PayPal, etc.)
+    if (d.accion === "comprobante") {
+      if (!clavePanelOk_(d.clave)) return respuesta_({ ok: false, error: "clave_panel" });
+      if (!esCorreo_(d.correo)) return respuesta_({ ok: false, error: "correo" });
+      const datos = Object.assign({}, d, { origen: "Panel" });
+      delete datos.clave;
+      return respuesta_({ ok: true, comprobante: enviarComprobante_(datos) });
+    }
+
     const correo = texto_(d.correo, 120).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return respuesta_({ ok: false, error: "correo" });
-    const existentes = filas_(), ya = existentes.find(f => String(f.correo).toLowerCase() === correo);
+    if (!esCorreo_(correo)) return respuesta_({ ok: false, error: "correo" });
+    const ya = filas_().find(f => String(f.correo).toLowerCase() === correo);
 
     if (d.accion === "entrar") {
       if (!ya || !ya.clave) return respuesta_({ ok: false, error: "clave" });
       const [sal, h] = String(ya.clave).split("$");
       if (hash_(String(d.clave || ""), sal) !== h) return respuesta_({ ok: false, error: "clave" });
-      hoja_().getRange(ya._fila, COLUMNAS.indexOf("ultimo_ingreso") + 1).setValue(new Date());
+      const hc = hoja_(), cab = hc.getRange(1, 1, 1, hc.getLastColumn()).getValues()[0];
+      hc.getRange(ya._fila, cab.indexOf("ultimo_ingreso") + 1).setValue(new Date());
       return respuesta_({ ok: true, cuenta: { id: ya.id, empresa: ya.empresa, nombre: ya.nombre, correo: ya.correo,
                                                telefono: ya.telefono, plan: ya.plan, ciclo: ya.ciclo,
+                                               pais_codigo: ya.pais_codigo || "", moneda: ya.moneda || "",
                                                cobro_automatico: ya.cobro_automatico === true || ya.cobro_automatico === "TRUE" } });
     }
 
     // accion = "crear"
     if (ya) return respuesta_({ ok: false, error: "existe" });
-    const obligatorios = ["empresa", "nombre", "telefono", "pais", "ciudad", "rubro", "tamano"];
+    const obligatorios = ["empresa", "nombre", "telefono", "pais", "ciudad", "rubro"];
     if (obligatorios.some(k => !texto_(d[k]))) return respuesta_({ ok: false, error: "faltan" });
     if (d.acepta !== true) return respuesta_({ ok: false, error: "acepta" });
     const clave = String(d.clave || "");
@@ -91,19 +213,20 @@ function doPost(e) {
       correo: celda_(correo, 120), telefono: celda_(d.telefono, 30), origen: celda_(d.origen, 60), uso: celda_(d.uso, 200),
       cobro_automatico: d.cobro_automatico === true, novedades: d.novedades === true, idioma: celda_(d.idioma, 5),
       estado: d.plan && d.plan !== "prueba" ? "Quiere contratar" : "En prueba", ultimo_ingreso: "",
-      clave: clave ? sal + "$" + hash_(clave, sal) : ""
+      clave: clave ? sal + "$" + hash_(clave, sal) : "", tipo: celda_(d.tipo, 60), pais_codigo: celda_(d.pais_codigo, 2),
+      moneda: celda_(d.moneda, 5)
     };
-    hoja_().appendRow(COLUMNAS.map(c => fila[c]));
+    agregar_(hoja_(), fila);
     if (AVISARME) {
       try {
         MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Nueva cuenta DataLab: " + fila.empresa + " (" + fila.plan + ")",
-          ["empresa", "plan", "ciclo", "nombre", "cargo", "correo", "telefono", "rubro", "tamano", "ciudad", "pais", "uso", "cobro_automatico"]
+          ["tipo", "empresa", "plan", "ciclo", "moneda", "nombre", "cargo", "correo", "telefono", "rubro", "tamano", "ciudad", "pais", "uso", "cobro_automatico"]
             .map(k => k + ": " + fila[k]).join("\n"));
       } catch (err) { /* sin cuota de correo: la cuenta igual queda en la planilla */ }
     }
     if (BIENVENIDA) {
       try {
-        MailApp.sendEmail(correo, "Bienvenido a DataLab, " + fila.nombre.split(" ")[0],
+        MailApp.sendEmail(correo, "Bienvenido a DataLab, " + String(fila.nombre).split(" ")[0],
           "Hola " + fila.nombre + ",\n\nTu cuenta de DataLab para " + fila.empresa + " está lista (" + id + ").\n\n" +
           "Descarga DataLab aquí: " + WEB + "registro.html\n(entra con este correo y tu contraseña).\n\n" +
           "Si necesitas ayuda para instalarlo o cargar tus datos, responde este correo.\n\nEl equipo de DataLab");
@@ -111,16 +234,17 @@ function doPost(e) {
     }
     return respuesta_({ ok: true, id });
   } catch (err) {
-    return respuesta_({ ok: false, error: "servidor" });
+    return respuesta_({ ok: false, error: err && err.message === "sin_correo" ? "correo" : "servidor" });
   } finally {
     try { candado.releaseLock(); } catch (e2) { /* nada */ }
   }
 }
 
-// El Panel de DataLab pide la lista de cuentas: ...?accion=listar&clave=CLAVE_PANEL
+// El Panel de DataLab pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab" });
-  if (!CLAVE_PANEL || CLAVE_PANEL.indexOf("CAMBIA-ESTA") === 0 || p.clave !== CLAVE_PANEL) return respuesta_({ ok: false, error: "clave_panel" });
-  return respuesta_({ ok: true, cuentas: filas_().map(publico_) });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 2 });
+  if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
+  return respuesta_({ ok: true, cuentas: filas_().map(publico_),
+                      pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });
 }

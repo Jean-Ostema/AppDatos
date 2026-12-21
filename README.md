@@ -457,6 +457,13 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   Las cuentas llegan a **una planilla de Google** tuya (`herramientas/registro_google.gs`, instrucciones en el Panel →
   «Datos, precios y contacto» → «Cuentas de la página web»), te llega un correo por cada una y se ven en el Panel →
   «Clientes y pagos» → «🆕 Cuentas de la web», con botones para pasarlas a clientes y escribirles por WhatsApp o correo.
+  El registro sirve para empresas, pymes, personas, colegios, universidades y ONG de **cualquier país** (lista de todos
+  los países en el idioma elegido). **Fuera de Chile los precios se muestran en dólares** (precio en US$ del plan o el
+  precio en pesos dividido por `tipo_cambio_usd`, que se actualiza en el Panel con «Usar el dólar de hoy») y se paga con
+  el enlace en US$ del plan (PayPal, Lemon Squeezy, Paddle o Stripe) o, si falta, con el de pesos.
+  **Comprobante de pago por correo:** la planilla envía un comprobante con PDF al cliente (y copia para ti) cuando
+  Mercado Pago avisa un pago aprobado (webhook, con `MP_ACCESS_TOKEN` en el script) o cuando registras un pago en el Panel.
+  Es un comprobante, no una boleta o factura electrónica del SII.
   Ojo: los instaladores siguen en GitHub Releases, así que quien tenga el enlace directo podría descargarlos sin cuenta.
 - **Portada y consultor de datos:** el inicio de la página lee `docs/portada.json` (3 idiomas): la frase principal
   («Sube tus datos. En segundos tienes tu informe…») con una línea de los tipos de archivo que acepta, el botón «Pruébalo gratis», un ejemplo animado de las preguntas que

@@ -39,6 +39,32 @@
   },
   "articulos": [
     {
+      "id": "requerimiento-del-jefe",
+      "tipo": "noticia",
+      "fecha": "2026-12-21",
+      "categoria": "novedades",
+      "icono": "📝",
+      "imagen": "img/requerimiento.jpg",
+      "autor": "Equipo DataLab",
+      "publicado": true,
+      "destacado": false,
+      "es": {
+        "titulo": "Nuevo: DataLab arma solo lo que pidió tu jefe",
+        "resumen": "Sube el requerimiento en Word, PDF o texto y elige «Automático según el requerimiento»: la limpieza, las preguntas, el dashboard y el informe salen solos, con solo lo pedido.",
+        "cuerpo": "Los jefes siempre piden cosas puntuales: «las ventas por mes», «el top 5 de clientes», «sin duplicados y con el informe en PDF». Ahora DataLab lo resuelve solo.\n\n## Cómo funciona\n\n1. Cargas tu archivo o tu base de datos, como siempre.\n2. En la nueva página **📝 Requerimiento** subes el pedido (Word, PDF o texto) o lo escribes y lo editas.\n3. Eliges el modo. Los dos son automáticos:\n   - **⚡ Automático:** DataLab limpia, analiza y arma el dashboard y el informe completos.\n   - **📝 Automático según el requerimiento:** DataLab lee el pedido y arma solo lo que se pide.\n\nApenas subes o editas el requerimiento, aparece la lista de lo que hay que hacer, ya resuelta con tus datos: la limpieza pedida, cada pregunta con su respuesta, su tabla y su gráfico, y los indicadores.\n\n## Lo que se entrega\n\n- Un **dashboard** con solo los indicadores y gráficos pedidos.\n- Un **informe** en Word, PDF o PowerPoint con el pedido, la limpieza aplicada, cada respuesta y lo que no se pudo resolver.\n\nSi el pedido nombra algo que no está en los datos, DataLab te avisa en vez de inventar la cifra.\n\n[Prueba DataLab gratis](./#descargar) y mira [cómo funciona](./#como-funciona)."
+      },
+      "en": {
+        "titulo": "New: DataLab builds exactly what your boss asked for",
+        "resumen": "Upload the requirement as Word, PDF or text and choose “Automatic from the requirement”: cleaning, questions, dashboard and report are built for you, with only what was requested.",
+        "cuerpo": "Bosses always ask for specific things: “sales by month”, “top 5 customers”, “no duplicates and the report as a PDF”. Now DataLab does it for you.\n\n## How it works\n\n1. Load your file or database, as usual.\n2. On the new **📝 Requirement** page, upload the request (Word, PDF or text) or type and edit it.\n3. Choose the mode. Both are automatic:\n   - **⚡ Automatic:** DataLab cleans, analyzes and builds the full dashboard and report.\n   - **📝 Automatic from the requirement:** DataLab reads the request and builds only what it asks for.\n\nAs soon as you upload or edit the requirement, the to-do list appears, already answered with your data: the requested cleaning, each question with its answer, table and chart, and the KPIs.\n\n## What you deliver\n\n- A **dashboard** with only the requested KPIs and charts.\n- A **report** in Word, PDF or PowerPoint with the request, the cleaning applied, each answer and anything that could not be answered.\n\nIf the request names something that is not in the data, DataLab warns you instead of making up a number.\n\n[Try DataLab for free](./#descargar) and see [how it works](./#como-funciona)."
+      },
+      "pt": {
+        "titulo": "Novo: o DataLab monta sozinho o que seu chefe pediu",
+        "resumen": "Envie o requisito em Word, PDF ou texto e escolha “Automático conforme o requisito”: limpeza, perguntas, dashboard e relatório saem sozinhos, só com o que foi pedido.",
+        "cuerpo": "Os chefes sempre pedem coisas específicas: “as vendas por mês”, “o top 5 de clientes”, “sem duplicados e com o relatório em PDF”. Agora o DataLab resolve sozinho.\n\n## Como funciona\n\n1. Carregue seu arquivo ou banco de dados, como sempre.\n2. Na nova página **📝 Requisito**, envie o pedido (Word, PDF ou texto) ou escreva e edite.\n3. Escolha o modo. Os dois são automáticos:\n   - **⚡ Automático:** o DataLab limpa, analisa e monta o dashboard e o relatório completos.\n   - **📝 Automático conforme o requisito:** o DataLab lê o pedido e monta só o que foi pedido.\n\nAssim que você envia ou edita o requisito, aparece a lista do que precisa ser feito, já respondida com seus dados: a limpeza pedida, cada pergunta com resposta, tabela e gráfico, e os indicadores.\n\n## O que você entrega\n\n- Um **dashboard** só com os indicadores e gráficos pedidos.\n- Um **relatório** em Word, PDF ou PowerPoint com o pedido, a limpeza aplicada, cada resposta e o que não pôde ser resolvido.\n\nSe o pedido citar algo que não está nos dados, o DataLab avisa em vez de inventar o número.\n\n[Experimente o DataLab grátis](./#descargar) e veja [como funciona](./#como-funciona)."
+      }
+    },
+    {
       "id": "ley-21719-datos-personales",
       "tipo": "noticia",
       "fecha": "2026-12-18",

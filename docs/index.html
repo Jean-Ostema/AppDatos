@@ -89,6 +89,9 @@ h2 { font-size:1.9rem; margin:0 0 10px; }
 .capturas { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
 .capturas figure { margin:0; }
 .capturas img { width:100%; border-radius:12px; border:1px solid var(--borde); }
+.grid3 > .ancha, .capturas > .ancha { grid-column:1/-1; }
+.tarjeta.ancha { border:2px solid var(--azul); }
+.tarjeta .nuevo { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:1px; color:#fff; background:var(--azul); border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
 .capturas figcaption { color:var(--suave); font-size:.9rem; margin-top:6px; }
 .pasos { counter-reset:p; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
 .paso::before { counter-increment:p; content:counter(p); display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--azul); color:#fff; font-weight:800; margin-bottom:8px; }
@@ -294,6 +297,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <div class="tarjeta"><div class="ico">🔮</div><h3 data-t="f4">Pronóstico y alertas</h3><p data-t="f4d">Proyección de los próximos meses y avisos cuando algo se sale de lo normal.</p></div>
     <div class="tarjeta"><div class="ico">📄</div><h3 data-t="f5">Informe con tu marca</h3><p data-t="f5d">Word, PDF y PowerPoint con tu logo y colores, en un clic.</p></div>
     <div class="tarjeta"><div class="ico">🗄️</div><h3 data-t="f6">Archivos y bases de datos</h3><p data-t="f6d">Excel, CSV, JSON, SQLite, Google Sheets, OneDrive y Dropbox. Se actualiza solo.</p></div>
+    <div class="tarjeta ancha"><div class="ico">📝</div><h3><span data-t="f7">Lo que pidió tu jefe, resuelto solo</span><span class="nuevo" data-t="nuevo">NUEVO</span></h3><p data-t="f7d">Sube el requerimiento en Word, PDF o texto, o escríbelo. Elige «Automático» o «Automático según el requerimiento»: DataLab lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.</p></div>
   </div>
 </div></section>
 
@@ -316,6 +320,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <figure><img src="img/preguntale_a_tus_datos.jpg" alt="" loading="lazy"><figcaption data-t="c2">Preguntas en lenguaje natural</figcaption></figure>
     <figure><img src="img/preguntas_clave.jpg" alt="" loading="lazy"><figcaption data-t="c3">Preguntas clave del negocio, listas para el informe</figcaption></figure>
     <figure><img src="img/modo_noche_dashboard.jpg" alt="" loading="lazy"><figcaption data-t="c4">Modo noche</figcaption></figure>
+    <figure class="ancha"><img src="img/requerimiento.jpg" alt="" loading="lazy"><figcaption data-t="c5">El requerimiento del jefe convertido en tareas resueltas con los datos</figcaption></figure>
   </div>
 </div></section>
 
@@ -525,6 +530,8 @@ const T = {
     f4:"Forecasts and alerts", f4d:"Projection for the coming months and alerts when something looks unusual.",
     f5:"Branded report", f5d:"Word, PDF and PowerPoint with your logo and colors, in one click.",
     f6:"Files and databases", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive and Dropbox. Refreshes on its own.",
+    f7:"What your boss asked for, done automatically", nuevo:"NEW", f7d:"Upload the requirement as Word, PDF or text, or type it. Choose “Automatic” or “Automatic from the requirement”: DataLab reads the request and builds the cleaning, questions, KPIs, charts, dashboard and report it asks for.",
+    c5:"Your boss’s requirement turned into tasks answered with your data",
     c_titulo:"See it in action", c1:"Dashboard by country", c2:"Questions in plain language", c3:"Key business questions, ready for the report", c4:"Dark mode",
     d_titulo:"Install DataLab on Windows in one click", d_sub:"No need to install Python or anything else. No administrator rights required.",
     p1:"Download the installer", p1d:"DataLab_Instalador.exe", p2:"Open it and click “Next”",
@@ -580,6 +587,8 @@ const T = {
     f4:"Previsão e alertas", f4d:"Projeção dos próximos meses e avisos quando algo sai do normal.",
     f5:"Relatório com sua marca", f5d:"Word, PDF e PowerPoint com seu logo e cores, em um clique.",
     f6:"Arquivos e bancos de dados", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive e Dropbox. Atualiza sozinho.",
+    f7:"O que seu chefe pediu, resolvido sozinho", nuevo:"NOVO", f7d:"Envie o requisito em Word, PDF ou texto, ou escreva-o. Escolha “Automático” ou “Automático conforme o requisito”: o DataLab lê o pedido e monta sozinho a limpeza, as perguntas, os indicadores, os gráficos, o dashboard e o relatório pedidos.",
+    c5:"O requisito do chefe transformado em tarefas respondidas com seus dados",
     c_titulo:"Veja como fica", c1:"Dashboard por país", c2:"Perguntas em linguagem natural", c3:"Perguntas-chave do negócio, prontas para o relatório", c4:"Modo noturno",
     d_titulo:"Instale o DataLab no Windows com um clique", d_sub:"Não precisa instalar Python nem nada mais. Não pede permissão de administrador.",
     p1:"Baixe o instalador", p1d:"DataLab_Instalador.exe", p2:"Abra e clique em “Avançar”",

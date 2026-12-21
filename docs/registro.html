@@ -281,6 +281,7 @@ const T = {
     aviso_cobro:"Your free trial lasts {d} days, until {f}. On that day the {p} plan ({m}) is charged automatically to the payment method you add. If you don’t want to continue, pause or delete your account before that date from “My account” on this page.",
     acepto_cobro:"I understand that when the {d} free days end, my plan will be charged automatically unless I pause or delete my account first.",
     e_cobro:"To continue, accept the automatic charge after the trial (you can pause or delete your account at any time).",
+    e_mp:"We couldn’t change your subscription in Mercado Pago, so nothing was changed. Try again in a few minutes or write to us.",
     e_no_autorizada:"We can’t see your payment method yet. Finish on the payment page and try again.",
     pp_titulo:"Last step, {n}: add your payment method", pp_texto:"Your account is created. Add your card to activate the {p} plan: nothing is charged today; the first {d} days are free.",
     pp_boton:"Add my payment method", pp_ayuda:"The secure payment page opens. When you finish, you come back here and downloads unlock. If you already added it and didn’t come back to this page, press the button below.",
@@ -319,6 +320,7 @@ const T = {
     aviso_cobro:"Seu teste grátis dura {d} dias, até {f}. Nesse dia o plano {p} ({m}) é cobrado automaticamente no meio de pagamento que você cadastrar. Se não quiser continuar, pause ou exclua sua conta antes dessa data, em “Minha conta” nesta página.",
     acepto_cobro:"Entendo que, ao terminar os {d} dias grátis, meu plano será cobrado automaticamente, a menos que eu pause ou exclua minha conta antes.",
     e_cobro:"Para continuar, aceite a cobrança automática ao final do teste (você pode pausar ou excluir sua conta quando quiser).",
+    e_mp:"Não conseguimos alterar sua assinatura no Mercado Pago, então nada foi alterado. Tente de novo em alguns minutos ou escreva para nós.",
     e_no_autorizada:"Ainda não vemos seu meio de pagamento. Conclua na página de pagamento e tente de novo.",
     pp_titulo:"Último passo, {n}: cadastre seu meio de pagamento", pp_texto:"Sua conta foi criada. Cadastre seu cartão para ativar o plano {p}: hoje nada é cobrado; os primeiros {d} dias são grátis.",
     pp_boton:"Cadastrar meu meio de pagamento", pp_ayuda:"Abre a página segura de pagamento. Ao terminar, você volta aqui e os downloads são liberados. Se já cadastrou e não voltou a esta página, clique no botão abaixo.",
@@ -357,6 +359,7 @@ const T = {
     aviso_cobro:"Tu prueba gratis dura {d} días, hasta el {f}. Ese día se cobra automáticamente el plan {p} ({m}) con el medio de pago que registres. Si no quieres seguir, pausa o elimina tu cuenta antes de esa fecha, desde «Mi cuenta» en esta página.",
     acepto_cobro:"Entiendo que, al terminar los {d} días gratis, se cobrará automáticamente mi plan, salvo que pause o elimine mi cuenta antes.",
     e_cobro:"Para continuar, acepta el cobro automático al terminar la prueba (puedes pausar o eliminar tu cuenta cuando quieras).",
+    e_mp:"No pudimos cambiar tu suscripción en Mercado Pago, así que no se cambió nada. Inténtalo en unos minutos o escríbenos.",
     e_no_autorizada:"Todavía no vemos tu medio de pago registrado. Termina el registro en la página de pago e inténtalo de nuevo.",
     pp_titulo:"Último paso, {n}: registra tu medio de pago", pp_texto:"Tu cuenta está creada. Registra tu tarjeta para activar el plan {p}: hoy no se cobra nada; los primeros {d} días son gratis.",
     mc_est_prueba:"En prueba", mc_est_activa:"Activa", mc_est_pausada:"En pausa",
@@ -673,7 +676,7 @@ $("mc-form").addEventListener("submit", ev => {
     $("mc-form").hidden = true;
     if (accionCuenta === "eliminar") { DLCuenta.salir(); alertaFinal(); return; }
     c.estado = r.estado || (accionCuenta === "pausar" ? "Pausada" : "En prueba"); DLCuenta.guardar(c); dibujarMiCuenta(c);
-  }).catch(e => error("mc-error", String(e && e.message) === "clave" ? "e_entrar" : "e_red")).finally(() => { b.disabled = false; });
+  }).catch(e => error("mc-error", String(e && e.message) === "clave" ? "e_entrar" : String(e && e.message) === "mercado_pago" ? "e_mp" : "e_red")).finally(() => { b.disabled = false; });
 });
 function alertaFinal() {
   $("listo").replaceChildren(el("div", "👋", "ok"), el("h2", t("mc_eliminada_t")), el("p", t("mc_eliminada")));

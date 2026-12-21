@@ -628,3 +628,5 @@ def test_precios_en_dolares_y_paises():
     gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
     assert 'accion === "comprobante"' in gs and "api.mercadopago.com/v1/payments" in gs and "MP_ACCESS_TOKEN" in gs
     assert '"pago_registrado"' in gs and '"pausar", "reanudar", "eliminar"' in gs and "api.mercadopago.com/preapproval/" in gs
+    # pausar/eliminar no marcan la cuenta si Mercado Pago no confirmó el cambio
+    assert "avisoUrgente_" in gs and "\"mercado_pago\"" in gs and "leida.status !== estadoMp" in gs

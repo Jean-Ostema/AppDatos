@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crea tu cuenta · DataLab</title>
+<meta name="description" content="Crea tu cuenta de DataLab con los datos de tu empresa o negocio para descargar la prueba gratis o contratar un plan.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
+* { box-sizing:border-box; }
+body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.55; }
+a { color:var(--azul2); }
+.cont { max-width:980px; margin:0 auto; padding:0 24px; }
+header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
+header .cont { display:flex; align-items:center; gap:16px; height:64px; max-width:1120px; }
+.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
+.marca img { width:34px; height:34px; border-radius:8px; }
+nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
+nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
+nav a:hover { color:#fff; }
+.idiomas { display:flex; gap:4px; margin-left:8px; }
+.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
+.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
+.portada { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:40px 0 34px; }
+.portada h1 { font-size:2.1rem; line-height:1.15; margin:8px 0 10px; }
+.portada p { color:#cfdaf0; margin:0; max-width:720px; }
+.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; text-transform:uppercase; }
+.pasitos { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.pasitos span { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:5px 12px; font-size:.86rem; color:#e6eeff; }
+.pasitos span.activo { background:#fff; color:var(--noche); font-weight:700; }
+main { padding:32px 0 64px; }
+.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:26px 28px; }
+form.tarjeta h2, .tarjeta h2 { font-size:1.15rem; margin:22px 0 2px; }
+form.tarjeta h2:first-child, .tarjeta h2:first-child { margin-top:0; }
+form.tarjeta .ayuda { color:var(--suave); font-size:.88rem; margin:0 0 4px; }
+form.tarjeta label { display:block; font-weight:600; font-size:.9rem; margin:12px 0 4px; }
+form.tarjeta label .opc { font-weight:400; color:var(--suave); }
+form.tarjeta input, form.tarjeta select, form.tarjeta textarea { width:100%; padding:11px 12px; border:1px solid var(--borde); border-radius:9px; font:inherit; background:#fbfcfe; color:inherit; }
+form.tarjeta textarea { min-height:80px; resize:vertical; }
+form.tarjeta input:focus, form.tarjeta select:focus, form.tarjeta textarea:focus { outline:2px solid #93c5fd; border-color:var(--azul); }
+.fila2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fila3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.planes { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-top:8px; }
+.planes label { margin:0; border:1px solid var(--borde); border-radius:12px; padding:12px 14px; cursor:pointer; font-weight:600; background:#fbfcfe; }
+.planes label small { display:block; font-weight:400; color:var(--suave); font-size:.84rem; }
+form.tarjeta .planes input { width:auto; margin:0 8px 0 0; vertical-align:-1px; }
+.planes label:has(input:checked) { border-color:var(--azul); box-shadow:0 0 0 2px #bfdbfe; }
+.ciclo { display:flex; gap:16px; margin-top:10px; }
+.ciclo label { display:flex; align-items:center; gap:6px; margin:0; font-weight:500; }
+form.tarjeta .ciclo input { width:auto; margin:0; }
+.check { display:flex; gap:10px; align-items:flex-start; margin:12px 0 0; font-weight:500 !important; font-size:.93rem !important; }
+.check input { width:auto !important; margin-top:4px; }
+.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font-size:1rem; font-family:inherit; }
+.btn.prim { background:var(--azul); color:#fff; } .btn.prim:hover { background:var(--azul2); }
+.btn.prim[disabled] { opacity:.6; cursor:wait; }
+.btn.sec { background:#eef3fd; color:var(--azul2); border:1px solid #c9d8f6; }
+.btn.chico { padding:8px 14px; font-size:.9rem; }
+form.tarjeta button[type="submit"] { margin-top:22px; width:100%; }
+.error { color:#b91c1c; font-weight:600; margin-top:12px; }
+.entrar { margin-top:18px; color:var(--suave); font-size:.93rem; text-align:center; }
+.entrar button { background:none; border:0; color:var(--azul2); font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; padding:0; }
+.listo .ok { font-size:2.2rem; }
+.listo h2 { margin:4px 0 6px !important; font-size:1.5rem !important; }
+.descargas { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 6px; }
+.caja-pago { margin-top:22px; border:1px solid #c9d8f6; background:#f5f8ff; border-radius:14px; padding:18px 20px; }
+.caja-pago h3 { margin:0 0 4px; }
+.caja-pago p { margin:4px 0 12px; color:var(--suave); }
+.datos-cuenta { color:var(--suave); font-size:.9rem; margin-top:18px; }
+.datos-cuenta button { background:none; border:0; color:var(--azul2); font:inherit; cursor:pointer; text-decoration:underline; padding:0; }
+footer { background:var(--noche); color:#a9bbdf; padding:28px 0; font-size:.9rem; }
+footer a { color:#c7d4ee; }
+footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; max-width:1120px; }
+[hidden] { display:none !important; }
+html[data-tema="noche"] body { background:#0a1427; }
+html[data-tema="noche"] .tarjeta { background:#13223f; border-color:var(--borde); }
+html[data-tema="noche"] form.tarjeta input, html[data-tema="noche"] form.tarjeta select, html[data-tema="noche"] form.tarjeta textarea,
+html[data-tema="noche"] .planes label { background:#0e1a33; color:var(--texto); border-color:var(--borde); }
+html[data-tema="noche"] .caja-pago { background:#16284b; border-color:#2b4479; }
+html[data-tema="noche"] .btn.sec { background:#1c3566; color:#cfe0ff; border-color:#2b4479; }
+html[data-tema="noche"] .error { color:#fca5a5; }
+@media (max-width: 760px) {
+  .fila2, .fila3 { grid-template-columns:1fr; }
+  nav a.menu { display:none; }
+  .portada h1 { font-size:1.6rem; }
+  .tarjeta { padding:20px 18px; }
+}
+</style>
+</head>
+<body>
+<header id="cabecera"><div class="cont">
+  <a class="marca" href="./"><img src="img/logo.png" alt="">DataLab</a>
+  <nav>
+    <a class="menu" href="./#planes" data-t="nav_planes">Planes</a>
+    <a class="menu" href="./#contacto" data-t="nav_cont">Contacto</a>
+    <span class="idiomas" role="group" aria-label="Idioma">
+      <button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button>
+    </span>
+  </nav>
+  <button class="boton-tema" type="button" aria-label="Modo noche">🌙</button>
+</div></header>
+
+<div class="portada"><div class="cont">
+  <div class="eti" data-t="eti">Crea tu cuenta</div>
+  <h1 data-t="h1">Cuéntanos de tu empresa o negocio</h1>
+  <p data-t="h1_sub">Para descargar DataLab, probarlo gratis o contratar un plan, primero crea tu cuenta. Así te acompañamos en la instalación, te avisamos antes de que termine tu prueba y te ayudamos si tienes un problema.</p>
+  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Descarga DataLab</span><span id="paso3" data-t="paso3">3. Paga cuando quieras</span></div>
+</div></div>
+
+<main><div class="cont">
+  <!-- 1) Crear la cuenta -->
+  <form class="tarjeta" id="form-registro" novalidate>
+    <h2 data-t="s_plan">¿Qué quieres hacer?</h2>
+    <div class="planes" id="planes"></div>
+    <div class="ciclo" id="ciclo" hidden>
+      <label><input type="radio" name="ciclo" value="mes" checked> <span data-t="mensual">Pago mensual</span></label>
+      <label><input type="radio" name="ciclo" value="anio"> <span data-t="anual">Pago anual</span></label>
+    </div>
+
+    <h2 data-t="s_empresa">Datos de la empresa o negocio</h2>
+    <div class="fila2">
+      <div><label for="r-empresa" data-t="empresa">Nombre de la empresa o negocio</label><input id="r-empresa" name="empresa" required autocomplete="organization" maxlength="120"></div>
+      <div><label for="r-rut"><span data-t="rut">RUT o identificación tributaria</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-rut" name="rut" maxlength="30" placeholder="76.123.456-7"></div>
+    </div>
+    <div class="fila2">
+      <div><label for="r-rubro" data-t="rubro">Rubro</label><select id="r-rubro" name="rubro" required></select></div>
+      <div><label for="r-tamano" data-t="tamano">¿Cuántas personas trabajan?</label><select id="r-tamano" name="tamano" required></select></div>
+    </div>
+    <div class="fila3">
+      <div><label for="r-pais" data-t="pais">País</label><input id="r-pais" name="pais" required autocomplete="country-name" maxlength="60" value="Chile"></div>
+      <div><label for="r-ciudad" data-t="ciudad">Ciudad</label><input id="r-ciudad" name="ciudad" required autocomplete="address-level2" maxlength="60"></div>
+      <div><label for="r-web"><span data-t="sitio">Sitio web</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-web" name="web" maxlength="120" placeholder="www.tuempresa.cl"></div>
+    </div>
+
+    <h2 data-t="s_persona">Tus datos de contacto</h2>
+    <p class="ayuda" data-t="s_persona_d">Con estos datos te escribimos para ayudarte a empezar y para el seguimiento de tu prueba o plan.</p>
+    <div class="fila2">
+      <div><label for="r-nombre" data-t="nombre">Nombre y apellido</label><input id="r-nombre" name="nombre" required autocomplete="name" maxlength="80"></div>
+      <div><label for="r-cargo"><span data-t="cargo">Cargo</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-cargo" name="cargo" autocomplete="organization-title" maxlength="60"></div>
+    </div>
+    <div class="fila2">
+      <div><label for="r-correo" data-t="correo">Correo</label><input id="r-correo" name="correo" type="email" required autocomplete="email" maxlength="120"></div>
+      <div><label for="r-telefono" data-t="telefono">Teléfono o WhatsApp</label><input id="r-telefono" name="telefono" type="tel" required autocomplete="tel" maxlength="30" placeholder="+56 9 1234 5678"></div>
+    </div>
+    <div class="fila2" id="claves">
+      <div><label for="r-clave" data-t="clave">Contraseña</label><input id="r-clave" name="clave" type="password" autocomplete="new-password" minlength="8" maxlength="100"></div>
+      <div><label for="r-clave2" data-t="clave2">Repite la contraseña</label><input id="r-clave2" name="clave2" type="password" autocomplete="new-password" maxlength="100"></div>
+    </div>
+    <div class="fila2">
+      <div><label for="r-origen"><span data-t="origen">¿Cómo nos conociste?</span> <span class="opc" data-t="opcional">(opcional)</span></label><select id="r-origen" name="origen"></select></div>
+      <div><label for="r-uso"><span data-t="uso">¿Qué quieres resolver con DataLab?</span> <span class="opc" data-t="opcional">(opcional)</span></label><input id="r-uso" name="uso" maxlength="200" data-tp="uso_ej"></div>
+    </div>
+
+    <label class="check" id="fila-auto"><input type="checkbox" name="cobro_automatico" id="r-auto"> <span data-t="auto">Quiero pagar con cobro automático (cada mes o cada año) para no tener que acordarme.</span></label>
+    <label class="check"><input type="checkbox" name="acepta" id="r-acepta" required> <span><span data-t="acepto">Acepto los</span> <a href="terminos.html" target="_blank" rel="noopener" data-t="terminos">Términos de uso</a> <span data-t="y_la">y la</span> <a href="privacidad.html" target="_blank" rel="noopener" data-t="privacidad">Política de privacidad</a>, <span data-t="acepto2">y que DataLab me contacte por correo o WhatsApp para el seguimiento de mi cuenta.</span></span></label>
+    <label class="check"><input type="checkbox" name="novedades" id="r-novedades"> <span data-t="novedades">Quiero recibir novedades y consejos de datos (máximo 2 al mes).</span></label>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+    <button class="btn prim" type="submit" id="r-enviar" data-t="crear">Crear mi cuenta y continuar</button>
+    <div class="error" id="r-error" role="alert" hidden></div>
+    <p class="entrar" id="ir-entrar"><span data-t="ya_tengo">¿Ya tienes cuenta?</span> <button type="button" data-t="entrar">Entrar</button></p>
+  </form>
+
+  <!-- 1b) Entrar con una cuenta que ya existe (en otro computador o navegador) -->
+  <form class="tarjeta" id="form-entrar" hidden novalidate>
+    <h2 data-t="entrar_t">Entra a tu cuenta</h2>
+    <p class="ayuda" data-t="entrar_d">Usa el correo y la contraseña con que creaste tu cuenta.</p>
+    <label for="e-correo" data-t="correo">Correo</label><input id="e-correo" name="correo" type="email" required autocomplete="email">
+    <label for="e-clave" data-t="clave">Contraseña</label><input id="e-clave" name="clave" type="password" required autocomplete="current-password">
+    <button class="btn prim" type="submit" id="e-enviar" data-t="entrar">Entrar</button>
+    <div class="error" id="e-error" role="alert" hidden></div>
+    <p class="entrar"><span data-t="no_tengo">¿Aún no tienes cuenta?</span> <button type="button" id="ir-crear" data-t="crear_corto">Crear mi cuenta</button></p>
+  </form>
+
+  <!-- 2) Cuenta lista: descargas y pago -->
+  <div class="tarjeta listo" id="listo" hidden>
+    <div class="ok">✅</div>
+    <h2 id="l-titulo"></h2>
+    <p id="l-texto"></p>
+    <h3 data-t="l_desc">Descarga DataLab</h3>
+    <div class="descargas">
+      <a class="btn prim" id="d-win" href="#" data-t="d_win">⬇ Windows</a>
+      <a class="btn sec" id="d-mac-as" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg" data-t="d_mac_as">⬇ Mac con chip Apple</a>
+      <a class="btn sec" id="d-mac-in" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg" data-t="d_mac_in">⬇ Mac con Intel</a>
+      <a class="btn sec" id="d-tel" href="app/" data-t="d_tel" hidden>📱 Teléfono</a>
+    </div>
+    <p class="ayuda" style="color:var(--suave);font-size:.9rem"><a href="./#descargar" data-t="como_instalar">¿Cómo se instala?</a></p>
+    <div class="caja-pago" id="pago" hidden>
+      <h3 id="p-titulo"></h3>
+      <p id="p-texto"></p>
+      <a class="btn prim" id="p-boton" href="#" target="_blank" rel="noopener"></a>
+    </div>
+    <p class="datos-cuenta" id="l-cuenta"></p>
+  </div>
+</div></main>
+
+<footer><div class="cont">
+  <div>© <span id="anio"></span> DataLab</div>
+  <div><a href="./" data-t="inicio">Inicio</a> · <a href="./#planes" data-t="nav_planes">Planes</a> · <a href="./#contacto" data-t="nav_cont">Contacto</a> · <a href="privacidad.html" data-t="privacidad">Privacidad</a> · <a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+</div></footer>
+
+<script src="cuenta.js"></script>
+<script>
+const RUBROS = {
+  es: ["Comercio o tienda", "Servicios", "Restaurante o alimentos", "Construcción", "Manufactura o industria", "Agrícola", "Minería", "Transporte y logística", "Salud", "Educación", "Tecnología", "Contabilidad o asesoría", "Inmobiliaria", "Sector público u ONG", "Otro"],
+  en: ["Retail or shop", "Services", "Restaurant or food", "Construction", "Manufacturing", "Agriculture", "Mining", "Transport and logistics", "Health", "Education", "Technology", "Accounting or consulting", "Real estate", "Public sector or NGO", "Other"],
+  pt: ["Comércio ou loja", "Serviços", "Restaurante ou alimentos", "Construção", "Indústria", "Agrícola", "Mineração", "Transporte e logística", "Saúde", "Educação", "Tecnologia", "Contabilidade ou consultoria", "Imobiliária", "Setor público ou ONG", "Outro"]
+};
+const TAMANOS = { es: ["Solo yo", "2 a 10", "11 a 50", "51 a 200", "Más de 200"], en: ["Just me", "2 to 10", "11 to 50", "51 to 200", "More than 200"], pt: ["Só eu", "2 a 10", "11 a 50", "51 a 200", "Mais de 200"] };
+const ORIGENES = { es: ["Google", "Redes sociales", "Recomendación", "LinkedIn", "YouTube", "Evento o curso", "Otro"], en: ["Google", "Social media", "Recommendation", "LinkedIn", "YouTube", "Event or course", "Other"], pt: ["Google", "Redes sociais", "Indicação", "LinkedIn", "YouTube", "Evento ou curso", "Outro"] };
+const T = {
+  en: { nav_planes:"Plans", nav_cont:"Contact", eti:"Create your account", h1:"Tell us about your company or business",
+    h1_sub:"To download DataLab, try it free or buy a plan, first create your account. That way we can help you install it, remind you before your trial ends and help you if something goes wrong.",
+    paso1:"1. Create your account", paso2:"2. Download DataLab", paso3:"3. Pay whenever you want", s_plan:"What would you like to do?",
+    mensual:"Monthly payment", anual:"Yearly payment", s_empresa:"Company or business details", empresa:"Company or business name", rut:"Tax ID", opcional:"(optional)",
+    rubro:"Industry", tamano:"How many people work there?", pais:"Country", ciudad:"City", sitio:"Website", s_persona:"Your contact details",
+    s_persona_d:"We use these details to help you get started and to follow up on your trial or plan.", nombre:"First and last name", cargo:"Job title",
+    correo:"Email", telefono:"Phone or WhatsApp", clave:"Password", clave2:"Repeat the password", origen:"How did you hear about us?", uso:"What do you want to solve with DataLab?",
+    uso_ej:"E.g.: monthly sales report", auto:"I want to pay with automatic billing (every month or year) so I don’t have to remember.", acepto:"I accept the", terminos:"Terms of use", y_la:"and the",
+    privacidad:"Privacy policy", acepto2:"and agree that DataLab may contact me by email or WhatsApp to follow up on my account.", novedades:"I want news and data tips (2 per month at most).",
+    crear:"Create my account and continue", ya_tengo:"Already have an account?", entrar:"Sign in", entrar_t:"Sign in to your account", entrar_d:"Use the email and password you signed up with.",
+    no_tengo:"Don’t have an account yet?", crear_corto:"Create my account", l_desc:"Download DataLab", d_win:"⬇ Windows", d_mac_as:"⬇ Mac with Apple chip", d_mac_in:"⬇ Mac with Intel", d_tel:"📱 Phone",
+    como_instalar:"How do I install it?", inicio:"Home",
+    p_prueba:"Free trial · {d} days", p_prueba_d:"All features, no credit card", p_plan_d:"{p}", a_convenir:"Let’s talk", al_mes:"/month", al_anio:"/year",
+    e_falta:"Please fill in: {c}.", e_correo:"Check your email address.", e_tel:"Check your phone number (at least 8 digits).", e_clave:"The password must have at least 8 characters.", e_clave2:"The passwords don’t match.",
+    e_acepta:"To continue, accept the terms and the privacy policy.", e_red:"We couldn’t create your account. Check your internet connection and try again.", e_existe:"There is already an account with that email. Sign in instead.",
+    e_entrar:"Wrong email or password.", e_sin_entrar:"Signing in isn’t available yet. Create your account again with the same email.", enviando:"Creating your account…", entrando:"Signing in…",
+    l_titulo:"Your account is ready, {n}!", l_prueba:"You can download DataLab now. Your {d}-day free trial starts the first time you open it. Before it ends we’ll write to {c} to see how it went.",
+    l_plan:"You can download DataLab now and use it while you complete your payment for the {p} plan. Your license key will arrive at {c}.",
+    p_pagar_t:"Pay for your {p} plan", p_pagar_auto:"Sign up for automatic billing: it is charged every {c} and you can cancel whenever you want.", p_pagar:"Pay securely by card, debit or bank transfer.",
+    p_boton:"Pay {p} plan", p_boton_auto:"Activate automatic billing", p_contacto:"We’ll send you the payment link. If you prefer, write to us now:", p_wa:"Write on WhatsApp", p_correo:"Write by email", p_form:"Go to the contact form",
+    p_prueba_t:"Want to keep using it after the trial?", p_prueba_x:"You can sign up for automatic billing now: nothing is charged until the {d} days are over.", mes:"month", anio:"year",
+    cuenta:"Account {i} · {e} · {c}.", no_soy:"Not you? Use another account", msj_pago:"Hi, I created my DataLab account ({e}) and I want to pay for the {p} plan ({c})." },
+  pt: { nav_planes:"Planos", nav_cont:"Contato", eti:"Crie sua conta", h1:"Conte-nos sobre sua empresa ou negócio",
+    h1_sub:"Para baixar o DataLab, testá-lo grátis ou contratar um plano, primeiro crie sua conta. Assim ajudamos na instalação, avisamos antes do fim do teste e ajudamos se tiver algum problema.",
+    paso1:"1. Crie sua conta", paso2:"2. Baixe o DataLab", paso3:"3. Pague quando quiser", s_plan:"O que você quer fazer?",
+    mensual:"Pagamento mensal", anual:"Pagamento anual", s_empresa:"Dados da empresa ou negócio", empresa:"Nome da empresa ou negócio", rut:"CNPJ ou identificação fiscal", opcional:"(opcional)",
+    rubro:"Setor", tamano:"Quantas pessoas trabalham?", pais:"País", ciudad:"Cidade", sitio:"Site", s_persona:"Seus dados de contato",
+    s_persona_d:"Usamos estes dados para ajudar você a começar e para o acompanhamento do seu teste ou plano.", nombre:"Nome e sobrenome", cargo:"Cargo",
+    correo:"E-mail", telefono:"Telefone ou WhatsApp", clave:"Senha", clave2:"Repita a senha", origen:"Como nos conheceu?", uso:"O que quer resolver com o DataLab?",
+    uso_ej:"Ex.: relatório mensal de vendas", auto:"Quero pagar com cobrança automática (todo mês ou todo ano) para não ter que lembrar.", acepto:"Aceito os", terminos:"Termos de uso", y_la:"e a",
+    privacidad:"Política de privacidade", acepto2:"e que o DataLab entre em contato por e-mail ou WhatsApp para o acompanhamento da minha conta.", novedades:"Quero receber novidades e dicas de dados (no máximo 2 por mês).",
+    crear:"Criar minha conta e continuar", ya_tengo:"Já tem conta?", entrar:"Entrar", entrar_t:"Entre na sua conta", entrar_d:"Use o e-mail e a senha com que criou sua conta.",
+    no_tengo:"Ainda não tem conta?", crear_corto:"Criar minha conta", l_desc:"Baixe o DataLab", d_win:"⬇ Windows", d_mac_as:"⬇ Mac com chip Apple", d_mac_in:"⬇ Mac com Intel", d_tel:"📱 Telefone",
+    como_instalar:"Como instalar?", inicio:"Início",
+    p_prueba:"Teste grátis · {d} dias", p_prueba_d:"Todas as funções, sem cartão", p_plan_d:"{p}", a_convenir:"Sob consulta", al_mes:"/mês", al_anio:"/ano",
+    e_falta:"Preencha: {c}.", e_correo:"Revise seu e-mail.", e_tel:"Revise seu telefone (pelo menos 8 dígitos).", e_clave:"A senha deve ter pelo menos 8 caracteres.", e_clave2:"As senhas não são iguais.",
+    e_acepta:"Para continuar, aceite os termos e a política de privacidade.", e_red:"Não foi possível criar sua conta. Verifique sua internet e tente de novo.", e_existe:"Já existe uma conta com esse e-mail. Entre com ela.",
+    e_entrar:"E-mail ou senha incorretos.", e_sin_entrar:"Ainda não é possível entrar. Crie sua conta de novo com o mesmo e-mail.", enviando:"Criando sua conta…", entrando:"Entrando…",
+    l_titulo:"Sua conta está pronta, {n}!", l_prueba:"Já pode baixar o DataLab. Seu teste grátis de {d} dias começa na primeira vez que abrir. Antes do fim, escreveremos para {c} para saber como foi.",
+    l_plan:"Já pode baixar o DataLab e usá-lo enquanto conclui o pagamento do plano {p}. Sua chave de licença chegará em {c}.",
+    p_pagar_t:"Pague seu plano {p}", p_pagar_auto:"Assine a cobrança automática: é cobrada a cada {c} e você cancela quando quiser.", p_pagar:"Pague com segurança com cartão, débito ou transferência.",
+    p_boton:"Pagar plano {p}", p_boton_auto:"Ativar cobrança automática", p_contacto:"Enviaremos o link de pagamento. Se preferir, escreva agora:", p_wa:"Escrever no WhatsApp", p_correo:"Escrever por e-mail", p_form:"Ir ao formulário de contato",
+    p_prueba_t:"Quer continuar depois do teste?", p_prueba_x:"Você já pode assinar a cobrança automática: nada é cobrado até terminarem os {d} dias.", mes:"mês", anio:"ano",
+    cuenta:"Conta {i} · {e} · {c}.", no_soy:"Não é você? Usar outra conta", msj_pago:"Olá, criei minha conta DataLab ({e}) e quero pagar o plano {p} ({c})." },
+  es: { uso_ej:"Ej.: informe mensual de ventas",
+    p_prueba:"Prueba gratis · {d} días", p_prueba_d:"Todas las funciones, sin tarjeta", p_plan_d:"{p}", a_convenir:"A convenir", al_mes:"/mes", al_anio:"/año",
+    e_falta:"Completa: {c}.", e_correo:"Revisa tu correo.", e_tel:"Revisa tu teléfono (al menos 8 dígitos).", e_clave:"La contraseña debe tener al menos 8 caracteres.", e_clave2:"Las contraseñas no son iguales.",
+    e_acepta:"Para continuar, acepta los términos y la política de privacidad.", e_red:"No pudimos crear tu cuenta. Revisa tu conexión a internet e inténtalo de nuevo.", e_existe:"Ya existe una cuenta con ese correo. Entra con ella.",
+    e_entrar:"Correo o contraseña incorrectos.", e_sin_entrar:"Todavía no se puede entrar. Crea tu cuenta de nuevo con el mismo correo.", enviando:"Creando tu cuenta…", entrando:"Entrando…",
+    l_titulo:"¡Tu cuenta está lista, {n}!", l_prueba:"Ya puedes descargar DataLab. Tu prueba gratis de {d} días empieza la primera vez que lo abras. Antes de que termine te escribiremos a {c} para saber cómo te fue.",
+    l_plan:"Ya puedes descargar DataLab y usarlo mientras completas el pago del plan {p}. Tu clave de licencia llegará a {c}.",
+    p_pagar_t:"Paga tu plan {p}", p_pagar_auto:"Inscribe el cobro automático: se cobra cada {c} y lo cancelas cuando quieras.", p_pagar:"Paga seguro con tarjeta, débito o transferencia.",
+    p_boton:"Pagar plan {p}", p_boton_auto:"Activar cobro automático", p_contacto:"Te enviaremos el enlace de pago. Si prefieres, escríbenos ahora:", p_wa:"Escribir por WhatsApp", p_correo:"Escribir por correo", p_form:"Ir al formulario de contacto",
+    p_prueba_t:"¿Quieres seguir después de la prueba?", p_prueba_x:"Ya puedes inscribir el cobro automático: no se cobra nada hasta que terminen los {d} días.", mes:"mes", anio:"año",
+    cuenta:"Cuenta {i} · {e} · {c}.", no_soy:"¿No eres tú? Usar otra cuenta", msj_pago:"Hola, creé mi cuenta de DataLab ({e}) y quiero pagar el plan {p} ({c})." }
+};
+const ES = {};
+document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
+let idioma = "es", P = null;
+const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+const $ = id => document.getElementById(id);
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function enlaceSeguro(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; return /^https:\/\//i.test(u) ? u : ""; }
+function precio(v) { if (!v) return ""; const m = (P && P.moneda) || "CLP"; return m === "CLP" ? "$" + Math.round(v).toLocaleString("es-CL") : m + " " + v.toLocaleString(); }
+
+const q = new URLSearchParams(location.search);
+let planElegido = q.get("plan") || "prueba";
+if (q.get("ciclo") === "anio") document.querySelector('input[name="ciclo"][value="anio"]').checked = true;
+
+// Adónde se envían las cuentas: la planilla de Google del Panel (permite entrar con contraseña) o, si no hay, Formspree.
+function destino() {
+  const r = (P && P.registro) || {};
+  return enlaceSeguro(r.destino) || enlaceSeguro((P && P.contacto || {}).formulario);
+}
+const esGoogle = u => /^https:\/\/script\.google(usercontent)?\.com\//i.test(u);
+function conClave() { return esGoogle(destino()); }
+
+function dibujarPlanes() {
+  const caja = $("planes"); caja.replaceChildren();
+  const dias = (P && P.prueba_dias) || 14;
+  const items = [{ id: "prueba", nombre: t("p_prueba").replace("{d}", dias), det: t("p_prueba_d") }];
+  ((P && P.planes) || []).forEach(pl => {
+    const anual = document.querySelector('input[name="ciclo"]:checked').value === "anio";
+    const v = anual ? pl.precio_anio : pl.precio_mes;
+    items.push({ id: pl.id, nombre: pl.nombre, det: v ? precio(v) + (anual ? t("al_anio") : t("al_mes")) : t("a_convenir") });
+  });
+  if (P && !items.some(x => x.id === planElegido)) planElegido = "prueba";   // plan desconocido (recién con los planes cargados)
+  items.forEach(x => {
+    const l = el("label"), i = el("input"); i.type = "radio"; i.name = "plan"; i.value = x.id; i.checked = x.id === planElegido;
+    i.addEventListener("change", () => { planElegido = x.id; $("ciclo").hidden = planElegido === "prueba"; });
+    l.append(i, document.createTextNode(x.nombre), el("small", x.det)); caja.append(l);
+  });
+  $("ciclo").hidden = planElegido === "prueba";
+}
+document.querySelectorAll('input[name="ciclo"]').forEach(r => r.addEventListener("change", dibujarPlanes));
+
+function dibujar() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
+  document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  const rub = $("r-rubro"), tam = $("r-tamano"), ori = $("r-origen");
+  [[rub, RUBROS], [tam, TAMANOS], [ori, ORIGENES]].forEach(([s, L]) => {
+    const previo = s.selectedIndex; s.replaceChildren();
+    const o0 = el("option", "—"); o0.value = ""; s.append(o0);
+    L[idioma].forEach((x, i) => { const o = el("option", x); o.value = L.es[i]; s.append(o); });   // se guarda en español
+    s.selectedIndex = Math.max(previo, 0);
+  });
+  dibujarPlanes();
+  $("claves").hidden = !conClave();
+  $("ir-entrar").hidden = !conClave();
+  const c = DLCuenta.leer(); if (c) mostrarListo(c);
+}
+document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
+  idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
+}));
+
+function error(id, k, extra) { const e = $(id); e.textContent = extra ? t(k).replace("{c}", extra) : t(k); e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
+
+function revisar(d) {
+  const obligatorios = [["empresa", "empresa"], ["rubro", "rubro"], ["tamano", "tamano"], ["pais", "pais"], ["ciudad", "ciudad"],
+                        ["nombre", "nombre"], ["correo", "correo"], ["telefono", "telefono"]];
+  const faltan = obligatorios.filter(([k]) => !String(d[k] || "").trim()).map(([, e]) => t(e));
+  if (faltan.length) return ["e_falta", faltan.join(", ")];
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo.trim())) return ["e_correo"];
+  if (String(d.telefono).replace(/\D/g, "").length < 8) return ["e_tel"];
+  if (conClave()) {
+    if (String(d.clave || "").length < 8) return ["e_clave"];
+    if (d.clave !== d.clave2) return ["e_clave2"];
+  }
+  if (!d.acepta) return ["e_acepta"];
+  return null;
+}
+
+// Envía a la planilla de Google (texto plano: sin «preflight» CORS) o a Formspree (JSON).
+function enviar(datos) {
+  const u = destino();
+  if (!u) return Promise.resolve({ ok: true, sin_destino: true });
+  if (esGoogle(u)) {
+    return fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(datos) })
+      .then(r => r.json());
+  }
+  const copia = { ...datos }; delete copia.clave; delete copia.accion;
+  return fetch(u, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ ...copia, _subject: "Nueva cuenta DataLab: " + datos.empresa + " (" + datos.plan + ")" }) })
+    .then(r => ({ ok: r.ok }));
+}
+
+$("form-registro").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const f = ev.target, d = Object.fromEntries(new FormData(f));
+  $("r-error").hidden = true;
+  if (d._gotcha) return;
+  d.acepta = $("r-acepta").checked; d.novedades = $("r-novedades").checked; d.cobro_automatico = $("r-auto").checked;
+  const mal = revisar(d); if (mal) return error("r-error", mal[0], mal[1]);
+  d.plan = planElegido; d.ciclo = planElegido === "prueba" ? "" : (d.ciclo === "anio" ? "anual" : "mensual");
+  d.web = d.web ? enlaceSeguro(d.web) : "";
+  d.idioma = idioma; d.pagina = location.href.split("?")[0]; d.accion = "crear";
+  ["empresa", "rut", "pais", "ciudad", "nombre", "cargo", "correo", "telefono", "uso"].forEach(k => { d[k] = String(d[k] || "").trim(); });
+  d.correo = d.correo.toLowerCase();
+  delete d._gotcha; delete d.clave2;
+  if (!conClave()) delete d.clave;
+  const b = $("r-enviar"), txt = b.textContent; b.disabled = true; b.textContent = t("enviando");
+  enviar(d).then(r => {
+    if (!r || !r.ok) throw new Error(r && r.error || "");
+    const cuenta = { id: r.id || "", empresa: d.empresa, nombre: d.nombre, correo: d.correo, telefono: d.telefono,
+                     plan: d.plan, ciclo: d.ciclo, cobro_automatico: d.cobro_automatico, fecha: new Date().toISOString().slice(0, 10) };
+    DLCuenta.guardar(cuenta);
+    if (window.datalabEvento) window.datalabEvento("registro-" + (d.plan || "prueba"), "Creó su cuenta (" + d.plan + ")");
+    mostrarListo(cuenta);
+  }).catch(e => {
+    error("r-error", String(e && e.message) === "existe" ? "e_existe" : "e_red");
+    if (String(e && e.message) === "existe") { $("e-correo").value = d.correo; }
+  }).finally(() => { b.disabled = false; b.textContent = txt; });
+});
+
+// Entrar con una cuenta ya creada (solo con la planilla de Google, que guarda la contraseña protegida)
+$("ir-entrar").querySelector("button").addEventListener("click", () => { $("form-registro").hidden = true; $("form-entrar").hidden = false; $("e-correo").focus(); });
+$("ir-crear").addEventListener("click", () => { $("form-entrar").hidden = true; $("form-registro").hidden = false; });
+$("form-entrar").addEventListener("submit", ev => {
+  ev.preventDefault();
+  $("e-error").hidden = true;
+  const correo = $("e-correo").value.trim().toLowerCase(), clave = $("e-clave").value;
+  if (!correo || !clave) return error("e-error", "e_entrar");
+  if (!conClave()) return error("e-error", "e_sin_entrar");
+  const b = $("e-enviar"), txt = b.textContent; b.disabled = true; b.textContent = t("entrando");
+  enviar({ accion: "entrar", correo, clave }).then(r => {
+    if (!r || !r.ok || !r.cuenta) throw new Error("clave");
+    DLCuenta.guardar(r.cuenta);
+    if (window.datalabEvento) window.datalabEvento("registro-entrar", "Entró a su cuenta");
+    mostrarListo(r.cuenta);
+  }).catch(e => error("e-error", String(e && e.message) === "clave" ? "e_entrar" : "e_red"))
+    .finally(() => { b.disabled = false; b.textContent = txt; });
+});
+
+function mostrarListo(c) {
+  $("form-registro").hidden = true; $("form-entrar").hidden = true; $("listo").hidden = false;
+  if (!mostrarListo.visto) { mostrarListo.visto = true; window.scrollTo(0, 0); }
+  $("paso1").classList.remove("activo"); $("paso2").classList.add("activo");
+  // Si la persona venía de «Contratar» otro plan, se muestra el pago de ese plan
+  const planes = (P && P.planes) || [], deUrl = q.get("plan");
+  const idPlan = deUrl && deUrl !== "prueba" && planes.some(p => p.id === deUrl) ? deUrl : c.plan;
+  const pl = planes.find(p => p.id === idPlan), dias = (P && P.prueba_dias) || 14;
+  const nombre = String(c.nombre || "").split(" ")[0] || c.empresa;
+  $("l-titulo").textContent = t("l_titulo").replace("{n}", nombre);
+  $("l-texto").textContent = pl ? t("l_plan").replace("{p}", pl.nombre).replace("{c}", c.correo) : t("l_prueba").replace("{d}", dias).replace("{c}", c.correo);
+  if (P && P.descarga) $("d-win").href = P.descarga;
+  const enLinea = P && enlaceSeguro(P.app_en_linea); $("d-tel").hidden = !enLinea;
+  const ua = navigator.userAgent || "", mac = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
+  if (mac) { $("d-mac-as").className = "btn prim"; $("d-win").className = "btn sec"; }
+  // Pago: enlace del plan (Mercado Pago / Flow / Stripe, pueden ser suscripciones con cobro automático) o contacto
+  const caja = $("pago"), boton = $("p-boton"), anual = c.ciclo === "anual" || q.get("ciclo") === "anio";
+  const plPago = pl || planes.find(p => p.destacado) || planes[0];
+  caja.hidden = !plPago;
+  if (plPago) {
+    const link = enlaceSeguro(anual ? (plPago.pago_anio || plPago.pago_mes) : (plPago.pago_mes || plPago.pago_anio));
+    const auto = !!c.cobro_automatico;
+    $("p-titulo").textContent = pl ? t("p_pagar_t").replace("{p}", plPago.nombre) : t("p_prueba_t");
+    boton.hidden = false; boton.onclick = null; boton.target = "_blank";
+    const s = P.soporte || {}, wa = String(s.whatsapp || "").replace(/\D/g, "");
+    const msj = t("msj_pago").replace("{e}", c.empresa).replace("{p}", plPago.nombre).replace("{c}", anual ? t("anio") : t("mes"));
+    if (link) {
+      $("p-texto").textContent = pl ? (auto ? t("p_pagar_auto").replace("{c}", anual ? t("anio") : t("mes")) : t("p_pagar"))
+                                    : t("p_prueba_x").replace("{d}", dias);
+      boton.textContent = auto || !pl ? t("p_boton_auto") : t("p_boton").replace("{p}", plPago.nombre);
+      boton.href = link;
+    } else if (!pl) {
+      caja.hidden = true;                             // prueba sin enlace de pago todavía: no hay nada que pagar ahora
+    } else if (wa) {
+      $("p-texto").textContent = t("p_contacto"); boton.textContent = t("p_wa"); boton.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(msj);
+    } else if (s.correo) {
+      $("p-texto").textContent = t("p_contacto"); boton.textContent = t("p_correo"); boton.target = "";
+      boton.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataLab: " + plPago.nombre) + "&body=" + encodeURIComponent(msj);
+    } else {
+      $("p-texto").textContent = t("p_contacto"); boton.textContent = t("p_form"); boton.target = ""; boton.href = "./#contacto";
+    }
+  }
+  const lc = $("l-cuenta"); let linea = t("cuenta").replace("{e}", c.empresa).replace("{c}", c.correo);
+  linea = c.id ? linea.replace("{i}", c.id) : linea.replace(/^[^·]*·\s*/, "");
+  lc.replaceChildren(document.createTextNode(linea + " "));
+  const no = el("button", t("no_soy")); no.type = "button";
+  no.addEventListener("click", () => { DLCuenta.salir(); location.reload(); });
+  lc.append(no);
+}
+
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+$("anio").textContent = new Date().getFullYear();
+dibujar();
+fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => { P = p; dibujar(); }).catch(() => {});
+</script>
+<script src="analitica.js" defer></script>
+</body>
+</html>

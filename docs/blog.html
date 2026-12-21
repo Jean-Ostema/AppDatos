@@ -12,6 +12,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js"></script>
+<script src="cuenta.js"></script>
 <style>
 :root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
 * { box-sizing:border-box; }
@@ -366,8 +367,8 @@ function dibujarCta(a) {
   const ua = navigator.userAgent || "", movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua), mac = !movil && /Macintosh|Mac OS X/i.test(ua);
   const b = document.getElementById("cta-principal");
   b.textContent = t(movil ? (EN_LINEA ? "dl_tel" : "dl_movil") : mac ? "dl_mac" : "dl_win");   // el teléfono usa la app en línea, si existe
-  b.href = movil ? "./#telefono" : mac ? "./#mac" : (DESCARGA || "./#descargar");
-  document.querySelector("#barra-cta .btn").href = movil ? "./#telefono" : b.href;
+  b.href = !DLCuenta.registrado() ? DLCuenta.enlace("prueba") : movil ? "./#telefono" : mac ? "./#mac" : (DESCARGA || "./#descargar");   // sin cuenta: primero crearla
+  document.querySelector("#barra-cta .btn").href = movil && DLCuenta.registrado() ? "./#telefono" : b.href;
 }
 function dibujar() {
   document.documentElement.lang = idioma;
@@ -398,7 +399,7 @@ dibujar();
 fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { D = j; dibujar(); })
   .catch(() => { document.getElementById("lista").replaceChildren(el("p", "No se pudieron cargar los artículos.", "vacio")); });
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
-  if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = p.descarga; });
+  if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => DLCuenta.proteger(a, p.descarga, "prueba"));
   DESCARGA = p.descarga || ""; EN_LINEA = /^https:\/\//i.test(String(p.app_en_linea || "").trim()); if (D) dibujar();
 }).catch(() => {});
 </script>

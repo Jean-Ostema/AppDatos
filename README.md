@@ -448,6 +448,16 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
   un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
   sigue la preferencia del sistema.
+- **Cuenta obligatoria antes de descargar o contratar:** «Pruébalo gratis», «Contratar Pyme/Empresa…», «Descargar» y
+  la versión para teléfono llevan primero a `docs/registro.html`. Ahí la persona crea su cuenta con los datos de su empresa
+  o negocio (nombre, RUT, rubro, tamaño, ciudad, contacto, correo, teléfono y contraseña), acepta términos y privacidad y
+  puede pedir **cobro automático**. Recién después ve las descargas y, si eligió un plan, el botón para pagar (si el
+  enlace de pago del plan es una suscripción de Mercado Pago, Flow o Stripe, el cobro queda automático). En otro equipo
+  puede «Entrar» con su correo y contraseña. `docs/cuenta.js` recuerda en el navegador que ya tiene cuenta.
+  Las cuentas llegan a **una planilla de Google** tuya (`herramientas/registro_google.gs`, instrucciones en el Panel →
+  «Datos, precios y contacto» → «Cuentas de la página web»), te llega un correo por cada una y se ven en el Panel →
+  «Clientes y pagos» → «🆕 Cuentas de la web», con botones para pasarlas a clientes y escribirles por WhatsApp o correo.
+  Ojo: los instaladores siguen en GitHub Releases, así que quien tenga el enlace directo podría descargarlos sin cuenta.
 - **Portada y consultor de datos:** el inicio de la página lee `docs/portada.json` (3 idiomas): la frase principal
   («Sube tus datos. En segundos tienes tu informe…») con una línea de los tipos de archivo que acepta, el botón «Pruébalo gratis», un ejemplo animado de las preguntas que
   DataLab responde solo y la sección «Tu consultor de datos» (alerta, por qué pasó, pronóstico y qué hacer). Se edita

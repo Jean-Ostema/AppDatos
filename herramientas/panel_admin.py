@@ -464,7 +464,10 @@ def _form_cliente(clave: str, c: dict, u: dict) -> None:
 def pagina_clientes(u: dict) -> None:
     st.title("Clientes y pagos")
     st.caption("Tu lista de clientes, lo que paga cada uno y hasta cuándo está pagado. Queda solo en este computador.")
-    t1, t2, t3, t4, t5 = st.tabs(["📋 Clientes", "➕ Agregar cliente", "💵 Registrar pago", "🧾 Historial de pagos", "📣 Cobrar"])
+    t1, t_web, t2, t3, t4, t5 = st.tabs(["📋 Clientes", "🆕 Cuentas de la web", "➕ Agregar cliente", "💵 Registrar pago",
+                                      "🧾 Historial de pagos", "📣 Cobrar"])
+    with t_web:
+        cuentas_web(u)
     filas = P.resumen_clientes()
     with t1:
         if not filas:
@@ -547,6 +550,64 @@ def pagina_clientes(u: dict) -> None:
             st.success("Nadie está atrasado ni por vencer en los próximos 7 días.")
         else:
             tabla_cobro(pendientes)
+
+
+def cuentas_web(u: dict) -> None:
+    st.caption("Las personas que crearon su cuenta en la página web antes de descargar o contratar. "
+               "Pásalas a tus clientes para hacerles seguimiento y cobrarles.")
+    if not P.destino_registro().startswith("https://script.google.com/"):
+        st.info("Todavía no conectas la planilla de Google. Hazlo en «Datos, precios y contacto» → «Cuentas de la página web».")
+        return
+    if st.button("🔄 Traer cuentas nuevas", type="primary") or "cuentas_web" not in st.session_state:
+        try:
+            st.session_state["cuentas_web"] = P.traer_cuentas()
+            st.session_state.pop("cuentas_web_error", None)
+        except ValueError as e:
+            st.session_state["cuentas_web"], st.session_state["cuentas_web_error"] = [], str(e)
+    if st.session_state.get("cuentas_web_error"):
+        st.error(st.session_state["cuentas_web_error"])
+        return
+    cuentas = st.session_state["cuentas_web"]
+    if not cuentas:
+        st.caption("Todavía nadie ha creado una cuenta.")
+        return
+    lista = P.clientes()
+    nuevas = [c for c in cuentas if not P.cuenta_ya_es_cliente(c, lista)]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Cuentas", len(cuentas))
+    c2.metric("En prueba", sum(c.get("plan") in ("", "prueba") for c in cuentas))
+    c3.metric("Quieren contratar", sum(c.get("plan") not in ("", "prueba") for c in cuentas))
+    c4.metric("Sin pasar a clientes", len(nuevas))
+    df = pd.DataFrame([{"Fecha": c["fecha"], "Empresa": c.get("empresa"), "Plan": c.get("plan"), "Contacto": c.get("nombre"),
+                        "Correo": c.get("correo"), "Teléfono": c.get("telefono"), "Rubro": c.get("rubro"),
+                        "Personas": c.get("tamano"), "Ciudad": c.get("ciudad"), "País": c.get("pais"),
+                        "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
+                        "Ya es cliente": "No" if c in nuevas else "Sí"} for c in cuentas])
+    st.dataframe(df, hide_index=True, use_container_width=True)
+    st.download_button("⬇️ Descargar cuentas (CSV para Excel)", P.exportar_cuentas_csv(cuentas), "cuentas_web_datalab.csv", "text/csv")
+    if nuevas:
+        st.divider()
+        st.markdown("**Hacer seguimiento**")
+        ids = {i: c for i, c in enumerate(nuevas)}
+        i = st.selectbox("Cuenta", list(ids), format_func=lambda x: f"{ids[x].get('empresa')} · {ids[x].get('nombre')} · {ids[x]['fecha']}",
+                         key="cw_cuenta")
+        c = ids[i]
+        b1, b2, b3 = st.columns(3)
+        if b1.button("➕ Pasar a clientes", use_container_width=True):
+            try:
+                P.cuenta_a_cliente(u["usuario"], c)
+                aviso(f"«{c.get('empresa')}» quedó en tus clientes (en prueba).")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+        saludo = (f"Hola {str(c.get('nombre') or '').split(' ')[0]}, te escribimos de DataLab. Vimos que creaste tu cuenta para "
+                  f"{c.get('empresa')}. ¿Pudiste instalarlo? Si quieres, te ayudamos a cargar tus datos y armar tu primer informe.")
+        wa = P.L.enlace_whatsapp(c.get("telefono", ""), saludo)
+        if wa:
+            b2.link_button("💬 Escribir por WhatsApp", wa, use_container_width=True)
+        if c.get("correo"):
+            b3.link_button("✉️ Escribir por correo", f"mailto:{c['correo']}?subject={quote('Tu cuenta de DataLab')}&body={quote(saludo)}",
+                           use_container_width=True)
 
 
 def pagina_contenido(u: dict) -> None:
@@ -837,6 +898,18 @@ def pagina_web(u: dict) -> None:
                                         "Con una dirección de Formspree, los mensajes te llegan directo a tu correo.")
         st.caption("Para recibir los mensajes directo en tu correo: crea un formulario gratis en "
                    "[formspree.io](https://formspree.io), copia su dirección (empieza con https://formspree.io/f/) y pégala arriba.")
+        st.subheader("Cuentas de la página web (registro obligatorio)")
+        st.caption("Antes de descargar, probar gratis o contratar, cada persona crea su cuenta con los datos de su empresa "
+                   "o negocio. Pega aquí la dirección de tu planilla de Google para recibir esas cuentas y verlas en "
+                   "«Clientes y pagos» → «🆕 Cuentas de la web».")
+        reg = prod.get("registro") or {}
+        c1, c2 = st.columns(2)
+        destino_reg = c1.text_input("Dirección de la planilla de Google (termina en /exec)", reg.get("destino", ""),
+                                    placeholder="https://script.google.com/macros/s/…/exec",
+                                    help="También sirve un formulario de Formspree, pero así las personas no pueden volver a "
+                                         "entrar con su contraseña y el panel no puede leer las cuentas.")
+        clave_reg = c2.text_input("Clave del panel (la misma de CLAVE_PANEL en el script)", P.clave_registro(), type="password",
+                                  help="Queda solo en este computador. Sirve para que el panel lea la lista de cuentas.")
         st.subheader("Aviso en la página web")
         aviso_web = st.text_input("Franja amarilla arriba de la página (vacío = sin aviso)", (prod.get("avisos") or {}).get("web", ""),
                                   placeholder="Ej.: Lanzamiento: 20% de descuento en el plan anual hasta fin de mes")
@@ -867,6 +940,8 @@ def pagina_web(u: dict) -> None:
                                              help="Se muestra con la etiqueta «Más elegido» en la web.")
         st.caption("**Enlace de pago:** créalo en Mercado Pago («Link de pago»), Flow («Cobro por enlace») o Stripe "
                    "(«Payment link») con el precio del plan. Los botones «Contratar» de la web y de la app llevan ahí. "
+                   "**Cobro automático:** si pegas un enlace de suscripción (Mercado Pago → «Suscripciones», Flow → "
+                   "«Suscripciones» o Stripe con precio recurrente), el cliente queda pagando solo cada mes o año. "
                    "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …».")
         st.subheader("Enlaces")
         c1, c2 = st.columns(2)
@@ -875,6 +950,9 @@ def pagina_web(u: dict) -> None:
         malos = [f"{p.get('nombre')} ({k})" for p in planes for k in ("pago_mes", "pago_anio")
                  if str(p.get(k) or "").strip() and not P.enlace_valido(p.get(k))]
         if st.form_submit_button("💾 Guardar", type="primary"):
+            if destino_reg.strip() and not P.enlace_registro_valido(destino_reg):
+                st.error("La dirección de las cuentas debe empezar con https://script.google.com/ (o https://formspree.io/).")
+                return
             if malos:
                 st.error("Estos enlaces de pago no son válidos (deben empezar con https://): " + ", ".join(malos))
                 return
@@ -886,10 +964,28 @@ def pagina_web(u: dict) -> None:
             prod["contacto"] = {"formulario": formulario.strip(), "texto": texto_contacto.strip(),
                                 "motivos": [x.strip() for x in motivos.splitlines() if x.strip()]}
             prod.setdefault("avisos", {})["web"] = aviso_web.strip()
+            prod["registro"] = {**reg, "destino": destino_reg.strip()}
+            P.guardar_clave_registro(clave_reg)
             P.guardar_producto(prod)
             P.anotar(u["usuario"], "Editó los datos de la página web")
             aviso("Guardado en este computador. Ve a «Publicar» para subirlo a la página web.")
             st.rerun()
+    ayuda_planilla_cuentas()
+
+
+def ayuda_planilla_cuentas() -> None:
+    with st.expander("📋 Cómo crear la planilla de Google para las cuentas (5 minutos, una sola vez)"):
+        st.markdown(
+            "1. Crea una planilla nueva en [sheets.google.com](https://sheets.google.com), por ejemplo «Cuentas DataLab».\n"
+            "2. Menú **Extensiones → Apps Script**. Borra lo que aparece y pega el código de abajo.\n"
+            "3. Cambia `CLAVE_PANEL` por una frase larga que solo tú conozcas y pégala también aquí arriba.\n"
+            "4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Acceso: *Cualquier persona*.\n"
+            "5. Copia la «URL de la aplicación web» (termina en `/exec`), pégala arriba, guarda y pulsa **Publicar**.\n\n"
+            "Cada cuenta nueva queda como una fila de la planilla y te llega un correo. La contraseña se guarda protegida: "
+            "nadie puede leerla.")
+        codigo = P.SCRIPT_REGISTRO.read_text(encoding="utf-8") if P.SCRIPT_REGISTRO.exists() else ""
+        st.download_button("⬇️ Descargar el código (registro_google.gs)", codigo.encode("utf-8"), "registro_google.gs", "text/plain")
+        st.code(codigo, language="javascript")
 
 
 def pagina_textos(u: dict) -> None:

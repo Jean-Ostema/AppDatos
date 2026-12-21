@@ -935,6 +935,103 @@ def exportar_clientes_csv() -> bytes:
     return buf.getvalue().encode("utf-8-sig")
 
 
+# ─────────────────────────── Cuentas creadas en la página web ───────────────────────────
+# La web (docs/registro.html) pide crear una cuenta con los datos de la empresa antes de descargar o contratar.
+# Las cuentas llegan a una planilla de Google (herramientas/registro_google.gs). Aquí se leen para hacer seguimiento.
+SCRIPT_REGISTRO = Path(__file__).resolve().parent / "registro_google.gs"
+
+
+def enlace_registro_valido(u: str) -> bool:
+    """La dirección de la planilla de Google (Apps Script, termina en /exec) o de un formulario Formspree."""
+    u = str(u or "").strip()
+    return enlace_valido(u) and (u.startswith("https://script.google.com/") or u.startswith("https://formspree.io/"))
+
+
+def destino_registro(prod: dict | None = None) -> str:
+    prod = producto() if prod is None else prod
+    return str((prod.get("registro") or {}).get("destino") or "").strip()
+
+
+def _archivo_clave_registro() -> Path:
+    return carpeta_privada() / "registro_clave.json"
+
+
+def clave_registro() -> str:
+    return os.getenv("DATALAB_REGISTRO_CLAVE") or _leer_json(_archivo_clave_registro(), {}).get("clave", "")
+
+
+def guardar_clave_registro(valor: str) -> None:
+    _escribir_json(_archivo_clave_registro(), {"clave": str(valor or "").strip()})
+
+
+def traer_cuentas(url: str | None = None, clave: str | None = None, abrir=None) -> list[dict]:
+    """Lee las cuentas de la planilla de Google. Lanza ValueError con un mensaje claro si algo falla."""
+    url = (url if url is not None else destino_registro()).strip()
+    clave = clave if clave is not None else clave_registro()
+    if not url.startswith("https://script.google.com/"):
+        raise ValueError("Primero pega la dirección de la planilla de Google (termina en /exec) en «Datos, precios y contacto».")
+    if not clave:
+        raise ValueError("Falta la clave del panel (la misma frase que pusiste en CLAVE_PANEL del script de Google).")
+    from urllib.parse import urlencode
+    pedir = abrir or urllib.request.urlopen
+    try:
+        with pedir(url + ("&" if "?" in url else "?") + urlencode({"accion": "listar", "clave": clave}), timeout=30) as r:
+            datos = json.loads(r.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise ValueError(f"No se pudo conectar con la planilla de Google ({e}). Revisa tu internet.") from e
+    except ValueError as e:
+        raise ValueError("La planilla respondió algo inesperado. ¿Implementaste el script como «Aplicación web»?") from e
+    if not datos.get("ok"):
+        raise ValueError("La planilla no aceptó la clave del panel. Revisa que sea igual a CLAVE_PANEL del script."
+                         if datos.get("error") == "clave_panel" else f"La planilla respondió un error: {datos.get('error')}")
+    cuentas = []
+    for c in datos.get("cuentas") or []:
+        c = {k: ("" if v is None else v) for k, v in c.items() if k != "clave"}
+        for k in ("cobro_automatico", "novedades"):
+            c[k] = c.get(k) in (True, "TRUE", "true", 1)
+        c["fecha"] = str(c.get("fecha") or "")[:10]
+        cuentas.append(c)
+    return sorted(cuentas, key=lambda c: c["fecha"], reverse=True)
+
+
+def cuenta_ya_es_cliente(c: dict, lista: list[dict] | None = None) -> bool:
+    lista = clientes() if lista is None else lista
+    correo, empresa = str(c.get("correo", "")).lower(), str(c.get("empresa", "")).lower()
+    return any((correo and x.get("correo", "").lower() == correo) or x["empresa"].lower() == empresa for x in lista)
+
+
+def cuenta_a_cliente(usuario: str, c: dict, prod: dict | None = None) -> dict:
+    """Pasa una cuenta de la web a «Clientes y pagos» para cobrarle y hacerle seguimiento."""
+    prod = producto() if prod is None else prod
+    pl = next((p for p in prod.get("planes", []) if p.get("id") == c.get("plan")), None)
+    anual = str(c.get("ciclo", "")).startswith("anual")
+    precio = (pl.get("precio_anio") if anual else pl.get("precio_mes")) if pl else 0
+    inicio = str(c.get("fecha") or "")[:10] or dt.date.today().isoformat()
+    try:
+        dt.date.fromisoformat(inicio)
+    except ValueError:
+        inicio = dt.date.today().isoformat()
+    notas = [f"Cuenta web {c['id']}" if c.get("id") else "Cuenta web",
+             f"RUT {c['rut']}" if c.get("rut") else "", c.get("rubro", ""), c.get("tamano", "") and f"{c['tamano']} personas",
+             c.get("ciudad", ""), "quiere cobro automático" if c.get("cobro_automatico") else "",
+             f"Quiere: {c['uso']}" if c.get("uso") else ""]
+    return guardar_cliente(usuario, {
+        "empresa": c.get("empresa", ""), "contacto": c.get("nombre", ""), "correo": c.get("correo", ""),
+        "telefono": c.get("telefono", ""), "pais": c.get("pais", ""), "plan": pl.get("nombre", "") if pl else "",
+        "ciclo": "anual" if anual else "mensual", "precio": float(precio or 0), "inicio": inicio, "estado": "En prueba",
+        "notas": " · ".join(x for x in notas if x)})
+
+
+def exportar_cuentas_csv(cuentas: list[dict]) -> bytes:
+    campos = ["fecha", "id", "plan", "ciclo", "empresa", "rut", "rubro", "tamano", "pais", "ciudad", "web", "nombre", "cargo",
+              "correo", "telefono", "origen", "uso", "cobro_automatico", "novedades", "estado", "ultimo_ingreso"]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, campos, delimiter=";", extrasaction="ignore")
+    w.writeheader()
+    w.writerows(cuentas)
+    return buf.getvalue().encode("utf-8-sig")
+
+
 # ─────────────────────────── ¿Listo para vender? ───────────────────────────
 def enlace_valido(u: str) -> bool:
     u = str(u or "").strip().lower()
@@ -964,6 +1061,10 @@ def lista_para_vender(prod: dict | None = None) -> list[dict]:
         {"ok": bool(s.get("correo") or s.get("whatsapp")), "donde": "web",
          "tarea": "Completar el correo o WhatsApp de soporte",
          "detalle": "Es lo primero que busca un cliente antes de pagar."},
+        {"ok": enlace_registro_valido(destino_registro(prod)), "donde": "web",
+         "tarea": "Conectar las cuentas de la web a tu planilla de Google",
+         "detalle": "Antes de descargar o contratar, cada persona crea su cuenta con los datos de su empresa. Sin la planilla "
+                    "conectada esos datos no te llegan y no puedes hacerle seguimiento."},
         {"ok": enlace_valido((prod.get("contacto") or {}).get("formulario")), "donde": "web",
          "tarea": "Conectar el formulario de contacto a tu correo",
          "detalle": "Con Formspree los mensajes de la web te llegan solos, aunque la persona no tenga correo configurado."},

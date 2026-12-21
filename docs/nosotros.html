@@ -12,6 +12,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js"></script>
+<script src="cuenta.js"></script>
 <style>
 :root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
 * { box-sizing:border-box; }
@@ -219,7 +220,7 @@ document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
 fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { N = j; dibujar(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
-  if (p.descarga) document.querySelectorAll('a[href="./#descargar"].btn.blanco').forEach(a => { a.href = p.descarga; });
+  document.querySelectorAll('a[href="./#descargar"].btn.blanco').forEach(a => DLCuenta.proteger(a, p.descarga || "./#descargar", "prueba"));
 }).catch(() => {});
 </script>
 <script src="analitica.js" defer></script>

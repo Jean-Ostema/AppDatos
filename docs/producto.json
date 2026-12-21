@@ -89,6 +89,10 @@
       "Otro"
     ]
   },
+  "registro": {
+    "_nota": "Antes de descargar o contratar, la web pide crear una cuenta (registro.html). 'destino' = dirección de la planilla de Google (herramientas/registro_google.gs) o de Formspree. Se configura en el Panel.",
+    "destino": "https://script.google.com/macros/s/AKfycbydDH5fJlbP-Qf8dbVc94eEjX9LgP9inkhsYvxkL9CutxkScE8jCAyYKVsJcvs-5K1x/exec"
+  },
   "avisos": {
     "web": "",
     "app": "",
@@ -182,11 +186,11 @@
     },
     {
       "pregunta": "¿Puedo probarlo antes de comprar?",
-      "respuesta": "Sí. Al instalarlo empieza una prueba gratis con todas las funciones."
+      "respuesta": "Sí. Creas tu cuenta gratis con los datos de tu empresa, descargas DataLab y empieza una prueba de 14 días con todas las funciones, sin tarjeta."
     },
     {
       "pregunta": "¿Cómo se paga?",
-      "respuesta": "El precio es por empresa, mensual o anual (el anual trae 2 meses gratis). Pulsas «Contratar» en el plan que quieres, pagas con tarjeta, débito o transferencia y recibes por correo una clave de licencia que se pega en la app."
+      "respuesta": "El precio es por empresa, mensual o anual (el anual trae 2 meses gratis). Pulsas «Contratar» en el plan que quieres, creas tu cuenta y pagas con tarjeta, débito o transferencia; si quieres, con cobro automático cada mes o año. Recibes por correo una clave de licencia que se pega en la app."
     },
     {
       "pregunta": "¿Qué plan me conviene?",

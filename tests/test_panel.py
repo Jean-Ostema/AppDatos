@@ -646,3 +646,35 @@ def test_iva_chile():
     assert "const IVA = 19" in gs and "desgloseIva_" in gs and '"neto", "iva"' in gs
     for f in ("index.html", "registro.html"):
         assert "iva_inc" in (RAIZ / "docs" / f).read_text(encoding="utf-8")
+
+
+def test_borrar_filas_de_prueba(priv, docs, monkeypatch):
+    assert P.es_fila_de_prueba({"empresa": "PRUEBA (borrar)"}) and P.es_fila_de_prueba({"correo": "x@example.com"})
+    assert not P.es_fila_de_prueba({"empresa": "Panadería Sol", "correo": "sol@gmail.com"})
+    enviados = []
+
+    def abrir_falso(pedido, timeout=0):
+        enviados.append(json.loads(pedido.data.decode("utf-8")))
+        return _Resp({"ok": True, "borradas": 1})
+    assert P.borrar_filas_planilla("cuentas", ["DL-1"], url="https://script.google.com/x/exec", clave="k", abrir=abrir_falso) == 1
+    assert enviados[0] == {"accion": "borrar", "clave": "k", "hoja": "cuentas", "ids": ["DL-1"]}
+    with pytest.raises(ValueError):
+        P.borrar_filas_planilla("otra", ["1"], url="https://script.google.com/x/exec", clave="k")
+    gs = (RAIZ / "herramientas" / "registro_google.gs").read_text(encoding="utf-8")
+    assert 'd.accion === "borrar"' in gs and "deleteRow" in gs
+    # la pantalla muestra la opción con las filas de prueba ya marcadas
+    prod = P.producto()
+    prod["registro"] = {"destino": "https://script.google.com/macros/s/abc/exec"}
+    P.guardar_producto(prod)
+    monkeypatch.setattr(P, "leer_planilla", lambda *a, **k: {
+        "cuentas": [{"id": "DL-1", "fecha": "2026-12-21", "empresa": "PRUEBA (borrar)", "correo": "p@example.com", "plan": "prueba"}],
+        "pagos": [{"comprobante": "C-000001", "fecha": "2026-12-21", "empresa": "PRUEBA (borrar)", "monto": 1000, "moneda": "CLP"}]})
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    at = AppTest.from_file(PANEL, default_timeout=60).run()
+    at.text_input(key="in_usuario").input("jean")
+    at.text_input(key="in_clave").input("Clave2026!")
+    at.button[0].click().run()
+    abrir(at, "Clientes y pagos")
+    assert not at.exception
+    assert at.multiselect(key="bw_cuentas").value == ["DL-1"]
+    assert at.multiselect(key="bw_pagos").value == ["C-000001"]

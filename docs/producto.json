@@ -91,7 +91,7 @@
   },
   "registro": {
     "_nota": "Antes de descargar o contratar, la web pide crear una cuenta (registro.html). 'destino' = dirección de la planilla de Google (herramientas/registro_google.gs) o de Formspree. Se configura en el Panel.",
-    "destino": ""
+    "destino": "https://script.google.com/macros/s/AKfycbydDH5fJlbP-Qf8dbVc94eEjX9LgP9inkhsYvxkL9CutxkScE8jCAyYKVsJcvs-5K1x/exec"
   },
   "avisos": {
     "web": "",

@@ -23,13 +23,16 @@ const AVISARME = true;            // te llega un correo por cada cuenta nueva
 const BIENVENIDA = true;          // la persona recibe un correo de bienvenida con los enlaces de descarga
 const WEB = "https://jean-ostema.github.io/AppDatos/";
 const HOJA = "Cuentas";
+// Si el script NO se creó desde la planilla (Extensiones → Apps Script), pega aquí el ID de la planilla:
+// es la parte de su dirección entre /d/ y /edit.
+const ID_PLANILLA = "";
 const COLUMNAS = ["id", "fecha", "plan", "ciclo", "empresa", "rut", "rubro", "tamano", "pais", "ciudad", "web",
                   "nombre", "cargo", "correo", "telefono", "origen", "uso", "cobro_automatico", "novedades",
                   "idioma", "estado", "ultimo_ingreso", "clave"];
 const VUELTAS = 2000;
 
 function hoja_() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  const libro = ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet();
   let h = libro.getSheetByName(HOJA);
   if (!h) { h = libro.insertSheet(HOJA); }
   if (h.getLastRow() === 0) { h.appendRow(COLUMNAS); h.setFrozenRows(1); }

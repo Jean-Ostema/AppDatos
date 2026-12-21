@@ -976,6 +976,16 @@ def pagina_web(u: dict) -> None:
                                       help="Fuera de tu país la web muestra los precios en dólares. Si un plan no tiene "
                                            "precio en dólares, se calcula con este tipo de cambio. Actualízalo con el botón "
                                            "«Usar el dólar de hoy», arriba de este formulario.")
+        iva_act = prod.get("iva") or {}
+        modos_iva = {"incluido": "Mis precios ya incluyen el IVA", "suma": "Mis precios son netos: sumar el IVA"}
+        c1, c2 = st.columns(2)
+        iva_tasa = c1.number_input("IVA (%) para clientes de tu país (0 = sin IVA)", 0.0, 50.0,
+                                   float(iva_act.get("tasa", 19) or 0), step=1.0, format="%.0f",
+                                   help="En Chile es 19 %. Solo se aplica a clientes de tu país que pagan en tu moneda; "
+                                        "a clientes de otros países no se les cobra IVA chileno.")
+        iva_modo = c2.radio("Tus precios", list(modos_iva), format_func=modos_iva.get, horizontal=True,
+                            index=1 if iva_act.get("modo") == "suma" else 0)
+        st.caption(P.texto_iva({"tasa": iva_tasa, "modo": iva_modo}, prod.get("planes", [])))
         planes = prod.get("planes", [])
         for i, p in enumerate(planes):
             with st.container(border=True):
@@ -1031,7 +1041,8 @@ def pagina_web(u: dict) -> None:
                 st.error("Estos enlaces de pago no son válidos (deben empezar con https://): " + ", ".join(malos))
                 return
             prod.update(nombre=nombre.strip(), lema=lema.strip(), empresa=empresa.strip(), pais=pais.strip(),
-                        moneda=moneda, tipo_cambio_usd=round(float(tipo_cambio), 2), descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
+                        moneda=moneda, tipo_cambio_usd=round(float(tipo_cambio), 2),
+                        iva={"tasa": round(float(iva_tasa), 2), "modo": iva_modo}, descarga=descarga.strip(), app_en_linea=en_linea.strip(), planes=planes)
             prod["soporte"] = {"correo": correo.strip(), "whatsapp": whatsapp.strip(), "horario": horario.strip(),
                                "telefono": telefono.strip(), "direccion": direccion.strip()}
             prod["redes"] = {k: v.strip() for k, v in nuevas_redes.items()}

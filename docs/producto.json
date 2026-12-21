@@ -16,6 +16,11 @@
   "prueba_dias": 14,
   "moneda": "CLP",
   "tipo_cambio_usd": 950,
+  "iva": {
+    "tasa": 19,
+    "modo": "incluido"
+  },
+  "_nota_iva": "IVA solo para clientes del país (Chile) en pesos. tasa en % (0 = sin IVA). modo 'incluido': tus precios ya traen el IVA (la web dice «IVA incluido» y el comprobante separa neto e IVA). modo 'suma': tus precios son netos y la web muestra y cobra precio + IVA. Fuera de Chile no se cobra IVA chileno: el precio en dólares se calcula sobre el neto.",
   "_nota_moneda": "Fuera de Chile la web muestra precios en dólares: el precio en USD del plan o, si está en 0, el precio en pesos dividido por tipo_cambio_usd (pesos por dólar). Cada plan puede tener su enlace de pago en dólares (pago_mes_usd / pago_anio_usd).",
   "planes": [
     {

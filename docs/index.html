@@ -509,7 +509,7 @@ const T = {
     l_titulo:"Start today with your own data", l_sub:"Install it in minutes and try it free for",
     pie_lema:"Reliable data, fast decisions.", pie_producto:"Product", pie_recursos:"Resources", pie_articulos:"Articles and news", pie_empresa:"Company",
     articulo:"Article", noticia:"News", leer:"Read more →", btn_contratar_nav:"Buy now", btn_planes:"See plans and pricing", sin_tarjeta:"cancel anytime", ciclo_mes:"Monthly", ciclo_anio:"Yearly",
-    msj_wa:"Hi, I would like to know more about DataLab.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Most popular", al_mes:"/month", al_anio:"/year",
+    msj_wa:"Hi, I would like to know more about DataLab.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Most popular", al_mes:"/month", al_anio:"/year", iva_inc:"VAT ({t}%) included", sin_iva:"No Chilean VAT outside Chile",
     equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataLab {n} plan ({c}).",
     cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
     cf3:"We help you get started", cf3d:"Guided installation and first report, in your language.", cf4:"No lock-in", cf4d:"Monthly with no contract: stop paying whenever you want.",
@@ -566,7 +566,7 @@ const T = {
     l_titulo:"Comece hoje com seus próprios dados", l_sub:"Instale em minutos e teste grátis por",
     pie_lema:"Dados confiáveis, decisões rápidas.", pie_producto:"Produto", pie_recursos:"Recursos", pie_articulos:"Artigos e notícias", pie_empresa:"Empresa",
     articulo:"Artigo", noticia:"Notícia", leer:"Ler mais →", btn_contratar_nav:"Contratar", btn_planes:"Ver planos e preços", sin_tarjeta:"cancele quando quiser", ciclo_mes:"Mensal", ciclo_anio:"Anual",
-    msj_wa:"Olá, quero saber mais sobre o DataLab.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Mais escolhido", al_mes:"/mês", al_anio:"/ano",
+    msj_wa:"Olá, quero saber mais sobre o DataLab.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Mais escolhido", al_mes:"/mês", al_anio:"/ano", iva_inc:"IVA ({t}%) incluído", sin_iva:"Sem IVA chileno fora do Chile",
     equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataLab ({c}).",
     cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
     cf3:"Ajudamos você a começar", cf3d:"Instalação e primeiro relatório acompanhados, no seu idioma.", cf4:"Sem fidelidade", cf4d:"Mensal sem contrato: pare de pagar quando quiser.",
@@ -606,7 +606,7 @@ const T = {
     fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
     fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário", nota_es:"Conteúdo em espanhol",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataLab.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año",
+  es: { articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataLab.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
     equivale:"Equivale a {p} al mes", a_convenir:"A convenir", cotizar:"Pedir cotización", msj_contratar:"Hola, quiero contratar el plan {n} de DataLab ({c}).",
     mensual:"mensual", anual:"anual", fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
     fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
@@ -684,6 +684,8 @@ function dibujarPlanes() {
     if (pv) { caja.append(document.createTextNode(pv + " "), el("small", t(ciclo === "anio" ? "al_anio" : "al_mes"))); }
     else caja.textContent = (pl.precio_mes || pl.precio_anio) ? t("a_convenir") : t("pronto");
     c.append(caja);
+    if (pv) { const iv = DLMoneda.iva(P, moneda); if (iv) c.append(el("div", t("iva_inc").replace("{t}", iv.tasa), "nota"));
+              else if (DLMoneda.iva(P, loc)) c.append(el("div", t("sin_iva"), "nota")); }
     const va = DLMoneda.precio(P, pl, "anio", moneda);
     if (ciclo === "anio" && va) c.append(el("div", t("equivale").replace("{p}", precio(va / 12)), "nota"));
     else if (ciclo === "mes" && va && !ambos) c.append(el("div", t("anio").replace("{p}", precio(va)), "nota"));

@@ -125,8 +125,18 @@
       ]
     },
     {
+      "icono": "📝",
+      "titulo": "2. Subes lo que pidió tu jefe (opcional)",
+      "texto": "Si tu jefe te pidió algo puntual, subes su requerimiento en Word, PDF o texto, o lo escribes. Eliges «Automático» o «Automático según el requerimiento»: DataLab lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.",
+      "puntos": [
+        "Al subirlo o editarlo, aparece al tiro la lista de lo que hay que hacer, ya resuelta",
+        "Informe con solo lo pedido en Word, PDF o PowerPoint",
+        "Si algo no está en los datos, te avisa en vez de inventarlo"
+      ]
+    },
+    {
       "icono": "🧹",
-      "titulo": "2. DataLab los limpia",
+      "titulo": "3. DataLab los limpia",
       "texto": "Revisa la calidad y corrige lo típico sin que tengas que escribir fórmulas. Cada cambio queda anotado en una bitácora para que sepas qué se hizo.",
       "puntos": [
         "Rellena valores faltantes (con la mediana, el valor más común o el que elijas)",
@@ -137,7 +147,7 @@
     },
     {
       "icono": "🔧",
-      "titulo": "3. Preparas las columnas",
+      "titulo": "4. Preparas las columnas",
       "texto": "Si lo necesitas, cambias nombres, creas columnas nuevas, filtras o unes varias tablas (como las relaciones de Power BI). La app sugiere la columna en común.",
       "puntos": [
         "Unir de 2 a 7 tablas",
@@ -147,7 +157,7 @@
     },
     {
       "icono": "📊",
-      "titulo": "4. Ves el dashboard",
+      "titulo": "5. Ves el dashboard",
       "texto": "Los indicadores clave, gráficos y filtros por país, producto o período aparecen solos. Puedes cambiar el tipo de gráfico, armar los tuyos y exportar el dashboard a un archivo HTML que se abre sin internet.",
       "puntos": [
         "Mapa de ventas",
@@ -157,7 +167,7 @@
     },
     {
       "icono": "💬",
-      "titulo": "5. Le preguntas a tus datos",
+      "titulo": "6. Le preguntas a tus datos",
       "texto": "Escribes en tus palabras, por ejemplo «¿cuánto vendimos por mes en 2024?», y DataLab responde con una tabla y un gráfico. La consulta se comprueba para que la cifra sea confiable.",
       "puntos": [
         "Funciona sin internet con el motor local",
@@ -167,7 +177,7 @@
     },
     {
       "icono": "🔮",
-      "titulo": "6. Pronóstico, alertas y recomendaciones",
+      "titulo": "7. Pronóstico, alertas y recomendaciones",
       "texto": "Proyecta los próximos meses con un rango probable, te avisa cuando algo se sale de lo normal (bajas, clientes que dejaron de comprar, montos raros) y te sugiere acciones para vender más.",
       "puntos": [
         "Cierre de mes en 5 minutos",
@@ -177,7 +187,7 @@
     },
     {
       "icono": "📄",
-      "titulo": "7. Entregas el informe",
+      "titulo": "8. Entregas el informe",
       "texto": "Con un clic obtienes el informe ejecutivo en Word, PDF o PowerPoint con el logo y los colores de tu empresa. También se puede enviar solo por correo cada día, semana o mes.",
       "puntos": [
         "PowerPoint editable",
@@ -194,6 +204,10 @@
     {
       "pregunta": "¿Sirve para mi país y para mi tipo de organización?",
       "respuesta": "Sí. DataLab se puede descargar y usar en cualquier país, y sirve para empresas, pymes, personas independientes, colegios, universidades, estudiantes y organizaciones. Al crear tu cuenta eliges tu país de la lista."
+    },
+    {
+      "pregunta": "¿Puede armar el informe que me pidió mi jefe?",
+      "respuesta": "Sí. En la página «Requerimiento» subes el pedido (Word, PDF o texto) o lo escribes, y eliges «Automático según el requerimiento». DataLab responde cada punto con tus datos y arma el dashboard y el informe solo con lo que se pidió. Si prefieres el análisis completo, eliges «Automático»."
     },
     {
       "pregunta": "¿Mis datos se suben a internet?",

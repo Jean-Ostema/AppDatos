@@ -55,7 +55,7 @@ Copy-Item (Join-Path $PSScriptRoot "DataLab.vbs") $dist
 Copy-Item (Join-Path $raiz "static\marca\DataLab.ico") $dist
 
 # 4. Prueba rápida: las librerías cargan con el Python incluido
-& "$py\python.exe" -c "import sys; sys.path.insert(0, r'$app'); import streamlit, pandas, plotly, duckdb, docx, fpdf, pptx, matplotlib; from modulos import pronostico, chile, cierre, licencia; print('OK', licencia.producto()['version'], sys.version)"
+& "$py\python.exe" -c "import sys; sys.path.insert(0, r'$app'); import streamlit, pandas, plotly, duckdb, docx, fpdf, pptx, matplotlib, pypdf; from modulos import pronostico, chile, cierre, licencia, requerimiento; print('OK', licencia.producto()['version'], sys.version)"
 if ($LASTEXITCODE -ne 0) { throw "prueba" }
 Get-ChildItem -Recurse $py -Include "__pycache__" -Directory | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "Listo: $dist"

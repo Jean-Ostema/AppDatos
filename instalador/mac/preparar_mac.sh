@@ -63,7 +63,7 @@ done
 iconutil -c icns "$ICONOS" -o "$RES/DataLab.icns"
 
 # 5. Prueba rápida: las librerías cargan con el Python incluido
-(cd "$APP" && PYTHONDONTWRITEBYTECODE=1 "$PY" -c "import sys; sys.path.insert(0, '.'); import streamlit, pandas, plotly, duckdb, docx, fpdf, pptx, matplotlib, pyarrow; from modulos import pronostico, chile, cierre, licencia; print('OK', licencia.producto()['version'], sys.version)")
+(cd "$APP" && PYTHONDONTWRITEBYTECODE=1 "$PY" -c "import sys; sys.path.insert(0, '.'); import streamlit, pandas, plotly, duckdb, docx, fpdf, pptx, matplotlib, pyarrow, pypdf; from modulos import pronostico, chile, cierre, licencia, requerimiento; print('OK', licencia.producto()['version'], sys.version)")
 find "$APPB" -name __pycache__ -type d -prune -exec rm -rf {} +
 
 # 6. Firma local (sin cuenta de Apple): los Mac con chip Apple exigen que todo programa tenga al menos esta firma

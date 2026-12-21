@@ -5,7 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-PAGINAS = ["🏠  Inicio", "📋  Ficha de los datos", "🧹  Limpieza", "🔧  Preparar columnas", "🛡️  Revisión de calidad", "🔎  Explorar columnas",
+PAGINAS = ["🏠  Inicio", "📝  Requerimiento", "📋  Ficha de los datos", "🧹  Limpieza", "🔧  Preparar columnas", "🛡️  Revisión de calidad", "🔎  Explorar columnas",
            "💡  Preguntas clave", "💬  Pregúntale a tus datos",
            "📈  Comparar periodos", "✅  Comprobar cifras", "🔒  Seguridad", "📄  Informe", "📊  Dashboard",
            "⚙️  Plantillas y ajustes", "🔮  Pronóstico", "🎯  Recomendaciones", "📅  Cierre de mes", "🛟  Ayuda y privacidad",

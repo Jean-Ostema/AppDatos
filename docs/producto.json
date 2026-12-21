@@ -1,6 +1,6 @@
 {
   "_nota": "Datos comerciales de DataLab. Los usa la app y la página web. Precios y soporte quedan vacíos hasta que se definan; 'cobro_activo' en false = la app no pide licencia.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "nombre": "DataLab",
   "lema": "Datos confiables, decisiones rápidas",
   "empresa": "DataLab",

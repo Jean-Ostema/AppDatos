@@ -256,7 +256,8 @@ def test_lista_para_vender(priv, monkeypatch):
     assert "Poner precio a cada plan" in faltan and "Pegar el enlace de pago de cada plan" in faltan
     prod = {"planes": [{"nombre": "Pyme", "precio_mes": 19990, "pago_mes": "https://mpago.la/abc"}],
             "soporte": {"whatsapp": "+56911112222"}, "redes": {"instagram": "https://instagram.com/datalab"},
-            "contacto": {"formulario": "https://formspree.io/f/xyz"}, "cobro_activo": True}
+            "contacto": {"formulario": "https://formspree.io/f/xyz"}, "cobro_activo": True,
+            "registro": {"destino": "https://script.google.com/macros/s/abc/exec"}}
     assert all(x["ok"] for x in P.lista_para_vender(prod))
     assert not P.enlace_valido("http://inseguro.cl") and not P.enlace_valido("javascript:alert(1)")
 
@@ -490,3 +491,93 @@ def test_pantalla_mi_perfil(priv, docs):
     assert P.perfil("jean")["modo"] == "noche"
     at.button(key="rerun_tema_light").click().run()                    # el interruptor ☀️ Día guarda la elección
     assert P.perfil("jean")["modo"] == "dia"
+
+
+class _Resp:
+    def __init__(self, datos):
+        self.datos = json.dumps(datos).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self.datos
+
+
+def test_cuentas_de_la_web(priv):
+    """Cuentas creadas en registro.html: se leen de la planilla de Google y pasan a «Clientes y pagos»."""
+    url = "https://script.google.com/macros/s/abc/exec"
+    assert P.enlace_registro_valido(url) and P.enlace_registro_valido("https://formspree.io/f/xyz")
+    assert not P.enlace_registro_valido("https://otro.cl/x") and not P.enlace_registro_valido("http://script.google.com/x")
+    with pytest.raises(ValueError, match="clave del panel"):
+        P.traer_cuentas(url, "")
+    with pytest.raises(ValueError, match="planilla de Google"):
+        P.traer_cuentas("https://formspree.io/f/xyz", "frase")
+    pedidos = []
+
+    def abrir(u, timeout=0):
+        pedidos.append(u)
+        if "clave=mala" in u:
+            return _Resp({"ok": False, "error": "clave_panel"})
+        return _Resp({"ok": True, "cuentas": [
+            {"id": "DL-1", "fecha": "2026-12-20T15:00:00.000Z", "plan": "pyme", "ciclo": "anual", "empresa": "Ferretería Sur",
+             "rut": "76.123.456-7", "rubro": "Comercio o tienda", "tamano": "2 a 10", "pais": "Chile", "ciudad": "Temuco",
+             "nombre": "Ana Pérez", "correo": "ana@sur.cl", "telefono": "+56 9 1111 2222", "cobro_automatico": "TRUE",
+             "clave": "sal$hash"},
+            {"id": "DL-2", "fecha": "2026-12-21T10:00:00.000Z", "plan": "prueba", "ciclo": "", "empresa": "Café Lindo",
+             "nombre": "Luis", "correo": "luis@cafe.cl", "telefono": "+56922223333", "cobro_automatico": False}]})
+
+    with pytest.raises(ValueError, match="no aceptó la clave"):
+        P.traer_cuentas(url, "mala", abrir=abrir)
+    P.guardar_clave_registro("frase secreta")
+    assert P.clave_registro() == "frase secreta"
+    cuentas = P.traer_cuentas(url, abrir=abrir)
+    assert "accion=listar" in pedidos[-1] and "clave=frase+secreta" in pedidos[-1]
+    assert [c["empresa"] for c in cuentas] == ["Café Lindo", "Ferretería Sur"]       # la más nueva primero
+    assert all("clave" not in c for c in cuentas) and cuentas[1]["cobro_automatico"] is True and cuentas[1]["fecha"] == "2026-12-20"
+    prod = {"planes": [{"id": "pyme", "nombre": "Pyme", "precio_mes": 29990, "precio_anio": 299900}]}
+    cli = P.cuenta_a_cliente("jean", cuentas[1], prod)
+    assert cli["plan"] == "Pyme" and cli["ciclo"] == "anual" and cli["precio"] == 299900 and cli["estado"] == "En prueba"
+    assert cli["contacto"] == "Ana Pérez" and cli["inicio"] == "2026-12-20" and "cobro automático" in cli["notas"]
+    assert P.cuenta_ya_es_cliente(cuentas[1]) and not P.cuenta_ya_es_cliente(cuentas[0])
+    sin_plan = P.cuenta_a_cliente("jean", cuentas[0], prod)
+    assert sin_plan["plan"] == "" and sin_plan["precio"] == 0
+    assert b"Ferreter" in P.exportar_cuentas_csv(cuentas) and b"sal$hash" not in P.exportar_cuentas_csv(cuentas)
+
+
+def test_pantalla_cuentas_web(priv, docs):
+    """Con la planilla conectada pero sin la clave del panel, la pestaña avisa qué falta (sin conectarse a internet)."""
+    prod = P.producto()
+    prod["registro"] = {"destino": "https://script.google.com/macros/s/abc/exec"}
+    P.guardar_producto(prod)
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    at = AppTest.from_file(PANEL, default_timeout=60).run()
+    at.text_input(key="in_usuario").input("jean")
+    at.text_input(key="in_clave").input("Clave2026!")
+    at.button[0].click().run()
+    abrir(at, "Clientes y pagos")
+    assert not at.exception
+    assert any("clave del panel" in e.value for e in at.error)
+    abrir(at, "Datos, precios y contacto")
+    assert not at.exception
+    assert any("planilla de Google" in t.label for t in at.text_input)
+
+
+def test_web_pide_cuenta_antes_de_descargar():
+    """Probar gratis, Contratar y Descargar llevan primero a crear la cuenta (registro.html)."""
+    docs = RAIZ / "docs"
+    reg = (docs / "registro.html").read_text(encoding="utf-8")
+    for k in ('name="empresa"', 'name="rubro"', 'name="tamano"', 'name="correo"', 'name="telefono"', 'name="acepta"',
+              'name="cobro_automatico"', 'id="form-entrar"', 'src="cuenta.js"', "DLCuenta.guardar"):
+        assert k in reg, k
+    idx = (docs / "index.html").read_text(encoding="utf-8")
+    assert 'src="cuenta.js"' in idx and "DLCuenta.proteger" in idx and "DLCuenta.enlace(pl.id, ciclo)" in idx
+    assert 'class="btn prim enlace-mac" href="registro.html' in idx           # el .dmg no queda a la vista sin cuenta
+    for pagina in ("blog.html", "nosotros.html"):
+        assert "DLCuenta" in (docs / pagina).read_text(encoding="utf-8"), pagina
+    assert "DLCuenta.registrado()" in (docs / "app" / "index.html").read_text(encoding="utf-8")
+    gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
+    assert "function doPost" in gs and "function doGet" in gs and "CLAVE_PANEL" in gs

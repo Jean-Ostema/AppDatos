@@ -117,6 +117,8 @@ form.tarjeta button { margin-top:16px; border:0; cursor:pointer; font:inherit; f
 .redes a svg { width:18px; height:18px; fill:currentColor; }
 footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
 #form-ok { color:#047857; font-weight:600; margin-top:12px; }
+.nota-cuenta { margin:14px 0 0; padding:10px 14px; border-radius:10px; background:#eef3fd; border:1px solid #c9d8f6; display:inline-block; }
+html[data-tema="noche"] .nota-cuenta { background:#16284b; border-color:#2b4479; }
 /* Planes y contratación */
 .ciclo { display:inline-flex; background:#e8edf6; border-radius:999px; padding:4px; margin:0 0 28px; }
 .ciclo button { border:0; background:transparent; padding:8px 18px; border-radius:999px; font:600 .92rem inherit; color:var(--suave); cursor:pointer; }
@@ -362,7 +364,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <div><span class="i">↩️</span><span><b data-t="cf4">Sin permanencia</b><span data-t="cf4d">Mensual sin contrato: dejas de pagar cuando quieras.</span></span></div>
   </div>
   <div class="comprar">
-    <div class="tarjeta paso"><h3 data-t="cp1">Elige tu plan y paga</h3><p data-t="cp1d">Con el botón «Contratar». Tarda menos de dos minutos.</p></div>
+    <div class="tarjeta paso"><h3 data-t="cp1">Crea tu cuenta y paga</h3><p data-t="cp1d">Con el botón «Contratar»: completas los datos de tu empresa y eliges cómo pagar, también con cobro automático. Tarda dos minutos.</p></div>
     <div class="tarjeta paso"><h3 data-t="cp2">Recibe tu clave de licencia</h3><p data-t="cp2d">Te llega por correo, normalmente el mismo día hábil.</p></div>
     <div class="tarjeta paso"><h3 data-t="cp3">Pégala en DataLab</h3><p data-t="cp3d">En «Licencia y planes». Tus datos y ajustes de la prueba se mantienen.</p></div>
   </div>
@@ -377,6 +379,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <div class="tarjeta paso"><h3 data-t="p3">Abre DataLab</h3><p data-t="p3d">Desde el acceso directo del escritorio. Se abre en tu navegador y funciona sin internet.</p></div>
   </div>
   <p style="margin-top:28px"><a class="btn prim enlace-descarga" href="#" data-t="btn_desc">⬇ Descargar para Windows</a></p>
+<p class="nota-cuenta" hidden>🔒 <span data-t="d_cuenta">Para descargar, primero crea tu cuenta con los datos de tu empresa o negocio. Tarda un minuto.</span> <a href="registro.html?plan=prueba" data-t="d_cuenta_btn">Crear mi cuenta</a></p>
   <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
 </div></section>
 
@@ -388,8 +391,9 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
     <div class="tarjeta paso"><h3 data-t="m2">Arrastra DataLab a Aplicaciones</h3><p data-t="m2d">La primera vez, si el Mac dice que no puede verificar DataLab, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa «Abrir igualmente».</p></div>
     <div class="tarjeta paso"><h3 data-t="p3">Abre DataLab</h3><p data-t="m3d">Desde Aplicaciones o Launchpad. Se abre en tu navegador y funciona sin internet.</p></div>
   </div>
-  <p style="margin-top:28px"><a class="btn prim" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
-    <a class="btn sec" href="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></p>
+  <p style="margin-top:28px"><a class="btn prim enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
+    <a class="btn sec enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></p>
+<p class="nota-cuenta" hidden>🔒 <span data-t="d_cuenta">Para descargar, primero crea tu cuenta con los datos de tu empresa o negocio. Tarda un minuto.</span> <a href="registro.html?plan=prueba" data-t="d_cuenta_btn">Crear mi cuenta</a></p>
   <p class="nota" style="color:var(--suave)"><span data-t="req_mac">Requisitos: macOS 12 o superior, 2 GB libres.</span> <span class="version"></span></p>
 </div></section>
 
@@ -478,6 +482,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <div class="base"><div>© <span id="anio"></span> DataLab · <span class="version"></span></div></div>
 </div></footer>
 
+<script src="cuenta.js"></script>
 <script>
 const T = {
   en: { hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your data. In seconds you get your report and the questions your business needs to answer.", hero_formatos:"Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"What are your sales telling you? DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows, Mac and phone", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataLab and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataLab is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataLab", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
@@ -501,7 +506,7 @@ const T = {
     equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataLab {n} plan ({c}).",
     cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
     cf3:"We help you get started", cf3d:"Guided installation and first report, in your language.", cf4:"No lock-in", cf4d:"Monthly with no contract: stop paying whenever you want.",
-    cp1:"Choose your plan and pay", cp1d:"With the “Buy” button. Takes less than two minutes.", cp2:"Get your license key", cp2d:"It arrives by email, usually the same business day.",
+    cp1:"Create your account and pay", cp1d:"With the “Buy” button: fill in your company details and choose how to pay, automatic billing included. Takes two minutes.", d_cuenta:"To download, first create your account with your company or business details. It takes a minute.", d_cuenta_btn:"Create my account", cp2:"Get your license key", cp2d:"It arrives by email, usually the same business day.",
     cp3:"Paste it into DataLab", cp3d:"In “License and plans”. Your trial data and settings are kept.", mensual:"monthly", anual:"yearly", nav_func:"Features", nav_planes:"Plans", nav_priv:"Privacy", nav_desc:"Download", eti:"FROM DATA TO DECISION",
     titulo:"Clean data, a dashboard and a report in minutes",
     bajada:"Upload an Excel or CSV file, or connect your database. DataLab fixes missing values and duplicates, builds the dashboard, forecasts your sales and delivers the report in Word, PDF and PowerPoint. No formulas, no code.",
@@ -556,7 +561,7 @@ const T = {
     equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataLab ({c}).",
     cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
     cf3:"Ajudamos você a começar", cf3d:"Instalação e primeiro relatório acompanhados, no seu idioma.", cf4:"Sem fidelidade", cf4d:"Mensal sem contrato: pare de pagar quando quiser.",
-    cp1:"Escolha seu plano e pague", cp1d:"Com o botão “Contratar”. Leva menos de dois minutos.", cp2:"Receba sua chave de licença", cp2d:"Chega por e-mail, normalmente no mesmo dia útil.",
+    cp1:"Crie sua conta e pague", cp1d:"Com o botão “Contratar”: preencha os dados da sua empresa e escolha como pagar, inclusive com cobrança automática. Leva dois minutos.", d_cuenta:"Para baixar, primeiro crie sua conta com os dados da sua empresa ou negócio. Leva um minuto.", d_cuenta_btn:"Criar minha conta", cp2:"Receba sua chave de licença", cp2d:"Chega por e-mail, normalmente no mesmo dia útil.",
     cp3:"Cole no DataLab", cp3d:"Em “Licença e planos”. Seus dados e ajustes do teste continuam.", mensual:"mensal", anual:"anual", nav_func:"Funções", nav_planes:"Planos", nav_priv:"Privacidade", nav_desc:"Baixar", eti:"DOS DADOS À DECISÃO",
     titulo:"Dados limpos, dashboard e relatório em minutos",
     bajada:"Envie um Excel ou CSV, ou conecte seu banco de dados. O DataLab corrige valores faltantes e duplicados, monta o dashboard, prevê suas vendas e entrega o relatório em Word, PDF e PowerPoint. Sem fórmulas e sem programar.",
@@ -616,11 +621,16 @@ function dibujar() {
   if (!P) return;
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
-  document.querySelectorAll(".enlace-descarga").forEach(a => { a.href = P.descarga; });
+  // Descargas solo con cuenta: sin cuenta, todos los botones llevan a registro.html (cuenta.js)
+  const conCuenta = DLCuenta.registrado();
+  document.querySelectorAll(".enlace-descarga").forEach(a => DLCuenta.proteger(a, P.descarga, "prueba"));
+  document.querySelectorAll(".enlace-mac").forEach(a => DLCuenta.proteger(a, a.dataset.real, "prueba"));
+  DLCuenta.proteger(document.getElementById("tel-abrir"), "app/", "prueba");
+  document.querySelectorAll(".nota-cuenta").forEach(e => { e.hidden = conCuenta; });
   // «Pruébalo gratis» según el equipo: Windows descarga directo, Mac va a su sección y el teléfono a la suya
   const ua = navigator.userAgent || "", movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua), mac = !movil && /Macintosh|Mac OS X/i.test(ua);
   const telVisible = /^https:\/\//i.test(String(P.app_en_linea || "").trim());   // la sección del teléfono se ve solo con app en línea
-  document.querySelectorAll("a.probar").forEach(a => { a.href = movil ? (telVisible ? "#telefono" : "#descargar") : mac ? "#mac" : (P.descarga || "#descargar"); });
+  document.querySelectorAll("a.probar").forEach(a => { a.href = !conCuenta ? DLCuenta.enlace("prueba") : movil ? (telVisible ? "#telefono" : "#descargar") : mac ? "#mac" : (P.descarga || "#descargar"); });
   dibujarPlanes();
   dibujarExtras();
   if (typeof dibujarTelefono === "function") dibujarTelefono();
@@ -661,11 +671,13 @@ function dibujarPlanes() {
     if (ciclo === "anio" && pl.precio_anio) c.append(el("div", t("equivale").replace("{p}", precio(pl.precio_anio / 12)), "nota"));
     else if (ciclo === "mes" && pl.precio_anio && !ambos) c.append(el("div", t("anio").replace("{p}", precio(pl.precio_anio)), "nota"));
     const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
-    const e = enlaceContratar(pl, ciclo), b = el("a", pv ? t("contratar").replace("{n}", pl.nombre) : t("cotizar"), "btn prim");
+    // Sin cuenta, «Contratar» lleva primero a crear la cuenta con los datos de la empresa (y desde ahí, a pagar)
+    const e = DLCuenta.registrado() ? enlaceContratar(pl, ciclo) : { href: DLCuenta.enlace(pl.id, ciclo) };
+    const b = el("a", pv ? t("contratar").replace("{n}", pl.nombre) : t("cotizar"), "btn prim");
     b.href = e.href; if (e.externo) { b.target = "_blank"; b.rel = "noopener"; }
     if (e.motivo) b.addEventListener("click", () => { const m = document.getElementById("fc-mensaje"); if (m && !m.value) m.value = e.motivo; });
     c.append(b);
-    const pr = el("a", t("probar").replace("{d}", P.prueba_dias || 14), "btn borde"); pr.href = "#descargar"; c.append(pr);
+    const pr = el("a", t("probar").replace("{d}", P.prueba_dias || 14), "btn borde"); pr.href = DLCuenta.registrado() ? "#descargar" : DLCuenta.enlace("prueba"); c.append(pr);
     lista.append(c);
   });
 }

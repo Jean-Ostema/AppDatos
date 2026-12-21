@@ -620,6 +620,8 @@ def cuentas_web(u: dict) -> None:
                         "Moneda": c.get("moneda"), "Contacto": c.get("nombre"),
                         "Correo": c.get("correo"), "Teléfono": c.get("telefono"), "Rubro": c.get("rubro"),
                         "Personas": c.get("tamano"), "Ciudad": c.get("ciudad"), "País": c.get("pais"),
+                        "Estado": c.get("estado"),
+                        "Medio de pago": "✅ Registrado" if c.get("pago_registrado") in (True, "TRUE", "true") else "—",
                         "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
                         "Ya es cliente": "No" if c in nuevas else "Sí"} for c in cuentas])
     st.dataframe(df, hide_index=True, use_container_width=True)
@@ -1006,6 +1008,10 @@ def pagina_web(u: dict) -> None:
                                              help="Se muestra con la etiqueta «Más elegido» en la web.")
         st.caption("**Enlace de pago:** créalo en Mercado Pago («Link de pago»), Flow («Cobro por enlace») o Stripe "
                    "(«Payment link») con el precio del plan. Los botones «Contratar» de la web y de la app llevan ahí. "
+                   "**Antes de descargar, cada persona registra su medio de pago** con el enlace de su plan: usa un enlace "
+                   "de **suscripción con 14 días gratis** (Mercado Pago → Suscripciones → plan con «período de prueba»; "
+                   "Stripe o PayPal con «trial») y pon como página de regreso "
+                   "`https://jean-ostema.github.io/AppDatos/registro.html?pago=ok`. Si el plan no tiene enlace, se descarga sin ese paso. "
                    "**Cobro automático:** si pegas un enlace de suscripción (Mercado Pago → «Suscripciones», Flow → "
                    "«Suscripciones» o Stripe con precio recurrente), el cliente queda pagando solo cada mes o año. "
                    "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …». "

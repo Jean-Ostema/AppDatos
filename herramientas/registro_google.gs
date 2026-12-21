@@ -14,6 +14,10 @@
  *         Cada pago APROBADO se comprueba con la API de Mercado Pago antes de enviar el comprobante.
  *      b) Desde el Panel: al registrar un pago (cualquier medio: transferencia, PayPal, etc.) el Panel pide a este
  *         script que envíe el comprobante.
+ *  - SUSCRIPCIÓN: antes de descargar, la persona registra su medio de pago (suscripción con DIAS_PRUEBA días gratis).
+ *    Al volver, la web avisa aquí («pago_registrado»); con MP_ACCESS_TOKEN se comprueba en Mercado Pago que la
+ *    suscripción esté autorizada. Desde «Mi cuenta» la persona puede pausar, reanudar o eliminar su cuenta: aquí se
+ *    pausa o cancela también la suscripción en Mercado Pago.
  *    Ojo: es un comprobante de pago, no una boleta o factura electrónica del SII. Esas se emiten con tu sistema de
  *    facturación (por ejemplo, el del SII o tu proveedor de boletas).
  *
@@ -41,7 +45,9 @@ const HOJA_PAGOS = "Pagos";
 const ID_PLANILLA = "";
 const COLUMNAS = ["id", "fecha", "plan", "ciclo", "empresa", "rut", "rubro", "tamano", "pais", "ciudad", "web",
                   "nombre", "cargo", "correo", "telefono", "origen", "uso", "cobro_automatico", "novedades",
-                  "idioma", "estado", "ultimo_ingreso", "clave", "tipo", "pais_codigo", "moneda"];
+                  "idioma", "estado", "ultimo_ingreso", "clave", "tipo", "pais_codigo", "moneda", "pago_registrado",
+                  "suscripcion", "fin_prueba"];
+const DIAS_PRUEBA = 14;
 const COLUMNAS_PAGOS = ["comprobante", "fecha", "origen", "id_pago", "cuenta", "empresa", "correo", "plan", "monto",
                         "moneda", "medio", "detalle", "enviado_a"];
 const VUELTAS = 2000;
@@ -155,6 +161,31 @@ function pagoMercadoPago_(id) {
   return { ok: true, comprobante: numero };
 }
 
+// ─────────────────────────── Suscripción y «Mi cuenta» ───────────────────────────
+function mpPreapproval_(id, metodo, cuerpo) {
+  if (!MP_ACCESS_TOKEN || !id) return null;
+  const r = UrlFetchApp.fetch("https://api.mercadopago.com/preapproval/" + encodeURIComponent(id), {
+    method: metodo || "get", contentType: "application/json", muteHttpExceptions: true,
+    headers: { Authorization: "Bearer " + MP_ACCESS_TOKEN }, payload: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  return r.getResponseCode() < 300 ? JSON.parse(r.getContentText()) : { error: r.getResponseCode() };
+}
+function cambiar_(fila, cambios) {
+  const h = hoja_(), cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
+  Object.keys(cambios).forEach(k => { const j = cab.indexOf(k); if (j >= 0) h.getRange(fila, j + 1).setValue(cambios[k]); });
+}
+function fechaTxt_(v) { return v ? Utilities.formatDate(new Date(v), Session.getScriptTimeZone(), "yyyy-MM-dd") : ""; }
+function cuentaPublica_(f) {
+  return { id: f.id, empresa: f.empresa, nombre: f.nombre, correo: f.correo, telefono: f.telefono, plan: f.plan, ciclo: f.ciclo,
+           pais_codigo: f.pais_codigo || "", moneda: f.moneda || "", estado: f.estado || "", fecha: fechaTxt_(f.fecha),
+           pago_registrado: f.pago_registrado === true || f.pago_registrado === "TRUE",
+           cobro_automatico: f.cobro_automatico === true || f.cobro_automatico === "TRUE" };
+}
+function claveOk_(f, clave) {
+  if (!f || !f.clave) return false;
+  const [sal, h] = String(f.clave).split("$");
+  return hash_(String(clave || ""), sal) === h;
+}
+
 function doPost(e) {
   const candado = LockService.getScriptLock();
   try {
@@ -186,15 +217,46 @@ function doPost(e) {
     const ya = filas_().find(f => String(f.correo).toLowerCase() === correo);
 
     if (d.accion === "entrar") {
-      if (!ya || !ya.clave) return respuesta_({ ok: false, error: "clave" });
-      const [sal, h] = String(ya.clave).split("$");
-      if (hash_(String(d.clave || ""), sal) !== h) return respuesta_({ ok: false, error: "clave" });
-      const hc = hoja_(), cab = hc.getRange(1, 1, 1, hc.getLastColumn()).getValues()[0];
-      hc.getRange(ya._fila, cab.indexOf("ultimo_ingreso") + 1).setValue(new Date());
-      return respuesta_({ ok: true, cuenta: { id: ya.id, empresa: ya.empresa, nombre: ya.nombre, correo: ya.correo,
-                                               telefono: ya.telefono, plan: ya.plan, ciclo: ya.ciclo,
-                                               pais_codigo: ya.pais_codigo || "", moneda: ya.moneda || "",
-                                               cobro_automatico: ya.cobro_automatico === true || ya.cobro_automatico === "TRUE" } });
+      if (!claveOk_(ya, d.clave)) return respuesta_({ ok: false, error: "clave" });
+      cambiar_(ya._fila, { ultimo_ingreso: new Date() });
+      return respuesta_({ ok: true, cuenta: cuentaPublica_(ya) });
+    }
+
+    // La persona volvió de la página de pago: se anota (y se comprueba en Mercado Pago si hay token)
+    if (d.accion === "pago_registrado") {
+      if (!ya || String(ya.id) !== String(d.id || "")) return respuesta_({ ok: false, error: "cuenta" });
+      const sus = texto_(d.suscripcion, 80);
+      if (sus && MP_ACCESS_TOKEN) {
+        const pre = mpPreapproval_(sus);
+        if (!pre || pre.error || ["authorized", "pending"].indexOf(pre.status) < 0) return respuesta_({ ok: false, error: "no_autorizada" });
+      }
+      cambiar_(ya._fila, { pago_registrado: true, suscripcion: celda_(sus, 80), estado: "En prueba",
+                           fin_prueba: new Date(new Date(ya.fecha || new Date()).getTime() + DIAS_PRUEBA * 864e5) });
+      if (AVISARME) {
+        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataLab: " + ya.empresa + " registró su medio de pago",
+                                "Cuenta " + ya.id + " · plan " + ya.plan + " · suscripción " + (sus || "(sin número)")); } catch (err) { /* cuota */ }
+      }
+      return respuesta_({ ok: true });
+    }
+
+    // «Mi cuenta»: pausar, reanudar o eliminar (con la contraseña de la persona)
+    if (["pausar", "reanudar", "eliminar"].indexOf(d.accion) >= 0) {
+      if (!claveOk_(ya, d.clave)) return respuesta_({ ok: false, error: "clave" });
+      const estadoMp = { pausar: "paused", reanudar: "authorized", eliminar: "cancelled" }[d.accion];
+      if (ya.suscripcion) mpPreapproval_(String(ya.suscripcion), "put", { status: estadoMp });
+      const estado = { pausar: "Pausada", reanudar: ya.pago_registrado === true || ya.pago_registrado === "TRUE" ? "Activa" : "En prueba",
+                       eliminar: "Eliminada" }[d.accion];
+      const cambios = { estado: estado };
+      if (d.accion === "eliminar") {               // se borran los datos de contacto (Ley 21.719): queda solo el registro
+        ["nombre", "cargo", "correo", "telefono", "rut", "web", "ciudad", "uso", "clave"].forEach(k => { cambios[k] = ""; });
+        cambios.cobro_automatico = false;
+      }
+      cambiar_(ya._fila, cambios);
+      if (AVISARME) {
+        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataLab: " + ya.empresa + " · cuenta " + estado.toLowerCase(),
+                                "Cuenta " + ya.id + " · plan " + ya.plan + " · " + estado + (ya.suscripcion ? " · suscripción " + ya.suscripcion : "")); } catch (err) { /* cuota */ }
+      }
+      return respuesta_({ ok: true, estado: estado });
     }
 
     // accion = "crear"
@@ -202,6 +264,7 @@ function doPost(e) {
     const obligatorios = ["empresa", "nombre", "telefono", "pais", "ciudad", "rubro"];
     if (obligatorios.some(k => !texto_(d[k]))) return respuesta_({ ok: false, error: "faltan" });
     if (d.acepta !== true) return respuesta_({ ok: false, error: "acepta" });
+    if (d.cobro_automatico !== true) return respuesta_({ ok: false, error: "acepta_cobro" });
     const clave = String(d.clave || "");
     if (clave && clave.length < 8) return respuesta_({ ok: false, error: "clave_corta" });
     const sal = Utilities.getUuid().replace(/-/g, "");
@@ -212,7 +275,7 @@ function doPost(e) {
       ciudad: celda_(d.ciudad, 60), web: celda_(d.web, 120), nombre: celda_(d.nombre, 80), cargo: celda_(d.cargo, 60),
       correo: celda_(correo, 120), telefono: celda_(d.telefono, 30), origen: celda_(d.origen, 60), uso: celda_(d.uso, 200),
       cobro_automatico: d.cobro_automatico === true, novedades: d.novedades === true, idioma: celda_(d.idioma, 5),
-      estado: d.plan && d.plan !== "prueba" ? "Quiere contratar" : "En prueba", ultimo_ingreso: "",
+      estado: "Sin medio de pago", ultimo_ingreso: "", pago_registrado: false, suscripcion: "",
       clave: clave ? sal + "$" + hash_(clave, sal) : "", tipo: celda_(d.tipo, 60), pais_codigo: celda_(d.pais_codigo, 2),
       moneda: celda_(d.moneda, 5)
     };
@@ -243,7 +306,7 @@ function doPost(e) {
 // El Panel de DataLab pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 2 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 3 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

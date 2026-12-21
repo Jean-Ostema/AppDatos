@@ -1044,6 +1044,24 @@ def enviar_comprobante(c: dict, pago: dict, moneda: str = "CLP", url: str | None
     return str(_respuesta_planilla(pedido, abrir).get("comprobante") or "")
 
 
+def es_fila_de_prueba(f: dict) -> bool:
+    """Cuenta o comprobante hecho para probar: «PRUEBA» en el nombre o un correo @example.com."""
+    texto = " ".join(str(f.get(k) or "") for k in ("empresa", "nombre", "detalle")).lower()
+    correos = " ".join(str(f.get(k) or "") for k in ("correo", "enviado_a")).lower()
+    return "prueba" in texto or "@example." in correos
+
+
+def borrar_filas_planilla(hoja: str, ids: list, url: str | None = None, clave: str | None = None, abrir=None) -> int:
+    """Borra filas de la planilla de Google: hoja «cuentas» (por id) o «pagos» (por número de comprobante)."""
+    if hoja not in ("cuentas", "pagos"):
+        raise ValueError("Hoja desconocida.")
+    url, clave = _planilla(url, clave)
+    datos = {"accion": "borrar", "clave": clave, "hoja": hoja, "ids": [str(i) for i in ids if str(i).strip()]}
+    pedido = urllib.request.Request(url, data=json.dumps(datos).encode("utf-8"), method="POST",
+                                    headers={"Content-Type": "text/plain;charset=utf-8"})
+    return int(_respuesta_planilla(pedido, abrir).get("borradas") or 0)
+
+
 def tipo_cambio_dolar(abrir=None) -> float:
     """Pesos chilenos por dólar (dólar observado del Banco Central, vía mindicador.cl)."""
     pedir = abrir or urllib.request.urlopen

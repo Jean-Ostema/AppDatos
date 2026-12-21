@@ -233,6 +233,17 @@ function doPost(e) {
       return respuesta_({ ok: true, comprobante: enviarComprobante_(datos) });
     }
 
+    // El Panel borra filas de la planilla (cuentas o pagos de prueba). Se borra la fila completa: no se puede deshacer.
+    if (d.accion === "borrar") {
+      if (!clavePanelOk_(d.clave)) return respuesta_({ ok: false, error: "clave_panel" });
+      const esPago = d.hoja === "pagos", h = esPago ? hojaPagos_() : hoja_(), campo = esPago ? "comprobante" : "id";
+      const ids = [].concat(d.ids || []).map(String).filter(Boolean);
+      if (!ids.length) return respuesta_({ ok: false, error: "sin_ids" });
+      const filas = (esPago ? leer_(h) : filas_()).filter(f => ids.indexOf(String(f[campo])) >= 0).map(f => f._fila);
+      filas.sort((a, b) => b - a).forEach(n => h.deleteRow(n));   // de abajo hacia arriba para no correr los números
+      return respuesta_({ ok: true, borradas: filas.length });
+    }
+
     const correo = texto_(d.correo, 120).toLowerCase();
     if (!esCorreo_(correo)) return respuesta_({ ok: false, error: "correo" });
     const ya = filas_().find(f => String(f.correo).toLowerCase() === correo);
@@ -345,7 +356,7 @@ function doPost(e) {
 // El Panel de DataLab pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 4 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 5 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

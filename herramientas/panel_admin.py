@@ -606,6 +606,8 @@ def cuentas_web(u: dict) -> None:
                                         "Monto": p.get("monto"), "Moneda": p.get("moneda"), "Medio": p.get("medio"),
                                         "Origen": p.get("origen"), "Enviado a": p.get("enviado_a")} for p in pagos_web]),
                          hide_index=True, use_container_width=True)
+    if cuentas or pagos_web:
+        borrar_filas_web(cuentas, pagos_web)
     if not cuentas:
         st.caption("Todavía nadie ha creado una cuenta.")
         return
@@ -649,6 +651,33 @@ def cuentas_web(u: dict) -> None:
         if c.get("correo"):
             b3.link_button("✉️ Escribir por correo", f"mailto:{c['correo']}?subject={quote('Tu cuenta de DataLab')}&body={quote(saludo)}",
                            use_container_width=True)
+
+
+def borrar_filas_web(cuentas: list, pagos_web: list) -> None:
+    """Borra de la planilla de Google las cuentas o comprobantes de prueba (las de «PRUEBA» vienen marcadas)."""
+    prueba = lambda f: P.es_fila_de_prueba(f)  # noqa: E731
+    n = sum(map(prueba, cuentas)) + sum(map(prueba, pagos_web))
+    with st.expander(f"🗑️ Borrar filas de prueba de la planilla{f' ({n} de prueba)' if n else ''}"):
+        st.caption("Borra la fila completa de la planilla de Google. No se puede deshacer. "
+                   "Las cuentas y comprobantes con «PRUEBA» en el nombre o un correo de ejemplo ya vienen marcados.")
+        op_c = {str(c.get("id")): f"{c.get('empresa') or '—'} · {c.get('correo') or 'sin correo'} · {c.get('fecha')}"
+                for c in cuentas if c.get("id")}
+        op_p = {str(p.get("comprobante")): f"{p.get('comprobante')} · {p.get('empresa') or '—'} · {p.get('monto')} {p.get('moneda') or ''}"
+                for p in pagos_web if p.get("comprobante")}
+        sel_c = st.multiselect("Cuentas", list(op_c), format_func=op_c.get, key="bw_cuentas",
+                               default=[str(c.get("id")) for c in cuentas if prueba(c) and str(c.get("id")) in op_c])
+        sel_p = st.multiselect("Comprobantes (hoja «Pagos»)", list(op_p), format_func=op_p.get, key="bw_pagos",
+                               default=[str(p.get("comprobante")) for p in pagos_web if prueba(p) and str(p.get("comprobante")) in op_p])
+        seguro = st.checkbox("Sí, quiero borrar estas filas para siempre", key="bw_seguro")
+        if st.button("🗑️ Borrar de la planilla", disabled=not (seguro and (sel_c or sel_p))):
+            try:
+                total = (P.borrar_filas_planilla("cuentas", sel_c) if sel_c else 0) + \
+                        (P.borrar_filas_planilla("pagos", sel_p) if sel_p else 0)
+                st.session_state.pop("cuentas_web", None)
+                aviso(f"Se borraron {total} fila(s) de la planilla.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
 
 
 def pagina_contenido(u: dict) -> None:

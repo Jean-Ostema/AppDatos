@@ -180,6 +180,13 @@ function cuentaPublica_(f) {
            pago_registrado: f.pago_registrado === true || f.pago_registrado === "TRUE",
            cobro_automatico: f.cobro_automatico === true || f.cobro_automatico === "TRUE" };
 }
+// Correo que siempre te llega (aunque AVISARME sea false): hay que actuar para no cobrar de más
+function avisoUrgente_(que, f) {
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "URGENTE DataLab: " + que,
+                          "Cuenta " + f.id + " · " + (f.empresa || "") + " · plan " + (f.plan || "") +
+                          " · suscripción " + (f.suscripcion || "(sin número)") +
+                          "\nEntra a mercadopago.cl → Suscripciones y revísala hoy."); } catch (err) { /* cuota */ }
+}
 function claveOk_(f, clave) {
   if (!f || !f.clave) return false;
   const [sal, h] = String(f.clave).split("$");
@@ -243,9 +250,27 @@ function doPost(e) {
     if (["pausar", "reanudar", "eliminar"].indexOf(d.accion) >= 0) {
       if (!claveOk_(ya, d.clave)) return respuesta_({ ok: false, error: "clave" });
       const estadoMp = { pausar: "paused", reanudar: "authorized", eliminar: "cancelled" }[d.accion];
-      if (ya.suscripcion) mpPreapproval_(String(ya.suscripcion), "put", { status: estadoMp });
-      const estado = { pausar: "Pausada", reanudar: ya.pago_registrado === true || ya.pago_registrado === "TRUE" ? "Activa" : "En prueba",
+      // Primero se cambia la suscripción en Mercado Pago y se COMPRUEBA: si no se puede, la cuenta no se marca
+      // como pausada o eliminada (para que nadie quede «Eliminada» y se le siga cobrando).
+      let pendienteMp = false;
+      if (ya.suscripcion) {
+        if (!MP_ACCESS_TOKEN) pendienteMp = true;    // sin token no se puede detener desde aquí: te llega un aviso urgente
+        else {
+          const r = mpPreapproval_(String(ya.suscripcion), "put", { status: estadoMp });
+          const leida = r && !r.error ? mpPreapproval_(String(ya.suscripcion)) : null;
+          if (!leida || leida.error || leida.status !== estadoMp) {
+            avisoUrgente_("no se pudo " + d.accion + " la suscripción en Mercado Pago", ya);
+            return respuesta_({ ok: false, error: "mercado_pago" });
+          }
+        }
+      }
+      let estado = { pausar: "Pausada", reanudar: ya.pago_registrado === true || ya.pago_registrado === "TRUE" ? "Activa" : "En prueba",
                        eliminar: "Eliminada" }[d.accion];
+      if (pendienteMp) {
+        estado += " (falta " + { pausar: "pausar", reanudar: "reanudar", eliminar: "cancelar" }[d.accion] + " en Mercado Pago)";
+        avisoUrgente_("debes " + { pausar: "pausar", reanudar: "reanudar", eliminar: "CANCELAR" }[d.accion] +
+                      " a mano la suscripción en Mercado Pago (falta MP_ACCESS_TOKEN en el script)", ya);
+      }
       const cambios = { estado: estado };
       if (d.accion === "eliminar") {               // se borran los datos de contacto (Ley 21.719): queda solo el registro
         ["nombre", "cargo", "correo", "telefono", "rut", "web", "ciudad", "uso", "clave"].forEach(k => { cambios[k] = ""; });

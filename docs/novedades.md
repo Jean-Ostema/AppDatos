@@ -1,4 +1,4 @@
-## DataLab 2.0.0
+## DataLab 2.1.0
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
 

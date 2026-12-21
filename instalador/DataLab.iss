@@ -2,7 +2,7 @@
 ; y no necesita Python (viene incluido). Compilar:  iscc DataLab.iss  (después de preparar.ps1)
 #define AppName "DataLab"
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 
 [Setup]

@@ -298,7 +298,11 @@ function confirmacion_(d) {
     return { ok: false, error: c.intentos >= CODIGO_INTENTOS ? "codigo_intentos" : "codigo" };
   }
   const cambios = { confirmado: true, codigo: "" };
-  if (f.estado === "Correo sin confirmar") cambios.estado = "Sin medio de pago";
+  if (f.estado === "Correo sin confirmar") {
+    const cobro = f.cobro_automatico === true || f.cobro_automatico === "TRUE";
+    cambios.estado = cobro ? "Sin medio de pago" : "En prueba";      // sin cobro automático la prueba empieza sin tarjeta
+    if (!cobro) cambios.fin_prueba = new Date(new Date(f.fecha || new Date()).getTime() + DIAS_PRUEBA * 864e5);
+  }
   cambiar_(f._fila, cambios);
   Object.assign(f, cambios);
   avisarConfirmada_(f);
@@ -420,7 +424,7 @@ function doPost(e) {
     const obligatorios = ["empresa", "nombre", "telefono", "pais", "ciudad", "rubro"];
     if (obligatorios.some(k => !texto_(d[k]))) return respuesta_({ ok: false, error: "faltan" });
     if (d.acepta !== true) return respuesta_({ ok: false, error: "acepta" });
-    if (d.cobro_automatico !== true) return respuesta_({ ok: false, error: "acepta_cobro" });
+    // La aceptación del cobro automático la pide la web solo cuando hay enlaces de pago; aquí se anota lo que la persona marcó
     const clave = String(d.clave || "");
     if (clave && clave.length < 8) return respuesta_({ ok: false, error: "clave_corta" });
     const sal = Utilities.getUuid().replace(/-/g, "");
@@ -448,7 +452,7 @@ function doPost(e) {
 // El Panel de DataCleanboard pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 6 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 8, cobro_opcional: true });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

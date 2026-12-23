@@ -123,7 +123,7 @@ html[data-tema="noche"] .error { color:#fca5a5; }
   <div class="eti" data-t="eti">Crea tu cuenta</div>
   <h1 data-t="h1">Cuéntanos quién eres</h1>
   <p data-t="h1_sub">Para descargar DataCleanboard, probarlo gratis o contratar un plan, primero crea tu cuenta. Así te acompañamos en la instalación, te avisamos antes de que termine tu prueba y te ayudamos si tienes un problema.</p>
-  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Confirma tu correo</span><span id="paso3" data-t="paso3">3. Registra tu medio de pago</span><span id="paso4" data-t="paso4">4. Descarga DataCleanboard</span></div>
+  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Confirma tu correo</span><span id="paso3" data-t="paso3" hidden>3. Registra tu medio de pago</span><span id="paso4" data-t="paso4">4. Descarga DataCleanboard</span></div>
 </div></div>
 
 <main><div class="cont">
@@ -304,6 +304,7 @@ const T = {
     e_codigo_intentos:"Too many attempts with that code. Request another one with the button below.", e_espera:"We just sent you a code. Wait a minute before requesting another.",
     e_limite:"We already sent you several codes today. Use the latest one or try again tomorrow.", e_correo_no_enviado:"Your account is created, but we couldn’t send you the code. Try again later with the button below.",
     e_cuenta:"That link no longer works. Sign in with your email and password or create your account again.", e_servidor:"Our accounts service didn’t respond. Your code still works: try again in a minute.", e_conexion:"We couldn’t connect. Check your internet and try again.",
+    sin_cobro:"Free trial for {d} days, no card needed. Nothing is charged automatically when it ends.",
     aviso_cobro:"Your free trial lasts {d} days, until {f}. On that day the {p} plan ({m}) is charged automatically to the payment method you add. If you don’t want to continue, pause or delete your account before that date from “My account” on this page.",
     acepto_cobro:"I understand that when the {d} free days end, my plan will be charged automatically unless I pause or delete my account first.",
     e_cobro:"To continue, accept the automatic charge after the trial (you can pause or delete your account at any time).",
@@ -351,6 +352,7 @@ const T = {
     e_codigo_intentos:"Muitas tentativas com esse código. Peça outro com o botão abaixo.", e_espera:"Acabamos de enviar um código. Espere um minuto antes de pedir outro.",
     e_limite:"Já enviamos vários códigos hoje. Use o último ou tente amanhã.", e_correo_no_enviado:"Sua conta foi criada, mas não conseguimos enviar o código. Tente mais tarde com o botão abaixo.",
     e_cuenta:"Esse link não vale mais. Entre com seu e-mail e senha ou crie sua conta de novo.", e_servidor:"O serviço de contas não respondeu. Seu código continua valendo: tente de novo em um minuto.", e_conexion:"Não foi possível conectar. Verifique sua internet e tente de novo.",
+    sin_cobro:"Teste grátis por {d} dias, sem cartão. Nada é cobrado automaticamente ao terminar.",
     aviso_cobro:"Seu teste grátis dura {d} dias, até {f}. Nesse dia o plano {p} ({m}) é cobrado automaticamente no meio de pagamento que você cadastrar. Se não quiser continuar, pause ou exclua sua conta antes dessa data, em “Minha conta” nesta página.",
     acepto_cobro:"Entendo que, ao terminar os {d} dias grátis, meu plano será cobrado automaticamente, a menos que eu pause ou exclua minha conta antes.",
     e_cobro:"Para continuar, aceite a cobrança automática ao final do teste (você pode pausar ou excluir sua conta quando quiser).",
@@ -397,6 +399,7 @@ const T = {
     e_codigo_intentos:"Hubo demasiados intentos con ese código. Pide otro con el botón de abajo.", e_espera:"Acabamos de enviarte un código. Espera un minuto antes de pedir otro.",
     e_limite:"Ya te enviamos varios códigos hoy. Usa el último o inténtalo mañana.", e_correo_no_enviado:"Tu cuenta está creada, pero no pudimos enviarte el código. Inténtalo más tarde con el botón de abajo.",
     e_cuenta:"Ese enlace ya no sirve. Entra con tu correo y contraseña o crea tu cuenta de nuevo.", e_servidor:"La planilla de cuentas no respondió. Tu código sigue sirviendo: inténtalo otra vez en un minuto.", e_conexion:"No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.",
+    sin_cobro:"Prueba gratis de {d} días, sin tarjeta. No se cobra nada automáticamente al terminar.",
     aviso_cobro:"Tu prueba gratis dura {d} días, hasta el {f}. Ese día se cobra automáticamente el plan {p} ({m}) con el medio de pago que registres. Si no quieres seguir, pausa o elimina tu cuenta antes de esa fecha, desde «Mi cuenta» en esta página.",
     acepto_cobro:"Entiendo que, al terminar los {d} días gratis, se cobrará automáticamente mi plan, salvo que pause o elimine mi cuenta antes.",
     e_cobro:"Para continuar, acepta el cobro automático al terminar la prueba (puedes pausar o eliminar tu cuenta cuando quieras).",
@@ -475,7 +478,28 @@ function textoCobro(idPlan, ciclo, mon, desde) {
   return t("aviso_cobro").replace("{d}", dias).replace("{f}", finPrueba(desde)).replace("{p}", pl.nombre)
     .replace("{m}", v ? precio(v, mon) + (ciclo === "anio" ? t("al_anio") : t("al_mes")) + ivaTxt(mon) : t("a_convenir"));
 }
+// El paso «Registra tu medio de pago» se muestra solo cuando algún plan tiene su enlace de pago
+function hayCobro() {
+  return ((P && P.planes) || []).some(p => [p.pago_mes, p.pago_anio, p.pago_mes_usd, p.pago_anio_usd].some(enlaceSeguro));
+}
+function dibujarPasos() {
+  const cobro = hayCobro();
+  $("paso3").hidden = !cobro;
+  $("paso4").textContent = cobro ? t("paso4") : t("paso4").replace("4", "3");
+}
+// Sin enlaces de pago no se pide aceptar el cobro automático. Una planilla anterior a la versión 8 rechaza la cuenta sin
+// esa aceptación: hasta que la planilla avise que ya no la exige («cobro_opcional»), la casilla se sigue mostrando.
+let cobroOpcional = false;
+function pideCobro() { return hayCobro() || (conClave() && !cobroOpcional); }
+function textoSinCobro() { return t("sin_cobro").replace("{d}", (P && P.prueba_dias) || 14); }
+function consultarPlanilla() {
+  if (hayCobro() || !conClave()) return;
+  fetch(destino()).then(r => r.json()).then(r => { cobroOpcional = !!(r && r.cobro_opcional); dibujarAviso(); }).catch(() => {});
+}
 function dibujarAviso() {
+  const pide = pideCobro();
+  $("fila-auto").hidden = !pide; $("r-auto").required = pide;
+  if (!pide) { $("aviso-cobro").textContent = textoSinCobro(); $("aviso-cobro").hidden = false; return; }
   const ciclo = document.querySelector('input[name="ciclo"]:checked').value;
   const txt = textoCobro(planElegido, ciclo, monedaDe());
   $("aviso-cobro").replaceChildren(); $("aviso-cobro").hidden = !txt;
@@ -487,6 +511,7 @@ document.querySelectorAll('input[name="ciclo"]').forEach(r => r.addEventListener
 function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  dibujarPasos();
   document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
   document.querySelectorAll("[data-ta]").forEach(e => { e.setAttribute("aria-label", t(e.dataset.ta)); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
@@ -573,9 +598,9 @@ $("form-registro").addEventListener("submit", ev => {
   const f = ev.target, d = Object.fromEntries(new FormData(f));
   $("r-error").hidden = true;
   if (d._gotcha) return;
-  d.acepta = $("r-acepta").checked; d.novedades = $("r-novedades").checked; d.cobro_automatico = $("r-auto").checked;
+  d.acepta = $("r-acepta").checked; d.novedades = $("r-novedades").checked; d.cobro_automatico = pideCobro() && $("r-auto").checked;
   const mal = revisar(d); if (mal) return error("r-error", mal[0], mal[1]);
-  if (!d.cobro_automatico) return error("r-error", "e_cobro");
+  if (pideCobro() && !d.cobro_automatico) return error("r-error", "e_cobro");
   d.plan = planElegido; d.ciclo = d.ciclo === "anio" ? "anual" : "mensual";
   delete d.acepta_cobro;
   d.web = d.web ? enlaceSeguro(d.web) : "";
@@ -591,7 +616,7 @@ $("form-registro").addEventListener("submit", ev => {
   enviar(d).then(r => {
     if (!r || !r.ok) throw new Error(r && r.error || "");
     const cuenta = { id: r.id || "", empresa: d.empresa, nombre: d.nombre, correo: d.correo, telefono: d.telefono,
-                     plan: d.plan, ciclo: d.ciclo, cobro_automatico: true, pais_codigo: d.pais_codigo, moneda: d.moneda,
+                     plan: d.plan, ciclo: d.ciclo, cobro_automatico: d.cobro_automatico, pais_codigo: d.pais_codigo, moneda: d.moneda,
                      fecha: new Date().toISOString().slice(0, 10), estado: "En prueba", pago_registrado: false };
     cuenta.requiere_pago = !!enlacePago(cuenta);
     cuenta.requiere_confirmar = !!r.confirmar;            // la planilla mandó un código: falta confirmar el correo
@@ -771,7 +796,7 @@ function dibujarMiCuenta(c) {
   const pausada = c.estado === "Pausada", ciclo = c.ciclo === "anual" ? "anio" : "mes";
   $("mc-estado").textContent = t(pausada ? "mc_est_pausada" : c.pago_registrado ? "mc_est_activa" : "mc_est_prueba");
   $("mc-estado").className = "estado" + (pausada ? " pausada" : "");
-  $("mc-texto").textContent = pausada ? t("mc_txt_pausada") : textoCobro(c.plan, ciclo, c.moneda || monedaDe(c.pais_codigo), c.fecha) + " " + t("mc_txt");
+  $("mc-texto").textContent = pausada ? t("mc_txt_pausada") : (!hayCobro() && !c.pago_registrado) ? textoSinCobro() + " " + t("mc_txt") : textoCobro(c.plan, ciclo, c.moneda || monedaDe(c.pais_codigo), c.fecha) + " " + t("mc_txt");
   $("mc-pausar").hidden = pausada; $("mc-reanudar").hidden = !pausada;
 }
 function pedirClave(accion) {
@@ -810,7 +835,7 @@ $("anio").textContent = new Date().getFullYear();
 if (enlaceCorreo.length) $("form-registro").hidden = true;
 dibujar();
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
-  P = p; dibujar();
+  P = p; dibujar(); consultarPlanilla();
   // Vuelta desde la página de pago: Mercado Pago agrega «preapproval_id»; otros proveedores, «pago=ok»
   const c = DLCuenta.leer(), idSus = q.get("preapproval_id") || q.get("subscription_id") || "";
   if (c && !c.pago_registrado && (idSus || q.get("pago") === "ok")) confirmarPago(c, idSus);

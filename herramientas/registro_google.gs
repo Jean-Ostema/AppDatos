@@ -17,8 +17,9 @@
  *      b) Desde el Panel: al registrar un pago (cualquier medio: transferencia, PayPal, etc.) el Panel pide a este
  *         script que envíe el comprobante.
  *  - SUSCRIPCIÓN: antes de descargar, la persona registra su medio de pago (suscripción con DIAS_PRUEBA días gratis).
- *    Al volver, la web avisa aquí («pago_registrado»); con MP_ACCESS_TOKEN se comprueba en Mercado Pago que la
- *    suscripción esté autorizada. Desde «Mi cuenta» la persona puede pausar, reanudar o eliminar su cuenta: aquí se
+ *    Al volver, la web avisa aquí («pago_registrado») y solo se abren las descargas si Mercado Pago confirma que la
+ *    suscripción tiene un medio de pago válido (necesita MP_ACCESS_TOKEN). Sin token, o si se paga por otro medio, te
+ *    llega un aviso: compruébalo y escribe TRUE en la columna «pago_registrado» de esa cuenta para dejarla pasar. Desde «Mi cuenta» la persona puede pausar, reanudar o eliminar su cuenta: aquí se
  *    pausa o cancela también la suscripción en Mercado Pago.
  *    Ojo: es un comprobante de pago, no una boleta o factura electrónica del SII. Esas se emiten con tu sistema de
  *    facturación (por ejemplo, el del SII o tu proveedor de boletas).
@@ -185,10 +186,28 @@ function pagoMercadoPago_(id) {
 // ─────────────────────────── Suscripción y «Mi cuenta» ───────────────────────────
 function mpPreapproval_(id, metodo, cuerpo) {
   if (!MP_ACCESS_TOKEN || !id) return null;
-  const r = UrlFetchApp.fetch("https://api.mercadopago.com/preapproval/" + encodeURIComponent(id), {
+  const r = UrlFetchApp.fetch("https://api.mercadopago.com/preapproval/" + (/^search\?/.test(id) ? id : encodeURIComponent(id)), {
     method: metodo || "get", contentType: "application/json", muteHttpExceptions: true,
     headers: { Authorization: "Bearer " + MP_ACCESS_TOKEN }, payload: cuerpo ? JSON.stringify(cuerpo) : undefined });
   return r.getResponseCode() < 300 ? JSON.parse(r.getContentText()) : { error: r.getResponseCode() };
+}
+// Busca en Mercado Pago la suscripción de la cuenta: por su número (al volver del pago) o por el correo de la persona.
+// Solo vale «authorized» (con medio de pago válido; «pending» es sin medio de pago) y que no la use otra cuenta.
+function suscripcionValida_(cuenta, id) {
+  let lista;
+  if (id) {
+    const una = mpPreapproval_(id);
+    if (!una || una.error === 404 || una.error === 400) return { error: "no_autorizada" };
+    if (una.error) return { error: "mercado_pago" };
+    lista = [una];
+  } else {
+    const r = mpPreapproval_("search?status=authorized&payer_email=" + encodeURIComponent(cuenta.correo));
+    if (!r || r.error) return { error: "mercado_pago" };
+    lista = r.results || [];
+  }
+  const usadas = filas_().filter(f => f.id !== cuenta.id).map(f => String(f.suscripcion || "")).filter(Boolean);
+  const buena = lista.find(s => s.id && s.status === "authorized" && usadas.indexOf(String(s.id)) < 0);
+  return buena ? { id: String(buena.id) } : { error: id ? "no_autorizada" : "no_encontrada" };
 }
 function cambiar_(fila, cambios) {
   const h = hoja_(), cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
@@ -361,11 +380,21 @@ function doPost(e) {
     if (d.accion === "pago_registrado") {
       if (!ya || String(ya.id) !== String(d.id || "")) return respuesta_({ ok: false, error: "cuenta" });
       if (!confirmado_(ya)) return respuesta_({ ok: false, error: "sin_confirmar" });
-      const sus = texto_(d.suscripcion, 80);
-      if (sus && MP_ACCESS_TOKEN) {
-        const pre = mpPreapproval_(sus);
-        if (!pre || pre.error || ["authorized", "pending"].indexOf(pre.status) < 0) return respuesta_({ ok: false, error: "no_autorizada" });
+      if (ya.pago_registrado === true || String(ya.pago_registrado).toUpperCase() === "TRUE") return respuesta_({ ok: true });
+      let sus = texto_(d.suscripcion, 80).replace(/[^\w-]/g, "");
+      if (!MP_ACCESS_TOKEN) {                          // no se puede comprobar: lo revisas tú (el aviso sale una sola vez)
+        if (ya.estado !== "Pago por comprobar") {
+          cambiar_(ya._fila, { estado: "Pago por comprobar", suscripcion: celda_(sus, 80) });
+          try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), NEGOCIO + ": comprueba el pago de " + ya.empresa,
+                  "La cuenta " + ya.id + " (" + ya.correo + ", plan " + ya.plan + ") dice que registró su medio de pago" + (sus ? ", suscripción " + sus : "") +
+                  ".\n\nCompruébalo en Mercado Pago. Si es correcto, escribe TRUE en la columna pago_registrado de la planilla: " +
+                  "así la persona podrá descargar. Después escríbele para decirle que ya puede entrar.\n\nPara que se compruebe solo, pon tu Access Token en MP_ACCESS_TOKEN."); } catch (err) { /* cuota */ }
+        }
+        return respuesta_({ ok: false, error: "por_comprobar" });
       }
+      const v = suscripcionValida_(ya, sus);
+      if (v.error) return respuesta_({ ok: false, error: v.error });
+      sus = v.id;
       cambiar_(ya._fila, { pago_registrado: true, suscripcion: celda_(sus, 80), estado: "En prueba",
                            fin_prueba: new Date(new Date(ya.fecha || new Date()).getTime() + DIAS_PRUEBA * 864e5) });
       if (AVISARME) {
@@ -448,7 +477,7 @@ function doPost(e) {
 // El Panel de DataCleanboard pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 6 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 7 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

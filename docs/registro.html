@@ -123,7 +123,7 @@ html[data-tema="noche"] .error { color:#fca5a5; }
   <div class="eti" data-t="eti">Crea tu cuenta</div>
   <h1 data-t="h1">Cuéntanos quién eres</h1>
   <p data-t="h1_sub">Para descargar DataCleanboard, probarlo gratis o contratar un plan, primero crea tu cuenta. Así te acompañamos en la instalación, te avisamos antes de que termine tu prueba y te ayudamos si tienes un problema.</p>
-  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Confirma tu correo</span><span id="paso3" data-t="paso3">3. Registra tu medio de pago</span><span id="paso4" data-t="paso4">4. Descarga DataCleanboard</span></div>
+  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Confirma tu correo</span><span id="paso3" data-t="paso3" hidden>3. Registra tu medio de pago</span><span id="paso4" data-t="paso4">4. Descarga DataCleanboard</span></div>
 </div></div>
 
 <main><div class="cont">
@@ -475,6 +475,15 @@ function textoCobro(idPlan, ciclo, mon, desde) {
   return t("aviso_cobro").replace("{d}", dias).replace("{f}", finPrueba(desde)).replace("{p}", pl.nombre)
     .replace("{m}", v ? precio(v, mon) + (ciclo === "anio" ? t("al_anio") : t("al_mes")) + ivaTxt(mon) : t("a_convenir"));
 }
+// El paso «Registra tu medio de pago» se muestra solo cuando algún plan tiene su enlace de pago
+function hayCobro() {
+  return ((P && P.planes) || []).some(p => [p.pago_mes, p.pago_anio, p.pago_mes_usd, p.pago_anio_usd].some(enlaceSeguro));
+}
+function dibujarPasos() {
+  const cobro = hayCobro();
+  $("paso3").hidden = !cobro;
+  $("paso4").textContent = cobro ? t("paso4") : t("paso4").replace("4", "3");
+}
 function dibujarAviso() {
   const ciclo = document.querySelector('input[name="ciclo"]:checked').value;
   const txt = textoCobro(planElegido, ciclo, monedaDe());
@@ -487,6 +496,7 @@ document.querySelectorAll('input[name="ciclo"]').forEach(r => r.addEventListener
 function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  dibujarPasos();
   document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
   document.querySelectorAll("[data-ta]").forEach(e => { e.setAttribute("aria-label", t(e.dataset.ta)); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));

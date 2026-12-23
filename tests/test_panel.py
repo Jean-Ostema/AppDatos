@@ -122,7 +122,7 @@ def test_publicar_solo_lo_cambiado(priv, docs, monkeypatch):
 
 
 def test_traer_publicado(priv, docs, monkeypatch):
-    gh = GitHubFalso({"docs/novedades.md": "## DataLab 9.9.9\nNuevo\n"})
+    gh = GitHubFalso({"docs/novedades.md": "## DataCleanboard 9.9.9\nNuevo\n"})
     monkeypatch.setattr(P, "_api", gh)
     assert P.traer_publicado("jean") == ["docs/novedades.md"]
     assert "9.9.9" in (docs / "docs/novedades.md").read_text(encoding="utf-8")
@@ -298,14 +298,14 @@ def test_articulos_crear_editar_borrar(priv, docs):
     with pytest.raises(ValueError, match="https"):
         P.guardar_articulo("jean", {"tipo": "articulo", "imagen": "javascript:alert(1)", "es": {"titulo": "A", "cuerpo": "x"}})
     a = P.guardar_articulo("jean", {"tipo": "noticia", "fecha": "2030-01-02", "categoria": "novedades", "destacado": True,
-                                    "es": {"titulo": "¿Qué hay de nuevo en DataLab?", "resumen": "R", "cuerpo": "## Hola\nTexto"}})
-    assert a["id"] == "que-hay-de-nuevo-en-datalab" and a["en"]["titulo"] == ""
+                                    "es": {"titulo": "¿Qué hay de nuevo en DataCleanboard?", "resumen": "R", "cuerpo": "## Hola\nTexto"}})
+    assert a["id"] == "que-hay-de-nuevo-en-datacleanboard" and a["en"]["titulo"] == ""
     d = P.blog()
     assert len(d["articulos"]) == inicial + 1 and d["articulos"][0]["id"] == a["id"]        # el más reciente primero
     assert sum(1 for x in d["articulos"] if x.get("destacado")) == 1                         # un solo destacado
     # Mismo título: otra dirección; al editar, la dirección no cambia
-    b = P.guardar_articulo("jean", {"tipo": "articulo", "es": {"titulo": "¿Qué hay de nuevo en DataLab?", "cuerpo": "x"}})
-    assert b["id"] == "que-hay-de-nuevo-en-datalab-2"
+    b = P.guardar_articulo("jean", {"tipo": "articulo", "es": {"titulo": "¿Qué hay de nuevo en DataCleanboard?", "cuerpo": "x"}})
+    assert b["id"] == "que-hay-de-nuevo-en-datacleanboard-2"
     e = P.guardar_articulo("jean", {"tipo": "articulo", "publicado": False, "es": {"titulo": "Otro título", "cuerpo": "y"}}, a["id"])
     assert e["id"] == a["id"] and e["publicado"] is False and len(P.blog()["articulos"]) == inicial + 2
     P.borrar_articulo("jean", a["id"])
@@ -362,7 +362,7 @@ def test_articulos_llevan_a_datalab_y_se_comparten(priv, docs):
     d = json.loads((RAIZ / "docs" / "articulos.json").read_text(encoding="utf-8"))
     for a in d["articulos"]:
         for i in ("es", "en", "pt"):
-            assert "](./#" in a[i]["cuerpo"], (a["id"], i)           # enlace a DataLab dentro del texto
+            assert "](./#" in a[i]["cuerpo"], (a["id"], i)           # enlace a DataCleanboard dentro del texto
         assert (RAIZ / "docs" / "a" / f"{a['id']}.html").exists(), a["id"]
     blog = (RAIZ / "docs" / "blog.html").read_text(encoding="utf-8")
     assert 'id="a-cta"' in blog and 'id="barra-cta"' in blog and '"a/" + encodeURIComponent(a.id)' in blog
@@ -386,7 +386,7 @@ def test_quienes_somos(priv, docs):
         x = d[i]
         assert x["quienes_texto"] and x["mision"] and x["vision"] and x["cuando_otros"], i
         assert len(x["diferencias"]) >= 4 and len(x["servicios"]) >= 4 and len(x["valores"]) >= 3, i
-        assert x["columnas"][1:4] == ["DataLab", "Power BI", "Tableau"], i
+        assert x["columnas"][1:4] == ["DataCleanboard", "Power BI", "Tableau"], i
         assert all(len(f) == 5 and all(f) for f in x["comparacion"]), i
     assert all(u.startswith("https://") for u in d["fuentes"])
     assert "docs/nosotros.json" in P.ARCHIVOS_WEB
@@ -396,10 +396,10 @@ def test_quienes_somos(priv, docs):
         P.guardar_nosotros("jean", "es", {"quienes_texto": " "})
     P.guardar_nosotros("jean", "en", {"quienes_texto": "We are", "valores": [{"icono": "✅", "titulo": "A", "texto": "b"},
                                                                                {"titulo": ""}],
-                                      "columnas": ["", "DataLab", "X"], "comparacion": [["Price", "Low"], ["", "nada"]]})
+                                      "columnas": ["", "DataCleanboard", "X"], "comparacion": [["Price", "Low"], ["", "nada"]]})
     en = P.nosotros()["en"]
     assert en["quienes_texto"] == "We are" and len(en["valores"]) == 1
-    assert en["columnas"] == ["", "DataLab", "X", "", ""] and en["comparacion"] == [["Price", "Low", "", "", ""]]
+    assert en["columnas"] == ["", "DataCleanboard", "X", "", ""] and en["comparacion"] == [["Price", "Low", "", "", ""]]
     assert P.nosotros()["es"]["quienes_texto"]                       # el español no se tocó
 
 
@@ -479,7 +479,7 @@ def test_pantalla_mi_perfil(priv, docs):
     assert not at.exception and at.title[0].value == "Mi perfil"
     at.text_input(key="mi_cargo").input("Dueño")
     at.text_input(key="mi_in").input("linkedin.com/in/jean")
-    at.text_area(key="mi_bio").input("Creo DataLab <script>")
+    at.text_area(key="mi_bio").input("Creo DataCleanboard <script>")
     next(b for b in at.button if b.label == "💾 Guardar mis datos").click().run()
     assert not at.exception
     pf = P.perfil("jean")

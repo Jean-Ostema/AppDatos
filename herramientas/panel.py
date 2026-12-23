@@ -1,4 +1,4 @@
-"""Lógica del Panel de administración de DataLab (solo para el dueño; NO va en el instalador).
+"""Lógica del Panel de administración de DataCleanboard (solo para el dueño; NO va en el instalador).
 
 - Usuarios del panel: usuario + contraseña guardados como «hash» PBKDF2 (la contraseña no se guarda en ninguna parte).
   Tras 5 intentos fallidos, ese usuario queda bloqueado 10 minutos.
@@ -434,10 +434,10 @@ def _pagina_compartir(a: dict, web: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(es.get("titulo"))} · DataLab</title>
+<title>{e(es.get("titulo"))} · DataCleanboard</title>
 <meta name="description" content="{e(es.get("resumen"))}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="DataLab">
+<meta property="og:site_name" content="DataCleanboard">
 <meta property="og:title" content="{e(es.get("titulo"))}">
 <meta property="og:description" content="{e(es.get("resumen"))}">
 <meta property="og:url" content="{e(web)}a/{e(a['id'])}.html">
@@ -453,7 +453,7 @@ def _pagina_compartir(a: dict, web: str) -> str:
 
 def paginas_para_compartir() -> list[str]:
     """Escribe docs/a/<id>.html de cada artículo publicado y borra las de artículos que ya no están."""
-    web = str(producto().get("web") or "https://jean-ostema.github.io/AppDatos/").rstrip("/") + "/"
+    web = str(producto().get("web") or "https://datacleanboard.com/").rstrip("/") + "/"
     carpeta = ruta_doc("docs/a")
     carpeta.mkdir(parents=True, exist_ok=True)
     hechos = []
@@ -513,7 +513,7 @@ def nosotros() -> dict:
 
 def guardar_nosotros(usuario: str, idioma: str, datos: dict) -> None:
     """Guarda los textos de «Quiénes somos» de un idioma. Las listas son [{icono, titulo, texto}]; la comparación,
-    filas de 5 textos (aspecto, DataLab, Power BI, Tableau, Excel). Lo vacío se descarta."""
+    filas de 5 textos (aspecto, DataCleanboard, Power BI, Tableau, Excel). Lo vacío se descarta."""
     if idioma not in IDIOMAS:
         raise ValueError("Idioma no válido.")
     d = nosotros()
@@ -563,7 +563,7 @@ def _api(metodo: str, ruta: str, datos: dict | None = None, tok: str | None = No
         f"https://api.github.com/{ruta}", method=metodo,
         data=json.dumps(datos).encode("utf-8") if datos is not None else None,
         headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json",
-                 "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DataLab-Panel"})
+                 "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DataCleanboard-Panel"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read() or b"{}")
@@ -659,7 +659,7 @@ def publicar_version(usuario: str, version: str, notas: str) -> str:
     if pendientes(["docs/producto.json"]):
         raise ValueError("Primero publica los cambios de la página «Publicar», para que el instalador los incluya.")
     r = _api("POST", f"repos/{REPO}/releases", {"tag_name": f"v{version}", "target_commitish": RAMA,
-                                                "name": f"DataLab {version}", "body": notas})
+                                                "name": f"DataCleanboard {version}", "body": notas})
     anotar(usuario, f"Publicó la versión {version} del instalador")
     return r.get("html_url", "")
 
@@ -927,9 +927,9 @@ def mensaje_cobro(f: dict, moneda: str = "CLP") -> str:
     venc = dt.date.fromisoformat(f["pagado_hasta"]).strftime("%d-%m-%Y")
     saludo = f"Hola {f['contacto']}" if f.get("contacto") else "Hola"
     if f.get("situacion") == "Atrasado":
-        return (f"{saludo}, te escribimos de DataLab. Tu plan {f.get('plan') or ''} de {f['empresa']} venció el {venc} "
+        return (f"{saludo}, te escribimos de DataCleanboard. Tu plan {f.get('plan') or ''} de {f['empresa']} venció el {venc} "
                 f"y queda pendiente {monto}. ¿Nos confirmas el pago? Si ya pagaste, envíanos el comprobante. ¡Gracias!")
-    return (f"{saludo}, te escribimos de DataLab. Te recordamos que tu plan {f.get('plan') or ''} de {f['empresa']} "
+    return (f"{saludo}, te escribimos de DataCleanboard. Te recordamos que tu plan {f.get('plan') or ''} de {f['empresa']} "
             f"vence el {venc}. El monto es {monto}. ¡Gracias por confiar en nosotros!")
 
 
@@ -1118,7 +1118,7 @@ def enlace_valido(u: str) -> bool:
 
 
 def lista_para_vender(prod: dict | None = None) -> list[dict]:
-    """Lo que hace falta para que alguien pueda contratar DataLab sin escribirte primero.
+    """Lo que hace falta para que alguien pueda contratar DataCleanboard sin escribirte primero.
 
     Cada punto: {'ok': bool, 'tarea': texto, 'detalle': por qué importa, 'donde': página del panel}.
     """

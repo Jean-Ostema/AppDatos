@@ -13,7 +13,7 @@ MAC = RAIZ / "instalador" / "mac"
 
 
 def test_scripts_validos_y_ejecutables():
-    for f in ("DataLab", "preparar_mac.sh"):
+    for f in ("DataCleanboard", "preparar_mac.sh"):
         ruta = MAC / f
         assert os.access(ruta, os.X_OK), f"{f} debe ser ejecutable"
         subprocess.run(["bash", "-n", str(ruta)], check=True)
@@ -21,7 +21,7 @@ def test_scripts_validos_y_ejecutables():
 
 def test_info_plist():
     datos = plistlib.loads((MAC / "Info.plist").read_text(encoding="utf-8").replace("__VERSION__", "1.0.0").encode())
-    assert datos["CFBundleExecutable"] == "DataLab"
+    assert datos["CFBundleExecutable"] == "DataCleanboard"
     assert datos["CFBundlePackageType"] == "APPL"
     assert datos["CFBundleShortVersionString"] == "1.0.0"
 
@@ -34,12 +34,12 @@ def test_web_ofrece_descarga_para_mac():
 
 @pytest.mark.skipif(not shutil.which("bash"), reason="necesita bash")
 def test_lanzador_copia_la_app_y_conserva_lo_guardado(tmp_path):
-    """Simula DataLab.app: la app se copia a Application Support y una versión nueva no borra las plantillas."""
-    app = tmp_path / "DataLab.app" / "Contents"
+    """Simula DataCleanboard.app: la app se copia a Application Support y una versión nueva no borra las plantillas."""
+    app = tmp_path / "DataCleanboard.app" / "Contents"
     (app / "MacOS").mkdir(parents=True)
     (app / "Resources" / "python" / "bin").mkdir(parents=True)
     (app / "Resources" / "app").mkdir(parents=True)
-    shutil.copy(MAC / "DataLab", app / "MacOS" / "DataLab")
+    shutil.copy(MAC / "DataCleanboard", app / "MacOS" / "DataCleanboard")
     py = app / "Resources" / "python" / "bin" / "python3"
     py.write_text('#!/bin/bash\necho "ARGS $*"\necho "EDICION $DATALAB_EDICION"\npwd\n')
     py.chmod(0o755)
@@ -48,7 +48,7 @@ def test_lanzador_copia_la_app_y_conserva_lo_guardado(tmp_path):
     env = {**os.environ, "HOME": str(tmp_path / "casa"), "DATALAB_SIN_NAVEGADOR": "1"}
 
     def abrir():
-        r = subprocess.run([str(app / "MacOS" / "DataLab"), "--servidor"], env=env, capture_output=True, text=True, check=True)
+        r = subprocess.run([str(app / "MacOS" / "DataCleanboard"), "--servidor"], env=env, capture_output=True, text=True, check=True)
         return r.stdout
 
     destino = tmp_path / "casa" / "Library" / "Application Support" / "DataLab" / "app"

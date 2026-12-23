@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title DataLab - Analiza tus datos
+title DataCleanboard - Analiza tus datos
 cd /d "%~dp0"
 
-rem --- 0. Si DataLab ya esta abierto, solo abre el navegador (no inicia otra copia) ---
+rem --- 0. Si DataCleanboard ya esta abierto, solo abre el navegador (no inicia otra copia) ---
 powershell -NoProfile -Command "try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 8501)).Close(); exit 0 } catch { exit 1 }" >nul 2>nul
 if not errorlevel 1 (
   start "" http://localhost:8501
@@ -55,6 +55,6 @@ if errorlevel 1 (
 
 rem --- 4. Abrir la app ---
 echo.
-echo Abriendo DataLab en el navegador. Para cerrar la app, cierra esta ventana.
+echo Abriendo DataCleanboard en el navegador. Para cerrar la app, cierra esta ventana.
 "%VENVPY%" -m streamlit run "%~dp0app.py" --server.port 8501
 pause

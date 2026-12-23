@@ -1,4 +1,4 @@
-"""DataLab en el teléfono: la web es instalable (manifiesto, íconos, service worker) y tiene la sección del teléfono."""
+"""DataCleanboard en el teléfono: la web es instalable (manifiesto, íconos, service worker) y tiene la sección del teléfono."""
 import json
 from pathlib import Path
 
@@ -7,7 +7,7 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 def test_manifiesto_instalable():
     m = json.loads((DOCS / "manifest.webmanifest").read_text(encoding="utf-8"))
-    assert m["display"] == "standalone" and m["short_name"] == "DataLab"
+    assert m["display"] == "standalone" and m["short_name"] == "DataCleanboard"
     assert (DOCS / m["start_url"].split("?")[0] / "index.html").exists()
     tamanos = {i["sizes"] for i in m["icons"]}
     assert {"192x192", "512x512"} <= tamanos and any(i.get("purpose") == "maskable" for i in m["icons"])

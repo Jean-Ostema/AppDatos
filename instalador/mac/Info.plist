@@ -2,11 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>DataLab</string>
-  <key>CFBundleDisplayName</key><string>DataLab</string>
+  <key>CFBundleName</key><string>DataCleanboard</string>
+  <key>CFBundleDisplayName</key><string>DataCleanboard</string>
   <key>CFBundleIdentifier</key><string>io.github.jean-ostema.datalab</string>
-  <key>CFBundleExecutable</key><string>DataLab</string>
-  <key>CFBundleIconFile</key><string>DataLab</string>
+  <key>CFBundleExecutable</key><string>DataCleanboard</string>
+  <key>CFBundleIconFile</key><string>DataCleanboard</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>__VERSION__</string>
   <key>CFBundleVersion</key><string>__VERSION__</string>

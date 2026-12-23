@@ -1,4 +1,4 @@
-"""DataLab · Analiza tus datos
+"""DataCleanboard · Analiza tus datos
 Carga archivos o una base de datos → limpieza automática → explorar → consultas → informe → dashboard.
 
 Ejecutar:  python -m streamlit run app.py   (o doble clic en iniciar.bat / iniciar.command)
@@ -85,7 +85,7 @@ if st.session_state.get("idioma") not in idioma.IDIOMAS:
     st.session_state["idioma"] = _idioma_inicial()
 IDIOMA = idioma.fijar(st.session_state["idioma"])
 
-st.set_page_config(page_title=idioma.t("DataLab · Datos confiables"), page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
+st.set_page_config(page_title=idioma.t("DataCleanboard · Datos confiables"), page_icon=str(Path(__file__).parent / "static" / "marca" / "datalab_256.png"),
                    layout="wide",
                    initial_sidebar_state="auto")   # en el computador se abre el menú; en el teléfono queda guardado tras ☰
 
@@ -326,7 +326,7 @@ if OSCURO:
 
 # ─────────────────────────── Estado de la sesión ───────────────────────────
 ss = st.session_state
-ss.setdefault("usuario", None)          # cuenta con la que se entró (None si DataLab se usa sin cuentas)
+ss.setdefault("usuario", None)          # cuenta con la que se entró (None si DataCleanboard se usa sin cuentas)
 ss.setdefault("tablas", {})            # nombre -> dict(original, limpia, bitacora, resumen, opciones, fuente, detalle)
 ss.setdefault("activa", None)
 ss.setdefault("procesados", set())     # ids de archivos ya cargados
@@ -433,7 +433,7 @@ st.dataframe = _df_chileno
 
 _plotly_original = st._datalab_originales["plotly"]
 CONFIG_GRAFICOS = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines"],
-                   "toImageButtonOptions": {"format": "png", "scale": 2, "filename": "grafico_datalab"}}
+                   "toImageButtonOptions": {"format": "png", "scale": 2, "filename": "grafico_datacleanboard"}}
 BAJA_TITULO = 46   # dónde queda la 1.ª línea del título: debajo de la franja de botones del gráfico
 
 
@@ -1260,8 +1260,8 @@ def editor_marca(compacto=False):
 
 def botones_manual(clave, horizontal=True):
     """Descarga del manual de usuario (PDF y Word) para entender y usar la app."""
-    archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataLab.pdf", "application/pdf"),
-                ("📘 Manual en Word", "Manual_de_usuario_DataLab.docx",
+    archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataCleanboard.pdf", "application/pdf"),
+                ("📘 Manual en Word", "Manual_de_usuario_DataCleanboard.docx",
                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
     cols = st.columns(len(archivos)) if horizontal else [st.container() for _ in archivos]
     for col, (etq, arch, tipo) in zip(cols, archivos):
@@ -1369,7 +1369,7 @@ def enviar_informe(envio, smtp):
     """Actualiza la tabla si está conectada, arma el informe y lo envía. Devuelve (ok, detalle)."""
     nombre = envio["tabla"]
     if nombre not in ss.tablas:
-        return False, f"La tabla «{nombre}» no está abierta en DataLab."
+        return False, f"La tabla «{nombre}» no está abierta en DataCleanboard."
     if nombre in ss.conexiones:
         actualizar_nube(nombre)
     try:
@@ -1644,7 +1644,7 @@ def pantalla_ingreso():
     with centro:
         st.selectbox("🌐 Idioma · Language · Idioma", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma,
                      format_func=lambda c_: f"{idioma.BANDERAS[c_]}  {idioma.IDIOMAS[c_]}", label_visibility="collapsed")
-        st.markdown('<div class="hero" style="text-align:center"><div class="eti">DATALAB · DATOS CONFIABLES</div>'
+        st.markdown('<div class="hero" style="text-align:center"><div class="eti">DATACLEANBOARD · DATOS CONFIABLES</div>'
                     '<h1>Ingresa a tu cuenta</h1><p>Cada persona ve solo sus propios datos, informes y envíos.</p></div>',
                     unsafe_allow_html=True)
         with st.form("form_ingreso"):
@@ -1656,7 +1656,7 @@ def pantalla_ingreso():
                     entrar_como(u_, cuentas.abrir_ingreso(u_))
                     st.rerun()
                 st.error(msg_)
-        st.caption("¿Olvidaste tu contraseña? Pide al administrador de DataLab que te asigne una nueva en «Usuarios y accesos».")
+        st.caption("¿Olvidaste tu contraseña? Pide al administrador de DataCleanboard que te asigne una nueva en «Usuarios y accesos».")
 
 
 if ss.get("_cookie_ingreso") is not None:          # guarda (o borra) la llave de ingreso en el navegador
@@ -1712,7 +1712,7 @@ if not ss.get("_sid_cookie") or not ss.get("_sid_renovada"):   # deja (o renueva
 
 # ─────────────────────────── Barra lateral ───────────────────────────
 with st.sidebar:
-    st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataLab</div>'
+    st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataCleanboard</div>'
                 '<div class="lema">DATOS CONFIABLES</div></div></div>', unsafe_allow_html=True)
     st.selectbox("🌐 Idioma · Language · Idioma", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma,
                  format_func=lambda c_: f"{idioma.BANDERAS[c_]}  {idioma.IDIOMAS[c_]}", label_visibility="collapsed")
@@ -1804,7 +1804,7 @@ with st.sidebar:
             st.error(ss.pop("error_proyecto"))
         if ss.tablas:
             st.divider()
-            st.caption("Tus datasets quedan guardados aunque recargues la página o actualices DataLab. Si usas un "
+            st.caption("Tus datasets quedan guardados aunque recargues la página o actualices DataCleanboard. Si usas un "
                        "computador compartido, bórralos al terminar.")
             st.button("🗑️ Cerrar y borrar todos mis datos", width="stretch", key="btn_olvidar", on_click=olvidar_datos)
     with st.popover("🏢  Logo y color de tu empresa", width="stretch"):
@@ -1814,7 +1814,7 @@ with st.sidebar:
             st.caption("Se aplican al informe en Word, PowerPoint y PDF.")
             editor_marca(compacto=True)
     with st.popover("📘  Manual de usuario", width="stretch"):
-        st.caption("Cómo funciona DataLab y cómo usar cada página, paso a paso.")
+        st.caption("Cómo funciona DataCleanboard y cómo usar cada página, paso a paso.")
         botones_manual("lat", horizontal=False)
     st.divider()
     st.markdown('<div class="privado">🔒 Tus datos se procesan solo en este computador. A la IA nunca se envían filas.</div>',
@@ -1830,13 +1830,13 @@ if pagina != P_LICENCIA:
     comercial.banner_prueba(lambda: ir_a(P_LICENCIA))   # últimos 7 días de prueba o de licencia: botón «Contratar ahora»
 
 def seccion_biblioteca():
-    """«Tus datasets guardados»: quedan aunque se recargue la página o se actualice DataLab, hasta que se eliminen."""
+    """«Tus datasets guardados»: quedan aunque se recargue la página o se actualice DataCleanboard, hasta que se eliminen."""
     guardados_ = biblioteca.listar(_sesion_id())
     if not guardados_:
         return
     st.markdown(f"### 💾 Tus datasets guardados ({len(guardados_)})")
     st.caption("Cada dataset que cargas queda guardado y se actualiza solo cuando lo limpias o cambia. No se borra al recargar "
-               "la página ni al actualizar DataLab: solo cuando pulses «Eliminar»."
+               "la página ni al actualizar DataCleanboard: solo cuando pulses «Eliminar»."
                + (" Entra con tu cuenta desde otro equipo o tu teléfono y los verás igual." if ss.get("usuario") else ""))
     for g_ in guardados_:
         nom_ = g_.get("nombre", "")
@@ -2009,7 +2009,7 @@ if pagina == P_INICIO:
                 consulta_ext = st.text_area("…o una consulta SELECT", placeholder="SELECT * FROM ventas WHERE anio = 2024")
                 frec_bd = st.selectbox("Actualizar el dashboard y el informe desde la base", list(nube.INTERVALOS),
                                        index=list(nube.INTERVALOS).index("Cada día"), key="bd_frec",
-                                       help="DataLab vuelve a leer la base cada cierto tiempo; si hay datos nuevos, la tabla se recarga "
+                                       help="DataCleanboard vuelve a leer la base cada cierto tiempo; si hay datos nuevos, la tabla se recarga "
                                             "con la misma limpieza y transformaciones. No necesitas volver a cargar nada.")
                 if c2.button("Cargar", type="primary", width="stretch"):
                     try:
@@ -4069,8 +4069,8 @@ elif pagina == P_ENVIOS:
     conf_ = correo.cargar(cuenta_)
     smtp_ = conf_["smtp"]
     st.info("**Cómo funciona.** 1) Configura una vez el correo que envía. 2) Programa el envío: qué tabla, a quién, cuándo y en qué "
-            "formato. Mientras DataLab esté abierto, revisa cada medio minuto si toca enviar; si el computador estaba apagado a esa "
-            "hora, lo envía apenas vuelvas a abrir DataLab. Si la tabla está conectada a la nube o a una base de datos, antes de "
+            "formato. Mientras DataCleanboard esté abierto, revisa cada medio minuto si toca enviar; si el computador estaba apagado a esa "
+            "hora, lo envía apenas vuelvas a abrir DataCleanboard. Si la tabla está conectada a la nube o a una base de datos, antes de "
             "enviar se actualiza con los datos más nuevos.", icon="ℹ️")
     with st.expander("✉️ 1 · Correo que envía los informes", expanded=not smtp_.get("usuario")):
         prov_ = st.selectbox("Tu correo es de", list(correo.PROVEEDORES), key="env_prov",
@@ -4084,7 +4084,7 @@ elif pagina == P_ENVIOS:
             usuario_m = c1.text_input("Correo (usuario)", value=smtp_.get("usuario", ""), placeholder="informes@miempresa.cl")
             clave_m = c2.text_input("Contraseña de aplicación", type="password",
                                     placeholder="(sin cambios)" if smtp_.get("clave") else "")
-            nombre_m = st.text_input("Nombre que verán los destinatarios", value=smtp_.get("nombre") or ss.marca.get("empresa") or "DataLab")
+            nombre_m = st.text_input("Nombre que verán los destinatarios", value=smtp_.get("nombre") or ss.marca.get("empresa") or "DataCleanboard")
             if st.form_submit_button("💾 Guardar correo", type="primary"):
                 conf_["smtp"] = dict(proveedor=prov_, servidor=servidor_.strip(), puerto=int(puerto_), usuario=usuario_m.strip(),
                                      remitente=usuario_m.strip(), clave=clave_m or smtp_.get("clave", ""), nombre=nombre_m.strip())
@@ -4094,7 +4094,7 @@ elif pagina == P_ENVIOS:
         st.caption("🔑 **Gmail:** activa la verificación en dos pasos y crea una *contraseña de aplicación* en "
                    "myaccount.google.com → Seguridad → Contraseñas de aplicaciones (16 letras). **Outlook / Office 365:** igual, en "
                    "la seguridad de tu cuenta Microsoft (en empresas, TI debe permitir «SMTP autenticado»). La contraseña queda "
-                   "guardada solo en este computador, en la carpeta de DataLab de tu cuenta.")
+                   "guardada solo en este computador, en la carpeta de DataCleanboard de tu cuenta.")
     if not ss.tablas:
         st.markdown("#### 📅 2 · Programar un envío")
         sin_datos()
@@ -4170,7 +4170,7 @@ elif pagina == P_CUENTAS:
     encabezado("👥 Usuarios y accesos", "Cada persona entra con su usuario y contraseña y ve solo sus propios datos, informes y envíos.")
     yo_ = ss.get("usuario")
     if not cuentas.hay_cuentas():
-        st.info("**Hoy DataLab se abre sin contraseña.** Crea la cuenta del administrador para activar el ingreso con usuario y "
+        st.info("**Hoy DataCleanboard se abre sin contraseña.** Crea la cuenta del administrador para activar el ingreso con usuario y "
                 "contraseña. Lo que tienes abierto ahora queda guardado en tu cuenta. Después podrás crear las cuentas de tu equipo.",
                 icon="🔓")
         with st.form("form_primer_admin"):
@@ -4187,7 +4187,7 @@ elif pagina == P_CUENTAS:
                     cuentas.crear(u_n, k1, n_n, "admin")
                     biblioteca.mover(_id_navegador(), cuentas.id_sesion(u_n))    # sus datasets guardados pasan a su cuenta
                     entrar_como(u_n, cuentas.abrir_ingreso(u_n))
-                    ss.mensajes.append("🔐 Cuentas activadas. Desde ahora DataLab pide usuario y contraseña al abrirse.")
+                    ss.mensajes.append("🔐 Cuentas activadas. Desde ahora DataCleanboard pide usuario y contraseña al abrirse.")
                     st.rerun()
                 except ValueError as e:
                     st.error(str(e))
@@ -4267,8 +4267,8 @@ elif pagina == P_CUENTAS:
                     st.error(str(e))
     with st.expander("❓ Cómo funcionan las cuentas"):
         st.markdown(
-            "- **Sin cuentas** (como viene DataLab), la app se abre directo, sin contraseña.\n"
-            "- **Al crear el administrador**, DataLab pide usuario y contraseña cada vez que se abre en un navegador nuevo. "
+            "- **Sin cuentas** (como viene DataCleanboard), la app se abre directo, sin contraseña.\n"
+            "- **Al crear el administrador**, DataCleanboard pide usuario y contraseña cada vez que se abre en un navegador nuevo. "
             f"El ingreso se recuerda {cuentas.DIAS_INGRESO} días en ese navegador o hasta pulsar **Salir**.\n"
             "- **Cada cuenta tiene sus datos aparte:** archivos cargados, limpieza, dashboard, conexiones a la nube o a bases de datos "
             "y envíos por correo. Una persona no ve lo de otra.\n"
@@ -4630,7 +4630,7 @@ elif pagina == P_LICENCIA:
     comercial.pagina_licencia()
 
 elif pagina == P_SOPORTE:
-    encabezado("🛟 Ayuda y privacidad", "Cómo DataLab cuida tus datos, dónde descargar la última versión y cómo contactarnos.")
+    encabezado("🛟 Ayuda y privacidad", "Cómo DataCleanboard cuida tus datos, dónde descargar la última versión y cómo contactarnos.")
     comercial.pagina_soporte(manual=lambda: botones_manual("ayuda"))
 
 elif pagina == P_DASHBOARD:
@@ -4968,14 +4968,14 @@ elif pagina == P_DASHBOARD:
 guardar_sesion()
 
 # ─────────────────────────── Pie de página ───────────────────────────
-st.markdown('<div class="pie"><span>DataLab — carga, limpia, transforma, consulta e informa con cifras trazables</span>'
+st.markdown('<div class="pie"><span>DataCleanboard — carga, limpia, transforma, consulta e informa con cifras trazables</span>'
             '<span>Solo lectura · métricas oficiales con dueño · registro de auditoría</span></div>', unsafe_allow_html=True)
 
 # ═════════════════════════════ PIE DE PÁGINA: MANUAL DE USUARIO ═════════════════════════════
 st.divider()
 with st.container(border=True):
     pie1, pie2 = st.columns([2, 2])
-    pie1.markdown("**📘 ¿Primera vez en DataLab?** Descarga el manual de usuario: explica cómo funciona la app y cómo usar "
+    pie1.markdown("**📘 ¿Primera vez en DataCleanboard?** Descarga el manual de usuario: explica cómo funciona la app y cómo usar "
                   "cada página, paso a paso.")
     with pie2:
         botones_manual("pie")

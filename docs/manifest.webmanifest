@@ -1,6 +1,6 @@
 {
-  "name": "DataLab · Datos confiables",
-  "short_name": "DataLab",
+  "name": "DataCleanboard · Datos confiables",
+  "short_name": "DataCleanboard",
   "description": "Limpia tus datos, mira tu dashboard y tu informe desde el teléfono.",
   "lang": "es",
   "id": "./app/",

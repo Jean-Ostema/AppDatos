@@ -11,7 +11,7 @@ Seguridad: las contraseñas no se guardan, solo una huella PBKDF2-SHA256 con sal
 5 intentos fallidos la cuenta se bloquea 5 minutos. Al ingresar se crea una llave aleatoria (cookie «datalab_ingreso»)
 que dura 7 días o hasta «Cerrar sesión»; en el archivo solo queda su huella.
 
-Los archivos viven en la carpeta de datos de DataLab (variable DATALAB_DATOS o «.datalab» en la carpeta del usuario).
+Los archivos viven en la carpeta de datos de DataCleanboard (variable DATALAB_DATOS o «.datalab» en la carpeta del usuario).
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ _cerrojo = threading.Lock()
 
 
 def carpeta_datos() -> Path:
-    """Carpeta donde DataLab guarda cuentas, datos por usuario y envíos programados."""
+    """Carpeta donde DataCleanboard guarda cuentas, datos por usuario y envíos programados."""
     c = Path(os.environ.get("DATALAB_DATOS") or Path.home() / ".datalab")
     c.mkdir(parents=True, exist_ok=True)
     return c

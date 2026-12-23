@@ -302,11 +302,11 @@ def test_cambiar_grafico_y_llevarlo_al_dashboard(app):
 def test_manual_de_usuario_descargable(app):
     from pathlib import Path
     raiz = Path(__file__).resolve().parent.parent / "static" / "manual"
-    assert (raiz / "Manual_de_usuario_DataLab.pdf").stat().st_size > 10_000
+    assert (raiz / "Manual_de_usuario_DataCleanboard.pdf").stat().st_size > 10_000
     app.session_state["pagina"] = "🏠  Inicio"
     app.run()
     assert not app.exception
-    assert any("Primera vez en DataLab" in m.value for m in app.markdown)
+    assert any("Primera vez en DataCleanboard" in m.value for m in app.markdown)
 
 
 def test_cambiar_tipo_de_grafico_en_el_dashboard(app):

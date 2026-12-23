@@ -32,3 +32,17 @@ html[data-tema="noche"] .consejo { background:#13223f; border-color:var(--borde)
 html[data-tema="noche"] .cs-fila { border-color:var(--borde); }
 html[data-tema="noche"] .cs-fila.alerta { background:#3a2414; } html[data-tema="noche"] .cs-fila.alerta p { color:#fdba74; }
 html[data-tema="noche"] .puntos li::before { background:#064e3b; color:#6ee7b7; }
+
+/* Cabecera: DataCleanboard es un nombre largo; en pantallas angostas todo se compacta para que quepa en una línea. */
+header nav a, header .marca { white-space:nowrap; }
+@media (min-width:901px) and (max-width:1300px) { header nav { gap:14px; } header .cont { gap:12px; } }
+@media (min-width:901px) and (max-width:1080px) { header nav { gap:9px; } header nav a.menu { font-size:.8rem; } header nav a.btn { display:none; }
+  header .marca { font-size:1rem; } header .idiomas { margin-left:0; } header .cont { padding:0 14px; } }
+@media (max-width:480px) {
+  header .cont { gap:6px; padding:0 12px; }
+  header .marca { font-size:.95rem; gap:6px; } header .marca img { width:26px; height:26px; }
+  header .idiomas { margin-left:0; gap:3px; } header .idiomas button { padding:3px 5px; }
+  header .menu-boton { margin-left:0; padding:5px 8px; }
+}
+@media (max-width:375px) { header .marca img { display:none; } header .cont { padding:0 10px; } }
+@media (max-width:340px) { header .marca { font-size:.82rem; } header .idiomas button { padding:3px; } header .cont { gap:4px; } }

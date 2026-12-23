@@ -1,9 +1,9 @@
 {
-  "_nota": "Datos comerciales de DataLab. Los usa la app y la página web. Precios y soporte quedan vacíos hasta que se definan; 'cobro_activo' en false = la app no pide licencia.",
-  "version": "2.1.0",
-  "nombre": "DataLab",
+  "_nota": "Datos comerciales de DataCleanboard. Los usa la app y la página web. Precios y soporte quedan vacíos hasta que se definan; 'cobro_activo' en false = la app no pide licencia.",
+  "version": "2.2.0",
+  "nombre": "DataCleanboard",
   "lema": "Datos confiables, decisiones rápidas",
-  "empresa": "DataLab",
+  "empresa": "DataCleanboard",
   "pais": "Chile",
   "pais_codigo": "CL",
   "soporte": {
@@ -86,7 +86,7 @@
       ]
     }
   ],
-  "web": "https://jean-ostema.github.io/AppDatos/",
+  "web": "https://datacleanboard.com/",
   "descarga": "https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe",
   "app_en_linea": "",
   "cobro_activo": false,
@@ -102,7 +102,7 @@
     "formulario": "",
     "texto": "Escríbenos para comprar, pedir una demostración o resolver dudas. Te respondemos en menos de un día hábil.",
     "motivos": [
-      "Quiero comprar DataLab",
+      "Quiero comprar DataCleanboard",
       "Quiero una demostración",
       "Tengo una duda",
       "Soporte técnico",
@@ -132,7 +132,7 @@
     {
       "icono": "📝",
       "titulo": "2. Subes lo que pidió tu jefe (opcional)",
-      "texto": "Si tu jefe te pidió algo puntual, subes su requerimiento en Word, PDF o texto, o lo escribes. Eliges «Automático» o «Automático según el requerimiento»: DataLab lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.",
+      "texto": "Si tu jefe te pidió algo puntual, subes su requerimiento en Word, PDF o texto, o lo escribes. Eliges «Automático» o «Automático según el requerimiento»: DataCleanboard lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.",
       "puntos": [
         "Al subirlo o editarlo, aparece al tiro la lista de lo que hay que hacer, ya resuelta",
         "Informe con solo lo pedido en Word, PDF o PowerPoint",
@@ -141,7 +141,7 @@
     },
     {
       "icono": "🧹",
-      "titulo": "3. DataLab los limpia",
+      "titulo": "3. DataCleanboard los limpia",
       "texto": "Revisa la calidad y corrige lo típico sin que tengas que escribir fórmulas. Cada cambio queda anotado en una bitácora para que sepas qué se hizo.",
       "puntos": [
         "Rellena valores faltantes (con la mediana, el valor más común o el que elijas)",
@@ -173,7 +173,7 @@
     {
       "icono": "💬",
       "titulo": "6. Le preguntas a tus datos",
-      "texto": "Escribes en tus palabras, por ejemplo «¿cuánto vendimos por mes en 2024?», y DataLab responde con una tabla y un gráfico. La consulta se comprueba para que la cifra sea confiable.",
+      "texto": "Escribes en tus palabras, por ejemplo «¿cuánto vendimos por mes en 2024?», y DataCleanboard responde con una tabla y un gráfico. La consulta se comprueba para que la cifra sea confiable.",
       "puntos": [
         "Funciona sin internet con el motor local",
         "Opcional: conectar una IA externa con tu propia clave",
@@ -204,15 +204,15 @@
   "preguntas_frecuentes": [
     {
       "pregunta": "¿Necesito saber programar o usar fórmulas?",
-      "respuesta": "No. DataLab está pensado para personas que trabajan con Excel. Todo se hace con botones y en español, inglés o portugués."
+      "respuesta": "No. DataCleanboard está pensado para personas que trabajan con Excel. Todo se hace con botones y en español, inglés o portugués."
     },
     {
       "pregunta": "¿Sirve para mi país y para mi tipo de organización?",
-      "respuesta": "Sí. DataLab se puede descargar y usar en cualquier país, y sirve para empresas, pymes, personas independientes, colegios, universidades, estudiantes y organizaciones. Al crear tu cuenta eliges tu país de la lista."
+      "respuesta": "Sí. DataCleanboard se puede descargar y usar en cualquier país, y sirve para empresas, pymes, personas independientes, colegios, universidades, estudiantes y organizaciones. Al crear tu cuenta eliges tu país de la lista."
     },
     {
       "pregunta": "¿Puede armar el informe que me pidió mi jefe?",
-      "respuesta": "Sí. En la página «Requerimiento» subes el pedido (Word, PDF o texto) o lo escribes, y eliges «Automático según el requerimiento». DataLab responde cada punto con tus datos y arma el dashboard y el informe solo con lo que se pidió. Si prefieres el análisis completo, eliges «Automático»."
+      "respuesta": "Sí. En la página «Requerimiento» subes el pedido (Word, PDF o texto) o lo escribes, y eliges «Automático según el requerimiento». DataCleanboard responde cada punto con tus datos y arma el dashboard y el informe solo con lo que se pidió. Si prefieres el análisis completo, eliges «Automático»."
     },
     {
       "pregunta": "¿Mis datos se suben a internet?",
@@ -224,7 +224,7 @@
     },
     {
       "pregunta": "¿Puedo probarlo antes de comprar?",
-      "respuesta": "Sí. Creas tu cuenta, registras tu medio de pago y descargas DataLab: los primeros 14 días son gratis, con todas las funciones. Al día 15 se cobra automáticamente tu plan, salvo que antes pauses o elimines tu cuenta desde «Mi cuenta» en la página de registro."
+      "respuesta": "Sí. Creas tu cuenta, registras tu medio de pago y descargas DataCleanboard: los primeros 14 días son gratis, con todas las funciones. Al día 15 se cobra automáticamente tu plan, salvo que antes pauses o elimines tu cuenta desde «Mi cuenta» en la página de registro."
     },
     {
       "pregunta": "¿Cómo se paga?",

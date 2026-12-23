@@ -1,4 +1,4 @@
-// Estadísticas de la página web de DataLab (se ven en el Panel → «Analítica de la web»).
+// Estadísticas de la página web de DataCleanboard (se ven en el Panel → «Analítica de la web»).
 // Usa GoatCounter: sin cookies, sin guardar la dirección IP ni datos personales. Solo se activa si en producto.json
 // está «analitica.goatcounter» (el código del contador, se configura desde el panel).
 // Cuenta: cada página vista, cada clic importante (descargar, contratar, WhatsApp, correo, redes sociales, app en
@@ -57,7 +57,7 @@
   document.addEventListener("submit", function (ev) {
     if (ev.target && ev.target.id === "form-contacto") evento("contacto-formulario", "Formulario de contacto");
   }, true);
-  window.addEventListener("appinstalled", function () { evento("instalo-telefono", "Instaló DataLab en el teléfono"); });
+  window.addEventListener("appinstalled", function () { evento("instalo-telefono", "Instaló DataCleanboard en el teléfono"); });
 
   // ¿Llegó a ver los planes, la descarga o el contacto? (una vez por visita a la página)
   function observar() {

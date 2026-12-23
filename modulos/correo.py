@@ -3,10 +3,10 @@
 Se configura una vez el correo que envía (Gmail, Outlook, Office 365 o cualquier servidor SMTP) y luego cada envío:
 qué tabla, a quién, cada cuánto, a qué hora y en qué formato (PDF, Word, PowerPoint o Excel con los datos limpios).
 
-Mientras DataLab esté abierto, la app revisa cada medio minuto si toca enviar. Si el computador estuvo apagado a la hora
-del envío, se manda apenas se vuelva a abrir DataLab (con los datos actualizados desde la nube o la base conectada).
+Mientras DataCleanboard esté abierto, la app revisa cada medio minuto si toca enviar. Si el computador estuvo apagado a la hora
+del envío, se manda apenas se vuelva a abrir DataCleanboard (con los datos actualizados desde la nube o la base conectada).
 
-Cada cuenta de usuario tiene su propia configuración (archivo envios_<cuenta>.json en la carpeta de DataLab).
+Cada cuenta de usuario tiene su propia configuración (archivo envios_<cuenta>.json en la carpeta de DataCleanboard).
 """
 from __future__ import annotations
 
@@ -157,11 +157,11 @@ def armar(smtp: dict, envio: dict, adjuntos: list[tuple[str, bytes, str]], fecha
     fecha = fecha or dt.datetime.now()
     msg = EmailMessage()
     msg["Subject"] = envio.get("asunto") or f"Informe {envio['tabla']} · {fecha:%d-%m-%Y}"
-    msg["From"] = formataddr((smtp.get("nombre") or "DataLab", smtp.get("remitente") or smtp["usuario"]))
+    msg["From"] = formataddr((smtp.get("nombre") or "DataCleanboard", smtp.get("remitente") or smtp["usuario"]))
     msg["To"] = ", ".join(envio["para"])
     msg["Message-ID"] = make_msgid(domain="datalab.local")
     cuerpo = envio.get("mensaje") or ("Hola:\n\nTe enviamos el informe actualizado de «{tabla}» al {fecha}.\n\n"
-                                      "Este correo se envió automáticamente desde DataLab.")
+                                      "Este correo se envió automáticamente desde DataCleanboard.")
     msg.set_content(cuerpo.replace("{tabla}", envio["tabla"]).replace("{fecha}", f"{fecha:%d-%m-%Y %H:%M}"))
     for nombre, datos, mime in adjuntos:
         principal, sub = mime.split("/", 1)

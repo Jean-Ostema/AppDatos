@@ -1,4 +1,4 @@
-// DataLab como app del teléfono: guarda la "cáscara" (pantalla de inicio, íconos y estilos) para que el ícono abra
+// DataCleanboard como app del teléfono: guarda la "cáscara" (pantalla de inicio, íconos y estilos) para que el ícono abra
 // rápido y muestre un aviso claro si no hay internet. Primero intenta la red, así cada cambio de la web se ve al tiro.
 const CACHE = "datalab-movil-v1";
 const BASE = ["./", "./index.html", "./app/", "./app/index.html", "./manifest.webmanifest", "./tema.css", "./tema.js",

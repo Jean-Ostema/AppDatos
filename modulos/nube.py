@@ -95,7 +95,7 @@ def _extension(contenido: bytes, url: str, tipo: str, esperada: str) -> str:
 def descargar(url: str, timeout=60) -> dict:
     """Descarga el archivo del enlace. Devuelve {datos, extension, url_directa, servicio, huella, fecha}."""
     directa, esperada = enlace_directo(url)
-    req = urllib.request.Request(directa, headers={"User-Agent": "DataLab/1.0"})
+    req = urllib.request.Request(directa, headers={"User-Agent": "DataCleanboard/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (enlace que escribe el usuario)
         datos = r.read(LIMITE_MB * 1024 * 1024 + 1)
         tipo = r.headers.get("Content-Type", "") or ""

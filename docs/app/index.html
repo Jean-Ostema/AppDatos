@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DataLab</title>
-<meta name="description" content="DataLab en tu teléfono: carga tus datos, límpialos y mira tu dashboard e informe donde estés.">
+<title>DataCleanboard</title>
+<meta name="description" content="DataCleanboard en tu teléfono: carga tus datos, límpialos y mira tu dashboard e informe donde estés.">
 <meta name="theme-color" content="#0b1f44">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DataLab">
+<meta name="apple-mobile-web-app-title" content="DataCleanboard">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../favicon.ico">
@@ -46,7 +46,7 @@ iframe { position:absolute; inset:0; width:100%; height:100%; border:0; backgrou
 </head>
 <body>
 <header class="barra">
-  <img src="../img/logo.png" alt=""><b>DataLab</b>
+  <img src="../img/logo.png" alt=""><b>DataCleanboard</b>
   <div class="acc">
     <button id="recargar" type="button" aria-label="Recargar" title="Recargar" hidden>⟳</button>
     <a id="navegador" href="#" target="_blank" rel="noopener" aria-label="Abrir en el navegador" title="Abrir en el navegador" hidden>↗</a>
@@ -55,11 +55,11 @@ iframe { position:absolute; inset:0; width:100%; height:100%; border:0; backgrou
 </header>
 
 <main>
-  <iframe id="app" title="DataLab" allow="clipboard-read; clipboard-write; fullscreen" hidden></iframe>
+  <iframe id="app" title="DataCleanboard" allow="clipboard-read; clipboard-write; fullscreen" hidden></iframe>
 
   <div class="pantalla" id="cargando"><div>
     <img src="../img/icono-192.png" alt="">
-    <h1 data-t="cargando">Abriendo DataLab…</h1>
+    <h1 data-t="cargando">Abriendo DataCleanboard…</h1>
     <p data-t="cargando_d">La primera vez puede tardar unos segundos.</p>
     <div class="giro"></div>
     <p id="lento" style="margin-top:22px" hidden><a class="btn sec" id="lento-btn" href="#" target="_blank" rel="noopener" data-t="lento">¿Tarda mucho? Ábrela en el navegador</a></p>
@@ -68,38 +68,38 @@ iframe { position:absolute; inset:0; width:100%; height:100%; border:0; backgrou
   <div class="pantalla" id="sin-red" hidden><div>
     <img src="../img/icono-192.png" alt="">
     <h1 data-t="sin_red">Sin conexión a internet</h1>
-    <p data-t="sin_red_d">DataLab en el teléfono necesita internet para abrir tus datos. Revisa tu Wi-Fi o tus datos móviles y vuelve a intentar.</p>
+    <p data-t="sin_red_d">DataCleanboard en el teléfono necesita internet para abrir tus datos. Revisa tu Wi-Fi o tus datos móviles y vuelve a intentar.</p>
     <button class="btn" type="button" id="reintentar" data-t="reintentar">Reintentar</button>
   </div></div>
 
   <div class="pantalla" id="pronto" hidden><div>
     <img src="../img/icono-192.png" alt="">
     <h1 data-t="pronto">La versión para teléfono llega pronto</h1>
-    <p data-t="pronto_d">Mientras tanto, instala DataLab en tu computador (Windows o Mac) y pruébalo gratis.</p>
+    <p data-t="pronto_d">Mientras tanto, instala DataCleanboard en tu computador (Windows o Mac) y pruébalo gratis.</p>
     <a class="btn" href="../#descargar" data-t="ir_desc">Ver descargas</a><br>
     <a class="btn sec" href="../#contacto" data-t="avisar">Escríbenos</a>
   </div></div>
 </main>
 
 <div class="instalar" id="instalar" hidden>
-  <span id="instalar-txt" data-t="inst_android">Instala DataLab en tu teléfono para abrirlo desde su ícono, como cualquier app.</span>
+  <span id="instalar-txt" data-t="inst_android">Instala DataCleanboard en tu teléfono para abrirlo desde su ícono, como cualquier app.</span>
   <button class="btn" type="button" id="instalar-btn" data-t="instalar" hidden>Instalar</button>
   <button class="cerrar" type="button" id="instalar-cerrar" aria-label="Cerrar">✕</button>
 </div>
 
 <script>
 const T = {
-  en: { web:"Website", cargando:"Opening DataLab…", cargando_d:"The first time it may take a few seconds.", sin_red:"No internet connection",
-    sin_red_d:"DataLab on your phone needs internet to open your data. Check your Wi-Fi or mobile data and try again.", reintentar:"Try again",
-    pronto:"The phone version is coming soon", pronto_d:"Meanwhile, install DataLab on your computer (Windows or Mac) and try it for free.",
+  en: { web:"Website", cargando:"Opening DataCleanboard…", cargando_d:"The first time it may take a few seconds.", sin_red:"No internet connection",
+    sin_red_d:"DataCleanboard on your phone needs internet to open your data. Check your Wi-Fi or mobile data and try again.", reintentar:"Try again",
+    pronto:"The phone version is coming soon", pronto_d:"Meanwhile, install DataCleanboard on your computer (Windows or Mac) and try it for free.",
     ir_desc:"See downloads", lento:"Taking too long? Open it in the browser", avisar:"Contact us", instalar:"Install",
-    inst_android:"Install DataLab on your phone to open it from its icon, like any app.",
+    inst_android:"Install DataCleanboard on your phone to open it from its icon, like any app.",
     inst_ios:"To install it: tap Share ⬆ in Safari and then “Add to Home Screen”." },
-  pt: { web:"Site", cargando:"Abrindo o DataLab…", cargando_d:"Na primeira vez pode levar alguns segundos.", sin_red:"Sem conexão com a internet",
-    sin_red_d:"O DataLab no celular precisa de internet para abrir seus dados. Verifique o Wi-Fi ou os dados móveis e tente de novo.", reintentar:"Tentar de novo",
-    pronto:"A versão para celular chega em breve", pronto_d:"Enquanto isso, instale o DataLab no seu computador (Windows ou Mac) e teste grátis.",
+  pt: { web:"Site", cargando:"Abrindo o DataCleanboard…", cargando_d:"Na primeira vez pode levar alguns segundos.", sin_red:"Sem conexão com a internet",
+    sin_red_d:"O DataCleanboard no celular precisa de internet para abrir seus dados. Verifique o Wi-Fi ou os dados móveis e tente de novo.", reintentar:"Tentar de novo",
+    pronto:"A versão para celular chega em breve", pronto_d:"Enquanto isso, instale o DataCleanboard no seu computador (Windows ou Mac) e teste grátis.",
     ir_desc:"Ver downloads", lento:"Demorando? Abra no navegador", avisar:"Fale conosco", instalar:"Instalar",
-    inst_android:"Instale o DataLab no celular para abri-lo pelo ícone, como qualquer app.",
+    inst_android:"Instale o DataCleanboard no celular para abri-lo pelo ícone, como qualquer app.",
     inst_ios:"Para instalar: toque em Compartilhar ⬆ no Safari e depois em “Adicionar à Tela de Início”." },
   es: { inst_ios:"Para instalarla: toca Compartir ⬆ en Safari y luego «Agregar a inicio»." }
 };

@@ -1007,7 +1007,7 @@ def leer_planilla(url: str | None = None, clave: str | None = None, abrir=None) 
     datos = _respuesta_planilla(url + ("&" if "?" in url else "?") + urlencode({"accion": "listar", "clave": clave}), abrir)
     cuentas = []
     for c in datos.get("cuentas") or []:
-        c = {k: ("" if v is None else v) for k, v in c.items() if k != "clave"}
+        c = {k: ("" if v is None else v) for k, v in c.items() if k not in ("clave", "codigo")}
         for k in ("cobro_automatico", "novedades"):
             c[k] = c.get(k) in (True, "TRUE", "true", 1)
         c["fecha"] = str(c.get("fecha") or "")[:10]

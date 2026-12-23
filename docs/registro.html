@@ -79,6 +79,9 @@ form.tarjeta button[type="submit"] { margin-top:22px; width:100%; }
 html[data-tema="noche"] .aviso-cobro { background:#3a2414; border-color:#7c2d12; color:#fed7aa; }
 html[data-tema="noche"] .aviso-cobro b { color:#fdba74; }
 html[data-tema="noche"] .mi-cuenta form input { background:#0e1a33; color:var(--texto); border-color:var(--borde); }
+#pc-codigo { width:190px; max-width:100%; padding:12px; border:1px solid var(--borde); border-radius:9px; background:#fbfcfe; color:inherit; font:700 1.5rem inherit; letter-spacing:6px; text-align:center; }
+#form-codigo { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0 14px; }
+html[data-tema="noche"] #pc-codigo { background:#0e1a33; }
 .caja-pago { margin-top:22px; border:1px solid #c9d8f6; background:#f5f8ff; border-radius:14px; padding:18px 20px; }
 .caja-pago h3 { margin:0 0 4px; }
 .caja-pago p { margin:4px 0 12px; color:var(--suave); }
@@ -120,7 +123,7 @@ html[data-tema="noche"] .error { color:#fca5a5; }
   <div class="eti" data-t="eti">Crea tu cuenta</div>
   <h1 data-t="h1">Cuéntanos quién eres</h1>
   <p data-t="h1_sub">Para descargar DataCleanboard, probarlo gratis o contratar un plan, primero crea tu cuenta. Así te acompañamos en la instalación, te avisamos antes de que termine tu prueba y te ayudamos si tienes un problema.</p>
-  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Registra tu medio de pago</span><span id="paso3" data-t="paso3">3. Descarga DataCleanboard</span></div>
+  <div class="pasitos"><span class="activo" id="paso1" data-t="paso1">1. Crea tu cuenta</span><span id="paso2" data-t="paso2">2. Confirma tu correo</span><span id="paso3" data-t="paso3">3. Registra tu medio de pago</span><span id="paso4" data-t="paso4">4. Descarga DataCleanboard</span></div>
 </div></div>
 
 <main><div class="cont">
@@ -191,8 +194,23 @@ html[data-tema="noche"] .error { color:#fca5a5; }
     <p class="entrar"><span data-t="no_tengo">¿Aún no tienes cuenta?</span> <button type="button" id="ir-crear" data-t="crear_corto">Crear mi cuenta</button></p>
   </form>
 
-  <!-- 2) Cuenta lista: descargas y pago -->
-  <!-- 2) Registrar el medio de pago (suscripción con los días gratis) -->
+  <!-- 2) Confirmar el correo con el botón o el código que llegó -->
+  <div class="tarjeta listo" id="paso-correo" hidden>
+    <div class="ok">📩</div>
+    <h2 data-t="pc_titulo">Confirma tu correo</h2>
+    <p id="pc-texto"></p>
+    <form id="form-codigo" novalidate>
+      <input id="pc-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" data-ta="pc_etiqueta">
+      <button class="btn prim" type="submit" id="pc-confirmar" data-t="pc_boton">Confirmar mi correo</button>
+    </form>
+    <div class="error" id="pc-error" role="alert" hidden></div>
+    <p id="pc-aviso" role="status" hidden></p>
+    <p style="color:var(--suave);font-size:.9rem" id="pc-ayuda" data-t="pc_ayuda">¿No te llegó? Espera un minuto y revisa también la carpeta de spam o correo no deseado.</p>
+    <p><button class="btn sec chico" type="button" id="pc-reenviar" data-t="pc_reenviar">Enviar otro código</button></p>
+    <p class="datos-cuenta" id="pc-cuenta"></p>
+  </div>
+
+  <!-- 3) Registrar el medio de pago (suscripción con los días gratis) -->
   <div class="tarjeta listo" id="paso-pago" hidden>
     <div class="ok">💳</div>
     <h2 id="pp-titulo"></h2>
@@ -205,7 +223,7 @@ html[data-tema="noche"] .error { color:#fca5a5; }
     <p class="datos-cuenta" id="pp-cuenta"></p>
   </div>
 
-  <!-- 3) Cuenta lista: descargas y «Mi cuenta» (pausar o eliminar) -->
+  <!-- 4) Cuenta lista: descargas y «Mi cuenta» (pausar o eliminar) -->
   <div class="tarjeta listo" id="listo" hidden>
     <div class="ok">✅</div>
     <h2 id="l-titulo"></h2>
@@ -278,6 +296,14 @@ const TAMANOS = { es: ["Solo yo", "2 a 10", "11 a 50", "51 a 200", "Más de 200"
 const ORIGENES = { es: ["Google", "Redes sociales", "Recomendación", "LinkedIn", "YouTube", "Evento o curso", "Otro"], en: ["Google", "Social media", "Recommendation", "LinkedIn", "YouTube", "Event or course", "Other"], pt: ["Google", "Redes sociais", "Indicação", "LinkedIn", "YouTube", "Evento ou curso", "Outro"] };
 const T = {
   en: { p_dias:"{d} days free", p_luego:"then {p}", aviso_t:"Important:",
+    pc_titulo:"Confirm your email", pc_boton:"Confirm my email", pc_reenviar:"Send another code", pc_ayuda:"Didn’t get it? Wait a minute and check your spam or junk folder too.",
+    pc_texto:"We sent an email to {c}. Press the button in it or type the 6-digit code here. Then you can download DataCleanboard.",
+    pc_texto_enlace:"Press the button to confirm that this email is yours and continue to the download.", pc_etiqueta:"6-digit code",
+    pc_enviado:"Done, we sent another code to {c}. The previous one no longer works.", pc_mal_escrito:"Mistyped your email? Create the account again",
+    e_codigo:"That code isn’t right. Check the latest email we sent you.", e_codigo_vencido:"That code has expired. Request another one with the button below.",
+    e_codigo_intentos:"Too many attempts with that code. Request another one with the button below.", e_espera:"We just sent you a code. Wait a minute before requesting another.",
+    e_limite:"We already sent you several codes today. Use the latest one or try again tomorrow.", e_correo_no_enviado:"Your account is created, but we couldn’t send you the code. Try again later with the button below.",
+    e_cuenta:"That link no longer works. Sign in with your email and password or create your account again.", e_conexion:"We couldn’t connect. Check your internet and try again.",
     aviso_cobro:"Your free trial lasts {d} days, until {f}. On that day the {p} plan ({m}) is charged automatically to the payment method you add. If you don’t want to continue, pause or delete your account before that date from “My account” on this page.",
     acepto_cobro:"I understand that when the {d} free days end, my plan will be charged automatically unless I pause or delete my account first.",
     e_cobro:"To continue, accept the automatic charge after the trial (you can pause or delete your account at any time).",
@@ -285,7 +311,7 @@ const T = {
     e_no_autorizada:"We can’t see your payment method yet. Finish on the payment page and try again.",
     pp_titulo:"Last step, {n}: add your payment method", pp_texto:"Your account is created. Add your card to activate the {p} plan: nothing is charged today; the first {d} days are free.",
     pp_boton:"Add my payment method", pp_ayuda:"The secure payment page opens. When you finish, you come back here and downloads unlock. If you already added it and didn’t come back to this page, press the button below.",
-    pp_ya:"I already added my payment method", paso2:"2. Add your payment method", paso3:"3. Download DataCleanboard",
+    pp_ya:"I already added my payment method", paso2:"2. Confirm your email", paso3:"3. Add your payment method", paso4:"4. Download DataCleanboard",
     mc_titulo:"My account", mc_pausar:"⏸ Pause my account", mc_reanudar:"▶ Resume my account", mc_eliminar:"🗑 Delete my account", mc_confirmar:"Confirm", mc_cancelar:"Cancel",
     mc_est_prueba:"Trial", mc_est_activa:"Active", mc_est_pausada:"Paused",
     mc_txt:"You can pause or delete your account at any time.", mc_txt_pausada:"Your account is paused: you are not charged while it is paused. Resume it whenever you want.",
@@ -317,6 +343,14 @@ const T = {
     p_prueba_t:"Want to keep using it after the trial?", p_prueba_x:"You can sign up for automatic billing now: nothing is charged until the {d} days are over.", mes:"month", anio:"year",
     cuenta:"Account {i} · {e} · {c}.", no_soy:"Not you? Use another account", msj_pago:"Hi, I created my DataCleanboard account ({e}) and I want to pay for the {p} plan ({c})." },
   pt: { p_dias:"{d} dias grátis", p_luego:"depois {p}", aviso_t:"Importante:",
+    pc_titulo:"Confirme seu e-mail", pc_boton:"Confirmar meu e-mail", pc_reenviar:"Enviar outro código", pc_ayuda:"Não chegou? Espere um minuto e veja também a pasta de spam ou lixo eletrônico.",
+    pc_texto:"Enviamos um e-mail para {c}. Clique no botão que ele traz ou digite aqui o código de 6 números. Depois você poderá baixar o DataCleanboard.",
+    pc_texto_enlace:"Clique no botão para confirmar que este e-mail é seu e continuar para o download.", pc_etiqueta:"Código de 6 números",
+    pc_enviado:"Pronto, enviamos outro código para {c}. O anterior não vale mais.", pc_mal_escrito:"Digitou o e-mail errado? Crie a conta de novo",
+    e_codigo:"O código não está correto. Veja o último e-mail que enviamos.", e_codigo_vencido:"Esse código já venceu. Peça outro com o botão abaixo.",
+    e_codigo_intentos:"Muitas tentativas com esse código. Peça outro com o botão abaixo.", e_espera:"Acabamos de enviar um código. Espere um minuto antes de pedir outro.",
+    e_limite:"Já enviamos vários códigos hoje. Use o último ou tente amanhã.", e_correo_no_enviado:"Sua conta foi criada, mas não conseguimos enviar o código. Tente mais tarde com o botão abaixo.",
+    e_cuenta:"Esse link não vale mais. Entre com seu e-mail e senha ou crie sua conta de novo.", e_conexion:"Não foi possível conectar. Verifique sua internet e tente de novo.",
     aviso_cobro:"Seu teste grátis dura {d} dias, até {f}. Nesse dia o plano {p} ({m}) é cobrado automaticamente no meio de pagamento que você cadastrar. Se não quiser continuar, pause ou exclua sua conta antes dessa data, em “Minha conta” nesta página.",
     acepto_cobro:"Entendo que, ao terminar os {d} dias grátis, meu plano será cobrado automaticamente, a menos que eu pause ou exclua minha conta antes.",
     e_cobro:"Para continuar, aceite a cobrança automática ao final do teste (você pode pausar ou excluir sua conta quando quiser).",
@@ -324,7 +358,7 @@ const T = {
     e_no_autorizada:"Ainda não vemos seu meio de pagamento. Conclua na página de pagamento e tente de novo.",
     pp_titulo:"Último passo, {n}: cadastre seu meio de pagamento", pp_texto:"Sua conta foi criada. Cadastre seu cartão para ativar o plano {p}: hoje nada é cobrado; os primeiros {d} dias são grátis.",
     pp_boton:"Cadastrar meu meio de pagamento", pp_ayuda:"Abre a página segura de pagamento. Ao terminar, você volta aqui e os downloads são liberados. Se já cadastrou e não voltou a esta página, clique no botão abaixo.",
-    pp_ya:"Já cadastrei meu meio de pagamento", paso2:"2. Cadastre seu meio de pagamento", paso3:"3. Baixe o DataCleanboard",
+    pp_ya:"Já cadastrei meu meio de pagamento", paso2:"2. Confirme seu e-mail", paso3:"3. Cadastre seu meio de pagamento", paso4:"4. Baixe o DataCleanboard",
     mc_titulo:"Minha conta", mc_pausar:"⏸ Pausar minha conta", mc_reanudar:"▶ Retomar minha conta", mc_eliminar:"🗑 Excluir minha conta", mc_confirmar:"Confirmar", mc_cancelar:"Cancelar",
     mc_est_prueba:"Em teste", mc_est_activa:"Ativa", mc_est_pausada:"Pausada",
     mc_txt:"Você pode pausar ou excluir sua conta quando quiser.", mc_txt_pausada:"Sua conta está pausada: não há cobrança enquanto estiver assim. Retome quando quiser voltar.",
@@ -356,6 +390,13 @@ const T = {
     p_prueba_t:"Quer continuar depois do teste?", p_prueba_x:"Você já pode assinar a cobrança automática: nada é cobrado até terminarem os {d} dias.", mes:"mês", anio:"ano",
     cuenta:"Conta {i} · {e} · {c}.", no_soy:"Não é você? Usar outra conta", msj_pago:"Olá, criei minha conta DataCleanboard ({e}) e quero pagar o plano {p} ({c})." },
   es: { p_dias:"{d} días gratis", p_luego:"luego {p}", aviso_t:"Importante:",
+    pc_texto:"Te enviamos un correo a {c}. Pulsa el botón que trae o escribe aquí el código de 6 números. Después podrás descargar DataCleanboard.",
+    pc_texto_enlace:"Pulsa el botón para confirmar que este correo es tuyo y seguir con la descarga.", pc_etiqueta:"Código de 6 números",
+    pc_enviado:"Listo, te enviamos otro código a {c}. El anterior ya no sirve.", pc_mal_escrito:"¿Escribiste mal tu correo? Crea la cuenta de nuevo",
+    e_codigo:"El código no es correcto. Revisa el último correo que te enviamos.", e_codigo_vencido:"Ese código ya venció. Pide otro con el botón de abajo.",
+    e_codigo_intentos:"Hubo demasiados intentos con ese código. Pide otro con el botón de abajo.", e_espera:"Acabamos de enviarte un código. Espera un minuto antes de pedir otro.",
+    e_limite:"Ya te enviamos varios códigos hoy. Usa el último o inténtalo mañana.", e_correo_no_enviado:"Tu cuenta está creada, pero no pudimos enviarte el código. Inténtalo más tarde con el botón de abajo.",
+    e_cuenta:"Ese enlace ya no sirve. Entra con tu correo y contraseña o crea tu cuenta de nuevo.", e_conexion:"No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.",
     aviso_cobro:"Tu prueba gratis dura {d} días, hasta el {f}. Ese día se cobra automáticamente el plan {p} ({m}) con el medio de pago que registres. Si no quieres seguir, pausa o elimina tu cuenta antes de esa fecha, desde «Mi cuenta» en esta página.",
     acepto_cobro:"Entiendo que, al terminar los {d} días gratis, se cobrará automáticamente mi plan, salvo que pause o elimine mi cuenta antes.",
     e_cobro:"Para continuar, acepta el cobro automático al terminar la prueba (puedes pausar o eliminar tu cuenta cuando quieras).",
@@ -447,6 +488,7 @@ function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll("[data-tp]").forEach(e => { e.placeholder = t(e.dataset.tp); });
+  document.querySelectorAll("[data-ta]").forEach(e => { e.setAttribute("aria-label", t(e.dataset.ta)); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
   const rub = $("r-rubro"), tam = $("r-tamano"), ori = $("r-origen");
   [[rub, RUBROS], [tam, TAMANOS], [ori, ORIGENES]].forEach(([s, L]) => {
@@ -467,7 +509,9 @@ function dibujar() {
   dibujarPlanes();
   $("claves").hidden = !conClave();
   $("ir-entrar").hidden = !conClave();
-  const c = DLCuenta.leer(); if (c) mostrarCuenta(c);
+  const c = DLCuenta.leer();
+  if (enlaceCorreo.length && P) mostrarCorreo(c && c.id === enlaceCorreo[0] ? c : {});
+  else if (c && !enlaceCorreo.length) mostrarCuenta(c);
 }
 document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
   idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
@@ -540,9 +584,11 @@ $("form-registro").addEventListener("submit", ev => {
                      plan: d.plan, ciclo: d.ciclo, cobro_automatico: true, pais_codigo: d.pais_codigo, moneda: d.moneda,
                      fecha: new Date().toISOString().slice(0, 10), estado: "En prueba", pago_registrado: false };
     cuenta.requiere_pago = !!enlacePago(cuenta);
+    cuenta.requiere_confirmar = !!r.confirmar;            // la planilla mandó un código: falta confirmar el correo
     DLCuenta.guardar(cuenta);
     if (window.datalabEvento) window.datalabEvento("registro-" + (d.plan || "prueba"), "Creó su cuenta (" + d.plan + ")");
     mostrarCuenta(cuenta);
+    if (r.aviso_codigo) error("pc-error", "e_" + r.aviso_codigo);
   }).catch(e => {
     error("r-error", String(e && e.message) === "existe" ? "e_existe" : "e_red");
     if (String(e && e.message) === "existe") { $("e-correo").value = d.correo; }
@@ -563,9 +609,11 @@ $("form-entrar").addEventListener("submit", ev => {
     if (!r || !r.ok || !r.cuenta) throw new Error("clave");
     const c = { ...r.cuenta, clave_ok: true };
     c.requiere_pago = !c.pago_registrado && !!enlacePago(c);
+    c.requiere_confirmar = !!r.confirmar;
     DLCuenta.guardar(c);
     if (window.datalabEvento) window.datalabEvento("registro-entrar", "Entró a su cuenta");
     mostrarCuenta(c);
+    if (r.aviso_codigo) error("pc-error", "e_" + r.aviso_codigo);
   }).catch(e => error("e-error", String(e && e.message) === "clave" ? "e_entrar" : "e_red"))
     .finally(() => { b.disabled = false; b.textContent = txt; });
 });
@@ -585,18 +633,82 @@ function lineaCuenta(caja, c) {
   no.addEventListener("click", () => { DLCuenta.salir(); location.href = location.pathname; });
   caja.append(no);
 }
-function pasoActivo(n) { [1, 2, 3].forEach(i => $("paso" + i).classList.toggle("activo", i === n)); }
+function pasoActivo(n) { [1, 2, 3, 4].forEach(i => $("paso" + i).classList.toggle("activo", i === n)); }
 
 function mostrarCuenta(c) {
   $("form-registro").hidden = true; $("form-entrar").hidden = true;
   if (!mostrarCuenta.visto) { mostrarCuenta.visto = true; window.scrollTo(0, 0); }
   if (c.estado === "Eliminada") { DLCuenta.salir(); location.href = location.pathname; return; }
+  if (c.requiere_confirmar && !c.confirmado) return mostrarCorreo(c);
   if (faltaPago(c)) return mostrarPago(c);
   mostrarListo(c);
 }
 
+// Confirmar el correo: con el código escrito a mano o con el enlace del correo (registro.html#confirmar=ID.código)
+let enlaceCorreo = (location.hash.match(/^#confirmar=([\w-]+)\.(\d{6})$/) || []).slice(1);
+function mostrarCorreo(c) {
+  ["form-registro", "form-entrar", "paso-pago", "listo"].forEach(i => { $(i).hidden = true; });
+  $("paso-correo").hidden = false; pasoActivo(2);
+  const porEnlace = enlaceCorreo.length > 0;
+  $("pc-texto").textContent = porEnlace ? t("pc_texto_enlace") : t("pc_texto").replace("{c}", c.correo);
+  $("pc-ayuda").hidden = porEnlace;
+  if (porEnlace) $("pc-codigo").value = enlaceCorreo[1];
+  if (!c.correo) return $("pc-cuenta").replaceChildren();              // se abrió el enlace en otro equipo
+  lineaCuenta($("pc-cuenta"), c);
+  $("pc-cuenta").querySelector("button").textContent = t("pc_mal_escrito");
+}
+function cuentaPorConfirmar() { return enlaceCorreo.length ? { id: enlaceCorreo[0] } : DLCuenta.leer(); }
+function correoConfirmado(r) {
+  const guardada = DLCuenta.leer() || {}, id = (cuentaPorConfirmar() || {}).id;
+  const c = { ...(guardada.id === id ? guardada : {}), ...(r.cuenta || {}), confirmado: true, requiere_confirmar: false };
+  enlaceCorreo = []; if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  $("paso-correo").hidden = true;
+  if (!c.correo) {                                      // ya estaba confirmada y este equipo no la conoce: que entre
+    $("form-registro").hidden = true; $("form-entrar").hidden = false; pasoActivo(1); return;
+  }
+  c.requiere_pago = !c.pago_registrado && !!enlacePago(c);
+  DLCuenta.guardar(c);
+  if (window.datalabEvento) window.datalabEvento("registro-confirmado", "Confirmó su correo");
+  mostrarCuenta(c);
+}
+function errorCorreo(r) {
+  const k = "e_" + (r && r.error);
+  if (k !== "e_cuenta") return error("pc-error", T.es[k] ? k : "e_conexion");
+  enlaceCorreo = []; DLCuenta.salir(); history.replaceState(null, "", location.pathname);   // la cuenta ya no existe
+  $("paso-correo").hidden = true; $("form-entrar").hidden = false; pasoActivo(1); error("e-error", k);
+}
+$("form-codigo").addEventListener("submit", ev => {
+  ev.preventDefault();
+  $("pc-error").hidden = true; $("pc-aviso").hidden = true;
+  const c = cuentaPorConfirmar(), codigo = $("pc-codigo").value.replace(/\D/g, "");
+  if (!c) return;
+  if (codigo.length !== 6) return error("pc-error", "e_codigo");
+  const b = $("pc-confirmar"); b.disabled = true;
+  enviar({ accion: "confirmar", id: c.id, codigo }).then(r => {
+    if (r && r.ok) return correoConfirmado(r);
+    errorCorreo(r);
+  }).catch(() => error("pc-error", "e_conexion")).finally(() => { b.disabled = false; });
+});
+$("pc-reenviar").addEventListener("click", () => {
+  const c = cuentaPorConfirmar(), b = $("pc-reenviar"); if (!c) return;
+  $("pc-error").hidden = true; $("pc-aviso").hidden = true; b.disabled = true;
+  enviar({ accion: "reenviar", id: c.id }).then(r => {
+    if (r && r.ok && r.confirmado) return correoConfirmado(r);
+    if (!r || !r.ok) return errorCorreo(r);
+    $("pc-codigo").value = "";
+    $("pc-aviso").textContent = t("pc_enviado").replace("{c}", c.correo || "").replace(/ (a|to|para) \./, "."); $("pc-aviso").hidden = false;
+  }).catch(() => error("pc-error", "e_conexion")).finally(() => { b.disabled = false; });
+});
+// Si confirmó desde el teléfono, al volver a esta pestaña se muestra el paso siguiente sin escribir nada
+document.addEventListener("visibilitychange", () => {
+  const c = DLCuenta.leer();
+  if (document.hidden || $("paso-correo").hidden || enlaceCorreo.length || !c) return;
+  if (!c.requiere_confirmar) return mostrarCuenta(c);   // confirmó en otra pestaña de este navegador
+  enviar({ accion: "estado", id: c.id }).then(r => { if (r && r.ok && r.confirmado) correoConfirmado(r); }).catch(() => {});
+});
+
 function mostrarPago(c) {
-  $("paso-pago").hidden = false; $("listo").hidden = true; pasoActivo(2);
+  $("paso-pago").hidden = false; $("listo").hidden = true; $("paso-correo").hidden = true; pasoActivo(3);
   const pl = ((P && P.planes) || []).find(p => p.id === c.plan) || {}, mon = c.moneda || monedaDe(c.pais_codigo);
   const ciclo = c.ciclo === "anual" ? "anio" : "mes";
   $("pp-titulo").textContent = t("pp_titulo").replace("{n}", String(c.nombre || "").split(" ")[0] || c.empresa);
@@ -619,7 +731,7 @@ function confirmarPago(c, idSuscripcion) {
 $("pp-ya").addEventListener("click", () => { const c = DLCuenta.leer(); if (c) confirmarPago(c, ""); });
 
 function mostrarListo(c) {
-  $("paso-pago").hidden = true; $("listo").hidden = false; pasoActivo(3);
+  $("paso-pago").hidden = true; $("listo").hidden = false; $("paso-correo").hidden = true; pasoActivo(4);
   const pl = ((P && P.planes) || []).find(p => p.id === c.plan), dias = (P && P.prueba_dias) || 14;
   const nombre = String(c.nombre || "").split(" ")[0] || c.empresa;
   $("l-titulo").textContent = t("l_titulo").replace("{n}", nombre);
@@ -685,6 +797,7 @@ function alertaFinal() {
 
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 $("anio").textContent = new Date().getFullYear();
+if (enlaceCorreo.length) $("form-registro").hidden = true;
 dibujar();
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   P = p; dibujar();

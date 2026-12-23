@@ -495,9 +495,11 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   **Comprobante de pago por correo:** la planilla envía un comprobante con PDF al cliente (y copia para ti) cuando
   Mercado Pago avisa un pago aprobado (webhook, con `MP_ACCESS_TOKEN` en el script) o cuando registras un pago en el Panel.
   Es un comprobante, no una boleta o factura electrónica del SII.
-  **Orden del registro:** 1) crear la cuenta, 2) registrar el medio de pago con el enlace de suscripción del plan
-  (14 días gratis y luego cobro automático; la persona acepta un aviso claro con la fecha y el monto), 3) descargar.
-  Si el plan todavía no tiene enlace de pago, el paso 2 se omite. Al volver de Mercado Pago (`preapproval_id`) o de otro
+  **Orden del registro:** 1) crear la cuenta, 2) confirmar el correo con el botón o el código de 6 números que le llega
+  (dura 24 horas; máximo 5 códigos por día), 3) registrar el medio de pago con el enlace de suscripción del plan
+  (14 días gratis y luego cobro automático; la persona acepta un aviso claro con la fecha y el monto), 4) descargar.
+  La bienvenida y el aviso de cuenta nueva salen recién al confirmar. Si el plan todavía no tiene enlace de pago, el
+  paso 3 se omite. La confirmación necesita la versión 6 del script; con una anterior, la web funciona como antes. Al volver de Mercado Pago (`preapproval_id`) o de otro
   proveedor (`?pago=ok`), la planilla anota y, con token, comprueba la suscripción. En «Mi cuenta» la persona puede
   **pausar, reanudar o eliminar** su cuenta con su contraseña; la planilla pausa o cancela también la suscripción en
   Mercado Pago y, al eliminar, borra sus datos de contacto.

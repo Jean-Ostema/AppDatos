@@ -2,6 +2,7 @@
 import base64
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -582,6 +583,18 @@ def test_web_pide_cuenta_antes_de_descargar():
     assert "DLCuenta.registrado()" in (docs / "app" / "index.html").read_text(encoding="utf-8")
     gs = P.SCRIPT_REGISTRO.read_text(encoding="utf-8")
     assert "function doPost" in gs and "function doGet" in gs and "CLAVE_PANEL" in gs
+
+
+def test_confirmar_correo_antes_de_descargar():
+    """Sin confirmar el correo no hay descargas; el script se ejecuta de verdad con una planilla y un correo de mentira."""
+    reg = (RAIZ / "docs" / "registro.html").read_text(encoding="utf-8")
+    assert 'id="paso-correo"' in reg and "c.requiere_confirmar && !c.confirmado" in reg and "#confirmar=" in reg
+    assert "c.requiere_confirmar && !c.confirmado" in (RAIZ / "docs" / "cuenta.js").read_text(encoding="utf-8")
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node no está instalado")
+    r = subprocess.run([node, str(RAIZ / "tests" / "registro_google_prueba.js")], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and r.stdout.strip() == "ok", r.stderr
 
 
 def test_comprobante_y_dolar(priv):

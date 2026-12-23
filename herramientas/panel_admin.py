@@ -623,6 +623,7 @@ def cuentas_web(u: dict) -> None:
                         "Correo": c.get("correo"), "Teléfono": c.get("telefono"), "Rubro": c.get("rubro"),
                         "Personas": c.get("tamano"), "Ciudad": c.get("ciudad"), "País": c.get("pais"),
                         "Estado": c.get("estado"),
+                        "Correo confirmado": "✅ Sí" if c.get("confirmado") in (True, "TRUE", "true") else "No",
                         "Medio de pago": "✅ Registrado" if c.get("pago_registrado") in (True, "TRUE", "true") else "—",
                         "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
                         "Ya es cliente": "No" if c in nuevas else "Sí"} for c in cuentas])

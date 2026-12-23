@@ -2,7 +2,7 @@
 
 - Se guarda solo al cargarlo y se vuelve a guardar cada vez que cambia (limpieza, transformación, actualización desde
   la nube o una base de datos).
-- No vence y no se borra al actualizar DataLab: vive en la carpeta de datos de DataLab (`%USERPROFILE%\\.datalab` o la
+- No vence y no se borra al actualizar DataCleanboard: vive en la carpeta de datos de DataCleanboard (`%USERPROFILE%\\.datalab` o la
   variable DATALAB_DATOS), fuera de la carpeta donde se instala la aplicación.
 - Cada dueño tiene su propia carpeta: una cuenta de usuario («u_…») o, sin cuentas, el identificador de su navegador.
   Una persona nunca ve los datasets de otra. Con una cuenta, los mismos datasets se ven desde cualquier equipo o teléfono.

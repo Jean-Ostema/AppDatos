@@ -4,7 +4,7 @@
     "eti": "TU CONSULTOR DE DATOS",
     "titulo": "Sube tus datos. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.",
     "formatos": "Sirve con Excel, CSV, JSON, Parquet o tu base de datos (PostgreSQL, MySQL, SQL Server, SQLite).",
-    "bajada": "¿Qué te están diciendo tus ventas? DataLab te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
+    "bajada": "¿Qué te están diciendo tus ventas? DataCleanboard te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
     "boton": "Pruébalo gratis",
     "demo_archivo": "ventas_2025.xlsx",
     "demo_pasos": [
@@ -36,7 +36,7 @@
     ],
     "consultor": {
       "titulo": "Como tener un consultor de datos en tu equipo",
-      "sub": "Después de analizar tus datos, DataLab te avisa qué cambió, te muestra lo que viene y te dice qué hacer para vender más. En palabras simples.",
+      "sub": "Después de analizar tus datos, DataCleanboard te avisa qué cambió, te muestra lo que viene y te dice qué hacer para vender más. En palabras simples.",
       "puntos": [
         "Te avisa cuando algo se sale de lo normal: una baja, un cliente que dejó de comprar, un monto raro.",
         "Te explica de dónde viene el cambio: qué producto, sucursal o cliente lo causó.",
@@ -53,14 +53,14 @@
         "Ofrece packs o combos en las compras pequeñas: subir 10% su monto suma $3 millones.",
         "Prepara noviembre, tu mejor mes: compra stock y define promociones en octubre."
       ],
-      "nota": "Cifras de ejemplo. Con tus datos, DataLab calcula las tuyas."
+      "nota": "Cifras de ejemplo. Con tus datos, DataCleanboard calcula las tuyas."
     }
   },
   "en": {
     "eti": "YOUR DATA CONSULTANT",
     "titulo": "Upload your data. In seconds you get your report and the questions your business needs to answer.",
     "formatos": "Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).",
-    "bajada": "What are your sales telling you? DataLab tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
+    "bajada": "What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
     "boton": "Try it free",
     "demo_archivo": "sales_2025.xlsx",
     "demo_pasos": [
@@ -92,7 +92,7 @@
     ],
     "consultor": {
       "titulo": "Like having a data consultant on your team",
-      "sub": "After analyzing your data, DataLab tells you what changed, shows you what is coming and tells you what to do to sell more. In plain words.",
+      "sub": "After analyzing your data, DataCleanboard tells you what changed, shows you what is coming and tells you what to do to sell more. In plain words.",
       "puntos": [
         "It alerts you when something looks unusual: a drop, a customer who stopped buying, an odd amount.",
         "It explains where the change comes from: which product, branch or customer caused it.",
@@ -109,14 +109,14 @@
         "Offer bundles on small purchases: raising their amount by 10% adds $3 million.",
         "Get ready for November, your best month: buy stock and plan promotions in October."
       ],
-      "nota": "Sample figures. With your data, DataLab calculates yours."
+      "nota": "Sample figures. With your data, DataCleanboard calculates yours."
     }
   },
   "pt": {
     "eti": "SEU CONSULTOR DE DADOS",
     "titulo": "Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.",
     "formatos": "Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).",
-    "bajada": "O que suas vendas estão dizendo? O DataLab conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
+    "bajada": "O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
     "boton": "Teste grátis",
     "demo_archivo": "vendas_2025.xlsx",
     "demo_pasos": [
@@ -148,7 +148,7 @@
     ],
     "consultor": {
       "titulo": "Como ter um consultor de dados na sua equipe",
-      "sub": "Depois de analisar seus dados, o DataLab avisa o que mudou, mostra o que vem por aí e diz o que fazer para vender mais. Em palavras simples.",
+      "sub": "Depois de analisar seus dados, o DataCleanboard avisa o que mudou, mostra o que vem por aí e diz o que fazer para vender mais. Em palavras simples.",
       "puntos": [
         "Avisa quando algo sai do normal: uma queda, um cliente que parou de comprar, um valor estranho.",
         "Explica de onde vem a mudança: qual produto, filial ou cliente a causou.",
@@ -165,7 +165,7 @@
         "Ofereça kits ou combos nas compras pequenas: subir 10% o valor delas soma R$ 30 mil.",
         "Prepare novembro, seu melhor mês: compre estoque e defina promoções em outubro."
       ],
-      "nota": "Números de exemplo. Com seus dados, o DataLab calcula os seus."
+      "nota": "Números de exemplo. Com seus dados, o DataCleanboard calcula os seus."
     }
   }
 }

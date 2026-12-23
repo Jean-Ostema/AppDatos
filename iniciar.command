@@ -13,5 +13,5 @@ if ! .venv/bin/python -c "import streamlit, pandas, plotly, duckdb, openpyxl, sq
   .venv/bin/python -m pip install --upgrade pip
   .venv/bin/python -m pip install -r requirements.txt || { echo "La instalación falló."; read -r; exit 1; }
 fi
-echo "Abriendo DataLab en el navegador. Para cerrar la app, cierra esta ventana."
+echo "Abriendo DataCleanboard en el navegador. Para cerrar la app, cierra esta ventana."
 .venv/bin/python -m streamlit run app.py

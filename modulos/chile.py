@@ -89,7 +89,7 @@ def uf_txt(v) -> str:
 def uf_del_dia(timeout: float = 6.0) -> tuple[float, str] | None:
     """Valor de la UF de hoy desde mindicador.cl (datos del Banco Central). None si no hay internet."""
     try:
-        req = urllib.request.Request("https://mindicador.cl/api/uf", headers={"User-Agent": "DataLab"})
+        req = urllib.request.Request("https://mindicador.cl/api/uf", headers={"User-Agent": "DataCleanboard"})
         with urllib.request.urlopen(req, timeout=timeout) as r:   # noqa: S310 (URL fija)
             d = json.loads(r.read().decode("utf-8"))
         s = d["serie"][0]

@@ -1,6 +1,6 @@
 @echo off
-rem Abre el Panel de administracion de DataLab (pagina web, aplicacion y licencias). Solo para el dueno de DataLab.
-title DataLab - Panel de administracion
+rem Abre el Panel de administracion de DataCleanboard (pagina web, aplicacion y licencias). Solo para el dueno de DataCleanboard.
+title DataCleanboard - Panel de administracion
 cd /d "%~dp0"
 rem El panel usa el puerto 8599 para no chocar con la app (8501) ni con otras copias abiertas.
 rem Si el panel ya esta abierto, solo abre el navegador.

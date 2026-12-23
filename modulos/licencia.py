@@ -1,10 +1,10 @@
 """Licencia por empresa y período de prueba gratis.
 
 Cómo funciona:
-- La primera vez que DataLab se abre en un computador empieza la prueba gratis (los días están en docs/producto.json).
+- La primera vez que DataCleanboard se abre en un computador empieza la prueba gratis (los días están en docs/producto.json).
 - Al comprar, la empresa recibe una clave de licencia (texto que empieza con «DL2-»). Se pega en la página
   «Licencia y planes» y queda guardada en el computador.
-- La clave está FIRMADA con una llave privada que solo tiene el dueño de DataLab (herramientas/licencias.py).
+- La clave está FIRMADA con una llave privada que solo tiene el dueño de DataCleanboard (herramientas/licencias.py).
   La app solo trae la llave pública: puede comprobar una clave, pero no fabricarla. Si alguien cambia una letra de la
   clave (la empresa, el plan o la fecha), la firma deja de calzar y la clave no se acepta.
 - Todo funciona sin internet: no se envía nada a ningún servidor.
@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 
 PREFIJO = "DL2-"
-# Llave pública de DataLab (la privada NO está en el repositorio). Se cambia con: python herramientas/licencias.py llaves
+# Llave pública de DataCleanboard (la privada NO está en el repositorio). Se cambia con: python herramientas/licencias.py llaves
 LLAVE_PUBLICA = "2c137e15153911c29cf15b2460c30cbe8483ac9ecd7806c1a9384546488aba34"
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -33,7 +33,7 @@ def producto() -> dict:
     try:
         return json.loads(PRODUCTO.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001  (archivo ausente o dañado: valores mínimos)
-        return {"version": "2.0.0", "nombre": "DataLab", "soporte": {}, "prueba_dias": 14, "planes": [], "moneda": "CLP"}
+        return {"version": "2.0.0", "nombre": "DataCleanboard", "soporte": {}, "prueba_dias": 14, "planes": [], "moneda": "CLP"}
 
 
 def precio(valor, moneda="CLP") -> str:
@@ -62,13 +62,13 @@ def enlace_contratar(plan: dict, ciclo: str = "mes", texto: str = "") -> str:
             return u
     p = producto()
     s = p.get("soporte") or {}
-    texto = texto or f"Hola, quiero contratar el plan {plan.get('nombre', '')} de DataLab."
+    texto = texto or f"Hola, quiero contratar el plan {plan.get('nombre', '')} de DataCleanboard."
     wa = enlace_whatsapp(s.get("whatsapp", ""), texto)
     if wa:
         return wa
     if s.get("correo"):
         from urllib.parse import quote
-        return f"mailto:{s['correo']}?subject={quote('Contratar DataLab ' + str(plan.get('nombre', '')))}&body={quote(texto)}"
+        return f"mailto:{s['correo']}?subject={quote('Contratar DataCleanboard ' + str(plan.get('nombre', '')))}&body={quote(texto)}"
     return (p.get("web") or "").rstrip("/") + "/#planes" if p.get("web") else ""
 
 
@@ -280,7 +280,7 @@ def estado(hoy: dt.date | None = None) -> dict:
         return {"tipo": "prueba", "dias": quedan, "datos": None,
                 "mensaje": f"Prueba gratis: te quedan {quedan} día{'s' if quedan != 1 else ''}."}
     return {"tipo": "vencida", "dias": 0, "datos": None,
-            "mensaje": "Terminó la prueba gratis. Activa una licencia para seguir usando DataLab."}
+            "mensaje": "Terminó la prueba gratis. Activa una licencia para seguir usando DataCleanboard."}
 
 
 def activar(clave: str) -> dict:

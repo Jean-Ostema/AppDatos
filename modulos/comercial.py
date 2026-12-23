@@ -41,7 +41,7 @@ def _refrescar():
     st.session_state.pop("_lic_estado", None)
 
 
-def contactos_md(texto_whatsapp="Hola, tengo una consulta sobre DataLab") -> str:
+def contactos_md(texto_whatsapp="Hola, tengo una consulta sobre DataCleanboard") -> str:
     """Correo y WhatsApp como enlaces. Si todavía no están configurados, lo dice."""
     s = L.producto().get("soporte", {})
     partes = []
@@ -65,10 +65,10 @@ def pie_lateral():
     if s.get("correo"):
         enlaces.append(f'<a href="mailto:{html.escape(s["correo"])}" style="color:#93c5fd">Correo</a>')
     from .idioma import t
-    wa = L.enlace_whatsapp(s.get("whatsapp", ""), t("Hola, necesito ayuda con DataLab"))
+    wa = L.enlace_whatsapp(s.get("whatsapp", ""), t("Hola, necesito ayuda con DataCleanboard"))
     if wa:
         enlaces.append(f'<a href="{html.escape(wa)}" target="_blank" style="color:#93c5fd">WhatsApp</a>')
-    st.markdown(f'<div class="privado">DataLab {html.escape(p.get("version", ""))}'
+    st.markdown(f'<div class="privado">DataCleanboard {html.escape(p.get("version", ""))}'
                 + (" · Soporte: " + " · ".join(enlaces) if enlaces else "") + "</div>", unsafe_allow_html=True)
 
 
@@ -91,13 +91,13 @@ def tarjetas_planes():
                 st.markdown(f"- {x}")
             ciclos = [("mes", "mensual")] + ([("anio", "anual")] if pl.get("precio_anio") else [])
             for ciclo, nombre in ciclos:
-                destino = L.enlace_contratar(pl, ciclo, t("Hola, quiero contratar el plan {0} de DataLab ({1}).")
+                destino = L.enlace_contratar(pl, ciclo, t("Hola, quiero contratar el plan {0} de DataCleanboard ({1}).")
                                              .replace("{0}", pl["nombre"]).replace("{1}", t(nombre)))
                 if destino:
                     etiqueta = f"Contratar {pl['nombre']}" + (" (anual)" if ciclo == "anio" else "")
                     st.link_button(etiqueta, destino, type="primary" if ciclo == "mes" else "secondary",
                                    icon=":material/shopping_cart:", width="stretch")
-    contacto = contactos_md("Hola, quiero comprar DataLab")
+    contacto = contactos_md("Hola, quiero comprar DataCleanboard")
     st.caption(f"Prueba gratis de {p.get('prueba_dias', 14)} días con todas las funciones. Precios por empresa, "
                "no por persona." + (" Para pedir factura o resolver dudas, escríbenos: " + contacto if contacto else ""))
     st.caption("**Cómo contratar:** 1) pulsa «Contratar» y paga · 2) recibes tu clave de licencia por correo · "
@@ -114,7 +114,7 @@ def pagina_licencia():
         c2.metric("Plan", d["plan"])
         c3.metric("Días que quedan", e["dias"])
         if e["dias"] <= 30:
-            st.warning("La licencia vence pronto. Escríbenos para renovarla. " + contactos_md("Hola, quiero renovar DataLab"))
+            st.warning("La licencia vence pronto. Escríbenos para renovarla. " + contactos_md("Hola, quiero renovar DataCleanboard"))
     elif e["tipo"] == "prueba":
         st.info(f"⏳ {e['mensaje']} Tienes todas las funciones. Cuando quieras, activa tu licencia aquí abajo.")
     else:
@@ -149,7 +149,7 @@ def pagina_soporte(manual=None):
     """manual: función que dibuja los botones para descargar el manual de usuario (vive en app.py)."""
     p = L.producto()
     s = p.get("soporte", {})
-    contacto = contactos_md("Hola, necesito ayuda con DataLab")
+    contacto = contactos_md("Hola, necesito ayuda con DataCleanboard")
     if contacto:
         st.markdown("#### ¿Necesitas ayuda?")
         st.markdown(contacto)
@@ -162,7 +162,7 @@ def pagina_soporte(manual=None):
         manual()
     c1, c2 = st.columns(2)
     if p.get("web"):
-        c1.link_button("🌐 Página de DataLab", p["web"], width="stretch")
+        c1.link_button("🌐 Página de DataCleanboard", p["web"], width="stretch")
     if p.get("descarga"):
         c2.link_button(f"⬇️ Descargar la última versión", p["descarga"], width="stretch")
     st.markdown("#### Política de privacidad")
@@ -175,13 +175,13 @@ def bloquear_si_vencida():
         return
     if estado_actual()["tipo"] != "vencida":
         return
-    st.title("🔑 Activa DataLab")
+    st.title("🔑 Activa DataCleanboard")
     pagina_licencia()
     st.stop()
 
 
 def aviso_del_dueno():
-    """Aviso que el dueño de DataLab escribe en el Panel de administración (docs/producto.json → avisos.app)."""
+    """Aviso que el dueño de DataCleanboard escribe en el Panel de administración (docs/producto.json → avisos.app)."""
     a = L.producto().get("avisos") or {}
     texto = str(a.get("app") or "").strip()
     if texto:

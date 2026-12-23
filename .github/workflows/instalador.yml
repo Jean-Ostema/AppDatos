@@ -1,8 +1,8 @@
-# Arma el instalador de Windows de un clic (DataLab_Instalador.exe), con Python incluido, y lo PRUEBA en un Windows real:
-# lo instala en silencio, abre DataLab y comprueba que la app responde.
+# Arma el instalador de Windows de un clic (DataCleanboard_Instalador.exe), con Python incluido, y lo PRUEBA en un Windows real:
+# lo instala en silencio, abre DataCleanboard y comprueba que la app responde.
 # Se descarga desde la pestaña Actions (artefacto) o, si se publica una etiqueta v*, desde Releases.
 # Enlace fijo de descarga (siempre la última versión):
-#   https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe
+#   https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Instalador.exe
 name: Instalador de Windows
 
 on:
@@ -38,19 +38,44 @@ jobs:
           if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}".TrimStart("v") -ne $v) {
             throw "La etiqueta ${{ github.ref_name }} no coincide con la versión $v de docs/producto.json"
           }
-          & $iscc "/DAppVersion=$v" instalador\DataLab.iss
+          & $iscc "/DAppVersion=$v" instalador\DataCleanboard.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Probar la actualización desde DataLab (nombre anterior)
+        shell: pwsh
+        run: |
+          # Quien tiene DataLab 2.1.0 instala encima: misma carpeta, sin perder lo guardado y sin accesos directos duplicados
+          $o = @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART")
+          Invoke-WebRequest -UseBasicParsing "https://github.com/jean-ostema/appdatos/releases/download/v2.1.0/DataLab_Instalador.exe" -OutFile anterior.exe
+          Start-Process .\anterior.exe -ArgumentList ($o + "/TASKS=escritorio") -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\DataLab"
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          $esc = [Environment]::GetFolderPath("Desktop")
+          if (-not (Test-Path "$dir\DataLab.vbs")) { throw "No se instaló la versión anterior" }
+          New-Item -ItemType Directory -Force "$dir\app\plantillas" | Out-Null
+          Set-Content "$dir\app\plantillas\mia.json" "{}"
+          $p = Start-Process dist\DataCleanboard_Instalador.exe -ArgumentList $o -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "La actualización terminó con código $($p.ExitCode)" }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\DataCleanboard") { throw "Se instaló una segunda copia en vez de actualizar" }
+          foreach ($f in @("$dir\DataCleanboard.vbs", "$dir\DataLab.vbs", "$dir\app\plantillas\mia.json", "$menu\DataCleanboard\DataCleanboard.lnk", "$esc\DataCleanboard.lnk")) {
+            if (-not (Test-Path $f)) { throw "Falta $f después de actualizar" }
+          }
+          foreach ($f in @("$menu\DataLab", "$esc\DataLab.lnk")) { if (Test-Path $f) { throw "Quedó el acceso anterior: $f" } }
+          $des = Get-ChildItem "$dir\unins*.exe" | Select-Object -First 1
+          Start-Process $des.FullName -ArgumentList $o -Wait
+          if (Test-Path "$dir\python\python.exe") { throw "La desinstalación dejó archivos" }
+          Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+          Write-Host "Actualización desde DataLab correcta"
       - name: Probar el instalador (instalar, abrir y desinstalar)
         shell: pwsh
         run: |
-          $p = Start-Process dist\DataLab_Instalador.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/TASKS=escritorio","/LOG=instalacion.log" -Wait -PassThru
+          $p = Start-Process dist\DataCleanboard_Instalador.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/TASKS=escritorio","/LOG=instalacion.log" -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content instalacion.log -Tail 40; throw "El instalador terminó con código $($p.ExitCode)" }
-          $dir = "$env:LOCALAPPDATA\Programs\DataLab"
-          foreach ($f in @("DataLab.bat", "DataLab.vbs", "python\python.exe", "app\app.py", "app\docs\producto.json")) {
+          $dir = "$env:LOCALAPPDATA\Programs\DataCleanboard"
+          foreach ($f in @("DataCleanboard.bat", "DataCleanboard.vbs", "python\python.exe", "app\app.py", "app\docs\producto.json")) {
             if (-not (Test-Path "$dir\$f")) { throw "Falta $f en la instalación" }
           }
-          if (-not (Test-Path "$env:USERPROFILE\Desktop\DataLab.lnk")) { Write-Warning "No se creó el acceso directo del escritorio" }
-          # Abre DataLab como lo hace el acceso directo, pero sin navegador
+          if (-not (Test-Path "$env:USERPROFILE\Desktop\DataCleanboard.lnk")) { Write-Warning "No se creó el acceso directo del escritorio" }
+          # Abre DataCleanboard como lo hace el acceso directo, pero sin navegador
           $env:DATALAB_EDICION = "escritorio"
           $srv = Start-Process "$dir\python\python.exe" -WorkingDirectory "$dir\app" -PassThru -NoNewWindow `
             -ArgumentList "-m","streamlit","run","app.py","--server.headless","true","--server.port","8501" `
@@ -60,11 +85,11 @@ jobs:
             Start-Sleep 2
             try { if ((Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8501/_stcore/health).Content -match "ok") { $ok = $true; break } } catch {}
           }
-          if (-not $ok) { Get-Content salida.log, errores.log -Tail 60; throw "DataLab no respondió en 2 minutos" }
+          if (-not $ok) { Get-Content salida.log, errores.log -Tail 60; throw "DataCleanboard no respondió en 2 minutos" }
           # Ejecuta la página de inicio completa con el Python instalado (detecta errores al dibujar la app)
           & "$dir\python\python.exe" -c "import sys; sys.path.insert(0, r'$dir\app'); import os; os.chdir(r'$dir\app'); from streamlit.testing.v1 import AppTest; at = AppTest.from_file('app.py', default_timeout=120).run(); errs = [e.value for e in at.exception]; print('Errores:', errs); sys.exit(1 if errs else 0)"
           if ($LASTEXITCODE -ne 0) { throw "La app instalada muestra errores" }
-          Write-Host "DataLab instalado y funcionando"
+          Write-Host "DataCleanboard instalado y funcionando"
           Stop-Process -Id $srv.Id -Force
           Start-Sleep 2
           $des = Get-ChildItem "$dir\unins*.exe" | Select-Object -First 1
@@ -73,20 +98,22 @@ jobs:
           Write-Host "Desinstalación correcta"
       - uses: actions/upload-artifact@v4
         with:
-          name: DataLab_Instalador
-          path: dist/DataLab_Instalador.exe
+          name: DataCleanboard_Instalador
+          path: dist/DataCleanboard_Instalador.exe
       - name: Publicar en Releases (solo con etiqueta)
         if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Copia con el nombre anterior: los enlaces de descarga que ya tienen los clientes siguen funcionando
+          Copy-Item dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe
           # Si la versión se creó a mano en GitHub (Releases → «Draft a new release»), solo se le agrega el instalador
           gh release view "${{ github.ref_name }}" *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "${{ github.ref_name }}" dist/DataLab_Instalador.exe --clobber
-            gh release edit "${{ github.ref_name }}" --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md
+            gh release upload "${{ github.ref_name }}" dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe --clobber
+            gh release edit "${{ github.ref_name }}" --title "DataCleanboard ${{ github.ref_name }}" --notes-file docs/novedades.md
           } else {
-            gh release create "${{ github.ref_name }}" dist/DataLab_Instalador.exe --title "DataLab ${{ github.ref_name }}" --notes-file docs/novedades.md
+            gh release create "${{ github.ref_name }}" dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe --title "DataCleanboard ${{ github.ref_name }}" --notes-file docs/novedades.md
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }

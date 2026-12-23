@@ -1,4 +1,4 @@
-"""Panel de administración de DataLab: la página web y la aplicación, con usuario y contraseña.
+"""Panel de administración de DataCleanboard: la página web y la aplicación, con usuario y contraseña.
 
 Se abre con «panel_admin.bat» (o: streamlit run herramientas/panel_admin.py --server.port 8599).
 Solo funciona en el computador donde se abre (no queda visible en internet) y NO va en el instalador.
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import panel as P  # noqa: E402
 import analitica as A  # noqa: E402
 
-st.set_page_config(page_title="Panel de administración · DataLab", page_icon="🛠️", layout="wide")
+st.set_page_config(page_title="Panel de administración · DataCleanboard", page_icon="🛠️", layout="wide")
 
 LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://jean-ostema.github.io/AppDatos/"
@@ -215,7 +215,7 @@ def mostrar_aviso() -> None:
 
 # ─────────────────────────── Ingreso ───────────────────────────
 def pantalla_primer_usuario() -> None:
-    st.title("Panel de administración de DataLab")
+    st.title("Panel de administración de DataCleanboard")
     st.info("Es la primera vez que se abre el panel. Crea tu usuario de administrador. "
             "La contraseña no se guarda en ninguna parte: solo una huella cifrada para comprobarla.")
     with st.form("primer_usuario"):
@@ -245,7 +245,7 @@ def pantalla_ingreso() -> None:
         if LOGO.exists():
             st.image(str(LOGO), width=72)
         st.title("Panel de administración")
-        st.caption("DataLab · página web y aplicación")
+        st.caption("DataCleanboard · página web y aplicación")
         with st.form("ingreso"):
             usuario = st.text_input("Usuario", key="in_usuario")
             clave = st.text_input("Contraseña", type="password", key="in_clave")
@@ -295,7 +295,7 @@ def seccion(texto: str) -> None:
 def pagina_inicio(u: dict) -> None:
     hoy = dt.date.today()
     st.title(f"Hola, {u['nombre']} 👋")
-    st.caption(f"{DIAS_ES[hoy.weekday()].capitalize()} {hoy.day} de {MESES_ES[hoy.month - 1]} de {hoy.year} · así está DataLab hoy.")
+    st.caption(f"{DIAS_ES[hoy.weekday()].capitalize()} {hoy.day} de {MESES_ES[hoy.month - 1]} de {hoy.year} · así está DataCleanboard hoy.")
     prod = P.producto()
     lic = P.licencias_emitidas()
     if u["rol"] in ("admin", "cobranza"):
@@ -428,7 +428,7 @@ def tabla_cobro(filas: list[dict]) -> None:
             if wa:
                 c3.link_button("💬 Recordar por WhatsApp", wa, use_container_width=True)
             if f.get("correo"):
-                c3.link_button("✉️ Recordar por correo", f"mailto:{f['correo']}?subject={quote('Pago DataLab')}&body={quote(msj)}",
+                c3.link_button("✉️ Recordar por correo", f"mailto:{f['correo']}?subject={quote('Pago DataCleanboard')}&body={quote(msj)}",
                                use_container_width=True)
 
 
@@ -486,7 +486,7 @@ def pagina_clientes(u: dict) -> None:
                                 "Debe": dinero(f["deuda"]) if f["deuda"] else "—", "Total pagado": dinero(f["total_pagado"]),
                                 "Correo": f["correo"], "Teléfono": f["telefono"], "País": f["pais"]} for f in vista])
             st.dataframe(df, hide_index=True, use_container_width=True)
-            st.download_button("⬇️ Descargar clientes (CSV para Excel)", P.exportar_clientes_csv(), "clientes_datalab.csv", "text/csv")
+            st.download_button("⬇️ Descargar clientes (CSV para Excel)", P.exportar_clientes_csv(), "clientes_datacleanboard.csv", "text/csv")
             st.divider()
             st.markdown("**Editar o borrar un cliente**")
             ids = {f["id"]: f["empresa"] for f in filas}
@@ -551,7 +551,7 @@ def pagina_clientes(u: dict) -> None:
                                for p in sorted(pg, key=lambda x: x["fecha"], reverse=True)])
             st.dataframe(df.drop(columns="id").assign(Monto=df["Monto"].map(dinero)), hide_index=True, use_container_width=True)
             st.download_button("⬇️ Descargar pagos (CSV para Excel)", df.drop(columns="id").to_csv(index=False, sep=";").encode("utf-8-sig"),
-                               "pagos_datalab.csv", "text/csv")
+                               "pagos_datacleanboard.csv", "text/csv")
             with st.expander("📧 Enviar o reenviar el comprobante de un pago"):
                 pid_c = st.selectbox("Pago", df["id"], key="pago_comprobante", format_func=lambda x: " · ".join(
                     str(v) for v in df.loc[df["id"] == x, ["Fecha", "Cliente", "Monto"]].iloc[0].map(lambda v: dinero(v) if isinstance(v, float) else v)))
@@ -627,7 +627,7 @@ def cuentas_web(u: dict) -> None:
                         "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
                         "Ya es cliente": "No" if c in nuevas else "Sí"} for c in cuentas])
     st.dataframe(df, hide_index=True, use_container_width=True)
-    st.download_button("⬇️ Descargar cuentas (CSV para Excel)", P.exportar_cuentas_csv(cuentas), "cuentas_web_datalab.csv", "text/csv")
+    st.download_button("⬇️ Descargar cuentas (CSV para Excel)", P.exportar_cuentas_csv(cuentas), "cuentas_web_datacleanboard.csv", "text/csv")
     if nuevas:
         st.divider()
         st.markdown("**Hacer seguimiento**")
@@ -643,13 +643,13 @@ def cuentas_web(u: dict) -> None:
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))
-        saludo = (f"Hola {str(c.get('nombre') or '').split(' ')[0]}, te escribimos de DataLab. Vimos que creaste tu cuenta para "
+        saludo = (f"Hola {str(c.get('nombre') or '').split(' ')[0]}, te escribimos de DataCleanboard. Vimos que creaste tu cuenta para "
                   f"{c.get('empresa')}. ¿Pudiste instalarlo? Si quieres, te ayudamos a cargar tus datos y armar tu primer informe.")
         wa = P.L.enlace_whatsapp(c.get("telefono", ""), saludo)
         if wa:
             b2.link_button("💬 Escribir por WhatsApp", wa, use_container_width=True)
         if c.get("correo"):
-            b3.link_button("✉️ Escribir por correo", f"mailto:{c['correo']}?subject={quote('Tu cuenta de DataLab')}&body={quote(saludo)}",
+            b3.link_button("✉️ Escribir por correo", f"mailto:{c['correo']}?subject={quote('Tu cuenta de DataCleanboard')}&body={quote(saludo)}",
                            use_container_width=True)
 
 
@@ -682,7 +682,7 @@ def borrar_filas_web(cuentas: list, pagos_web: list) -> None:
 
 def pagina_contenido(u: dict) -> None:
     st.title("Contenido de la web")
-    st.caption("Lo que explica en detalle qué hace DataLab. Agrega, cambia o borra filas como en Excel "
+    st.caption("Lo que explica en detalle qué hace DataCleanboard. Agrega, cambia o borra filas como en Excel "
                "(la fila vacía de abajo sirve para agregar; para borrar, marca la fila y pulsa la papelera).")
     prod = P.producto()
     st.subheader("Cómo funciona, paso a paso")
@@ -771,7 +771,7 @@ def pagina_portada(u: dict) -> None:
 
 def pagina_nosotros(u: dict) -> None:
     st.title("Quiénes somos y diferencias")
-    st.caption("Lo que se ve en la página «Nosotros» (nosotros.html) y en el bloque «Por qué DataLab» de la portada "
+    st.caption("Lo que se ve en la página «Nosotros» (nosotros.html) y en el bloque «Por qué DataCleanboard» de la portada "
                "(las 4 primeras diferencias). Si dejas un idioma vacío, se muestra el español. Luego pulsa «Publicar».")
     idioma = st.radio("Idioma", list(P.IDIOMAS), format_func=P.IDIOMAS.get, horizontal=True, key="nos_idioma")
     d = P.nosotros()
@@ -802,7 +802,7 @@ def pagina_nosotros(u: dict) -> None:
         diferencias = tabla_tarjetas("diferencias", "Qué nos hace diferentes")
         st.subheader("Comparación con otras herramientas")
         st.caption("Escribe solo lo que se pueda comprobar en la página oficial de cada herramienta, y revisa los precios de vez en cuando.")
-        cols = (x.get("columnas") or ["", "DataLab", "Power BI", "Tableau", "Excel a mano"]) + [""] * 5
+        cols = (x.get("columnas") or ["", "DataCleanboard", "Power BI", "Tableau", "Excel a mano"]) + [""] * 5
         cc = st.columns(4)
         nombres = [cc[i - 1].text_input(f"Columna {i + 1}", cols[i], key=k + f"col{i}") for i in range(1, 5)]
         comp = pd.DataFrame([dict(zip(["Aspecto", "c1", "c2", "c3", "c4"], (f + [""] * 5)[:5])) for f in x.get("comparacion", [])],
@@ -877,7 +877,7 @@ def pagina_blog(u: dict) -> None:
                                      index=lista_cats.index(a["categoria"]) if a.get("categoria") in lista_cats else 0)
             c1, c2, c3 = st.columns([1, 1.4, 2.4])
             icono = c1.text_input("Ícono (emoji)", a.get("icono", "📘"), key=k + "icono", max_chars=4)
-            autor = c2.text_input("Autor", a.get("autor", "Equipo DataLab"), key=k + "autor")
+            autor = c2.text_input("Autor", a.get("autor", "Equipo DataCleanboard"), key=k + "autor")
             imagen = c3.text_input("Imagen de portada (opcional)", a.get("imagen", ""), key=k + "img",
                                    placeholder="https://…/foto.jpg", help="Vacío: se muestra el ícono sobre un fondo de color.")
             c1, c2 = st.columns(2)
@@ -1090,7 +1090,7 @@ def pagina_web(u: dict) -> None:
 def ayuda_planilla_cuentas() -> None:
     with st.expander("📋 Cómo crear la planilla de Google para las cuentas (5 minutos, una sola vez)"):
         st.markdown(
-            "1. Crea una planilla nueva en [sheets.google.com](https://sheets.google.com), por ejemplo «Cuentas DataLab».\n"
+            "1. Crea una planilla nueva en [sheets.google.com](https://sheets.google.com), por ejemplo «Cuentas DataCleanboard».\n"
             "2. Menú **Extensiones → Apps Script**. Borra lo que aparece y pega el código de abajo.\n"
             "3. Cambia `CLAVE_PANEL` por una frase larga que solo tú conozcas y pégala también aquí arriba.\n"
             "4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Acceso: *Cualquier persona*.\n"
@@ -1133,7 +1133,7 @@ def pagina_app(u: dict) -> None:
                           help="Apagado: todos usan la app sin clave. Encendido: tras la prueba gratis, piden una clave de licencia.")
         avisos = prod.get("avisos") or {}
         aviso_app = st.text_area("Aviso dentro de la app (vacío = sin aviso)", avisos.get("app", ""), height=80,
-                                 help="Aparece arriba de todas las páginas de DataLab. En la app en línea se ve apenas publicas; "
+                                 help="Aparece arriba de todas las páginas de DataCleanboard. En la app en línea se ve apenas publicas; "
                                       "en la instalada, con la próxima versión del instalador.")
         tipos = {"info": "📢 Información", "success": "🎉 Buena noticia", "warning": "⚠️ Importante"}
         aviso_tipo = st.radio("Tipo de aviso", list(tipos), format_func=tipos.get, horizontal=True,
@@ -1239,7 +1239,7 @@ def pagina_publicar(u: dict) -> None:
     with st.expander("🔗 Conexión con GitHub" + (" (conectado)" if tok else " (falta conectar)"), expanded=not tok):
         st.markdown(
             f"1. Abre [crear clave de acceso en GitHub]({CREAR_TOKEN}) (entra con tu cuenta de GitHub).\n"
-            "2. Nombre: *Panel DataLab*. Vencimiento: 1 año.\n"
+            "2. Nombre: *Panel DataCleanboard*. Vencimiento: 1 año.\n"
             "3. En *Repository access* elige **Only select repositories** → **appdatos**.\n"
             "4. En *Permissions* → *Repository permissions* → **Contents: Read and write**.\n"
             "5. Pulsa *Generate token*, copia la clave (empieza con `github_pat_`) y pégala aquí.\n\n"
@@ -1361,7 +1361,7 @@ def _kpi(col, titulo: str, valor: str, detalle: str | None = None, ayuda: str | 
 
 def pagina_dashboard_web(u: dict) -> None:
     st.title("Dashboard de la página web")
-    st.caption("Cuántas personas visitan la web, qué páginas ven, de dónde llegan, desde qué equipo y cuántas descargan DataLab.")
+    st.caption("Cuántas personas visitan la web, qué páginas ven, de dónde llegan, desde qué equipo y cuántas descargan DataCleanboard.")
     listo = A.configurado()
     arriba = st.columns([1.3, 1.3, 1, 1], vertical_alignment="bottom")
     dias = arriba[0].selectbox("Período", list(A.PERIODOS), index=1, format_func=A.PERIODOS.get, key="web_dias")
@@ -1530,7 +1530,7 @@ def _web_dispositivos(r: dict) -> None:
         st.markdown("**Idioma del navegador**")
         _barras(r["idiomas"], "nombre", "visitas", maximo=6)
     with der, st.container(border=True):
-        st.markdown("**Qué significa para DataLab**")
+        st.markdown("**Qué significa para DataCleanboard**")
         tel = r["pct_telefono"]
         win = r["sistemas"].loc[r["sistemas"]["nombre"].str.contains("Windows", na=False), "visitas"].sum()
         mac = r["sistemas"].loc[r["sistemas"]["nombre"].str.contains("mac|OS X", case=False, na=False), "visitas"].sum()
@@ -1636,13 +1636,13 @@ def _web_configurar(u: dict) -> None:
         "Las visitas se cuentan con **GoatCounter**, un contador gratuito para sitios pequeños, **sin cookies** y sin guardar "
         "datos personales (no hace falta el aviso de cookies). La política de privacidad de la web ya lo explica.\n\n"
         f"1. Crea tu cuenta en [goatcounter.com/signup]({A.CREAR_CUENTA}). En *Code* escribe un nombre corto, por ejemplo "
-        "**datalab** (tu contador quedará en datalab.goatcounter.com).\n"
+        "**datacleanboard** (tu contador quedará en datacleanboard.goatcounter.com).\n"
         "2. Entra a tu contador → **Settings** → **API** → *New API key*. Marca **Read statistics** y pulsa *Create*.\n"
         "3. Pega abajo el código y la clave, y pulsa **Conectar**.\n"
         "4. Ve a **Publicar** y publica `docs/producto.json`: desde ese momento la web empieza a contar.\n\n"
         "Recomendado en GoatCounter → Settings: zona horaria **America/Santiago**, para que las horas coincidan.")
     with st.form("form_analitica"):
-        cod = st.text_input("Código del contador", value=A.codigo(), placeholder="datalab")
+        cod = st.text_input("Código del contador", value=A.codigo(), placeholder="datacleanboard")
         tok = st.text_input("Clave de la API" + (" (ya guardada: déjala vacía para mantenerla)" if A.clave_api() else ""),
                             type="password")
         if st.form_submit_button("Conectar", type="primary"):
@@ -2067,7 +2067,7 @@ def armar() -> None:
     with st.sidebar:
         if LOGO.exists():
             st.logo(str(LOGO), size="large")
-        st.markdown("#### Panel DataLab")
+        st.markdown("#### Panel DataCleanboard")
         for grupo, lista in GRUPOS.items():
             visibles = [x for x in lista if x in paginas]
             if not visibles:

@@ -1,4 +1,4 @@
-"""Analítica de la página web de DataLab para el Panel de administración.
+"""Analítica de la página web de DataCleanboard para el Panel de administración.
 
 De dónde salen los números:
 - **Visitas, páginas, origen, países, dispositivos y clics**: GoatCounter (goatcounter.com), un contador de visitas
@@ -42,7 +42,7 @@ EVENTOS = {
     "descarga-mac-intel": "⬇️ Descargó para Mac (Intel)", "descarga-otro": "⬇️ Descargó otro archivo",
     "contratar": "🛒 Pulsó «Contratar»", "contacto-whatsapp": "💬 Abrió WhatsApp", "contacto-correo": "✉️ Escribió por correo",
     "contacto-telefono": "📞 Pulsó el teléfono", "contacto-formulario": "📝 Envió el formulario de contacto",
-    "app-en-linea": "📱 Abrió la app en línea", "instalo-telefono": "📲 Instaló DataLab en el teléfono",
+    "app-en-linea": "📱 Abrió la app en línea", "instalo-telefono": "📲 Instaló DataCleanboard en el teléfono",
     "vio-planes": "👀 Vio los planes y precios", "vio-descargar": "👀 Vio la sección de descarga",
     "vio-contacto": "👀 Vio la sección de contacto",
 }
@@ -68,7 +68,7 @@ def guardar_codigo(usuario: str, valor: str) -> str:
     valor = valor.strip().lower()
     valor = re.sub(r"^https?://", "", valor).split(".goatcounter.com")[0].strip("/ ")
     if valor and not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,48}", valor):
-        raise ValueError("El código solo lleva letras minúsculas, números y guiones, por ejemplo «datalab».")
+        raise ValueError("El código solo lleva letras minúsculas, números y guiones, por ejemplo «datacleanboard».")
     prod = P.producto()
     prod["analitica"] = {**(prod.get("analitica") or {}), "goatcounter": valor}
     P.guardar_producto(prod)
@@ -100,7 +100,7 @@ def _gc(ruta: str, params: dict | None = None, cod: str | None = None, tok: str 
     q = urllib.parse.urlencode(params or {}, doseq=True)
     req = urllib.request.Request(f"https://{cod}.goatcounter.com/api/v0/{ruta}" + (f"?{q}" if q else ""),
                                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json",
-                                          "User-Agent": "DataLab-Panel"})
+                                          "User-Agent": "DataCleanboard-Panel"})
     for intento in range(3):
         try:
             with urllib.request.urlopen(req, timeout=25) as r:
@@ -238,7 +238,7 @@ def _github(ruta: str, con_clave: bool = True):
     tok = P.token() if con_clave else ""
     req = urllib.request.Request(f"https://api.github.com/{ruta}", headers={
         **({"Authorization": f"Bearer {tok}"} if tok else {}), "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DataLab-Panel"})
+        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DataCleanboard-Panel"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read() or b"null")
@@ -503,10 +503,10 @@ def datos_ejemplo(dias: int = 30, hoy: dt.date | None = None) -> dict:
          "idiomas": pd.DataFrame(rep([("Spanish", .82), ("English", .1), ("Portuguese", .08)]), columns=["nombre", "visitas"]),
          "campanas": pd.DataFrame(rep([("newsletter", .02), ("linkedin-post", .01)]), columns=["nombre", "visitas"]),
          "descargas": pd.DataFrame([
-             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataLab_Instalador.exe", "plataforma": "Windows", "descargas": 146},
-             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataLab_Mac_AppleSilicon.dmg", "plataforma": "Mac (chip Apple)", "descargas": 31},
-             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataLab_Mac_Intel.dmg", "plataforma": "Mac (Intel)", "descargas": 9},
-             {"version": "v1.0.0", "publicada": (hoy - dt.timedelta(days=60)).isoformat(), "archivo": "DataLab_Instalador.exe", "plataforma": "Windows", "descargas": 88}]),
+             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataCleanboard_Instalador.exe", "plataforma": "Windows", "descargas": 146},
+             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataCleanboard_Mac_AppleSilicon.dmg", "plataforma": "Mac (chip Apple)", "descargas": 31},
+             {"version": "v2.0.0", "publicada": (hoy - dt.timedelta(days=20)).isoformat(), "archivo": "DataCleanboard_Mac_Intel.dmg", "plataforma": "Mac (Intel)", "descargas": 9},
+             {"version": "v1.0.0", "publicada": (hoy - dt.timedelta(days=60)).isoformat(), "archivo": "DataCleanboard_Instalador.exe", "plataforma": "Windows", "descargas": 88}]),
          "descargas_dia": pd.DataFrame([{"fecha": f, "plataforma": p, "descargas": int(rng.poisson(m))}
                                         for f in fechas.strftime("%Y-%m-%d") for p, m in (("Windows", 3.2), ("Mac (chip Apple)", .8), ("Mac (Intel)", .25))])}
     return completar(r)

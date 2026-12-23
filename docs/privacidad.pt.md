@@ -1,15 +1,15 @@
-**Política de privacidade do DataLab** · versão 1.0 · vigente desde 18 de dezembro de 2026
+**Política de privacidade do DataCleanboard** · versão 1.0 · vigente desde 18 de dezembro de 2026
 
-**1. Em resumo.** O DataLab processa seus dados no seu próprio computador. Não temos servidores que recebam seus
+**1. Em resumo.** O DataCleanboard processa seus dados no seu próprio computador. Não temos servidores que recebam seus
 arquivos, não vendemos dados e não usamos seus dados para treinar modelos de inteligência artificial.
 
 **2. Quais dados o app processa.** Os arquivos, bancos de dados e links que você carrega (Excel, CSV, JSON, SQLite,
-Google Sheets, OneDrive etc.). Eles são lidos e processados no computador onde o DataLab roda. O app nunca grava nem
+Google Sheets, OneDrive etc.). Eles são lidos e processados no computador onde o DataCleanboard roda. O app nunca grava nem
 altera o arquivo original.
 
 **3. Onde ficam guardados.**
 - **Versão instalada:** tudo fica no seu computador. Para que você não perca o trabalho ao recarregar a página, o
-  DataLab guarda uma cópia temporária da sua sessão em uma pasta temporária do computador; ela é apagada sozinha após
+  DataCleanboard guarda uma cópia temporária da sua sessão em uma pasta temporária do computador; ela é apagada sozinha após
   3 dias sem uso, ou ao clicar em «Fechar e esquecer meus dados».
 - **Versão on-line (demonstração):** os arquivos são processados no servidor onde o app está publicado, somente durante
   a sua sessão, com a mesma cópia temporária de 3 dias. Para dados sensíveis, use a versão instalada.
@@ -25,7 +25,7 @@ altera o arquivo original.
   provedor aplica sua própria política de privacidade.
 - Sem IA externa, as perguntas são respondidas pelo motor local do app.
 
-**5. Dados pessoais.** O DataLab detecta colunas com dados pessoais e as protege: não vão para a IA e são informadas na
+**5. Dados pessoais.** O DataCleanboard detecta colunas com dados pessoais e as protege: não vão para a IA e são informadas na
 revisão de qualidade. Você é responsável pelos dados que carrega e por ter a base legal para tratá-los (no Chile, a
 Lei 19.628 sobre proteção da vida privada e a Lei 21.719 de proteção de dados pessoais).
 
@@ -39,9 +39,9 @@ uma IA externa, para que sua empresa possa revisar o uso. Nada é enviado a luga
 dados, a menos que combinemos.
 
 **9. Estatísticas do site.** Para saber quantas pessoas visitam a página, de onde chegam e quantas baixam o
-DataLab, o site usa o GoatCounter, um contador de visitas sem cookies. Ele não guarda seu endereço IP nem dados que
+DataCleanboard, o site usa o GoatCounter, um contador de visitas sem cookies. Ele não guarda seu endereço IP nem dados que
 identifiquem você: apenas a página vista, o site de onde você veio, o país, o idioma, o tipo de navegador e o tamanho
 da tela, e os cliques em botões como «Baixar» ou «Contratar». Se o seu navegador tiver «Não rastrear» ativado, nada é
 contado. O app instalado não usa este contador.
 
-**10. Mudanças.** Se mudarmos esta política, publicaremos a nova versão no app e na página do DataLab, com a data.
+**10. Mudanças.** Se mudarmos esta política, publicaremos a nova versão no app e na página do DataCleanboard, com a data.

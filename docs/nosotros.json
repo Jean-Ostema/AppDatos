@@ -1,14 +1,14 @@
 {
-  "_nota": "Página «Quiénes somos» (nosotros.html) y bloque «Por qué DataLab» de la portada. Se edita desde el panel. Si falta un idioma o un campo, se muestra el texto en español.",
+  "_nota": "Página «Quiénes somos» (nosotros.html) y bloque «Por qué DataCleanboard» de la portada. Se edita desde el panel. Si falta un idioma o un campo, se muestra el texto en español.",
   "fuentes": [
     "https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing",
     "https://www.tableau.com/pricing"
   ],
   "es": {
     "quienes_titulo": "Quiénes somos",
-    "quienes_texto": "DataLab nace en Chile para resolver un problema que vimos una y otra vez: equipos que pasan horas ordenando planillas antes de poder responder una pregunta simple, como cuánto vendimos este mes o qué cliente dejó de comprar. Creamos una aplicación que hace ese trabajo por ti: limpia los datos, comprueba que las cifras cuadren, arma el dashboard y entrega el informe, en tu idioma y sin que tus datos salgan de tu computador.",
+    "quienes_texto": "DataCleanboard nace en Chile para resolver un problema que vimos una y otra vez: equipos que pasan horas ordenando planillas antes de poder responder una pregunta simple, como cuánto vendimos este mes o qué cliente dejó de comprar. Creamos una aplicación que hace ese trabajo por ti: limpia los datos, comprueba que las cifras cuadren, arma el dashboard y entrega el informe, en tu idioma y sin que tus datos salgan de tu computador.",
     "que_hacemos": "Qué hacemos",
-    "que_hacemos_texto": "Convertimos archivos desordenados en decisiones confiables. DataLab es una aplicación para Windows, Mac y teléfono, y la acompañamos con puesta en marcha, capacitación y soporte para que tu equipo la use desde el primer día.",
+    "que_hacemos_texto": "Convertimos archivos desordenados en decisiones confiables. DataCleanboard es una aplicación para Windows, Mac y teléfono, y la acompañamos con puesta en marcha, capacitación y soporte para que tu equipo la use desde el primer día.",
     "mision": "Que cualquier persona que trabaja con datos pueda obtener cifras limpias, verificadas y explicadas en minutos, sin saber programar y sin poner en riesgo la información de sus clientes.",
     "vision": "Ser la herramienta de datos de confianza de las pymes y equipos de Latinoamérica: la que se abre primero cuando hay que decidir.",
     "valores": [
@@ -36,7 +36,7 @@
     "servicios": [
       {
         "icono": "💻",
-        "titulo": "La aplicación DataLab",
+        "titulo": "La aplicación DataCleanboard",
         "texto": "Para Windows, Mac y teléfono. Limpieza, dashboard, preguntas, pronóstico, alertas e informe en una sola app."
       },
       {
@@ -109,7 +109,7 @@
     ],
     "columnas": [
       "",
-      "DataLab",
+      "DataCleanboard",
       "Power BI",
       "Tableau",
       "Excel a mano"
@@ -186,14 +186,14 @@
         "Fórmulas propias"
       ]
     ],
-    "cuando_otros": "Power BI y Tableau son herramientas excelentes. Te convienen más si tienes un equipo de analistas, cientos de fuentes de datos o millones de filas que se actualizan a cada minuto. DataLab es para el día a día de una pyme o un equipo de negocio: tus datos limpios, verificados y explicados, sin depender de un experto. Muchas empresas usan los dos: DataLab para preparar y revisar, y su BI para lo corporativo.",
+    "cuando_otros": "Power BI y Tableau son herramientas excelentes. Te convienen más si tienes un equipo de analistas, cientos de fuentes de datos o millones de filas que se actualizan a cada minuto. DataCleanboard es para el día a día de una pyme o un equipo de negocio: tus datos limpios, verificados y explicados, sin depender de un experto. Muchas empresas usan los dos: DataCleanboard para preparar y revisar, y su BI para lo corporativo.",
     "nota_fuentes": "Precios de referencia publicados por Microsoft y Tableau en diciembre de 2026, facturación anual; pueden cambiar y variar por país. Power BI, Excel y Microsoft 365 son marcas de Microsoft; Tableau es marca de Salesforce. Comparación hecha de buena fe con información pública."
   },
   "en": {
     "quienes_titulo": "About us",
-    "quienes_texto": "DataLab was born in Chile to solve a problem we saw again and again: teams spending hours tidying spreadsheets before they could answer a simple question, such as how much we sold this month or which customer stopped buying. We built an app that does that work for you: it cleans the data, checks that the figures add up, builds the dashboard and delivers the report, in your language and without your data leaving your computer.",
+    "quienes_texto": "DataCleanboard was born in Chile to solve a problem we saw again and again: teams spending hours tidying spreadsheets before they could answer a simple question, such as how much we sold this month or which customer stopped buying. We built an app that does that work for you: it cleans the data, checks that the figures add up, builds the dashboard and delivers the report, in your language and without your data leaving your computer.",
     "que_hacemos": "What we do",
-    "que_hacemos_texto": "We turn messy files into reliable decisions. DataLab is an app for Windows, Mac and phone, and we back it with onboarding, training and support so your team can use it from day one.",
+    "que_hacemos_texto": "We turn messy files into reliable decisions. DataCleanboard is an app for Windows, Mac and phone, and we back it with onboarding, training and support so your team can use it from day one.",
     "mision": "To let anyone who works with data get clean, verified and explained figures in minutes, without coding and without putting their customers’ information at risk.",
     "vision": "To be the trusted data tool for small businesses and teams across Latin America: the one they open first when a decision is due.",
     "valores": [
@@ -221,7 +221,7 @@
     "servicios": [
       {
         "icono": "💻",
-        "titulo": "The DataLab app",
+        "titulo": "The DataCleanboard app",
         "texto": "For Windows, Mac and phone. Cleaning, dashboard, questions, forecast, alerts and report in one app."
       },
       {
@@ -294,7 +294,7 @@
     ],
     "columnas": [
       "",
-      "DataLab",
+      "DataCleanboard",
       "Power BI",
       "Tableau",
       "Excel by hand"
@@ -371,14 +371,14 @@
         "Your own formulas"
       ]
     ],
-    "cuando_otros": "Power BI and Tableau are excellent tools. They fit better if you have a team of analysts, hundreds of data sources or millions of rows refreshing every minute. DataLab is for the day-to-day of a small business or business team: your data clean, verified and explained, without depending on an expert. Many companies use both: DataLab to prepare and check, and their BI tool for corporate reporting.",
+    "cuando_otros": "Power BI and Tableau are excellent tools. They fit better if you have a team of analysts, hundreds of data sources or millions of rows refreshing every minute. DataCleanboard is for the day-to-day of a small business or business team: your data clean, verified and explained, without depending on an expert. Many companies use both: DataCleanboard to prepare and check, and their BI tool for corporate reporting.",
     "nota_fuentes": "Reference prices published by Microsoft and Tableau in December 2026, billed annually; they may change and vary by country. Power BI, Excel and Microsoft 365 are trademarks of Microsoft; Tableau is a trademark of Salesforce. Comparison made in good faith from public information."
   },
   "pt": {
     "quienes_titulo": "Quem somos",
-    "quienes_texto": "O DataLab nasceu no Chile para resolver um problema que vimos várias vezes: equipes que passam horas organizando planilhas antes de responder uma pergunta simples, como quanto vendemos este mês ou qual cliente parou de comprar. Criamos um aplicativo que faz esse trabalho por você: limpa os dados, verifica se os números batem, monta o dashboard e entrega o relatório, no seu idioma e sem que seus dados saiam do seu computador.",
+    "quienes_texto": "O DataCleanboard nasceu no Chile para resolver um problema que vimos várias vezes: equipes que passam horas organizando planilhas antes de responder uma pergunta simples, como quanto vendemos este mês ou qual cliente parou de comprar. Criamos um aplicativo que faz esse trabalho por você: limpa os dados, verifica se os números batem, monta o dashboard e entrega o relatório, no seu idioma e sem que seus dados saiam do seu computador.",
     "que_hacemos": "O que fazemos",
-    "que_hacemos_texto": "Transformamos arquivos bagunçados em decisões confiáveis. O DataLab é um aplicativo para Windows, Mac e telefone, e o acompanhamos com implantação, capacitação e suporte para que sua equipe o use desde o primeiro dia.",
+    "que_hacemos_texto": "Transformamos arquivos bagunçados em decisões confiáveis. O DataCleanboard é um aplicativo para Windows, Mac e telefone, e o acompanhamos com implantação, capacitação e suporte para que sua equipe o use desde o primeiro dia.",
     "mision": "Que qualquer pessoa que trabalha com dados possa obter números limpos, verificados e explicados em minutos, sem saber programar e sem colocar em risco as informações dos seus clientes.",
     "vision": "Ser a ferramenta de dados de confiança das pequenas empresas e equipes da América Latina: a que se abre primeiro quando é preciso decidir.",
     "valores": [
@@ -406,7 +406,7 @@
     "servicios": [
       {
         "icono": "💻",
-        "titulo": "O aplicativo DataLab",
+        "titulo": "O aplicativo DataCleanboard",
         "texto": "Para Windows, Mac e telefone. Limpeza, dashboard, perguntas, previsão, alertas e relatório em um só app."
       },
       {
@@ -479,7 +479,7 @@
     ],
     "columnas": [
       "",
-      "DataLab",
+      "DataCleanboard",
       "Power BI",
       "Tableau",
       "Excel à mão"
@@ -556,7 +556,7 @@
         "Fórmulas próprias"
       ]
     ],
-    "cuando_otros": "Power BI e Tableau são ótimas ferramentas. São mais indicadas se você tem uma equipe de analistas, centenas de fontes de dados ou milhões de linhas atualizadas a cada minuto. O DataLab é para o dia a dia de uma pequena empresa ou equipe de negócio: seus dados limpos, verificados e explicados, sem depender de um especialista. Muitas empresas usam os dois: o DataLab para preparar e revisar, e seu BI para o corporativo.",
+    "cuando_otros": "Power BI e Tableau são ótimas ferramentas. São mais indicadas se você tem uma equipe de analistas, centenas de fontes de dados ou milhões de linhas atualizadas a cada minuto. O DataCleanboard é para o dia a dia de uma pequena empresa ou equipe de negócio: seus dados limpos, verificados e explicados, sem depender de um especialista. Muitas empresas usam os dois: o DataCleanboard para preparar e revisar, e seu BI para o corporativo.",
     "nota_fuentes": "Preços de referência publicados pela Microsoft e pela Tableau em dezembro de 2026, cobrança anual; podem mudar e variar por país. Power BI, Excel e Microsoft 365 são marcas da Microsoft; Tableau é marca da Salesforce. Comparação feita de boa-fé com informações públicas."
   }
 }

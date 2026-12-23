@@ -1,5 +1,5 @@
 @echo off
-title DataLab - Pruebas automaticas
+title DataCleanboard - Pruebas automaticas
 cd /d "%~dp0"
 set "VENVPY=%~dp0.venv\Scripts\python.exe"
 if not exist "%VENVPY%" (

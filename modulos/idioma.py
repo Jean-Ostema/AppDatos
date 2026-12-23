@@ -1,4 +1,4 @@
-"""Idiomas de DataLab: español (original), inglés y portugués.
+"""Idiomas de DataCleanboard: español (original), inglés y portugués.
 
 La app está escrita en español. Cada texto que se muestra pasa por `t()`, que busca su traducción en
 `modulos/traducciones/<idioma>.json` (clave = texto en español). Las claves pueden traer huecos {0}, {1}…

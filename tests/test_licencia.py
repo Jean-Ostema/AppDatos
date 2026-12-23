@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 from modulos import licencia as L
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
-LLAVE = bytes(range(32))           # llave de prueba (no es la de DataLab)
+LLAVE = bytes(range(32))           # llave de prueba (no es la de DataCleanboard)
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def test_clave_valida_y_alterada():
         L.leer_clave(alterada, pub)
     with pytest.raises(ValueError):
         L.leer_clave("hola", pub)
-    with pytest.raises(ValueError):          # firmada con otra llave: la app de DataLab no la acepta
+    with pytest.raises(ValueError):          # firmada con otra llave: la app de DataCleanboard no la acepta
         L.leer_clave(clave)
 
 
@@ -77,7 +77,7 @@ def test_whatsapp_y_precio():
 
 def test_producto_json_coherente():
     p = L.producto()
-    assert p["version"] == "2.1.0" and p["planes"] and "descarga" in p
+    assert p["version"] == "2.2.0" and p["planes"] and "descarga" in p
     assert p["descarga"].endswith("/releases/latest/download/DataLab_Instalador.exe")
 
 
@@ -101,7 +101,7 @@ def test_app_bloqueada_al_terminar_la_prueba(carpeta, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=120)
     at.run()
     assert not at.exception
-    assert any("Activa DataLab" in t.value for t in at.title)
+    assert any("Activa DataCleanboard" in t.value for t in at.title)
     assert at.button(key="btn_activar_lic") is not None
     assert not any("Analiza tus datos" in m.value for m in at.markdown)
 

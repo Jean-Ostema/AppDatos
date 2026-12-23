@@ -240,7 +240,7 @@ def pdf(c: dict, marca: dict | None = None, empresa: str = "") -> bytes:
     pdf.ln(4)
     pdf.set_font("dv", "", 7.5)
     pdf.set_text_color(107, 114, 128)
-    pdf.multi_cell(ancho, 4, "Preparado con DataLab. Los datos se procesaron en el computador de la empresa; no se enviaron "
+    pdf.multi_cell(ancho, 4, "Preparado con DataCleanboard. Los datos se procesaron en el computador de la empresa; no se enviaron "
                              "a ningún servidor. El pronóstico es una estimación, no una cifra verificada.", **NL)
     return bytes(pdf.output())
 

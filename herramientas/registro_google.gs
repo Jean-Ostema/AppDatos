@@ -1,12 +1,12 @@
 /**
- * Cuentas, pagos y comprobantes de DataLab en una planilla de Google (gratis, en tu propia cuenta de Google).
+ * Cuentas, pagos y comprobantes de DataCleanboard en una planilla de Google (gratis, en tu propia cuenta de Google).
  *
  * Qué hace:
  *  - Recibe cada cuenta que se crea en la página web (registro.html) y la anota en la hoja «Cuentas».
  *  - Guarda la contraseña protegida (con «sal» y miles de vueltas de SHA-256): nadie, ni tú, puede leerla.
  *  - Permite que la persona «entre» con su correo y contraseña desde otro computador o navegador.
  *  - Te manda un correo por cada cuenta nueva y (opcional) le manda a la persona un correo de bienvenida.
- *  - Le entrega al Panel de DataLab la lista de cuentas y pagos, solo si el Panel envía la CLAVE_PANEL de abajo.
+ *  - Le entrega al Panel de DataCleanboard la lista de cuentas y pagos, solo si el Panel envía la CLAVE_PANEL de abajo.
  *  - COMPROBANTES DE PAGO: cuando un pago queda verificado, envía un comprobante (correo + PDF) al cliente y te
  *    manda copia. Funciona de dos formas:
  *      a) Automático con Mercado Pago: pega tu «Access Token» en MP_ACCESS_TOKEN y, en Mercado Pago →
@@ -22,7 +22,7 @@
  *    facturación (por ejemplo, el del SII o tu proveedor de boletas).
  *
  * Cómo se instala (5 minutos, una sola vez):
- *  1. Crea una planilla nueva en https://sheets.google.com (por ejemplo «Cuentas DataLab»).
+ *  1. Crea una planilla nueva en https://sheets.google.com (por ejemplo «Cuentas DataCleanboard»).
  *  2. Menú Extensiones → Apps Script. Borra lo que aparece y pega TODO este archivo.
  *  3. Cambia CLAVE_PANEL por una frase larga que solo tú conozcas (la misma se pega en el Panel).
  *  4. Pulsa Implementar → Nueva implementación → tipo «Aplicación web».
@@ -36,7 +36,7 @@ const CLAVE_PANEL = "CAMBIA-ESTA-FRASE-POR-UNA-LARGA-Y-SECRETA";
 const MP_ACCESS_TOKEN = "";       // Mercado Pago → Tus integraciones → Credenciales de producción → Access Token
 const AVISARME = true;            // te llega un correo por cada cuenta nueva y copia de cada comprobante
 const BIENVENIDA = true;          // la persona recibe un correo de bienvenida con los enlaces de descarga
-const NEGOCIO = "DataLab";        // nombre que aparece en el comprobante
+const NEGOCIO = "DataCleanboard";        // nombre que aparece en el comprobante
 const WEB = "https://jean-ostema.github.io/AppDatos/";
 const HOJA = "Cuentas";
 const HOJA_PAGOS = "Pagos";
@@ -196,7 +196,7 @@ function cuentaPublica_(f) {
 }
 // Correo que siempre te llega (aunque AVISARME sea false): hay que actuar para no cobrar de más
 function avisoUrgente_(que, f) {
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "URGENTE DataLab: " + que,
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "URGENTE DataCleanboard: " + que,
                           "Cuenta " + f.id + " · " + (f.empresa || "") + " · plan " + (f.plan || "") +
                           " · suscripción " + (f.suscripcion || "(sin número)") +
                           "\nEntra a mercadopago.cl → Suscripciones y revísala hoy."); } catch (err) { /* cuota */ }
@@ -265,7 +265,7 @@ function doPost(e) {
       cambiar_(ya._fila, { pago_registrado: true, suscripcion: celda_(sus, 80), estado: "En prueba",
                            fin_prueba: new Date(new Date(ya.fecha || new Date()).getTime() + DIAS_PRUEBA * 864e5) });
       if (AVISARME) {
-        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataLab: " + ya.empresa + " registró su medio de pago",
+        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataCleanboard: " + ya.empresa + " registró su medio de pago",
                                 "Cuenta " + ya.id + " · plan " + ya.plan + " · suscripción " + (sus || "(sin número)")); } catch (err) { /* cuota */ }
       }
       return respuesta_({ ok: true });
@@ -303,7 +303,7 @@ function doPost(e) {
       }
       cambiar_(ya._fila, cambios);
       if (AVISARME) {
-        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataLab: " + ya.empresa + " · cuenta " + estado.toLowerCase(),
+        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "DataCleanboard: " + ya.empresa + " · cuenta " + estado.toLowerCase(),
                                 "Cuenta " + ya.id + " · plan " + ya.plan + " · " + estado + (ya.suscripcion ? " · suscripción " + ya.suscripcion : "")); } catch (err) { /* cuota */ }
       }
       return respuesta_({ ok: true, estado: estado });
@@ -332,17 +332,17 @@ function doPost(e) {
     agregar_(hoja_(), fila);
     if (AVISARME) {
       try {
-        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Nueva cuenta DataLab: " + fila.empresa + " (" + fila.plan + ")",
+        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Nueva cuenta DataCleanboard: " + fila.empresa + " (" + fila.plan + ")",
           ["tipo", "empresa", "plan", "ciclo", "moneda", "nombre", "cargo", "correo", "telefono", "rubro", "tamano", "ciudad", "pais", "uso", "cobro_automatico"]
             .map(k => k + ": " + fila[k]).join("\n"));
       } catch (err) { /* sin cuota de correo: la cuenta igual queda en la planilla */ }
     }
     if (BIENVENIDA) {
       try {
-        MailApp.sendEmail(correo, "Bienvenido a DataLab, " + String(fila.nombre).split(" ")[0],
-          "Hola " + fila.nombre + ",\n\nTu cuenta de DataLab para " + fila.empresa + " está lista (" + id + ").\n\n" +
-          "Descarga DataLab aquí: " + WEB + "registro.html\n(entra con este correo y tu contraseña).\n\n" +
-          "Si necesitas ayuda para instalarlo o cargar tus datos, responde este correo.\n\nEl equipo de DataLab");
+        MailApp.sendEmail(correo, "Bienvenido a DataCleanboard, " + String(fila.nombre).split(" ")[0],
+          "Hola " + fila.nombre + ",\n\nTu cuenta de DataCleanboard para " + fila.empresa + " está lista (" + id + ").\n\n" +
+          "Descarga DataCleanboard aquí: " + WEB + "registro.html\n(entra con este correo y tu contraseña).\n\n" +
+          "Si necesitas ayuda para instalarlo o cargar tus datos, responde este correo.\n\nEl equipo de DataCleanboard");
       } catch (err) { /* sin cuota de correo */ }
     }
     return respuesta_({ ok: true, id });
@@ -353,10 +353,10 @@ function doPost(e) {
   }
 }
 
-// El Panel de DataLab pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
+// El Panel de DataCleanboard pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataLab", version: 5 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 5 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

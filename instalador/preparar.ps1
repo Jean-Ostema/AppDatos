@@ -1,10 +1,10 @@
-# Prepara la carpeta "dist\DataLab" con Python incluido y todas las librerías, lista para el instalador.
+# Prepara la carpeta "dist\DataCleanboard" con Python incluido y todas las librerías, lista para el instalador.
 # Se ejecuta en Windows (GitHub Actions o un PC con PowerShell). No necesita Python instalado.
 param([string]$PyMenor = "3.13")
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $raiz = Split-Path -Parent $PSScriptRoot
-$dist = Join-Path $raiz "dist\DataLab"
+$dist = Join-Path $raiz "dist\DataCleanboard"
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
@@ -50,9 +50,9 @@ foreach ($x in @("app.py", "modulos", "static", "datos_ejemplo", "plantillas_bas
 $docs = Join-Path $app "docs"
 New-Item -ItemType Directory -Force -Path $docs | Out-Null
 foreach ($x in @("producto.json", "privacidad.md", "privacidad.en.md", "privacidad.pt.md", "terminos.md", "terminos.en.md", "terminos.pt.md")) { Copy-Item (Join-Path $raiz "docs\$x") $docs }
-Copy-Item (Join-Path $PSScriptRoot "DataLab.bat") $dist
-Copy-Item (Join-Path $PSScriptRoot "DataLab.vbs") $dist
-Copy-Item (Join-Path $raiz "static\marca\DataLab.ico") $dist
+Copy-Item (Join-Path $PSScriptRoot "DataCleanboard.bat") $dist
+Copy-Item (Join-Path $PSScriptRoot "DataCleanboard.vbs") $dist
+Copy-Item (Join-Path $raiz "static\marca\DataLab.ico") (Join-Path $dist "DataCleanboard.ico")
 
 # 4. Prueba rápida: las librerías cargan con el Python incluido
 & "$py\python.exe" -c "import sys; sys.path.insert(0, r'$app'); import streamlit, pandas, plotly, duckdb, docx, fpdf, pptx, matplotlib, pypdf; from modulos import pronostico, chile, cierre, licencia, requerimiento; print('OK', licencia.producto()['version'], sys.version)"

@@ -2,7 +2,7 @@
 
 Cada navegador recibe un identificador aleatorio (una cookie «datalab_sesion», no va en la dirección, así que compartir
 el enlace no comparte los datos). Después de cada cambio, la sesión se guarda como un proyecto (.appdatos) en una carpeta
-de DataLab (no temporal: no se pierde al actualizar la app). Al recargar, si la sesión está vacía y hay un archivo
+de DataCleanboard (no temporal: no se pierde al actualizar la app). Al recargar, si la sesión está vacía y hay un archivo
 para esa cookie, se abre. Las sesiones de navegador sin uso se borran después de 90 días, o al pulsar «Cerrar y olvidar
 mis datos». Los datasets cargados además quedan en la biblioteca (biblioteca.py), que no vence nunca.
 """
@@ -25,7 +25,7 @@ _ID = re.compile(r"^(u_)?[0-9a-f]{32}$")   # «u_…»: datos de una cuenta de u
 def carpeta() -> Path:
     if os.environ.get("DATALAB_SESIONES"):
         c = Path(os.environ["DATALAB_SESIONES"])
-    else:                               # en la carpeta de datos de DataLab, fuera de la carpeta de la app
+    else:                               # en la carpeta de datos de DataCleanboard, fuera de la carpeta de la app
         from .cuentas import carpeta_datos
         c = carpeta_datos() / "sesiones"
     c.mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,7 @@ def valido(sid) -> bool:
 
 
 def _rutas(sid: str) -> tuple[Path, Path]:
-    if sid.startswith("u_"):          # las cuentas guardan sus datos en la carpeta de DataLab y no vencen
+    if sid.startswith("u_"):          # las cuentas guardan sus datos en la carpeta de DataCleanboard y no vencen
         from .cuentas import carpeta_datos
         c = carpeta_datos() / "datos_usuarios"
         c.mkdir(parents=True, exist_ok=True)

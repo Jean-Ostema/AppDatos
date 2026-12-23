@@ -1,6 +1,6 @@
-"""Emite claves de licencia de DataLab (solo para el dueño de DataLab, NO va en el instalador).
+"""Emite claves de licencia de DataCleanboard (solo para el dueño de DataCleanboard, NO va en el instalador).
 
-Uso (desde la carpeta de DataLab):
+Uso (desde la carpeta de DataCleanboard):
     python herramientas/licencias.py emitir          → pregunta empresa, plan y meses, y muestra la clave
     python herramientas/licencias.py llaves          → crea un par de llaves NUEVO (invalida todas las claves anteriores)
     python herramientas/licencias.py revisar CLAVE   → muestra a quién pertenece una clave y hasta cuándo vale

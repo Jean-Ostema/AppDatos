@@ -1,4 +1,8 @@
-# DataLab · Analiza tus datos
+# DataCleanboard · Analiza tus datos
+
+> **Nombre anterior: DataLab.** Estos nombres internos se conservan a propósito para no perder datos ni enlaces de los clientes:
+> las carpetas `~/.datalab`, `%APPDATA%\DataLab` y `Application Support/DataLab`, las variables `DATALAB_*`, las cookies
+> `datalab_*` y el `AppId` del instalador. Cada versión publica también una copia con el nombre `DataLab_…` para los enlaces antiguos.
 
 Aplicación de escritorio (Python + Streamlit) para **cargar archivos o una base de datos**, **limpiarlos automáticamente**
 (faltantes, duplicados, tipos, espacios), **transformarlos**, **hacer consultas**, generar un **informe ejecutivo** y ver un **dashboard**.
@@ -30,7 +34,7 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 
 ### Cuentas de usuario
 
-- Mientras no exista ninguna cuenta, DataLab se abre directo, como siempre.
+- Mientras no exista ninguna cuenta, DataCleanboard se abre directo, como siempre.
 - En **👥 Usuarios y accesos** se crea la cuenta del administrador. Desde ese momento la app pide usuario y contraseña.
   Lo que estaba abierto queda guardado en la cuenta del administrador.
 - El administrador crea las cuentas del equipo (rol *Usuario* o *Administrador*), asigna contraseñas nuevas, desactiva o
@@ -40,15 +44,15 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 ### 💾 Tus datasets guardados
 
 - Cada dataset que cargas queda guardado solo y se vuelve a guardar cuando cambia (limpieza, transformación, actualización).
-- No se borra al recargar la página ni al **actualizar DataLab**: vive en la carpeta de datos (`%USERPROFILE%\.datalab\biblioteca`),
-  fuera de la carpeta de la aplicación. Si no hay nada abierto, DataLab vuelve a abrir tus últimos datasets.
+- No se borra al recargar la página ni al **actualizar DataCleanboard**: vive en la carpeta de datos (`%USERPROFILE%\.datalab\biblioteca`),
+  fuera de la carpeta de la aplicación. Si no hay nada abierto, DataCleanboard vuelve a abrir tus últimos datasets.
 - En **Inicio → 💾 Tus datasets guardados** puedes abrir varios a la vez, verlos o **🗑️ Eliminar** uno para subir otro.
   «Cerrar» en una tarjeta solo lo cierra en pantalla; sigue guardado.
 - Cada cuenta (o cada navegador, si no hay cuentas) ve solo sus datasets. Con una cuenta, los ves igual desde otro
   equipo o desde el teléfono. En la app en línea, `DATALAB_DATOS` debe apuntar a un disco que no se borre al reiniciar.
 - Seguridad: las contraseñas se guardan como huella PBKDF2-SHA256 con sal (nunca en texto); 5 intentos fallidos
   bloquean la cuenta 5 minutos; el ingreso se recuerda 7 días en ese navegador o hasta pulsar «Salir».
-- Los archivos están en la carpeta de DataLab: `%USERPROFILE%\.datalab` en Windows (o la variable `DATALAB_DATOS`).
+- Los archivos están en la carpeta de DataCleanboard: `%USERPROFILE%\.datalab` en Windows (o la variable `DATALAB_DATOS`).
   Para la app en línea, apunta `DATALAB_DATOS` a un disco que no se borre al reiniciar.
 
 ### Envío automático por correo
@@ -56,22 +60,22 @@ Los datos se procesan solo en tu computador: no se envían a ningún servidor.
 1. Configura el correo que envía (Gmail, Outlook, Office 365, Yahoo u otro servidor SMTP). En Gmail y Outlook se usa una
    **contraseña de aplicación**, no la contraseña normal.
 2. Programa el envío: tabla, destinatarios, cada día / semana / mes, hora y formatos.
-3. Mientras DataLab esté abierto, revisa cada 30 segundos si toca enviar. Si el computador estaba apagado a esa hora,
+3. Mientras DataCleanboard esté abierto, revisa cada 30 segundos si toca enviar. Si el computador estaba apagado a esa hora,
    envía apenas se vuelva a abrir. Antes de enviar, actualiza la tabla si está conectada a la nube o a una base de datos.
    Si falla (sin internet, clave mala), lo explica en la página y reintenta en una hora.
 
 ## Instalador de un clic (Windows, sin Python)
 
-El instalador `DataLab_Instalador.exe` se arma solo en GitHub Actions (flujo «Instalador de Windows»): descarga el Python
+El instalador `DataCleanboard_Instalador.exe` se arma solo en GitHub Actions (flujo «Instalador de Windows»): descarga el Python
 oficial embebido, instala las librerías de `requirements.txt` y empaqueta todo con Inno Setup. Se descarga desde la pestaña
 **Actions** (artefacto) o, al publicar una etiqueta `v2.0.0`, desde **Releases**. Instala para el usuario actual (no pide
 permisos de administrador), crea el ícono en el escritorio y en el menú Inicio, y se desinstala desde Configuración → Aplicaciones.
 
-Cada vez que se arma, el flujo **lo prueba en un Windows real**: lo instala en silencio, abre DataLab, comprueba que la
+Cada vez que se arma, el flujo **lo prueba en un Windows real**: lo instala en silencio, abre DataCleanboard, comprueba que la
 app responde y dibuja la página de inicio sin errores, y lo desinstala.
 
 **Enlace fijo de descarga** (siempre apunta a la última versión publicada):
-https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Instalador.exe
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Instalador.exe
 
 **Publicar una versión:** cambia `version` en `docs/producto.json`, escribe las novedades en `docs/novedades.md` y crea la
 etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y publica el instalador en Releases.
@@ -80,26 +84,26 @@ etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y pu
 
 El flujo «Instalador de Mac» de GitHub Actions arma dos instaladores, uno por tipo de Mac, con `instalador/mac/preparar_mac.sh`:
 
-- `DataLab_Mac_AppleSilicon.dmg` para Mac con chip Apple (M1, M2, M3, M4…).
-- `DataLab_Mac_Intel.dmg` para Mac con procesador Intel.
+- `DataCleanboard_Mac_AppleSilicon.dmg` para Mac con chip Apple (M1, M2, M3, M4…).
+- `DataCleanboard_Mac_Intel.dmg` para Mac con procesador Intel.
 
-Cada uno trae `DataLab.app` con su propio Python (python-build-standalone 3.13) y las librerías de `requirements.txt`.
-La persona abre el .dmg y arrastra DataLab a Aplicaciones. Al abrir DataLab se abre una ventana de Terminal y el navegador
-en `http://127.0.0.1:8501`; para cerrar DataLab se cierra esa ventana. La app se copia a
+Cada uno trae `DataCleanboard.app` con su propio Python (python-build-standalone 3.13) y las librerías de `requirements.txt`.
+La persona abre el .dmg y arrastra DataCleanboard a Aplicaciones. Al abrir DataCleanboard se abre una ventana de Terminal y el navegador
+en `http://127.0.0.1:8501`; para cerrar DataCleanboard se cierra esa ventana. La app se copia a
 `~/Library/Application Support/DataLab/app` (ahí quedan plantillas y registros) y la licencia queda en `~/.datalab`, así
 que contratar y activar la clave funciona igual que en Windows. Requisitos: macOS 12 o superior.
 
-Cada vez que se arma, el flujo **lo prueba en un Mac real de cada tipo**: monta el .dmg, copia DataLab a Aplicaciones, lo abre,
+Cada vez que se arma, el flujo **lo prueba en un Mac real de cada tipo**: monta el .dmg, copia DataCleanboard a Aplicaciones, lo abre,
 comprueba que la app responde y dibuja la página de inicio sin errores.
 
-**Sin firma de Apple (por ahora):** la primera vez el Mac dice que no puede verificar DataLab. La persona va a Ajustes del
+**Sin firma de Apple (por ahora):** la primera vez el Mac dice que no puede verificar DataCleanboard. La persona va a Ajustes del
 Sistema → Privacidad y seguridad → «Abrir igualmente» (en macOS 14 o anterior: clic derecho → Abrir). El .dmg trae un
 `Léeme.txt` con estos pasos. Para que abra sin aviso hace falta la cuenta Apple Developer (99 USD al año) y agregar la
 firma y la notarización al flujo.
 
 **Enlaces fijos de descarga** (se publican junto al de Windows al crear la etiqueta `v…`):
-https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_AppleSilicon.dmg
-https://github.com/jean-ostema/appdatos/releases/latest/download/DataLab_Mac_Intel.dmg
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_AppleSilicon.dmg
+https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_Intel.dmg
 
 ## Cómo abrirla
 
@@ -410,7 +414,7 @@ semántico, bloqueo de escrituras e inyección, transformaciones, detalles del d
 ## Conectar bases de datos externas
 
 En **Inicio → Conectar una base de datos** pega la dirección de conexión, elige tablas o escribe una consulta SELECT y
-cada cuánto actualizar. La conexión se recuerda: al volver a abrir DataLab, la tabla se refresca sola cuando toca.
+cada cuánto actualizar. La conexión se recuerda: al volver a abrir DataCleanboard, la tabla se refresca sola cuando toca.
 
 Para PostgreSQL o MySQL instala además los drivers (con el entorno activo):
 
@@ -500,14 +504,14 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   Ojo: los instaladores siguen en GitHub Releases, así que quien tenga el enlace directo podría descargarlos sin cuenta.
 - **Portada y consultor de datos:** el inicio de la página lee `docs/portada.json` (3 idiomas): la frase principal
   («Sube tus datos. En segundos tienes tu informe…») con una línea de los tipos de archivo que acepta, el botón «Pruébalo gratis», un ejemplo animado de las preguntas que
-  DataLab responde solo y la sección «Tu consultor de datos» (alerta, por qué pasó, pronóstico y qué hacer). Se edita
+  DataCleanboard responde solo y la sección «Tu consultor de datos» (alerta, por qué pasó, pronóstico y qué hacer). Se edita
   desde el panel en «Portada y consultor».
-- **Quiénes somos y por qué DataLab:** `docs/nosotros.html` lee `docs/nosotros.json` (3 idiomas): quiénes somos, qué
+- **Quiénes somos y por qué DataCleanboard:** `docs/nosotros.html` lee `docs/nosotros.json` (3 idiomas): quiénes somos, qué
   hacemos, misión, visión, valores, qué nos hace diferentes, una comparación con Power BI, Tableau y Excel (con fuentes y
   cuándo conviene cada una) y los servicios. La portada muestra las 4 primeras diferencias. Se edita desde el panel.
 - **Blog de artículos y noticias:** `docs/blog.html` lee `docs/articulos.json` (cada artículo en español, inglés y
   portugués; si falta un idioma se muestra en español). Tiene filtros por tipo y tema, buscador, página de cada artículo
-  (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataLab. Se edita desde el panel.
+  (`blog.html?a=<dirección>`) con botones para compartir y una caja para probar DataCleanboard. Se edita desde el panel.
   - Cada artículo termina con un recuadro según su tema («¿Quieres tus datos limpios sin fórmulas?»…) con el botón de
     descarga para el equipo de quien lee (Windows, Mac o teléfono) y «Ver planes»; en el celular hay además una barra fija.
   - Al compartir se usa `docs/a/<dirección>.html`: trae el título, resumen e imagen del artículo para la vista previa de
@@ -609,16 +613,16 @@ salen tres descargas con el logo, el color y el área:
 Si el color es muy claro (por ejemplo amarillo), los textos de la portada se ponen oscuros para que se lean.
 
 
-## DataLab en el teléfono (Android y iPhone)
+## DataCleanboard en el teléfono (Android y iPhone)
 
 La web (`docs/`) es también una app instalable (PWA): `docs/manifest.webmanifest`, `docs/sw.js` y la pantalla
 `docs/app/`, que abre la app en línea a pantalla completa. Se activa sola cuando en el panel (Producto → «Enlace de la
-app en línea») hay un enlace https; si está vacío, la sección «Usa DataLab en tu teléfono» no se muestra.
+app en línea») hay un enlace https; si está vacío, la sección «Usa DataCleanboard en tu teléfono» no se muestra.
 
 1. Publica `app.py` en línea, por ejemplo en Streamlit Community Cloud (share.streamlit.io → *Create app* → este
    repositorio, rama `main`, archivo `app.py`). Obtienes un enlace `https://…streamlit.app`.
 2. Pega ese enlace en el panel y guarda. Aparece la sección del teléfono en la web, y quien entra desde un celular ve
    «📱 Instalar en tu teléfono» en vez de «Descargar para Windows».
-3. En Android, Chrome ofrece «Instalar DataLab»; en iPhone, Safari → Compartir → «Agregar a inicio».
+3. En Android, Chrome ofrece «Instalar DataCleanboard»; en iPhone, Safari → Compartir → «Agregar a inicio».
 
 En el teléfono los archivos se procesan en el servidor de la app en línea, no en el equipo: la web lo dice junto a los botones.

@@ -130,7 +130,7 @@ def _llamar_llm(pregunta: str, cat: dict, cfg: dict, timeout=40) -> dict:
     req = urllib.request.Request(cfg["LLM_BASE_URL"].rstrip("/") + "/chat/completions",
                                  data=json.dumps(cuerpo).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {cfg['LLM_API_KEY']}",
-                                          "User-Agent": "DataLab/1.0"})
+                                          "User-Agent": "DataCleanboard/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (URL configurada por el usuario)
         texto = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
     texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.S)

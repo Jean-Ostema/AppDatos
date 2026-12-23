@@ -1,6 +1,6 @@
-// Cuenta obligatoria antes de descargar o probar DataLab.
+// Cuenta obligatoria antes de descargar o probar DataCleanboard.
 // Quien pulsa «Pruébalo gratis», «Contratar …» o «Descargar» primero crea su cuenta en registro.html con los datos de su
-// empresa o negocio y registra su medio de pago (14 días gratis, luego cobro automático). Recién después ve las descargas. Así DataLab tiene el contacto de cada persona para
+// empresa o negocio y registra su medio de pago (14 días gratis, luego cobro automático). Recién después ve las descargas. Así DataCleanboard tiene el contacto de cada persona para
 // hacer seguimiento (los registros llegan a la planilla de Google conectada en el Panel → «Datos, precios y contacto»).
 // En este navegador queda guardado que la persona ya tiene cuenta, para no pedirle los datos otra vez.
 (function () {
@@ -49,7 +49,7 @@
                       registrado: registrado, enlace: enlace, proteger: proteger };
 })();
 
-// Moneda de los precios. En el país de DataLab (Chile) se cobra en pesos (CLP); en cualquier otro país, en dólares (USD).
+// Moneda de los precios. En el país de DataCleanboard (Chile) se cobra en pesos (CLP); en cualquier otro país, en dólares (USD).
 // El precio en dólares sale del plan («precio_mes_usd» / «precio_anio_usd») o, si está vacío, del precio en pesos
 // dividido por el tipo de cambio de producto.json. Cada moneda tiene su propio enlace de pago (Mercado Pago en pesos;
 // PayPal, Lemon Squeezy, Paddle o Stripe en dólares). Si falta el enlace en dólares se usa el de pesos: el banco de la

@@ -221,7 +221,7 @@ def generar(df: pd.DataFrame, cols: dict | None = None, resumen: dict | None = N
                           f"El archivo traía {fmt(dup)} filas repetidas ({pct(dup / filas)}). Con datos así, las decisiones "
                           "se toman sobre cifras infladas.",
                           ["Revisa con quien exporta el archivo por qué se repiten filas.",
-                           "Usa siempre la misma plantilla en DataLab para que se corrija solo cada mes."], "", "Próximo mes"))
+                           "Usa siempre la misma plantilla en DataCleanboard para que se corrija solo cada mes."], "", "Próximo mes"))
     orden = {"Alta": 0, "Media": 1, "Baja": 2}
     out.sort(key=lambda r: orden[r["prioridad"]])
     if not out:
@@ -368,5 +368,5 @@ def a_pdf(recs: list[dict], titulo: str, subtitulo: str = "", marca: dict | None
     pdf.set_font("dv", "", 7.5)
     pdf.set_text_color(107, 114, 128)
     pdf.multi_cell(ancho, 4, "Recomendaciones calculadas solo con los datos cargados (sin IA). No explican causas: muestran "
-                             "dónde mirar. Preparado con DataLab.", **NL)
+                             "dónde mirar. Preparado con DataCleanboard.", **NL)
     return bytes(pdf.output())

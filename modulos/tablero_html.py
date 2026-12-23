@@ -1,6 +1,6 @@
 """Dashboard en un solo archivo HTML: se comparte por correo o WhatsApp y se abre en cualquier navegador.
 
-No necesita licencias, cuentas, internet ni DataLab: el archivo lleva adentro los gráficos interactivos (Plotly),
+No necesita licencias, cuentas, internet ni DataCleanboard: el archivo lleva adentro los gráficos interactivos (Plotly),
 los KPIs, las alertas y el sello de las cifras. Los datos van ya resumidos (no se incluyen las filas originales).
 """
 from __future__ import annotations
@@ -101,7 +101,7 @@ footer {{ text-align:center; padding:12px; }}
 {c_html}
 <p class="nota">{_e(sello)}</p>
 </main>
-<footer>Generado con DataLab el {ahora}. Este archivo funciona sin internet y sin licencias: ábrelo con cualquier navegador.
+<footer>Generado con DataCleanboard el {ahora}. Este archivo funciona sin internet y sin licencias: ábrelo con cualquier navegador.
 Los gráficos son interactivos (pasa el mouse, haz zoom, descarga como imagen).</footer>
 <script>{''.join(scripts)}</script>
 </body></html>"""

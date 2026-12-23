@@ -9,11 +9,11 @@ name: Instalador de Mac
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
-  release:
-    types: [published]
+    tags: ["v*"]   # publicar una versión en GitHub también crea la etiqueta: un solo aviso basta (antes corría dos veces)
+  # Solo cuando cambia el instalador: los cambios de textos o precios los prueba el flujo de Windows. GitHub tiene pocos Mac
+  # con chip Apple y cancela el trabajo si no consigue uno en 15 minutos (lo reintenta reintentar_mac.yml al publicar).
   pull_request:
-    paths: ["instalador/mac/**", "requirements.txt", "docs/producto.json", "modulos/licencia.py", ".github/workflows/instalador_mac.yml"]
+    paths: ["instalador/mac/**", "requirements.txt", ".github/workflows/instalador_mac.yml"]
 
 permissions:
   contents: write

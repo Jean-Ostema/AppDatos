@@ -474,7 +474,7 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 
 - **Página web del producto:** la carpeta `docs/` (`index.html`, en español, inglés y portugués, con video, funciones,
   descarga, planes, privacidad y contacto). Se publica con GitHub Pages (Settings → Pages → rama `main`, carpeta `/docs`)
-  en https://jean-ostema.github.io/AppDatos/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
+  en https://datacleanboard.com/. Los precios dicen «Precio próximamente» y la sección de contacto no aparece
   mientras estén vacíos en `producto.json`. La portada incluye cifras clave, «Para quién es», una tabla «Antes y
   después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
   un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,

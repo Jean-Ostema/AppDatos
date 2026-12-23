@@ -37,7 +37,7 @@ const MP_ACCESS_TOKEN = "";       // Mercado Pago → Tus integraciones → Cred
 const AVISARME = true;            // te llega un correo por cada cuenta nueva y copia de cada comprobante
 const BIENVENIDA = true;          // la persona recibe un correo de bienvenida con los enlaces de descarga
 const NEGOCIO = "DataCleanboard";        // nombre que aparece en el comprobante
-const WEB = "https://jean-ostema.github.io/AppDatos/";
+const WEB = "https://datacleanboard.com/";
 const HOJA = "Cuentas";
 const HOJA_PAGOS = "Pagos";
 // Si el script NO se creó desde la planilla (Extensiones → Apps Script), pega aquí el ID de la planilla:

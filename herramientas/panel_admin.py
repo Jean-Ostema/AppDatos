@@ -24,7 +24,7 @@ import analitica as A  # noqa: E402
 st.set_page_config(page_title="Panel de administración · DataCleanboard", page_icon="🛠️", layout="wide")
 
 LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
-WEB = "https://jean-ostema.github.io/AppDatos/"
+WEB = "https://datacleanboard.com/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
 PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
@@ -1050,7 +1050,7 @@ def pagina_web(u: dict) -> None:
                    "**Antes de descargar, cada persona registra su medio de pago** con el enlace de su plan: usa un enlace "
                    "de **suscripción con 14 días gratis** (Mercado Pago → Suscripciones → plan con «período de prueba»; "
                    "Stripe o PayPal con «trial») y pon como página de regreso "
-                   "`https://jean-ostema.github.io/AppDatos/registro.html?pago=ok`. Si el plan no tiene enlace, se descarga sin ese paso. "
+                   "`https://datacleanboard.com/registro.html?pago=ok`. Si el plan no tiene enlace, se descarga sin ese paso. "
                    "**Cobro automático:** si pegas un enlace de suscripción (Mercado Pago → «Suscripciones», Flow → "
                    "«Suscripciones» o Stripe con precio recurrente), el cliente queda pagando solo cada mes o año. "
                    "Vacío: el botón abre WhatsApp o el correo con el mensaje «Quiero contratar el plan …». "

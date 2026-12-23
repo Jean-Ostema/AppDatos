@@ -453,7 +453,7 @@ def _pagina_compartir(a: dict, web: str) -> str:
 
 def paginas_para_compartir() -> list[str]:
     """Escribe docs/a/<id>.html de cada artículo publicado y borra las de artículos que ya no están."""
-    web = str(producto().get("web") or "https://jean-ostema.github.io/AppDatos/").rstrip("/") + "/"
+    web = str(producto().get("web") or "https://datacleanboard.com/").rstrip("/") + "/"
     carpeta = ruta_doc("docs/a")
     carpeta.mkdir(parents=True, exist_ok=True)
     hechos = []

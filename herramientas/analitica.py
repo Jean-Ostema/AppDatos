@@ -32,7 +32,7 @@ CREAR_CUENTA = "https://www.goatcounter.com/signup"
 TIPOS_DESGLOSE = ("toprefs", "locations", "browsers", "systems", "sizes", "languages", "campaigns")
 PERIODOS = {7: "Últimos 7 días", 30: "Últimos 30 días", 90: "Últimos 90 días", 365: "Últimos 12 meses"}
 
-# Nombre claro de cada página de la web (la ruta en GitHub Pages empieza con /AppDatos/)
+# Nombre claro de cada página de la web (antes del dominio propio la ruta empezaba con /AppDatos/)
 PAGINAS = {"": "Portada", "index.html": "Portada", "blog.html": "Blog (artículos y noticias)",
            "nosotros.html": "Quiénes somos", "privacidad.html": "Política de privacidad",
            "terminos.html": "Términos de uso", "app": "App en línea (teléfono)", "app/index.html": "App en línea (teléfono)"}

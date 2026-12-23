@@ -102,5 +102,12 @@ if (require.main === module) {
   r = post({ accion: "entrar", correo: datos.correo, clave: "otraclave9" }); assert(r.ok && r.confirmar);
   assert(h.f[0].slice(-2).join() === "confirmado,codigo"); assert.equal(post(datos).error, "existe");
   assert(post({ accion: "confirmar", id, codigo: codigoDe(g.correos.at(-1)) }).ok); assert.equal(fila(0).estado, "En prueba");
+
+  // Sin cobro automático (la web no lo pide mientras no hay enlaces de pago): la prueba empieza sin medio de pago
+  assert.equal(JSON.parse(g.doGet({ parameter: {} }).t).cobro_opcional, true);
+  r = post({ ...datos, correo: "sol@example.com", cobro_automatico: false }); assert(r.ok && r.confirmar);
+  assert(post({ accion: "confirmar", id: r.id, codigo: codigoDe(g.correos.at(-1)) }).ok);
+  const sol = fila(g.hojas.Cuentas.f.length - 2);
+  assert(sol.estado === "En prueba" && sol.cobro_automatico === false && sol.fin_prueba - sol.fecha === 14 * 864e5);
   console.log("ok");
 }

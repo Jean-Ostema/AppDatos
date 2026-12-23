@@ -1,6 +1,6 @@
 // Cuenta obligatoria antes de descargar o probar DataCleanboard.
 // Quien pulsa «Pruébalo gratis», «Contratar …» o «Descargar» primero crea su cuenta en registro.html con los datos de su
-// empresa o negocio y registra su medio de pago (14 días gratis, luego cobro automático). Recién después ve las descargas. Así DataCleanboard tiene el contacto de cada persona para
+// empresa o negocio, confirma su correo con el código que le llega y registra su medio de pago (14 días gratis, luego cobro automático). Recién después ve las descargas. Así DataCleanboard tiene el contacto de cada persona para
 // hacer seguimiento (los registros llegan a la planilla de Google conectada en el Panel → «Datos, precios y contacto»).
 // En este navegador queda guardado que la persona ya tiene cuenta, para no pedirle los datos otra vez.
 (function () {
@@ -39,10 +39,11 @@
     if (registrado()) { a.href = real; a.removeAttribute("data-registro"); }
     else { a.href = enlace(plan, ciclo); a.setAttribute("data-registro", plan || "prueba"); a.removeAttribute("target"); }
   }
-  // Con cuenta y, si el plan lo exige, con su medio de pago registrado (si no, la descarga sigue en registro.html)
+  // Con cuenta, con su correo confirmado y, si el plan lo exige, con su medio de pago registrado (si no, la descarga sigue en registro.html)
   function registrado() {
     var c = memoria || leer();
-    return !!c && c.estado !== "Eliminada" && !(c.requiere_pago && !c.pago_registrado);
+    return !!c && c.estado !== "Eliminada" && !(c.requiere_confirmar && !c.confirmado) &&
+           !(c.requiere_pago && !c.pago_registrado);
   }
 
   window.DLCuenta = { leer: function () { return memoria || leer(); }, guardar: guardar, salir: salir,

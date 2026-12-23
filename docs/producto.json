@@ -110,7 +110,7 @@
     ]
   },
   "registro": {
-    "_nota": "Antes de descargar: 1) crear la cuenta, 2) registrar el medio de pago con el enlace de suscripción del plan (14 días gratis, luego cobro automático; si el plan no tiene enlace, se omite este paso), 3) descargar. 'destino' = planilla de Google (herramientas/registro_google.gs).",
+    "_nota": "Antes de descargar: 1) crear la cuenta, 2) confirmar el correo, 3) registrar el medio de pago con el enlace de suscripción del plan (14 días gratis, luego cobro automático; si el plan no tiene enlace, se omite este paso), 4) descargar. 'destino' = planilla de Google (herramientas/registro_google.gs).",
     "destino": "https://script.google.com/macros/s/AKfycbyZE3UlWMfw_Zj4_kNpckXkG4xsB_zwJNSuaeZ6Gbrv-aQGVowV_i-DD55_8hCnAw/exec"
   },
   "avisos": {

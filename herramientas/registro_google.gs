@@ -5,7 +5,9 @@
  *  - Recibe cada cuenta que se crea en la página web (registro.html) y la anota en la hoja «Cuentas».
  *  - Guarda la contraseña protegida (con «sal» y miles de vueltas de SHA-256): nadie, ni tú, puede leerla.
  *  - Permite que la persona «entre» con su correo y contraseña desde otro computador o navegador.
- *  - Te manda un correo por cada cuenta nueva y (opcional) le manda a la persona un correo de bienvenida.
+ *  - CONFIRMAR EL CORREO: al crear la cuenta le manda a la persona un botón y un código de 6 números. Mientras no
+ *    confirme, la web no le muestra las descargas. Después de confirmar recibe (opcional) el correo de bienvenida y
+ *    a ti te llega el aviso de cuenta nueva: así solo te avisa de correos que existen.
  *  - Le entrega al Panel de DataCleanboard la lista de cuentas y pagos, solo si el Panel envía la CLAVE_PANEL de abajo.
  *  - COMPROBANTES DE PAGO: cuando un pago queda verificado, envía un comprobante (correo + PDF) al cliente y te
  *    manda copia. Funciona de dos formas:
@@ -34,8 +36,8 @@
  */
 const CLAVE_PANEL = "CAMBIA-ESTA-FRASE-POR-UNA-LARGA-Y-SECRETA";
 const MP_ACCESS_TOKEN = "";       // Mercado Pago → Tus integraciones → Credenciales de producción → Access Token
-const AVISARME = true;            // te llega un correo por cada cuenta nueva y copia de cada comprobante
-const BIENVENIDA = true;          // la persona recibe un correo de bienvenida con los enlaces de descarga
+const AVISARME = true;            // te llega un correo por cada cuenta confirmada y copia de cada comprobante
+const BIENVENIDA = true;          // al confirmar su correo, la persona recibe la bienvenida con el enlace de descarga
 const NEGOCIO = "DataCleanboard";        // nombre que aparece en el comprobante
 const WEB = "https://datacleanboard.com/";
 const HOJA = "Cuentas";
@@ -46,13 +48,18 @@ const ID_PLANILLA = "";
 const COLUMNAS = ["id", "fecha", "plan", "ciclo", "empresa", "rut", "rubro", "tamano", "pais", "ciudad", "web",
                   "nombre", "cargo", "correo", "telefono", "origen", "uso", "cobro_automatico", "novedades",
                   "idioma", "estado", "ultimo_ingreso", "clave", "tipo", "pais_codigo", "moneda", "pago_registrado",
-                  "suscripcion", "fin_prueba"];
+                  "suscripcion", "fin_prueba", "confirmado", "codigo"];
 const DIAS_PRUEBA = 14;
 const IVA = 19;                   // % de IVA de Chile (0 = no separar IVA). Se aplica solo a pagos en pesos chilenos (CLP).
                                   // El monto cobrado se toma como total con IVA: el comprobante muestra neto + IVA = total.
 const COLUMNAS_PAGOS = ["comprobante", "fecha", "origen", "id_pago", "cuenta", "empresa", "correo", "plan", "monto",
                         "moneda", "medio", "detalle", "enviado_a", "neto", "iva"];
 const VUELTAS = 2000;
+// Código para confirmar el correo
+const CODIGO_HORAS = 24;          // cuánto dura cada código
+const CODIGO_INTENTOS = 5;        // después de 5 errores hay que pedir otro
+const CODIGO_ENVIOS = 5;          // máximo de códigos por correo en un día
+const CODIGO_ESPERA = 60;         // segundos entre un envío y el siguiente
 
 function libro_() { return ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet(); }
 // La hoja con sus columnas; si faltan columnas nuevas (versión anterior del script), se agregan al final.
@@ -90,7 +97,7 @@ function leer_(h) {
   return datos.map((f, i) => { const o = { _fila: i + 2 }; cab.forEach((c, j) => { o[c] = f[j]; }); return o; });
 }
 function filas_() { return leer_(hoja_()); }
-function publico_(o) { const c = Object.assign({}, o); delete c.clave; delete c._fila; return c; }
+function publico_(o) { const c = Object.assign({}, o); delete c.clave; delete c.codigo; delete c._fila; return c; }
 const esCorreo_ = c => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c || ""));
 const clavePanelOk_ = c => !!CLAVE_PANEL && CLAVE_PANEL.indexOf("CAMBIA-ESTA") !== 0 && c === CLAVE_PANEL;
 
@@ -191,6 +198,7 @@ function fechaTxt_(v) { return v ? Utilities.formatDate(new Date(v), Session.get
 function cuentaPublica_(f) {
   return { id: f.id, empresa: f.empresa, nombre: f.nombre, correo: f.correo, telefono: f.telefono, plan: f.plan, ciclo: f.ciclo,
            pais_codigo: f.pais_codigo || "", moneda: f.moneda || "", estado: f.estado || "", fecha: fechaTxt_(f.fecha),
+           confirmado: confirmado_(f),
            pago_registrado: f.pago_registrado === true || f.pago_registrado === "TRUE",
            cobro_automatico: f.cobro_automatico === true || f.cobro_automatico === "TRUE" };
 }
@@ -205,6 +213,96 @@ function claveOk_(f, clave) {
   if (!f || !f.clave) return false;
   const [sal, h] = String(f.clave).split("$");
   return hash_(String(clave || ""), sal) === h;
+}
+
+// ─────────────────────────── Confirmar el correo ───────────────────────────
+const TEXTOS_CODIGO = {
+  es: { asunto: "Confirma tu correo", hola: "Hola", pide: "Para terminar de crear tu cuenta y poder descargar, confirma que este correo es tuyo.",
+        boton: "Confirmar mi correo", codigo: "O escribe este código en la página:", vence: "El código dura {h} horas.",
+        ignora: "Si no creaste esta cuenta, ignora este correo.", equipo: "El equipo de " },
+  en: { asunto: "Confirm your email", hola: "Hi", pide: "To finish creating your account and unlock the download, confirm that this email is yours.",
+        boton: "Confirm my email", codigo: "Or type this code on the page:", vence: "The code is valid for {h} hours.",
+        ignora: "If you didn't create this account, ignore this email.", equipo: "The team at " },
+  pt: { asunto: "Confirme seu e-mail", hola: "Olá", pide: "Para terminar de criar sua conta e poder baixar, confirme que este e-mail é seu.",
+        boton: "Confirmar meu e-mail", codigo: "Ou digite este código na página:", vence: "O código vale por {h} horas.",
+        ignora: "Se você não criou esta conta, ignore este e-mail.", equipo: "Equipe " }
+};
+function confirmado_(f) { return !!f && (f.confirmado === true || String(f.confirmado).toUpperCase() === "TRUE"); }
+function leerCodigo_(f) { try { return JSON.parse(f.codigo || "{}") || {}; } catch (err) { return {}; } }
+function huella_(codigo, sal) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sal + ":" + codigo));
+}
+// Manda un código nuevo a la cuenta (el anterior deja de servir). Devuelve "" si salió o el motivo si no.
+function enviarCodigo_(f) {
+  const previo = leerCodigo_(f), ahora = Date.now(), hoy = Utilities.formatDate(new Date(), "GMT", "yyyy-MM-dd");
+  const envios = previo.dia === hoy ? Number(previo.envios) || 0 : 0;
+  if (previo.ultimo && ahora - previo.ultimo < CODIGO_ESPERA * 1000) return "espera";
+  if (envios >= CODIGO_ENVIOS) return "limite";
+  const codigo = ("000000" + (parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000)).slice(-6);
+  const sal = Utilities.getUuid(), x = TEXTOS_CODIGO[f.idioma] || TEXTOS_CODIGO.es;
+  // Va después de «#»: esa parte de la dirección no se envía a ningún servidor ni queda en las estadísticas
+  const enlace = WEB + "registro.html#confirmar=" + encodeURIComponent(f.id) + "." + codigo;
+  const nombre = String(f.nombre || "").split(" ")[0], vence = x.vence.replace("{h}", CODIGO_HORAS);
+  try {
+    MailApp.sendEmail({
+      to: String(f.correo), name: NEGOCIO, subject: x.asunto + " · " + NEGOCIO,
+      body: x.hola + " " + nombre + ",\n\n" + x.pide + "\n\n" + x.boton + ": " + enlace + "\n\n" + x.codigo + " " + codigo +
+            "\n" + vence + "\n\n" + x.ignora + "\n\n" + x.equipo + NEGOCIO,
+      htmlBody: '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#0f172a;font-size:15px;line-height:1.5">' +
+        '<h2 style="color:#1d4ed8;margin:0 0 14px">' + html_(NEGOCIO) + '</h2>' +
+        '<p>' + html_(x.hola + " " + nombre) + ',</p><p>' + html_(x.pide) + '</p>' +
+        '<p style="margin:24px 0"><a href="' + html_(enlace) + '" style="background:#2563eb;color:#ffffff;text-decoration:none;' +
+        'font-weight:bold;padding:13px 24px;border-radius:9px;display:inline-block">' + html_(x.boton) + '</a></p>' +
+        '<p style="margin-bottom:6px">' + html_(x.codigo) + '</p>' +
+        '<p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:0 0 6px">' + codigo + '</p>' +
+        '<p style="color:#475569;font-size:13px">' + html_(vence) + '<br>' + html_(x.ignora) + '</p></div>' });
+  } catch (err) { return "correo_no_enviado"; }        // sin cuota o dirección rechazada: puede pedirlo otra vez
+  cambiar_(f._fila, { codigo: JSON.stringify({ h: huella_(codigo, sal), sal: sal, vence: ahora + CODIGO_HORAS * 36e5, intentos: 0,
+                                               ultimo: ahora, dia: hoy, envios: envios + 1 }) });
+  return "";
+}
+// Correos que salen recién cuando la persona confirmó
+function avisarConfirmada_(f) {
+  if (AVISARME) {
+    try {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Nueva cuenta " + NEGOCIO + ": " + f.empresa + " (" + f.plan + ")",
+        ["tipo", "empresa", "plan", "ciclo", "moneda", "nombre", "cargo", "correo", "telefono", "rubro", "tamano", "ciudad", "pais", "uso", "cobro_automatico"]
+          .map(k => k + ": " + f[k]).join("\n"));
+    } catch (err) { /* sin cuota de correo: la cuenta igual queda en la planilla */ }
+  }
+  if (BIENVENIDA) {
+    try {
+      MailApp.sendEmail(String(f.correo), "Bienvenido a DataCleanboard, " + String(f.nombre).split(" ")[0],
+        "Hola " + f.nombre + ",\n\nTu correo quedó confirmado y tu cuenta de DataCleanboard para " + f.empresa + " está lista (" + f.id + ").\n\n" +
+        "Descarga DataCleanboard aquí: " + WEB + "registro.html\n(entra con este correo y tu contraseña).\n\n" +
+        "Si necesitas ayuda para instalarlo o cargar tus datos, responde este correo.\n\nEl equipo de DataCleanboard", { name: NEGOCIO });
+    } catch (err) { /* sin cuota de correo */ }
+  }
+}
+// acciones: confirmar (con el código), reenviar (otro código) y estado (¿ya confirmó en otro equipo?)
+function confirmacion_(d) {
+  const id = String(d.id || ""), f = id ? filas_().find(x => String(x.id) === id) : null;
+  if (!f || !esCorreo_(f.correo)) return { ok: false, error: "cuenta" };
+  if (d.accion === "estado") return { ok: true, confirmado: confirmado_(f) };
+  if (confirmado_(f)) return { ok: true, confirmado: true };
+  if (d.accion === "reenviar") {
+    const mal = enviarCodigo_(f);
+    return mal ? { ok: false, error: mal } : { ok: true };
+  }
+  const c = leerCodigo_(f), codigo = String(d.codigo || "").replace(/\D/g, "");
+  if (!c.h || Date.now() > c.vence) return { ok: false, error: "codigo_vencido" };
+  if (c.intentos >= CODIGO_INTENTOS) return { ok: false, error: "codigo_intentos" };
+  if (huella_(codigo, c.sal) !== c.h) {
+    c.intentos++;
+    cambiar_(f._fila, { codigo: JSON.stringify(c) });
+    return { ok: false, error: c.intentos >= CODIGO_INTENTOS ? "codigo_intentos" : "codigo" };
+  }
+  const cambios = { confirmado: true, codigo: "" };
+  if (f.estado === "Correo sin confirmar") cambios.estado = "Sin medio de pago";
+  cambiar_(f._fila, cambios);
+  Object.assign(f, cambios);
+  avisarConfirmada_(f);
+  return { ok: true, confirmado: true, cuenta: cuentaPublica_(f) };
 }
 
 function doPost(e) {
@@ -244,6 +342,8 @@ function doPost(e) {
       return respuesta_({ ok: true, borradas: filas.length });
     }
 
+    if (["confirmar", "reenviar", "estado"].indexOf(d.accion) >= 0) return respuesta_(confirmacion_(d));
+
     const correo = texto_(d.correo, 120).toLowerCase();
     if (!esCorreo_(correo)) return respuesta_({ ok: false, error: "correo" });
     const ya = filas_().find(f => String(f.correo).toLowerCase() === correo);
@@ -251,12 +351,16 @@ function doPost(e) {
     if (d.accion === "entrar") {
       if (!claveOk_(ya, d.clave)) return respuesta_({ ok: false, error: "clave" });
       cambiar_(ya._fila, { ultimo_ingreso: new Date() });
-      return respuesta_({ ok: true, cuenta: cuentaPublica_(ya) });
+      // Si todavía no confirmó su correo, entra al paso de confirmar; se le manda un código si no tiene uno vigente
+      const falta = !confirmado_(ya);
+      const aviso = falta && !(leerCodigo_(ya).vence > Date.now()) ? enviarCodigo_(ya) : "";
+      return respuesta_({ ok: true, cuenta: cuentaPublica_(ya), confirmar: falta, aviso_codigo: aviso });
     }
 
     // La persona volvió de la página de pago: se anota (y se comprueba en Mercado Pago si hay token)
     if (d.accion === "pago_registrado") {
       if (!ya || String(ya.id) !== String(d.id || "")) return respuesta_({ ok: false, error: "cuenta" });
+      if (!confirmado_(ya)) return respuesta_({ ok: false, error: "sin_confirmar" });
       const sus = texto_(d.suscripcion, 80);
       if (sus && MP_ACCESS_TOKEN) {
         const pre = mpPreapproval_(sus);
@@ -298,7 +402,7 @@ function doPost(e) {
       }
       const cambios = { estado: estado };
       if (d.accion === "eliminar") {               // se borran los datos de contacto (Ley 21.719): queda solo el registro
-        ["nombre", "cargo", "correo", "telefono", "rut", "web", "ciudad", "uso", "clave"].forEach(k => { cambios[k] = ""; });
+        ["nombre", "cargo", "correo", "telefono", "rut", "web", "ciudad", "uso", "clave", "codigo"].forEach(k => { cambios[k] = ""; });
         cambios.cobro_automatico = false;
       }
       cambiar_(ya._fila, cambios);
@@ -310,7 +414,9 @@ function doPost(e) {
     }
 
     // accion = "crear"
-    if (ya) return respuesta_({ ok: false, error: "existe" });
+    // Una cuenta que nunca confirmó su correo se puede volver a crear (por ejemplo, si la persona cerró la página)
+    const sinConfirmar = !!ya && ya.estado === "Correo sin confirmar" && !confirmado_(ya);
+    if (ya && !sinConfirmar) return respuesta_({ ok: false, error: "existe" });
     const obligatorios = ["empresa", "nombre", "telefono", "pais", "ciudad", "rubro"];
     if (obligatorios.some(k => !texto_(d[k]))) return respuesta_({ ok: false, error: "faltan" });
     if (d.acepta !== true) return respuesta_({ ok: false, error: "acepta" });
@@ -318,34 +424,20 @@ function doPost(e) {
     const clave = String(d.clave || "");
     if (clave && clave.length < 8) return respuesta_({ ok: false, error: "clave_corta" });
     const sal = Utilities.getUuid().replace(/-/g, "");
-    const id = "DL-" + Utilities.getUuid().slice(0, 8).toUpperCase();
+    const id = sinConfirmar ? String(ya.id) : "DL-" + Utilities.getUuid().slice(0, 8).toUpperCase();
     const fila = {
       id, fecha: new Date(), plan: celda_(d.plan || "prueba", 30), ciclo: celda_(d.ciclo, 20), empresa: celda_(d.empresa, 120),
       rut: celda_(d.rut, 30), rubro: celda_(d.rubro, 60), tamano: celda_(d.tamano, 30), pais: celda_(d.pais, 60),
       ciudad: celda_(d.ciudad, 60), web: celda_(d.web, 120), nombre: celda_(d.nombre, 80), cargo: celda_(d.cargo, 60),
       correo: celda_(correo, 120), telefono: celda_(d.telefono, 30), origen: celda_(d.origen, 60), uso: celda_(d.uso, 200),
       cobro_automatico: d.cobro_automatico === true, novedades: d.novedades === true, idioma: celda_(d.idioma, 5),
-      estado: "Sin medio de pago", ultimo_ingreso: "", pago_registrado: false, suscripcion: "",
+      estado: "Correo sin confirmar", ultimo_ingreso: "", pago_registrado: false, suscripcion: "",
       clave: clave ? sal + "$" + hash_(clave, sal) : "", tipo: celda_(d.tipo, 60), pais_codigo: celda_(d.pais_codigo, 2),
-      moneda: celda_(d.moneda, 5)
+      moneda: celda_(d.moneda, 5), confirmado: false, codigo: sinConfirmar ? ya.codigo : ""
     };
-    agregar_(hoja_(), fila);
-    if (AVISARME) {
-      try {
-        MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Nueva cuenta DataCleanboard: " + fila.empresa + " (" + fila.plan + ")",
-          ["tipo", "empresa", "plan", "ciclo", "moneda", "nombre", "cargo", "correo", "telefono", "rubro", "tamano", "ciudad", "pais", "uso", "cobro_automatico"]
-            .map(k => k + ": " + fila[k]).join("\n"));
-      } catch (err) { /* sin cuota de correo: la cuenta igual queda en la planilla */ }
-    }
-    if (BIENVENIDA) {
-      try {
-        MailApp.sendEmail(correo, "Bienvenido a DataCleanboard, " + String(fila.nombre).split(" ")[0],
-          "Hola " + fila.nombre + ",\n\nTu cuenta de DataCleanboard para " + fila.empresa + " está lista (" + id + ").\n\n" +
-          "Descarga DataCleanboard aquí: " + WEB + "registro.html\n(entra con este correo y tu contraseña).\n\n" +
-          "Si necesitas ayuda para instalarlo o cargar tus datos, responde este correo.\n\nEl equipo de DataCleanboard");
-      } catch (err) { /* sin cuota de correo */ }
-    }
-    return respuesta_({ ok: true, id });
+    if (sinConfirmar) cambiar_(ya._fila, fila); else agregar_(hoja_(), fila);   // conserva el límite de envíos por día
+    // Las descargas y la bienvenida vienen después de confirmar: ver confirmacion_()
+    return respuesta_({ ok: true, id, confirmar: true, aviso_codigo: enviarCodigo_(filas_().find(f => f.id === id)) });
   } catch (err) {
     return respuesta_({ ok: false, error: err && err.message === "sin_correo" ? "correo" : "servidor" });
   } finally {
@@ -356,7 +448,7 @@ function doPost(e) {
 // El Panel de DataCleanboard pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 5 });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 6 });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
                       pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });

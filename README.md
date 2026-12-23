@@ -94,7 +94,9 @@ en `http://127.0.0.1:8501`; para cerrar DataCleanboard se cierra esa ventana. La
 que contratar y activar la clave funciona igual que en Windows. Requisitos: macOS 12 o superior.
 
 Cada vez que se arma, el flujo **lo prueba en un Mac real de cada tipo**: monta el .dmg, copia DataCleanboard a Aplicaciones, lo abre,
-comprueba que la app responde y dibuja la página de inicio sin errores.
+comprueba que la app responde y dibuja la página de inicio sin errores. Corre al publicar una versión y cuando cambia el
+instalador. Si aparece «Cancelled» sin ningún paso, GitHub no tuvo un Mac libre en 15 minutos: no es un error de la app. Al
+publicar, `reintentar_mac.yml` lo vuelve a pedir solo (hasta 5 intentos).
 
 **Sin firma de Apple (por ahora):** la primera vez el Mac dice que no puede verificar DataCleanboard. La persona va a Ajustes del
 Sistema → Privacidad y seguridad → «Abrir igualmente» (en macOS 14 o anterior: clic derecho → Abrir). El .dmg trae un

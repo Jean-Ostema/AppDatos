@@ -1,0 +1,30 @@
+# Al publicar una versión, si GitHub no tuvo un Mac libre y canceló el trabajo a los 15 minutos, lo vuelve a pedir (hasta 5 intentos).
+# Sin esto, la versión nueva quedaría sin uno de los instaladores de Mac y su botón de descarga no funcionaría.
+# Los errores de verdad (el instalador no se armó o no abrió) no se reintentan.
+name: Reintentar instalador de Mac
+
+on:
+  workflow_run:
+    workflows: ["Instalador de Mac"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  reintentar:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Volver a pedir el Mac que faltó
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+        run: |
+          # Un trabajo que nunca consiguió máquina queda cancelado y sin ningún paso
+          n=$(gh api "$RUN/jobs" --jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')
+          echo "Trabajos sin máquina: $n"
+          if [ "$n" -gt 0 ]; then gh api -X POST "$RUN/rerun-failed-jobs"; fi

@@ -79,6 +79,8 @@ https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_
 
 **Publicar una versión:** cambia `version` en `docs/producto.json`, escribe las novedades en `docs/novedades.md` y crea la
 etiqueta con el mismo número (por ejemplo `v2.0.0`). El flujo arma, prueba y publica el instalador en Releases.
+Los enlaces de la web pasan a la versión nueva solo cuando están listos los tres instaladores (Windows, Mac Apple Silicon y
+Mac Intel); mientras tanto siguen entregando la anterior (`instalador/publicar.sh`).
 
 ## Instalador para Mac (sin Python)
 

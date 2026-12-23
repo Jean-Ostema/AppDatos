@@ -28,7 +28,7 @@ def test_info_plist():
 
 def test_web_ofrece_descarga_para_mac():
     html = (RAIZ / "docs" / "index.html").read_text(encoding="utf-8")
-    for f in ("DataLab_Mac_AppleSilicon.dmg", "DataLab_Mac_Intel.dmg", 'id="mac"'):
+    for f in ("DataCleanboard_Mac_AppleSilicon.dmg", "DataCleanboard_Mac_Intel.dmg", 'id="mac"'):
         assert f in html
 
 

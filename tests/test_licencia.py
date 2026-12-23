@@ -78,7 +78,7 @@ def test_whatsapp_y_precio():
 def test_producto_json_coherente():
     p = L.producto()
     assert p["version"] == "2.2.0" and p["planes"] and "descarga" in p
-    assert p["descarga"].endswith("/releases/latest/download/DataLab_Instalador.exe")
+    assert p["descarga"].endswith("/releases/latest/download/DataCleanboard_Instalador.exe")
 
 
 def test_pagina_ayuda_y_privacidad_en_la_app(carpeta, monkeypatch):

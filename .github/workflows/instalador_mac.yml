@@ -102,16 +102,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # El flujo de Windows corre al mismo tiempo y puede crear la versión primero: se reintenta hasta que exista
           f="dist/DataCleanboard_Mac_${{ matrix.tipo }}.dmg"
           # Copia con el nombre anterior: los enlaces de descarga que ya tienen los clientes siguen funcionando
           viejo="dist/DataLab_Mac_${{ matrix.tipo }}.dmg"; cp "$f" "$viejo"
-          for i in 1 2 3 4 5 6; do
-            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-              gh release upload "$GITHUB_REF_NAME" "$f" "$viejo" --clobber && exit 0
-            else
-              gh release create "$GITHUB_REF_NAME" "$f" "$viejo" --title "DataCleanboard $GITHUB_REF_NAME" --notes-file docs/novedades.md && exit 0
-            fi
-            sleep $((i * 10))
-          done
-          exit 1
+          ./instalador/publicar.sh "$f" "$viejo"

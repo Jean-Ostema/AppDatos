@@ -1,0 +1,2 @@
+# En Windows, git no debe cambiar los finales de línea de los scripts de bash
+instalador/publicar.sh text eol=lf

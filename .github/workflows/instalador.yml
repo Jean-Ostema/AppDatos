@@ -9,8 +9,6 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
-  release:
-    types: [published]
   pull_request:
     paths: ["instalador/**", "requirements.txt", "docs/producto.json", "modulos/licencia.py", ".github/workflows/instalador.yml"]
 
@@ -102,18 +100,10 @@ jobs:
           path: dist/DataCleanboard_Instalador.exe
       - name: Publicar en Releases (solo con etiqueta)
         if: github.ref_type == 'tag'
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Copia con el nombre anterior: los enlaces de descarga que ya tienen los clientes siguen funcionando
-          Copy-Item dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe
-          # Si la versión se creó a mano en GitHub (Releases → «Draft a new release»), solo se le agrega el instalador
-          gh release view "${{ github.ref_name }}" *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload "${{ github.ref_name }}" dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe --clobber
-            gh release edit "${{ github.ref_name }}" --title "DataCleanboard ${{ github.ref_name }}" --notes-file docs/novedades.md
-          } else {
-            gh release create "${{ github.ref_name }}" dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe --title "DataCleanboard ${{ github.ref_name }}" --notes-file docs/novedades.md
-          }
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cp dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe
+          ./instalador/publicar.sh dist/DataCleanboard_Instalador.exe dist/DataLab_Instalador.exe

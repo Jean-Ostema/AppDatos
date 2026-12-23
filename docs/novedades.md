@@ -1,6 +1,9 @@
-## DataCleanboard 2.2.0
+## DataCleanboard 2.2.1
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
+
+**Novedades de la versión 2.2.1**
+- La aplicación muestra el correo de soporte: datacleanboard@gmail.com.
 
 **DataLab ahora se llama DataCleanboard**
 - Es la misma aplicación, con nombre nuevo. Tus cuentas, tus datos guardados, tus plantillas y tu licencia siguen funcionando.

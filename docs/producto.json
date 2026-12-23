@@ -40,7 +40,7 @@
         "Hasta 3 computadores",
         "Limpieza, dashboard, informe y pronóstico",
         "Manual de usuario paso a paso",
-        "Soporte por correo y WhatsApp (respuesta en 1 día hábil)"
+        "Soporte por correo (respuesta en 1 día hábil)"
       ]
     },
     {
@@ -232,11 +232,11 @@
     },
     {
       "pregunta": "¿Qué plan me conviene?",
-      "respuesta": "Pyme, si son pocas personas y basta con el manual y el soporte por correo o WhatsApp. Empresa, si lo usará todo el equipo y quieres soporte prioritario y una sesión para dejarlo funcionando. Empresa + Acompañamiento, si quieres que un especialista te ayude cada mes a armar tus informes y a capacitar a tu equipo."
+      "respuesta": "Pyme, si son pocas personas y basta con el manual y el soporte por correo. Empresa, si lo usará todo el equipo y quieres soporte prioritario y una sesión para dejarlo funcionando. Empresa + Acompañamiento, si quieres que un especialista te ayude cada mes a armar tus informes y a capacitar a tu equipo."
     },
     {
       "pregunta": "¿Qué pasa si tengo un problema?",
-      "respuesta": "Escríbenos por el formulario, correo o WhatsApp. Te ayudamos a instalar, cargar tus datos y armar tu primer informe."
+      "respuesta": "Escríbenos por el formulario o por correo. Te ayudamos a instalar, cargar tus datos y armar tu primer informe."
     }
   ],
   "analitica": {

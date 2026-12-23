@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Solo se cargan archivos de esta carpeta y solo se habla con la planilla de Google y con GitHub (descargas) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1f44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel">
+<title>Panel · DataCleanboard</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="panel.webmanifest">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <img src="../img/logo.png" alt="" width="30" height="30">
+  <strong>Panel</strong>
+  <span class="acciones" id="acciones" hidden>
+    <button type="button" id="actualizar">Actualizar</button>
+    <button type="button" id="salir">Salir</button>
+  </span>
+</header>
+
+<main>
+  <form id="entrar" class="tarjeta">
+    <h1>Entra a tu Panel</h1>
+    <p class="suave">Escribe la clave de tu planilla de cuentas (CLAVE_PANEL). No es la contraseña de tu usuario.</p>
+    <input class="fuera" type="text" name="usuario" autocomplete="username" value="Panel DataCleanboard" readonly tabindex="-1" aria-hidden="true">
+    <label for="clave">Clave del panel</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+    <button type="button" class="enlace" id="ver" aria-pressed="false">Mostrar clave</button>
+    <button class="prim" id="boton-entrar">Entrar</button>
+    <p id="mensaje" role="alert"></p>
+    <details>
+      <summary>¿Dónde está mi clave?</summary>
+      <p>En el Panel de tu computador: «Datos, precios y contacto», sección «Cuentas de la página web», campo «Clave del panel». Pulsa el ojo para verla.</p>
+      <p>Si tu teléfono te ofrece guardarla, acepta: la próxima vez entras con tu huella o tu cara.</p>
+    </details>
+  </form>
+
+  <div id="panel" hidden>
+    <p id="aviso" class="aviso" role="status" hidden></p>
+    <section class="cifras" id="cifras" aria-label="Resumen"></section>
+    <div class="pestanas">
+      <button type="button" data-vista="cuentas" aria-pressed="true">Cuentas</button>
+      <button type="button" data-vista="pagos" aria-pressed="false">Pagos</button>
+    </div>
+    <div class="filtros">
+      <input id="buscar" type="search" placeholder="Buscar empresa, nombre o correo" aria-label="Buscar">
+      <select id="filtro" aria-label="Filtrar cuentas"></select>
+    </div>
+    <div id="lista"></div>
+    <p class="suave pie" id="pie"></p>
+  </div>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>

@@ -577,6 +577,12 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
   cobranza* (solo clientes, pagos y dashboard), cambiar
   contraseñas y borrar usuarios. Cada cambio queda anotado con quién lo hizo.
 
+**Panel en el teléfono:** `https://datacleanboard.com/panel/` (carpeta `docs/panel/`). Pide la misma «Clave del panel» de la
+planilla y muestra, solo para mirar, las cuentas de la web, los pagos con comprobante y las descargas, con botones para
+escribir o llamar. La página no contiene datos ni claves: la clave la comprueba el script de Google, no se guarda en la
+página y el Panel se cierra solo tras 10 minutos sin uso. Los clientes y pagos anotados a mano siguen solo en el
+computador. Prueba: `node tests/panel_telefono_prueba.js` (necesita Playwright).
+
 **Enlaces de pago (contratar al tiro):** en «Datos, precios y contacto», cada plan tiene un enlace de pago mensual y
 otro anual. Créalos en Mercado Pago («Link de pago»), Flow («Cobro por enlace») o Stripe («Payment link») con el precio
 del plan y pégalos ahí. El botón «Contratar» de la página web y de la app lleva directo a pagar. Si el plan no tiene

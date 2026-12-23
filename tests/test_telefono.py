@@ -21,3 +21,16 @@ def test_web_enlaza_telefono():
     assert (DOCS / "sw.js").exists() and (DOCS / "telefono.js").exists()
     app = (DOCS / "app" / "index.html").read_text(encoding="utf-8")
     assert "app_en_linea" in app and "apple-mobile-web-app-capable" in app
+
+
+def test_panel_del_telefono_sin_datos_ni_claves():
+    """docs/panel/ es público: solo pide la clave; no guarda nada ni carga código de otros sitios."""
+    html = (DOCS / "panel" / "index.html").read_text(encoding="utf-8")
+    js = (DOCS / "panel" / "panel.js").read_text(encoding="utf-8")
+    assert "Content-Security-Policy" in html and "noindex" in html and 'autocomplete="current-password"' in html
+    assert 'src="http' not in html and "analitica.js" not in html
+    for prohibido in ("localStorage", "sessionStorage", "document.cookie", "innerHTML", "script.google.com/macros/s/AK"):
+        assert prohibido not in js
+    m = json.loads((DOCS / "panel" / "panel.webmanifest").read_text(encoding="utf-8"))
+    for i in m["icons"]:
+        assert (DOCS / "panel" / i["src"]).resolve().exists()

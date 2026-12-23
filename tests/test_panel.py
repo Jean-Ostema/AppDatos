@@ -589,6 +589,7 @@ def test_confirmar_correo_antes_de_descargar():
     """Sin confirmar el correo no hay descargas; el script se ejecuta de verdad con una planilla y un correo de mentira."""
     reg = (RAIZ / "docs" / "registro.html").read_text(encoding="utf-8")
     assert 'id="paso-correo"' in reg and "c.requiere_confirmar && !c.confirmado" in reg and "#confirmar=" in reg
+    assert "function pedir(" in reg and 'pedir({ accion: "confirmar"' in reg and 'enviar({ accion: "confirmar"' not in reg
     assert "c.requiere_confirmar && !c.confirmado" in (RAIZ / "docs" / "cuenta.js").read_text(encoding="utf-8")
     node = shutil.which("node")
     if not node:

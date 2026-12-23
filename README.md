@@ -500,7 +500,9 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   (14 días gratis y luego cobro automático; la persona acepta un aviso claro con la fecha y el monto), 4) descargar.
   La bienvenida y el aviso de cuenta nueva salen recién al confirmar. Si el plan todavía no tiene enlace de pago, el
   paso 3 se omite. La confirmación necesita la versión 6 del script; con una anterior, la web funciona como antes. Al volver de Mercado Pago (`preapproval_id`) o de otro
-  proveedor (`?pago=ok`), la planilla anota y, con token, comprueba la suscripción. En «Mi cuenta» la persona puede
+  proveedor (`?pago=ok`), la planilla comprueba en Mercado Pago que la
+  suscripción tenga un medio de pago válido y recién entonces abre las descargas (versión 7 del script, con
+  `MP_ACCESS_TOKEN`). Sin token te llega un aviso y la dejas pasar escribiendo TRUE en `pago_registrado`. En «Mi cuenta» la persona puede
   **pausar, reanudar o eliminar** su cuenta con su contraseña; la planilla pausa o cancela también la suscripción en
   Mercado Pago y, al eliminar, borra sus datos de contacto.
   Ojo: los instaladores siguen en GitHub Releases, así que quien tenga el enlace directo podría descargarlos sin cuenta.

@@ -2,7 +2,7 @@
 // Uso: node tests/registro_google_prueba.js   (lo llama tests/test_panel.py)
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto"), assert = require("assert");
 
-function crear(archivo) {
+function crear(archivo, token) {
   const hojas = {}, correos = [], props = {}, reloj = { ahora: Date.parse("2026-12-23T12:00:00Z") };
   class Hoja {
     constructor() { this.f = []; }
@@ -32,8 +32,19 @@ function crear(archivo) {
                  newBlob: t => ({ getBytes: () => [...Buffer.from(t)] }), formatDate: d => new Date(d).toISOString().slice(0, 10),
                  computeDigest: (_, x) => [...crypto.createHash("sha256").update(typeof x === "string" ? x : Buffer.from(x)).digest()] }
   };
+  // Mercado Pago de mentira: mp.suscripciones = { id: { status, correo } }; mp.caido simula que no responde
+  ctx.mp = { suscripciones: {}, caido: false };
+  ctx.UrlFetchApp = { fetch: u => {
+    const r = (c, o) => ({ getResponseCode: () => c, getContentText: () => JSON.stringify(o) }), x = new URL(u), S = ctx.mp.suscripciones;
+    if (ctx.mp.caido) return r(500, {});
+    if (x.pathname === "/preapproval/search") return r(200, { results: Object.keys(S).filter(id => S[id].correo === x.searchParams.get("payer_email") &&
+      S[id].status === x.searchParams.get("status")).map(id => ({ id, status: S[id].status })) });
+    const id = x.pathname.split("/").pop(); return S[id] ? r(200, { id, status: S[id].status }) : r(404, {});
+  } };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(archivo, "utf8"), ctx);
+  let codigo = fs.readFileSync(archivo, "utf8");
+  if (token) codigo = codigo.replace(/^const MP_ACCESS_TOKEN = "[^"]*"/m, 'const MP_ACCESS_TOKEN = "prueba"');
+  vm.runInContext(codigo, ctx);
   ctx.post = d => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(d) }, parameter: {} }).t);
   return ctx;
 }
@@ -91,7 +102,11 @@ if (require.main === module) {
   assert.equal(g.correos.length, antes + 2);
   assert.equal(post(datos).error, "existe");
   assert.equal(post({ accion: "entrar", correo: datos.correo, clave: "otraclave9" }).confirmar, false);
-  assert(post({ accion: "pago_registrado", correo: datos.correo, id }).ok);
+  // Sin token no se puede comprobar: avisa una sola vez y no deja pasar hasta que el dueño escribe TRUE en la planilla
+  const pedirPago = { accion: "pago_registrado", correo: datos.correo, id }, avisos = g.correos.length;
+  assert.equal(post(pedirPago).error, "por_comprobar"); assert.equal(post(pedirPago).error, "por_comprobar");
+  assert.equal(g.correos.length, avisos + 1); assert.equal(fila(0).estado, "Pago por comprobar");
+  const hc = g.hojas.Cuentas; hc.f[1][hc.f[0].indexOf("pago_registrado")] = true; assert(post(pedirPago).ok);
 
   // Sin cuota de correo: la cuenta queda creada y se puede pedir el código después
   g.sinCuota = true; r = post({ ...datos, correo: "luz@example.com" }); assert(r.ok && r.aviso_codigo === "correo_no_enviado");
@@ -102,5 +117,21 @@ if (require.main === module) {
   r = post({ accion: "entrar", correo: datos.correo, clave: "otraclave9" }); assert(r.ok && r.confirmar);
   assert(h.f[0].slice(-2).join() === "confirmado,codigo"); assert.equal(post(datos).error, "existe");
   assert(post({ accion: "confirmar", id, codigo: codigoDe(g.correos.at(-1)) }).ok); assert.equal(fila(0).estado, "En prueba");
+
+  // Con token: solo deja pasar una suscripción con medio de pago válido y que no use otra cuenta
+  const m = crear(archivo, true), S = m.mp.suscripciones;
+  const alta = correo => { const c = m.post({ ...datos, correo }); assert(m.post({ accion: "confirmar", id: c.id, codigo: codigoDe(m.correos.at(-1)) }).ok); return c.id; };
+  const uno = alta("uno@example.com"), dos = alta("dos@example.com");
+  const pagar = (n, idc, suscripcion) => m.post({ accion: "pago_registrado", correo: n + "@example.com", id: idc, suscripcion });
+  assert.equal(pagar("uno", uno, "").error, "no_encontrada");              // pulsó «Ya registré» sin registrar nada
+  assert.equal(pagar("uno", uno, "inventada").error, "no_autorizada");
+  S.s1 = { status: "pending", correo: "uno@example.com" };
+  assert.equal(pagar("uno", uno, "s1").error, "no_autorizada"); assert.equal(pagar("uno", uno, "").error, "no_encontrada");
+  m.mp.caido = true; assert.equal(pagar("uno", uno, "s1").error, "mercado_pago"); assert.equal(pagar("uno", uno, "").error, "mercado_pago"); m.mp.caido = false;
+  S.s1.status = "authorized"; assert(pagar("uno", uno, "").ok);             // la encontró por el correo
+  assert.equal(pagar("dos", dos, "s1").error, "no_autorizada");            // ya es de otra cuenta
+  S.s2 = { status: "authorized", correo: "otro@example.com" }; assert(pagar("dos", dos, "s2").ok);
+  const [cab2, f1, f2] = m.hojas.Cuentas.f, v2 = (f, k) => f[cab2.indexOf(k)];
+  assert(v2(f1, "suscripcion") === "s1" && v2(f2, "suscripcion") === "s2" && v2(f1, "pago_registrado") === true && v2(f1, "estado") === "En prueba");
   console.log("ok");
 }

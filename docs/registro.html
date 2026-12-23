@@ -303,7 +303,9 @@ const T = {
     e_codigo:"That code isn’t right. Check the latest email we sent you.", e_codigo_vencido:"That code has expired. Request another one with the button below.",
     e_codigo_intentos:"Too many attempts with that code. Request another one with the button below.", e_espera:"We just sent you a code. Wait a minute before requesting another.",
     e_limite:"We already sent you several codes today. Use the latest one or try again tomorrow.", e_correo_no_enviado:"Your account is created, but we couldn’t send you the code. Try again later with the button below.",
-    e_cuenta:"That link no longer works. Sign in with your email and password or create your account again.", e_servidor:"Our accounts service didn’t respond. Your code still works: try again in a minute.", e_conexion:"We couldn’t connect. Check your internet and try again.",
+    e_cuenta:"That link no longer works. Sign in with your email and password or create your account again.", e_no_encontrada:"We can’t find an active subscription with your email. Add it with the button above or, if you paid with another email, write to us.", e_por_comprobar:"Thank you. We’ll check your payment method and email you. Then sign in here again to download.",
+    e_mp_consulta:"Mercado Pago didn’t respond. Try again in a few minutes.", e_sin_confirmar:"First confirm your email with the code we sent you.",
+    e_servidor:"Our accounts service didn’t respond. Your code still works: try again in a minute.", e_conexion:"We couldn’t connect. Check your internet and try again.",
     aviso_cobro:"Your free trial lasts {d} days, until {f}. On that day the {p} plan ({m}) is charged automatically to the payment method you add. If you don’t want to continue, pause or delete your account before that date from “My account” on this page.",
     acepto_cobro:"I understand that when the {d} free days end, my plan will be charged automatically unless I pause or delete my account first.",
     e_cobro:"To continue, accept the automatic charge after the trial (you can pause or delete your account at any time).",
@@ -350,7 +352,9 @@ const T = {
     e_codigo:"O código não está correto. Veja o último e-mail que enviamos.", e_codigo_vencido:"Esse código já venceu. Peça outro com o botão abaixo.",
     e_codigo_intentos:"Muitas tentativas com esse código. Peça outro com o botão abaixo.", e_espera:"Acabamos de enviar um código. Espere um minuto antes de pedir outro.",
     e_limite:"Já enviamos vários códigos hoje. Use o último ou tente amanhã.", e_correo_no_enviado:"Sua conta foi criada, mas não conseguimos enviar o código. Tente mais tarde com o botão abaixo.",
-    e_cuenta:"Esse link não vale mais. Entre com seu e-mail e senha ou crie sua conta de novo.", e_servidor:"O serviço de contas não respondeu. Seu código continua valendo: tente de novo em um minuto.", e_conexion:"Não foi possível conectar. Verifique sua internet e tente de novo.",
+    e_cuenta:"Esse link não vale mais. Entre com seu e-mail e senha ou crie sua conta de novo.", e_no_encontrada:"Não encontramos uma assinatura ativa com seu e-mail. Cadastre-a com o botão acima ou, se pagou com outro e-mail, escreva para nós.", e_por_comprobar:"Obrigado. Vamos verificar seu meio de pagamento e avisaremos por e-mail. Depois entre aqui de novo para baixar.",
+    e_mp_consulta:"O Mercado Pago não respondeu. Tente de novo em alguns minutos.", e_sin_confirmar:"Primeiro confirme seu e-mail com o código que enviamos.",
+    e_servidor:"O serviço de contas não respondeu. Seu código continua valendo: tente de novo em um minuto.", e_conexion:"Não foi possível conectar. Verifique sua internet e tente de novo.",
     aviso_cobro:"Seu teste grátis dura {d} dias, até {f}. Nesse dia o plano {p} ({m}) é cobrado automaticamente no meio de pagamento que você cadastrar. Se não quiser continuar, pause ou exclua sua conta antes dessa data, em “Minha conta” nesta página.",
     acepto_cobro:"Entendo que, ao terminar os {d} dias grátis, meu plano será cobrado automaticamente, a menos que eu pause ou exclua minha conta antes.",
     e_cobro:"Para continuar, aceite a cobrança automática ao final do teste (você pode pausar ou excluir sua conta quando quiser).",
@@ -396,7 +400,9 @@ const T = {
     e_codigo:"El código no es correcto. Revisa el último correo que te enviamos.", e_codigo_vencido:"Ese código ya venció. Pide otro con el botón de abajo.",
     e_codigo_intentos:"Hubo demasiados intentos con ese código. Pide otro con el botón de abajo.", e_espera:"Acabamos de enviarte un código. Espera un minuto antes de pedir otro.",
     e_limite:"Ya te enviamos varios códigos hoy. Usa el último o inténtalo mañana.", e_correo_no_enviado:"Tu cuenta está creada, pero no pudimos enviarte el código. Inténtalo más tarde con el botón de abajo.",
-    e_cuenta:"Ese enlace ya no sirve. Entra con tu correo y contraseña o crea tu cuenta de nuevo.", e_servidor:"La planilla de cuentas no respondió. Tu código sigue sirviendo: inténtalo otra vez en un minuto.", e_conexion:"No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.",
+    e_cuenta:"Ese enlace ya no sirve. Entra con tu correo y contraseña o crea tu cuenta de nuevo.", e_no_encontrada:"No encontramos una suscripción activa con tu correo. Regístrala con el botón de arriba o, si pagaste con otro correo, escríbenos.", e_por_comprobar:"Gracias. Vamos a comprobar tu medio de pago y te avisaremos por correo. Después entra de nuevo aquí para descargar.",
+    e_mp_consulta:"Mercado Pago no respondió. Inténtalo de nuevo en unos minutos.", e_sin_confirmar:"Primero confirma tu correo con el código que te enviamos.",
+    e_servidor:"La planilla de cuentas no respondió. Tu código sigue sirviendo: inténtalo otra vez en un minuto.", e_conexion:"No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.",
     aviso_cobro:"Tu prueba gratis dura {d} días, hasta el {f}. Ese día se cobra automáticamente el plan {p} ({m}) con el medio de pago que registres. Si no quieres seguir, pausa o elimina tu cuenta antes de esa fecha, desde «Mi cuenta» en esta página.",
     acepto_cobro:"Entiendo que, al terminar los {d} días gratis, se cobrará automáticamente mi plan, salvo que pause o elimine mi cuenta antes.",
     e_cobro:"Para continuar, acepta el cobro automático al terminar la prueba (puedes pausar o eliminar tu cuenta cuando quieras).",
@@ -559,8 +565,8 @@ function enviar(datos) {
 }
 
 // La planilla de Google a veces no responde a la primera: se reintenta dos veces antes de mostrar un error.
-// Solo para pedidos que se pueden repetir sin crear nada dos veces (confirmar, reenviar, estado y entrar).
-const REPETIBLES = ["confirmar", "reenviar", "estado", "entrar"];
+// Solo para pedidos que se pueden repetir sin crear nada dos veces (confirmar, reenviar, estado, entrar y comprobar el pago).
+const REPETIBLES = ["pago_registrado", "confirmar", "reenviar", "estado", "entrar"];
 function pedir(datos, quedan = 2) {
   const otra = () => new Promise(f => setTimeout(f, 1500)).then(() => pedir(datos, quedan - 1));
   const puede = quedan > 0 && REPETIBLES.includes(datos.accion);
@@ -729,14 +735,18 @@ function mostrarPago(c) {
   sessionStorage.setItem("dl_pago_pendiente", "1");
   lineaCuenta($("pp-cuenta"), c);
 }
+function errorPago(r) {
+  const k = { mercado_pago: "e_mp_consulta" }[r && r.error] || "e_" + (r && r.error);
+  error("pp-error", T.es[k] ? k : "e_conexion");
+}
 function confirmarPago(c, idSuscripcion) {
   $("pp-error").hidden = true;
   const ok = () => { c.pago_registrado = true; c.requiere_pago = false; DLCuenta.guardar(c); sessionStorage.removeItem("dl_pago_pendiente");
                      if (window.datalabEvento) window.datalabEvento("registro-pago", "Registró su medio de pago"); mostrarListo(c); };
   if (!conClave() || !c.id) return ok();
-  enviar({ accion: "pago_registrado", correo: c.correo, id: c.id, suscripcion: idSuscripcion || "" })
-    .then(r => { if (r && r.ok) ok(); else error("pp-error", r && r.error === "no_autorizada" ? "e_no_autorizada" : "e_red"); })
-    .catch(() => error("pp-error", "e_red"));
+  pedir({ accion: "pago_registrado", correo: c.correo, id: c.id, suscripcion: idSuscripcion || "" })
+    .then(r => { if (r && r.ok) ok(); else errorPago(r); })
+    .catch(() => error("pp-error", "e_conexion"));
 }
 $("pp-ya").addEventListener("click", () => { const c = DLCuenta.leer(); if (c) confirmarPago(c, ""); });
 

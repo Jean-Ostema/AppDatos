@@ -13,205 +13,196 @@
 <link rel="icon" href="favicon.ico">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta name="theme-color" content="#0b1f44">
+<meta name="theme-color" content="#1d4fd7">
 <meta name="apple-mobile-web-app-title" content="DataCleanboard">
-<link rel="stylesheet" href="tema.css">
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="iconos.js"></script>
 <style>
-:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
-* { box-sizing:border-box; }
-body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:#fff; line-height:1.55; }
-a { color:var(--azul2); }
-.cont { max-width:1120px; margin:0 auto; padding:0 24px; }
-header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
-header .cont { display:flex; align-items:center; gap:16px; height:64px; }
-.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
-.marca img { width:34px; height:34px; border-radius:8px; }
-nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
-nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
-nav a:hover { color:#fff; }
-.idiomas { display:flex; gap:4px; margin-left:8px; }
-.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
-.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
-.hero { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:72px 0 64px; }
-.hero .cont { display:grid; grid-template-columns: 1.05fr 1fr; gap:48px; align-items:center; }
-.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; }
-.hero h1 { font-size:2.35rem; line-height:1.15; margin:12px 0 16px; }
-.hero p { color:#cfdaf0; font-size:1.08rem; margin:0 0 28px; }
-.hero p.formatos::before { content:"📂 "; }
-.hero p.formatos { display:inline-block; font-size:.92rem; color:#e6eeff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:6px 12px; margin:-4px 0 18px; }
-.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; }
-.btn.prim { background:var(--azul); color:#fff; }
-.btn.prim:hover { background:var(--azul2); }
-.btn.sec { border:1px solid rgba(255,255,255,.35); color:#fff; margin-left:10px; }
-.nota { font-size:.84rem; color:#a9bbdf; margin-top:14px; }
-/* Ejemplo animado: lo que pasa al subir un archivo */
-.app-demo { background:#fff; color:#0f172a; border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.35); overflow:hidden; font-size:.95rem; }
-.ad-barra { background:#eef2f8; padding:10px 14px; display:flex; gap:6px; align-items:center; }
-.ad-barra span { width:10px; height:10px; border-radius:50%; background:#cbd5e1; } .ad-barra b { margin-left:8px; font-size:.85rem; color:#475569; }
-.ad-cuerpo { padding:18px 20px 22px; min-height:330px; }
-.ad-archivo { font-weight:700; padding:10px 12px; border:1px dashed #93c5fd; border-radius:10px; background:#eff6ff; margin-bottom:12px; }
-.ad-paso { padding:7px 2px; opacity:0; transform:translateY(6px); transition:all .45s; }
-.ad-paso.ver { opacity:1; transform:none; }
-.ad-paso em { font-style:normal; font-size:.78rem; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:999px; margin-left:4px; white-space:nowrap; }
-.ad-titulo { font-weight:700; margin-top:6px; }
-.ad-preguntas { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
-.ad-preguntas span { border:1px solid #cbd5e1; border-radius:999px; padding:6px 12px; font-size:.86rem; background:#fff; opacity:0; transition:all .35s; }
-.ad-preguntas span.ver { opacity:1; } .ad-preguntas span.activa { background:#2563eb; border-color:#2563eb; color:#fff; }
-.ad-respuesta { min-height:48px; background:#f1f5f9; border-radius:10px; padding:12px 14px; font-weight:650; color:#065f46; }
-.ad-cursor { display:inline-block; width:2px; height:1em; background:#065f46; vertical-align:-2px; animation:parpadeo 1s steps(1) infinite; }
-@keyframes parpadeo { 50% { opacity:0; } }
-.video-demo { width:100%; border-radius:14px; margin:0 0 24px; background:#0b1f44; box-shadow:0 14px 34px rgba(15,23,42,.18); }
-/* Consultor */
-.consultor { display:grid; grid-template-columns:1fr 1.05fr; gap:48px; align-items:center; }
-.puntos { list-style:none; padding:0; margin:0 0 26px; }
-.puntos li { padding:7px 0 7px 30px; position:relative; }
-.puntos li::before { content:"✓"; position:absolute; left:0; top:8px; width:20px; height:20px; border-radius:50%; background:#d1fae5; color:#047857; font-size:.75rem; font-weight:800; display:grid; place-items:center; }
-.consejo { background:#fff; border:1px solid var(--borde); border-radius:16px; box-shadow:0 18px 44px rgba(15,23,42,.10); overflow:hidden; }
-.cs-cab { background:var(--noche); color:#fff; padding:12px 18px; font-size:.9rem; }
-.cs-fila { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid var(--borde); }
-.cs-fila small { display:block; font-weight:700; color:var(--suave); text-transform:uppercase; letter-spacing:.6px; font-size:.72rem; }
-.cs-fila p { margin:2px 0 0; } .cs-fila.alerta { background:#fff7ed; } .cs-fila.alerta p { color:#9a3412; font-weight:650; }
-.cs-ico { font-size:1.35rem; line-height:1.2; }
-.cs-fila ol { margin:6px 0 0; padding-left:18px; } .cs-fila ol li { margin:5px 0; }
-.cs-nota { margin:0; padding:10px 18px; font-size:.8rem; color:var(--suave); }
-@media (prefers-reduced-motion: reduce) { .ad-paso, .ad-preguntas span { transition:none; } .ad-cursor { animation:none; } }
-.hero video, .hero img { width:100%; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.35); background:#0b1f44; }
-section { padding:72px 0; scroll-margin-top:64px; }
-section.gris { background:var(--fondo); }
-h2 { font-size:1.9rem; margin:0 0 10px; }
-.sub { color:var(--suave); margin:0 0 36px; max-width:720px; }
-.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:22px; }
-.tarjeta h3 { margin:6px 0 6px; font-size:1.08rem; }
-.tarjeta p { margin:0; color:var(--suave); font-size:.95rem; }
-.ico { font-size:1.6rem; }
-.capturas { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-.capturas figure { margin:0; }
-.capturas img { width:100%; border-radius:12px; border:1px solid var(--borde); }
-.grid3 > .ancha, .capturas > .ancha { grid-column:1/-1; }
-.tarjeta.ancha { border:2px solid var(--azul); }
-.tarjeta .nuevo { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:1px; color:#fff; background:var(--azul); border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
-.capturas figcaption { color:var(--suave); font-size:.9rem; margin-top:6px; }
-.pasos { counter-reset:p; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-.paso::before { counter-increment:p; content:counter(p); display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--azul); color:#fff; font-weight:800; margin-bottom:8px; }
-.planes { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
-.plan .precio { font-size:1.7rem; font-weight:800; margin:6px 0 0; }
-.plan ul { padding-left:18px; color:var(--suave); }
-.privacidad { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
-footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
-footer a { color:#c7d4ee; }
-footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
-.aviso { background:#fef3c7; color:#78350f; text-align:center; padding:10px 24px; font-weight:600; font-size:.95rem; }
-.detalle { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
-.detalle ul { margin:10px 0 0; padding-left:18px; color:var(--suave); font-size:.92rem; }
-.faq details { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:16px 20px; margin-bottom:12px; }
-.faq summary { font-weight:700; cursor:pointer; }
-.faq details p { color:var(--suave); margin:10px 0 0; }
-.contacto { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; align-items:start; }
-form.tarjeta label { display:block; font-weight:600; font-size:.9rem; margin:12px 0 4px; }
-form.tarjeta input, form.tarjeta select, form.tarjeta textarea { width:100%; padding:11px 12px; border:1px solid var(--borde); border-radius:9px; font:inherit; background:#fbfcfe; }
-form.tarjeta textarea { min-height:120px; resize:vertical; }
-.fila2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-form.tarjeta button { margin-top:16px; border:0; cursor:pointer; font:inherit; font-weight:700; }
-.canales p { margin:0 0 12px; }
-.redes { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-.redes a { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; border:1px solid var(--borde); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; color:var(--texto); }
-.redes a svg { width:18px; height:18px; fill:currentColor; }
-footer .redes a { background:transparent; border-color:#2b4479; color:#c7d4ee; }
-#form-ok { color:#047857; font-weight:600; margin-top:12px; }
-.nota-cuenta { margin:14px 0 0; padding:10px 14px; border-radius:10px; background:#eef3fd; border:1px solid #c9d8f6; display:inline-block; }
-html[data-tema="noche"] .nota-cuenta { background:#16284b; border-color:#2b4479; }
-/* Planes y contratación */
-.ciclo { display:inline-flex; background:#e8edf6; border-radius:999px; padding:4px; margin:0 0 28px; }
-.ciclo button { border:0; background:transparent; padding:8px 18px; border-radius:999px; font:600 .92rem inherit; color:var(--suave); cursor:pointer; }
-.ciclo button[aria-pressed="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(15,23,42,.12); }
-.ciclo .ahorro { color:#047857; font-size:.8rem; margin-left:4px; }
-.plan { display:flex; flex-direction:column; position:relative; padding:28px; }
-.plan.destacado { border:2px solid var(--azul); box-shadow:0 18px 40px rgba(37,99,235,.14); }
-.plan .insignia { position:absolute; top:-13px; left:24px; background:var(--azul); color:#fff; font-size:.75rem; font-weight:700; padding:4px 12px; border-radius:999px; letter-spacing:.3px; }
-.plan .precio { font-size:2.2rem; letter-spacing:-.02em; }
-.plan .precio small { font-size:.95rem; font-weight:600; color:var(--suave); }
-.plan ul { list-style:none; padding:0; margin:18px 0 22px; flex:1; }
-.plan li { padding:6px 0 6px 28px; position:relative; color:var(--texto); }
-.plan li::before { content:"✓"; position:absolute; left:0; top:6px; width:20px; height:20px; border-radius:50%; background:#dbeafe; color:var(--azul2); font-size:.75rem; font-weight:800; display:grid; place-items:center; }
-.plan .btn { text-align:center; }
-.plan .btn.borde { border:1px solid var(--borde); color:var(--texto); margin-top:10px; background:#fff; }
-.plan .btn.borde:hover { border-color:var(--azul); color:var(--azul2); }
-.confianza { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:28px; }
-.confianza div { display:flex; gap:10px; align-items:flex-start; font-size:.9rem; color:var(--suave); }
-.confianza b { display:block; color:var(--texto); font-size:.95rem; }
-.confianza .i { font-size:1.3rem; line-height:1; }
-.comprar { counter-reset:p; margin-top:36px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-.comprar .tarjeta { background:var(--fondo); border-style:dashed; }
-.btn.chico { padding:8px 14px; font-size:.9rem; }
-.wa-flotante { position:fixed; right:20px; bottom:20px; z-index:9; width:56px; height:56px; border-radius:50%; background:#25d366; display:grid; place-items:center; box-shadow:0 10px 24px rgba(0,0,0,.25); }
+/* Portada: la planilla que se corrige sola */
+.hero { padding:64px 0 0; position:relative; }
+.hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:150px; background:var(--papel); }
+.hero .cont { position:relative; z-index:1; }
+.hero-texto { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:28px 56px; align-items:end; }
+.hero h1 { font-size:clamp(2rem, 1.35rem + 2.1vw, 3.05rem); }
+.hero-texto p { margin:0; color:#e4ecff; font-size:1.125rem; }
+.hero .botones { margin:24px 0 0; }
+.hero p.nota { font-size:.92rem; margin-top:16px; color:#dde7ff; }
+.hoja { margin-top:52px; background:var(--papel); color:var(--texto); border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; box-shadow:0 24px 48px -20px rgba(8,20,41,.38); }
+.hoja-barra { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 16px; padding:12px 18px; border-bottom:1px solid var(--borde); font-size:.95rem; }
+.hoja-barra b { display:inline-flex; align-items:center; gap:.5em; font-weight:640; }
+.hoja-barra span.lema { color:var(--suave); text-transform:lowercase; } .hoja-barra span.lema::first-letter { text-transform:uppercase; }
+.hoja-barra span.lema { display:inline-block; }
+.hoja-dentro { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); }
+.hoja-tabla { border-right:1px solid var(--borde); display:flex; flex-direction:column; min-width:0; }
+.hoja table { width:100%; border-collapse:collapse; font-size:.94rem; font-variant-numeric:tabular-nums; line-height:1.35; }
+.hoja th, .hoja td { padding:11px 14px; text-align:left; border-bottom:1px solid var(--linea); border-right:1px solid var(--linea); white-space:nowrap; font-weight:400; }
+.hoja th:last-child, .hoja td:last-child { border-right:0; text-align:right; }
+.hoja thead th { background:var(--fondo); font-weight:620; }
+.hoja tbody th { width:38px; padding:11px 8px; text-align:center; background:var(--fondo); color:var(--suave); font-size:.85rem; }
+.hoja td.sucia { background:var(--sucio-f); color:var(--sucio); font-weight:620; }
+.hoja td.lista { background:var(--limpio-f); color:var(--limpio); font-weight:620; }
+.hoja td, .hoja tr { transition:background-color .45s var(--salida), color .45s var(--salida); }
+.hoja tr.repetida td { background:var(--sucio-f); color:var(--sucio); }
+.hoja tr.fuera td { background:transparent; color:var(--suave); text-decoration:line-through; }
+.bitacora { margin:auto 0 0; padding:14px 18px; display:flex; flex-wrap:wrap; gap:6px 20px; font-size:.92rem; color:var(--limpio); font-weight:600; min-height:52px; list-style:none; }
+.bitacora li { display:flex; gap:7px; align-items:center; }
+.hoja-lado { padding:20px 22px 22px; display:flex; flex-direction:column; }
+.ad-paso { display:flex; gap:9px; align-items:center; padding:4px 0; font-weight:560; transition:opacity .4s var(--salida); }
+.ad-paso .icono { color:var(--limpio); }
+.ad-paso.falta { opacity:.75; } .ad-paso.falta .icono { color:var(--suave); }
+.ad-preguntas { display:grid; margin:12px 0 14px; border-top:1px solid var(--linea); }
+.ad-preguntas button { font:inherit; font-size:.97rem; line-height:1.35; text-align:left; background:none; border:0; border-bottom:1px solid var(--linea); color:var(--texto); padding:10px 10px; cursor:pointer; }
+.ad-preguntas button:hover { background:var(--fondo); }
+.ad-preguntas button[aria-pressed="true"] { background:var(--tinte); color:var(--azul2); font-weight:640; }
+.ad-respuesta { margin:auto 0 0; font-weight:660; font-size:1.2rem; line-height:1.3; min-height:2.6em; display:flex; align-items:center; }
+.hechos { display:grid; grid-template-columns:repeat(4,1fr); gap:20px 32px; padding:30px 0 0; margin:0; }
+.hechos div { font-size:.98rem; line-height:1.4; color:var(--suave); } .hechos b { color:var(--texto); display:block; font-weight:660; }
+
+/* Tu consultor de datos */
+.dos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:72px; align-items:start; }
+.puntos { list-style:none; padding:0; margin:30px 0 34px; }
+.puntos li { padding:9px 0 9px 32px; position:relative; }
+.puntos li::before { content:""; position:absolute; left:4px; top:15px; width:14px; height:7px; border:solid var(--limpio); border-width:0 0 2.5px 2.5px; transform:rotate(-45deg); }
+.consejo { border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; background:var(--papel); }
+.cs-cab { padding:16px 24px; font-size:1.02rem; border-bottom:1px solid var(--borde); background:var(--fondo); }
+.cs-fila { display:grid; grid-template-columns:24px 1fr; gap:14px; padding:20px 24px; border-bottom:1px solid var(--linea); }
+.cs-fila h3 { font-size:.97rem; color:var(--suave); font-weight:560; }
+.cs-fila p { margin:3px 0 0; } .cs-fila ol { margin:8px 0 0; padding-left:20px; } .cs-fila li { margin:7px 0; }
+.cs-fila.alerta { background:var(--sucio-f); } .cs-fila.alerta :is(p, h3, .ico) { color:var(--sucio); } .cs-fila.alerta p { font-weight:660; font-size:1.2rem; line-height:1.35; }
+.cs-nota { margin:0; padding:14px 24px; font-size:.9rem; color:var(--suave); }
+
+/* Funciones: filas de planilla */
+.lado { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.9fr); gap:72px; align-items:start; }
+.lado > :first-child { position:sticky; top:108px; }
+.func { margin:0; border-top:1px solid var(--borde); }
+.func > div { display:grid; grid-template-columns:28px minmax(0,.85fr) minmax(0,1.5fr); gap:16px; padding:22px 4px; border-bottom:1px solid var(--borde); align-items:baseline; }
+.func .ico { align-self:start; padding-top:3px; } .func h3 { font-size:1.2rem; } .func p { margin:0; color:var(--suave); }
+.jefe { margin-top:72px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:56px; align-items:center; background:var(--tinte); border-radius:var(--r2); padding:48px 0 0 48px; overflow:hidden; }
+.jefe > div { padding-bottom:48px; } .jefe h3 { font-size:clamp(1.4rem, 1.2rem + .8vw, 1.9rem); font-stretch:110%; letter-spacing:-.018em; line-height:1.18; }
+.jefe p { margin:14px 0 0; }
+.jefe figure { margin:0; align-self:end; } .jefe img { display:block; width:100%; height:380px; object-fit:cover; object-position:left top; border:1px solid var(--borde); border-width:1px 0 0 1px; border-top-left-radius:var(--r2); }
+.nuevo { display:inline-block; font-size:.8rem; font-weight:680; color:#fff; background:#1f55e0; border-radius:4px; padding:3px 8px; margin-left:10px; vertical-align:middle; line-height:1.2; letter-spacing:0; text-transform:lowercase; } .nuevo::first-letter { text-transform:uppercase; }
+
+/* Así se ve */
+.visor-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:32px 0 18px; }
+.visor-tabs button { font-family:inherit; font-size:.98rem; font-weight:560; line-height:1.3; color:var(--texto); background:var(--papel); border:1px solid var(--borde); border-radius:var(--r); min-height:44px; padding:9px 15px; cursor:pointer; text-align:left; }
+.visor-tabs button:hover { border-color:var(--azul); }
+.visor-tabs button[aria-pressed="true"] { background:var(--texto); border-color:var(--texto); color:var(--papel); }
+.visor { border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; background:var(--noche); aspect-ratio:16/9; }
+.visor > * { display:block; width:100%; height:100%; object-fit:cover; object-position:left top; } .visor video { object-fit:contain; }
+
+/* Cómo funciona */
+.pasos-largos summary .n { color:var(--azul); font-variant-numeric:tabular-nums; min-width:1.1em; font-weight:680; }
+.pasos-largos .dentro { padding-left:calc(1.1em + 24px); }
+.dentro ul { margin:12px 0 0; padding-left:20px; } .dentro li { margin:5px 0; }
+
+/* Privacidad */
+.privado .dos { align-items:end; } .privado h2 { font-size:clamp(2rem, 1.4rem + 2.4vw, 3.2rem); }
+.privado h3 { color:#fff; } .privado dl, .privado p { margin:0; } .privado .sub { margin-top:18px; }
+.privado .datos { display:grid; gap:26px; } .privado .datos p { color:#bccae6; margin-top:6px; }
+.privado .datos .icono { color:#8fb3ff; }
+
+/* Para quién, por qué y comparación */
+.perfiles { display:grid; grid-template-columns:1fr 1fr; gap:0 56px; margin-top:44px; }
+.perfiles > div { border-top:1px solid var(--borde); padding:24px 0 34px; }
+.perfiles h3 { font-size:1.35rem; font-stretch:106%; letter-spacing:-.01em; } .perfiles p { margin:8px 0 0; color:var(--suave); max-width:46ch; }
+.cab { display:flex; align-items:end; justify-content:space-between; gap:24px 40px; flex-wrap:wrap; } .cab > div { flex:1 1 480px; }
+.razones { display:grid; grid-template-columns:repeat(4,1fr); gap:36px; margin-top:44px; }
+.razones .ico { margin-bottom:14px; } .razones p { margin:8px 0 0; color:var(--suave); font-size:1rem; }
+.comparar { width:100%; border-collapse:collapse; margin-top:36px; background:var(--papel); border:1px solid var(--borde); }
+.comparar th, .comparar td { padding:16px 20px; text-align:left; border:1px solid var(--linea); vertical-align:top; line-height:1.4; }
+.comparar thead th { font-weight:640; background:var(--fondo); } .comparar thead th.dl { background:#1f55e0; color:#fff; }
+.comparar tbody th { font-weight:640; width:28%; } .comparar td.no { color:var(--suave); } .comparar td.si { background:var(--limpio-f); color:var(--limpio); font-weight:620; }
+
+/* Planes */
+.opciones { display:flex; flex-wrap:wrap; gap:12px; margin:32px 0 0; }
+.ciclo { display:inline-flex; background:var(--fondo); border:1px solid var(--borde); border-radius:var(--r); padding:3px; }
+.ciclo button { border:0; background:transparent; min-height:40px; padding:6px 16px; border-radius:4px; font-family:inherit; font-size:.98rem; font-weight:600; color:var(--suave); cursor:pointer; }
+.ciclo button[aria-pressed="true"] { background:var(--papel); color:var(--texto); box-shadow:0 1px 3px rgba(15,28,54,.2); }
+.ciclo .ahorro { color:var(--limpio); }
+.planes { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); margin-top:28px; border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; }
+.plan { display:flex; flex-direction:column; padding:34px 32px; border-right:1px solid var(--borde); margin-right:-1px; }
+.plan h3 { font-size:1.25rem; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; min-height:1.5em; }
+.plan .insignia { font-size:.85rem; font-weight:660; background:#fff; color:#1843b8; border-radius:4px; padding:3px 9px; }
+.plan .precio { font-size:2.2rem; font-weight:680; font-stretch:108%; letter-spacing:-.025em; margin-top:16px; line-height:1.1; font-variant-numeric:tabular-nums; }
+.plan .precio small { font-size:1rem; font-weight:500; letter-spacing:0; color:var(--suave); white-space:nowrap; }
+.plan .nota { margin-top:6px; }
+.plan ul { list-style:none; padding:0; margin:26px 0 30px; flex:1; }
+.plan li { padding:8px 0 8px 26px; position:relative; line-height:1.45; }
+.plan li::before { content:""; position:absolute; left:2px; top:14px; width:12px; height:6px; border:solid var(--azul); border-width:0 0 2.5px 2.5px; transform:rotate(-45deg); }
+.plan .btn + .btn { margin-top:10px; }
+.plan.destacado { background:var(--campo); color:#fff; } .plan.destacado :is(.nota, small) { color:#dde7ff; } .plan.destacado li::before { border-color:#fff; }
+.plan.destacado .btn.prim { background:#fff; color:#0b1f44; } .plan.destacado .btn.prim:hover { background:#dfe9ff; }
+.plan.destacado .btn.borde { border-color:rgba(255,255,255,.6); color:#fff; } .plan.destacado .btn.borde:hover { background:rgba(255,255,255,.12); border-color:#fff; }
+.confianza { display:grid; grid-template-columns:repeat(4,1fr); gap:28px; margin-top:36px; }
+.confianza div { font-size:.97rem; line-height:1.45; color:var(--suave); } .confianza b { display:flex; gap:8px; align-items:center; color:var(--texto); margin-bottom:4px; } .confianza .ico { font-size:1.1rem; }
+.orden { list-style:none; counter-reset:p; margin:0; padding:0; }
+.orden li { counter-increment:p; position:relative; padding:0 0 26px 52px; }
+.orden li::before { content:counter(p); position:absolute; left:0; top:0; width:32px; height:32px; border-radius:var(--r); display:grid; place-items:center; background:var(--tinte); color:var(--azul2); font-weight:680; }
+.orden li:not(:last-child)::after { content:""; position:absolute; left:15.5px; top:38px; bottom:6px; width:1px; background:var(--borde); }
+.orden h3 { padding-top:4px; } .orden p { margin:5px 0 0; color:var(--suave); }
+.comprar { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; margin-top:56px; padding-top:40px; border-top:1px solid var(--borde); }
+.comprar li { padding-bottom:0; } .comprar li::after { display:none; }
+
+/* Descargas */
+.equipos { display:grid; grid-template-columns:1fr 1fr; gap:72px; }
+.equipos > div { display:flex; flex-direction:column; scroll-margin-top:100px; } .equipos h2 { font-size:clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+.equipos .sub { margin-bottom:34px; font-size:1.0625rem; } .equipos .botones { margin-top:auto; padding-top:8px; }
+.nota-cuenta { margin:44px 0 0; padding:18px 22px; border-radius:var(--r2); background:var(--papel); border:1px solid var(--borde); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+
+/* Blog y contacto */
+.blog { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; margin-top:44px; }
+.blog a { text-decoration:none; color:inherit; display:flex; flex-direction:column; }
+.blog .tapa { height:176px; border-radius:var(--r2); display:grid; place-items:center; font-size:3.4rem; background:var(--tinte) left top/cover; color:var(--azul); margin-bottom:18px; } .blog .tapa .icono { stroke-width:1.3; }
+.blog .noticia .tapa { background-color:var(--sucio-f); color:var(--sucio); }
+.blog .meta { font-size:.9rem; color:var(--suave); margin-bottom:6px; } .blog h3 { font-size:1.22rem; text-decoration:underline transparent; transition:text-decoration-color .18s; } .blog a:hover h3 { text-decoration-color:currentColor; }
+.blog p { margin:8px 0 14px; color:var(--suave); font-size:1rem; } .blog .leer { margin-top:auto; font-weight:640; color:var(--azul); font-size:.98rem; }
+.contacto { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:72px; align-items:start; }
+.canales { margin-top:32px; } .canales h3 { margin-bottom:8px; } .canales p { margin:0 0 6px; }
+.redes { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:14px; } .redes a { display:inline-flex; align-items:center; gap:7px; min-height:44px; text-decoration:none; font-weight:560; } .redes svg { width:19px; height:19px; fill:currentColor; }
+#form-contacto { display:grid; gap:18px; } .fila2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+#form-contacto .btn { justify-self:start; } #form-ok { color:var(--limpio); font-weight:620; }
+.aviso { background:var(--sucio-f); color:var(--sucio); text-align:center; padding:12px 24px; font-weight:620; font-size:.98rem; }
+.wa-flotante { position:fixed; right:20px; bottom:20px; z-index:15; width:56px; height:56px; border-radius:50%; background:#1da851; display:grid; place-items:center; box-shadow:0 8px 20px rgba(8,20,41,.28); }
 .wa-flotante svg { width:30px; height:30px; fill:#fff; }
-/* Cifras, para quién, comparación, blog y llamado final */
-.cifras { background:#0e2756; color:#dbe6fb; padding:22px 0; }
-.cifras .cont { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
-.cifras b { display:block; font-size:1.6rem; color:#fff; letter-spacing:-.02em; }
-.cifras span { font-size:.9rem; color:#a9bbdf; }
-.perfiles { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
-.perfiles .tarjeta ul { margin:10px 0 0; padding-left:18px; color:var(--suave); font-size:.92rem; }
-.comparar { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--borde); border-radius:14px; overflow:hidden; }
-.comparar th, .comparar td { padding:14px 18px; text-align:left; border-bottom:1px solid var(--borde); font-size:.95rem; vertical-align:top; }
-.comparar tr:last-child td { border-bottom:0; }
-.comparar thead th { background:#f8fafd; font-size:.85rem; letter-spacing:.3px; color:var(--suave); }
-.comparar thead th.dl { color:var(--azul2); }
-.comparar td:first-child { font-weight:650; width:26%; }
-.comparar td.no { color:#9a3412; } .comparar td.si { color:#065f46; font-weight:600; }
-.blog-cab { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:28px; }
-.blog-cab .sub { margin:0; }
-.blog { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-.blog a.tarjeta { text-decoration:none; color:inherit; padding:0; overflow:hidden; display:flex; flex-direction:column; transition:box-shadow .15s, transform .15s; }
-.blog a.tarjeta:hover { box-shadow:0 14px 34px rgba(15,23,42,.10); transform:translateY(-2px); }
-.blog .tapa { height:110px; display:grid; place-items:center; font-size:2.6rem; background:linear-gradient(135deg,#dbeafe,#eef2ff); background-size:cover; background-position:center; }
-.blog .noticia .tapa { background:linear-gradient(135deg,#fef3c7,#ffedd5); }
-.blog .cuerpo { padding:16px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1; }
-.blog .meta { font-size:.8rem; color:var(--suave); }
-.blog .leer { margin-top:auto; font-weight:700; color:var(--azul2); font-size:.9rem; }
-.llamado { background:linear-gradient(135deg, var(--azul) 0%, #1e3a8a 100%); color:#fff; padding:56px 0; }
-.llamado .cont { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
-.llamado h2 { margin:0 0 6px; } .llamado p { margin:0; color:#dbe6fb; }
-.btn.blanco { background:#fff; color:var(--noche); }
-footer .cols { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:24px; width:100%; }
-footer .cols h4 { color:#fff; margin:0 0 10px; font-size:.9rem; }
-footer .cols a { display:block; text-decoration:none; margin:6px 0; }
-footer .cols a:hover { color:#fff; }
-footer .base { width:100%; border-top:1px solid #1f3766; padding-top:16px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; }
-.menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
-[hidden] { display:none !important; }
-.botones-tel { display:flex; flex-wrap:wrap; gap:10px; }
-.botones-tel button { border:0; cursor:pointer; font:inherit; font-weight:700; }
-.botones-tel .btn.borde { border:1px solid var(--borde); background:#fff; color:var(--texto); }
-.botones-tel .btn.borde:hover { border-color:var(--azul); color:var(--azul2); }
-html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(--texto); border-color:var(--borde); }
-@media (max-width: 860px) {
-  .cifras .cont, .perfiles { grid-template-columns:1fr 1fr; }
-  .blog, footer .cols { grid-template-columns:1fr; }
-  .comparar td:first-child { width:auto; } .comparar th, .comparar td { padding:10px 12px; font-size:.88rem; }
-  .menu-boton { display:inline-block; }
-  header.abierto nav { position:absolute; top:64px; left:0; right:0; background:var(--noche); flex-direction:column; align-items:flex-start; padding:12px 24px 18px; gap:12px; }
-  header.abierto nav a.menu { display:block; }
-  header.abierto .menu-boton { margin-left:auto; }
-  nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
-  .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
-  .consultor { grid-template-columns:1fr; gap:28px; }
-  .ad-cuerpo { min-height:0; }
-  .hero .cont, .grid3, .capturas, .pasos, .privacidad, .contacto, .fila2, .comprar { grid-template-columns:1fr; }
-  .confianza { grid-template-columns:1fr 1fr; }
-  .hero h1 { font-size:1.65rem; } .hero { padding:44px 0 48px; }
-  nav a.menu { display:none; }
-  nav { gap:10px; } .idiomas { margin-left:0; } .idiomas button { padding:3px 6px; }
-  .btn.sec { margin-left:0; margin-top:10px; }
+footer { padding:64px 0 32px; }
+.cols { display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:36px; width:100%; }
+.cols h3 { color:#fff; margin:0 0 8px; font-size:1rem; } .cols a:not(.marca) { display:block; text-decoration:none; padding:5px 0; } .cols a:not(.marca):hover { text-decoration:underline; } .cols a.con-icono:not(.marca) { display:flex; } .cols p { margin:14px 0 0; }
+.base { width:100%; border-top:1px solid #243a66; padding-top:22px; margin-top:24px; }
+
+@media (max-width:1000px) {
+  .hero-texto, .hoja-dentro, .dos, .lado, .contacto { grid-template-columns:minmax(0,1fr); gap:40px; }
+  .hero-texto { gap:20px; } .hoja-dentro { gap:0; } .hoja-tabla { border-right:0; border-bottom:1px solid var(--borde); }
+  .lado > :first-child { position:static; }
+  .jefe { grid-template-columns:minmax(0,1fr); gap:0; padding:36px 0 0 32px; } .jefe > div { padding:0 32px 32px 0; } .jefe img { height:260px; }
+  .razones, .hechos, .confianza { grid-template-columns:1fr 1fr; }
+  .equipos { gap:44px; } .cols { grid-template-columns:1fr 1fr; }
 }
+@media (max-width:760px) {
+  .hero { padding-top:44px; } .hero .botones .btn { flex:1 1 auto; } .hoja { margin-top:36px; }
+  .hoja .c4, .hoja .c1 { display:none; } .hoja table { font-size:.9rem; } .hoja th, .hoja td { padding:10px 9px; white-space:normal; } .hoja tbody th { width:28px; padding:10px 4px; }
+  .hoja-lado { padding:18px 16px; } .bitacora { padding:12px 14px; }
+  .func > div { grid-template-columns:26px minmax(0,1fr); gap:4px 12px; } .func p { grid-column:2; }
+  .perfiles, .equipos, .blog, .comprar, .fila2 { grid-template-columns:minmax(0,1fr); } .comprar { gap:26px; } .perfiles > div { padding-bottom:24px; }
+  .razones { gap:30px 22px; } .hechos { gap:18px 20px; }
+  .visor-tabs { flex-wrap:nowrap; overflow-x:auto; margin-right:-20px; padding:4px 20px 8px 4px; } .visor-tabs button { flex:none; max-width:230px; } .visor { aspect-ratio:4/3; }
+  .pasos-largos .dentro { padding-right:4px; }
+  .plan { padding:28px 22px; border-right:0; margin:0; border-bottom:1px solid var(--borde); }
+  .cs-fila, .cs-cab, .cs-nota { padding-left:18px; padding-right:18px; }
+  .comparar, .comparar tbody, .comparar tr, .comparar td, .comparar tbody th { display:block; width:auto; } .comparar { border:0; background:none; } .comparar thead { display:none; }
+  .comparar tr { border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; margin-bottom:14px; background:var(--papel); } .comparar :is(td, tbody th) { border:0; padding:12px 16px; } .comparar tbody th { padding-bottom:0; }
+  .comparar td::before { content:attr(data-col); display:block; font-size:.88rem; font-weight:500; opacity:.85; }
+}
+@media (max-width:480px) { .razones, .confianza { grid-template-columns:minmax(0,1fr); } .cols { gap:28px 20px; } .cols > :first-child { grid-column:1/-1; } }
+@media (prefers-reduced-motion:reduce) { .hoja td, .hoja tr, .ad-paso { transition:none; } }
 </style>
 </head>
 <body>
 <div id="aviso" class="aviso" hidden></div>
 <header id="cabecera"><div class="cont">
-  <a class="marca" href="#"><img src="img/logo.png" alt="">DataCleanboard</a>
+  <a class="marca" href="#"><img src="img/logo.png" alt="" width="32" height="32">DataCleanboard</a>
   <nav>
     <a class="menu" href="#funciones" data-t="nav_func">Funciones</a>
     <a class="menu" href="#como-funciona" data-t="nav_como">Cómo funciona</a>
@@ -229,37 +220,45 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <button class="menu-boton" id="menu-boton" aria-label="Menú" aria-expanded="false">☰</button>
 </div></header>
 
-<div class="hero"><div class="cont">
-  <div>
-    <div class="eti" data-t="hero_eti" data-p="eti">TU CONSULTOR DE DATOS</div>
+<main>
+<div class="hero campo"><div class="cont">
+  <div class="hero-texto">
     <h1 data-t="hero_titulo" data-p="titulo">Sube tus datos. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.</h1>
-    <p class="formatos" data-t="hero_formatos" data-p="formatos">Sirve con Excel, CSV, JSON, Parquet o tu base de datos (PostgreSQL, MySQL, SQL Server, SQLite).</p>
-    <p data-t="hero_bajada" data-p="bajada">¿Qué te están diciendo tus ventas? DataCleanboard te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.</p>
-    <a class="btn prim probar" id="hero-boton" href="#descargar" data-t="hero_boton" data-p="boton">Pruébalo gratis</a>
-    <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
-    <div class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">cancela cuando quieras</span> · <span data-t="hero_equipos">Windows, Mac y teléfono</span> · <a href="#demo" style="color:#c7d4ee" data-t="btn_demo">▶ Ver demo</a></div>
-  </div>
-  <div class="app-demo" aria-hidden="true">
-    <div class="ad-barra"><span></span><span></span><span></span><b>DataCleanboard</b></div>
-    <div class="ad-cuerpo">
-      <div class="ad-archivo">📂 <span id="ad-archivo">ventas_2025.xlsx</span></div>
-      <div class="ad-paso" data-i="0">✅ <span class="ad-txt"></span></div>
-      <div class="ad-paso" data-i="1">📄 <span class="ad-txt"></span> <em>⬇ Word · PDF · PowerPoint</em></div>
-      <div class="ad-paso ad-titulo" data-i="2">💬 <span class="ad-txt"></span></div>
-      <div class="ad-preguntas" id="ad-preguntas"></div>
-      <div class="ad-respuesta" id="ad-respuesta"><span class="ad-cursor"></span></div>
+    <div>
+      <p data-t="hero_bajada" data-p="bajada">¿Qué te están diciendo tus ventas? DataCleanboard te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.</p>
+      <div class="botones">
+        <a class="btn blanco probar" id="hero-boton" href="#descargar" data-t="hero_boton" data-p="boton">Pruébalo gratis</a>
+        <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
+      </div>
+      <p class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">cancela cuando quieras</span> · <span data-t="hero_equipos">Windows, Mac y teléfono</span></p>
     </div>
   </div>
+  <!-- Ejemplo: una planilla con errores que se corrige sola y luego responde preguntas (textos: portada.json) -->
+  <div class="hoja">
+    <div class="hoja-barra"><b><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg><span id="ad-archivo">ventas_2025.xlsx</span></b><span class="lema" data-t="hero_eti" data-p="eti">TU CONSULTOR DE DATOS</span></div>
+    <div class="hoja-dentro">
+      <div class="hoja-tabla">
+        <table><thead><tr id="hoja-cols"></tr></thead><tbody id="hoja-filas"></tbody></table>
+        <ul class="bitacora" id="hoja-bitacora"></ul>
+      </div>
+      <div class="hoja-lado">
+        <div id="ad-pasos"></div>
+        <div class="ad-preguntas" id="ad-preguntas"></div>
+        <p class="ad-respuesta" id="ad-respuesta"></p>
+      </div>
+    </div>
+  </div>
+  <p class="nota hoja-pie" style="color:var(--suave)"><span data-t="hoja_nota">Ejemplo con datos ficticios.</span> <span data-t="hero_formatos" data-p="formatos">Sirve con Excel, CSV, JSON, Parquet o tu base de datos (PostgreSQL, MySQL, SQL Server, SQLite).</span></p>
 </div></div>
 
-<div class="cifras"><div class="cont">
+<div class="cont"><div class="hechos">
   <div><b data-t="k1">5 minutos</b><span data-t="k1d">de tu archivo al dashboard</span></div>
   <div><b data-t="k2">0 filas</b><span data-t="k2d">enviadas a internet o a una IA</span></div>
   <div><b data-t="k3">Word, PDF y PowerPoint</b><span data-t="k3d">informe con tu marca en un clic</span></div>
   <div><b data-t="k4">3 idiomas</b><span data-t="k4d">español, inglés y portugués</span></div>
 </div></div>
 
-<section id="consultor"><div class="cont consultor">
+<section id="consultor"><div class="cont dos">
   <div>
     <h2 data-p="consultor.titulo">Como tener un consultor de datos en tu equipo</h2>
     <p class="sub" data-p="consultor.sub">Después de analizar tus datos, DataCleanboard te avisa qué cambió, te muestra lo que viene y te dice qué hacer para vender más. En palabras simples.</p>
@@ -274,10 +273,10 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   </div>
   <div class="consejo">
     <div class="cs-cab"><b data-p="consultor.ejemplo_titulo">Ejemplo con los datos de una tienda</b></div>
-    <div class="cs-fila alerta"><span class="cs-ico">🔔</span><div><small data-t="cs_alerta">Alerta</small><p data-p="consultor.alerta">Tus ventas bajaron 18% en marzo. La mayor parte de la baja viene de la sucursal Sur.</p></div></div>
-    <div class="cs-fila"><span class="cs-ico">🔍</span><div><small data-t="cs_causa">Por qué pasó</small><p data-p="consultor.causa">3 clientes grandes compraron al menos 30% menos que en los 3 meses anteriores.</p></div></div>
-    <div class="cs-fila"><span class="cs-ico">🔮</span><div><small data-t="cs_pron">Pronóstico</small><p data-p="consultor.pronostico">Si nada cambia, abril cerraría entre $38 y $44 millones.</p></div></div>
-    <div class="cs-fila consejos"><span class="cs-ico">💡</span><div><small data-t="cs_hacer">Qué hacer para vender más</small>
+    <div class="cs-fila alerta"><span class="ico">🔔</span><div><h3 data-t="cs_alerta">Alerta</h3><p data-p="consultor.alerta">Tus ventas bajaron 18% en marzo. La mayor parte de la baja viene de la sucursal Sur.</p></div></div>
+    <div class="cs-fila"><span class="ico">🔍</span><div><h3 data-t="cs_causa">Por qué pasó</h3><p data-p="consultor.causa">3 clientes grandes compraron al menos 30% menos que en los 3 meses anteriores.</p></div></div>
+    <div class="cs-fila"><span class="ico">🔮</span><div><h3 data-t="cs_pron">Pronóstico</h3><p data-p="consultor.pronostico">Si nada cambia, abril cerraría entre $38 y $44 millones.</p></div></div>
+    <div class="cs-fila"><span class="ico">💡</span><div><h3 data-t="cs_hacer">Qué hacer para vender más</h3>
       <ol id="cs-consejos">
           <li>Llama esta semana a esos 3 clientes y pregunta si la competencia les ofreció algo. Podrías recuperar $9 millones.</li>
           <li>Ofrece packs o combos en las compras pequeñas: subir 10% su monto suma $3 millones.</li>
@@ -288,16 +287,55 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
 </div></section>
 
 <section id="funciones" class="gris"><div class="cont">
-  <h2 data-t="f_titulo">Todo lo que necesitas, en una sola app</h2>
-  <p class="sub" data-t="f_sub">Pensada para pymes y equipos que trabajan con Excel y necesitan respuestas confiables sin depender de un analista.</p>
-  <div class="grid3">
-    <div class="tarjeta"><div class="ico">🧹</div><h3 data-t="f1">Limpieza automática</h3><p data-t="f1d">Reemplaza faltantes, elimina duplicados y corrige fechas y números, con una bitácora de cada cambio.</p></div>
-    <div class="tarjeta"><div class="ico">📊</div><h3 data-t="f2">Dashboard al instante</h3><p data-t="f2d">Indicadores, gráficos y filtros por país, producto o período, listos para presentar.</p></div>
-    <div class="tarjeta"><div class="ico">💬</div><h3 data-t="f3">Pregúntale a tus datos</h3><p data-t="f3d">Escribe «¿cuánto vendimos por mes?» y obtén la respuesta, con la consulta comprobada.</p></div>
-    <div class="tarjeta"><div class="ico">🔮</div><h3 data-t="f4">Pronóstico y alertas</h3><p data-t="f4d">Proyección de los próximos meses y avisos cuando algo se sale de lo normal.</p></div>
-    <div class="tarjeta"><div class="ico">📄</div><h3 data-t="f5">Informe con tu marca</h3><p data-t="f5d">Word, PDF y PowerPoint con tu logo y colores, en un clic.</p></div>
-    <div class="tarjeta"><div class="ico">🗄️</div><h3 data-t="f6">Archivos y bases de datos</h3><p data-t="f6d">Excel, CSV, JSON, SQLite, Google Sheets, OneDrive y Dropbox. Se actualiza solo.</p></div>
-    <div class="tarjeta ancha"><div class="ico">📝</div><h3><span data-t="f7">Lo que pidió tu jefe, resuelto solo</span><span class="nuevo" data-t="nuevo">NUEVO</span></h3><p data-t="f7d">Sube el requerimiento en Word, PDF o texto, o escríbelo. Elige «Automático» o «Automático según el requerimiento»: DataCleanboard lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.</p></div>
+  <div class="lado">
+    <div><h2 data-t="f_titulo">Todo lo que necesitas, en una sola app</h2>
+    <p class="sub" data-t="f_sub">Pensada para pymes y equipos que trabajan con Excel y necesitan respuestas confiables sin depender de un analista.</p></div>
+    <div class="func">
+      <div><span class="ico">🧹</span><h3 data-t="f1">Limpieza automática</h3><p data-t="f1d">Reemplaza faltantes, elimina duplicados y corrige fechas y números, con una bitácora de cada cambio.</p></div>
+      <div><span class="ico">📊</span><h3 data-t="f2">Dashboard al instante</h3><p data-t="f2d">Indicadores, gráficos y filtros por país, producto o período, listos para presentar.</p></div>
+      <div><span class="ico">💬</span><h3 data-t="f3">Pregúntale a tus datos</h3><p data-t="f3d">Escribe «¿cuánto vendimos por mes?» y obtén la respuesta, con la consulta comprobada.</p></div>
+      <div><span class="ico">🔮</span><h3 data-t="f4">Pronóstico y alertas</h3><p data-t="f4d">Proyección de los próximos meses y avisos cuando algo se sale de lo normal.</p></div>
+      <div><span class="ico">📄</span><h3 data-t="f5">Informe con tu marca</h3><p data-t="f5d">Word, PDF y PowerPoint con tu logo y colores, en un clic.</p></div>
+      <div><span class="ico">🗄️</span><h3 data-t="f6">Archivos y bases de datos</h3><p data-t="f6d">Excel, CSV, JSON, SQLite, Google Sheets, OneDrive y Dropbox. Se actualiza solo.</p></div>
+    </div>
+  </div>
+  <div class="jefe">
+    <div><h3><span data-t="f7">Lo que pidió tu jefe, resuelto solo</span><span class="nuevo" data-t="nuevo">NUEVO</span></h3><p data-t="f7d">Sube el requerimiento en Word, PDF o texto, o escríbelo. Elige «Automático» o «Automático según el requerimiento»: DataCleanboard lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.</p></div>
+    <figure><img src="img/requerimiento.jpg" alt="El requerimiento del jefe convertido en tareas resueltas con los datos" data-alt="c5" loading="lazy"></figure>
+  </div>
+</div></section>
+
+<section id="asi-se-ve"><div class="cont">
+  <h2 data-t="c_titulo">Así se ve</h2>
+  <div class="visor-tabs" id="visor-tabs" role="group">
+    <button type="button" data-ver="demo" aria-pressed="true" data-t="btn_demo">▶ Ver demo</button>
+    <button type="button" data-ver="v1" aria-pressed="false" data-t="c1">Dashboard segmentado por país</button>
+    <button type="button" data-ver="v2" aria-pressed="false" data-t="c2">Preguntas en lenguaje natural</button>
+    <button type="button" data-ver="v3" aria-pressed="false" data-t="c3">Preguntas clave del negocio, listas para el informe</button>
+    <button type="button" data-ver="v4" aria-pressed="false" data-t="c4">Modo noche</button>
+  </div>
+  <div class="visor" id="visor">
+    <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
+    <img id="v1" src="img/dashboard_por_pais.jpg" alt="Dashboard segmentado por país" data-alt="c1" loading="lazy" hidden>
+    <img id="v2" src="img/preguntale_a_tus_datos.jpg" alt="Preguntas en lenguaje natural" data-alt="c2" loading="lazy" hidden>
+    <img id="v3" src="img/preguntas_clave.jpg" alt="Preguntas clave del negocio, listas para el informe" data-alt="c3" loading="lazy" hidden>
+    <img id="v4" src="img/modo_noche_dashboard.jpg" alt="Modo noche" data-alt="c4" loading="lazy" hidden>
+  </div>
+</div></section>
+
+<section id="como-funciona" class="gris"><div class="cont lado">
+  <div><h2 data-t="cf_titulo">Cómo funciona, paso a paso</h2>
+  <p class="sub" data-t="cf_sub">Desde que abres tu archivo hasta que entregas el informe, sin fórmulas y sin programar.</p></div>
+  <div class="filas-abrir pasos-largos" id="lista-detalle"></div>
+</div></section>
+
+<section id="privacidad" class="privado oscuro"><div class="cont dos">
+  <div><h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
+  <p class="sub" data-t="pr_sub">DataCleanboard procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p></div>
+  <div class="datos">
+    <div><h3 data-t="pr1">🔒 Datos personales protegidos</h3><p data-t="pr1d">La app detecta nombres, correos, teléfonos y RUT, y nunca los envía a una IA externa.</p></div>
+    <div><h3 data-t="pr2">🧾 Todo queda registrado</h3><p data-t="pr2d">Cada consulta queda en un registro de auditoría dentro de tu equipo.</p></div>
+    <p><a href="privacidad.html" data-t="pr_link">Lee la política de privacidad completa</a></p>
   </div>
 </div></section>
 
@@ -305,186 +343,163 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
   <h2 data-t="q_titulo">Para quién es DataCleanboard</h2>
   <p class="sub" data-t="q_sub">Para cualquier equipo que hoy pierde horas ordenando planillas antes de poder responder una pregunta simple.</p>
   <div class="perfiles">
-    <div class="tarjeta"><div class="ico">🏪</div><h3 data-t="q1">Pymes y comercio</h3><p data-t="q1d">Ventas por mes, producto y sucursal sin depender de un analista.</p></div>
-    <div class="tarjeta"><div class="ico">🧾</div><h3 data-t="q2">Contabilidad y finanzas</h3><p data-t="q2d">Cierre de mes, registro del SII, UF y cifras verificadas para el directorio.</p></div>
-    <div class="tarjeta"><div class="ico">📈</div><h3 data-t="q3">Equipos comerciales</h3><p data-t="q3d">Clientes que dejaron de comprar, pronóstico y metas, en un dashboard que se actualiza solo.</p></div>
-    <div class="tarjeta"><div class="ico">🧑‍💼</div><h3 data-t="q4">Consultores y analistas</h3><p data-t="q4d">Limpieza y primer informe en minutos, para dedicar el tiempo al análisis.</p></div>
+    <div><h3 data-t="q1">Pymes y comercio</h3><p data-t="q1d">Ventas por mes, producto y sucursal sin depender de un analista.</p></div>
+    <div><h3 data-t="q2">Contabilidad y finanzas</h3><p data-t="q2d">Cierre de mes, registro del SII, UF y cifras verificadas para el directorio.</p></div>
+    <div><h3 data-t="q3">Equipos comerciales</h3><p data-t="q3d">Clientes que dejaron de comprar, pronóstico y metas, en un dashboard que se actualiza solo.</p></div>
+    <div><h3 data-t="q4">Consultores y analistas</h3><p data-t="q4d">Limpieza y primer informe en minutos, para dedicar el tiempo al análisis.</p></div>
   </div>
-</div></section>
-
-<section class="gris"><div class="cont">
-  <h2 data-t="c_titulo">Así se ve</h2>
-  <video id="demo" class="video-demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
-  <div class="capturas">
-    <figure><img src="img/dashboard_por_pais.jpg" alt="" loading="lazy"><figcaption data-t="c1">Dashboard segmentado por país</figcaption></figure>
-    <figure><img src="img/preguntale_a_tus_datos.jpg" alt="" loading="lazy"><figcaption data-t="c2">Preguntas en lenguaje natural</figcaption></figure>
-    <figure><img src="img/preguntas_clave.jpg" alt="" loading="lazy"><figcaption data-t="c3">Preguntas clave del negocio, listas para el informe</figcaption></figure>
-    <figure><img src="img/modo_noche_dashboard.jpg" alt="" loading="lazy"><figcaption data-t="c4">Modo noche</figcaption></figure>
-    <figure class="ancha"><img src="img/requerimiento.jpg" alt="" loading="lazy"><figcaption data-t="c5">El requerimiento del jefe convertido en tareas resueltas con los datos</figcaption></figure>
-  </div>
-</div></section>
-
-<section id="por-que" hidden><div class="cont">
-  <div class="blog-cab">
-    <div><h2 data-t="pq_titulo">Por qué DataCleanboard y no otra herramienta</h2>
-    <p class="sub" data-t="pq_sub">Power BI y Tableau son para armar reportes. DataCleanboard es para que cualquier persona tenga una cifra limpia, comprobada y explicada, lista para decidir.</p></div>
-    <a class="btn prim chico" href="nosotros.html#comparacion" data-t="pq_btn">Comparar con Power BI y Tableau →</a>
-  </div>
-  <div class="perfiles" id="lista-por-que"></div>
 </div></section>
 
 <section id="comparar" class="gris"><div class="cont">
   <h2 data-t="v_titulo">Antes y después de DataCleanboard</h2>
   <p class="sub" data-t="v_sub">Lo mismo que haces hoy en Excel, pero en minutos y sin errores de copiar y pegar.</p>
   <table class="comparar">
-    <thead><tr><th></th><th data-t="v_antes">A mano en Excel</th><th class="dl" data-t="v_con">Con DataCleanboard</th></tr></thead>
+    <thead><tr><td></td><th scope="col" data-t="v_antes">A mano en Excel</th><th scope="col" class="dl" data-t="v_con">Con DataCleanboard</th></tr></thead>
     <tbody>
-      <tr><td data-t="v1">Limpiar faltantes y duplicados</td><td class="no" data-t="v1a">Fórmulas y filtros, fila por fila</td><td class="si" data-t="v1b">Automático, con bitácora de cada cambio</td></tr>
-      <tr><td data-t="v2">Armar el dashboard</td><td class="no" data-t="v2a">Horas de tablas dinámicas y gráficos</td><td class="si" data-t="v2b">Listo al cargar el archivo</td></tr>
-      <tr><td data-t="v3">Responder una pregunta nueva</td><td class="no" data-t="v3a">Pedirle un informe a alguien y esperar</td><td class="si" data-t="v3b">Escribirla en tus palabras</td></tr>
-      <tr><td data-t="v4">Pronóstico y alertas</td><td class="no" data-t="v4a">Casi nunca se hace</td><td class="si" data-t="v4b">Incluido, con rango probable</td></tr>
-      <tr><td data-t="v5">Informe para la gerencia</td><td class="no" data-t="v5a">Copiar gráficos a Word o PowerPoint</td><td class="si" data-t="v5b">Word, PDF o PowerPoint con tu marca, en un clic</td></tr>
-      <tr><td data-t="v6">Datos de clientes</td><td class="no" data-t="v6a">Planillas que circulan por correo</td><td class="si" data-t="v6b">Se quedan en tu computador</td></tr>
+      <tr><th scope="row" data-t="v1">Limpiar faltantes y duplicados</th><td class="no" data-t="v1a">Fórmulas y filtros, fila por fila</td><td class="si" data-t="v1b">Automático, con bitácora de cada cambio</td></tr>
+      <tr><th scope="row" data-t="v2">Armar el dashboard</th><td class="no" data-t="v2a">Horas de tablas dinámicas y gráficos</td><td class="si" data-t="v2b">Listo al cargar el archivo</td></tr>
+      <tr><th scope="row" data-t="v3">Responder una pregunta nueva</th><td class="no" data-t="v3a">Pedirle un informe a alguien y esperar</td><td class="si" data-t="v3b">Escribirla en tus palabras</td></tr>
+      <tr><th scope="row" data-t="v4">Pronóstico y alertas</th><td class="no" data-t="v4a">Casi nunca se hace</td><td class="si" data-t="v4b">Incluido, con rango probable</td></tr>
+      <tr><th scope="row" data-t="v5">Informe para la gerencia</th><td class="no" data-t="v5a">Copiar gráficos a Word o PowerPoint</td><td class="si" data-t="v5b">Word, PDF o PowerPoint con tu marca, en un clic</td></tr>
+      <tr><th scope="row" data-t="v6">Datos de clientes</th><td class="no" data-t="v6a">Planillas que circulan por correo</td><td class="si" data-t="v6b">Se quedan en tu computador</td></tr>
     </tbody>
   </table>
 </div></section>
 
-<section id="como-funciona"><div class="cont">
-  <h2 data-t="cf_titulo">Cómo funciona, paso a paso</h2>
-  <p class="sub" data-t="cf_sub">Desde que abres tu archivo hasta que entregas el informe, sin fórmulas y sin programar.</p>
-  <div class="detalle" id="lista-detalle"></div>
+<section id="por-que" hidden><div class="cont">
+  <div class="cab">
+    <div><h2 data-t="pq_titulo">Por qué DataCleanboard y no otra herramienta</h2>
+    <p class="sub" data-t="pq_sub">Power BI y Tableau son para armar reportes. DataCleanboard es para que cualquier persona tenga una cifra limpia, comprobada y explicada, lista para decidir.</p></div>
+    <a class="btn sec" href="nosotros.html#comparacion" data-t="pq_btn">Comparar con Power BI y Tableau →</a>
+  </div>
+  <div class="razones" id="lista-por-que"></div>
 </div></section>
 
-<section id="planes"><div class="cont">
+<section id="planes" style="border-top:1px solid var(--borde)"><div class="cont">
   <h2 data-t="pl_titulo">Planes por empresa</h2>
   <p class="sub"><span data-t="pl_sub">Precio por empresa, no por persona. Empieza con la prueba gratis de</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p>
-  <div class="ciclo" id="ciclo" role="group" aria-label="Ciclo de pago" hidden>
-    <button data-ciclo="mes" aria-pressed="true" data-t="ciclo_mes">Mensual</button><button data-ciclo="anio" aria-pressed="false"><span data-t="ciclo_anio">Anual</span><span class="ahorro" id="ahorro"></span></button>
+  <div class="opciones">
+    <div class="ciclo" id="ciclo" role="group" aria-label="Ciclo de pago" hidden>
+      <button data-ciclo="mes" aria-pressed="true" data-t="ciclo_mes">Mensual</button><button data-ciclo="anio" aria-pressed="false"><span data-t="ciclo_anio">Anual</span><span class="ahorro" id="ahorro"></span></button>
+    </div>
+    <div class="ciclo" id="moneda" role="group" aria-label="Moneda" hidden><button aria-pressed="true">CLP</button><button aria-pressed="false">USD</button></div>
   </div>
-  <div class="ciclo" id="moneda" role="group" aria-label="Moneda" style="margin-left:10px" hidden><button aria-pressed="true">CLP</button><button aria-pressed="false">USD</button></div>
-  <p class="nota" id="nota-moneda" style="color:var(--suave);margin:-14px 0 20px" data-t="nota_usd" hidden>Precios en dólares para clientes fuera de Chile. Pagas con tarjeta internacional y tu banco lo convierte a tu moneda.</p>
+  <p class="nota" id="nota-moneda" data-t="nota_usd" hidden>Precios en dólares para clientes fuera de Chile. Pagas con tarjeta internacional y tu banco lo convierte a tu moneda.</p>
   <div class="planes" id="lista-planes"></div>
   <div class="confianza">
-    <div><span class="i">🔒</span><span><b data-t="cf1">Pago seguro</b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></span></div>
-    <div><span class="i">🧾</span><span><b data-t="cf2">Factura para tu empresa</b><span data-t="cf2d">Pídela al pagar y te la enviamos por correo.</span></span></div>
-    <div><span class="i">🤝</span><span><b data-t="cf3">Te ayudamos a empezar</b><span data-t="cf3d">Instalación y primer informe acompañados, en tu idioma.</span></span></div>
-    <div><span class="i">↩️</span><span><b data-t="cf4">Sin permanencia</b><span data-t="cf4d">Mensual sin contrato: dejas de pagar cuando quieras.</span></span></div>
+    <div><b><span class="ico">💳</span><span data-t="cf1">Pago seguro</span></b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></div>
+    <div><b><span class="ico">🧾</span><span data-t="cf2">Factura para tu empresa</span></b><span data-t="cf2d">Pídela al pagar y te la enviamos por correo.</span></div>
+    <div><b><span class="ico">🤝</span><span data-t="cf3">Te ayudamos a empezar</span></b><span data-t="cf3d">Instalación y primer informe acompañados, en tu idioma.</span></div>
+    <div><b><span class="ico">↩️</span><span data-t="cf4">Sin permanencia</span></b><span data-t="cf4d">Mensual sin contrato: dejas de pagar cuando quieras.</span></div>
   </div>
-  <div class="comprar">
-    <div class="tarjeta paso"><h3 data-t="cp1">Crea tu cuenta y paga</h3><p data-t="cp1d">Con el botón «Contratar»: completas los datos de tu empresa y eliges cómo pagar, también con cobro automático. Tarda dos minutos.</p></div>
-    <div class="tarjeta paso"><h3 data-t="cp2">Recibe tu clave de licencia</h3><p data-t="cp2d">Te llega por correo, normalmente el mismo día hábil.</p></div>
-    <div class="tarjeta paso"><h3 data-t="cp3">Pégala en DataCleanboard</h3><p data-t="cp3d">En «Licencia y planes». Tus datos y ajustes de la prueba se mantienen.</p></div>
-  </div>
+  <ol class="orden comprar">
+    <li><h3 data-t="cp1">Crea tu cuenta y paga</h3><p data-t="cp1d">Con el botón «Contratar»: completas los datos de tu empresa y eliges cómo pagar, también con cobro automático. Tarda dos minutos.</p></li>
+    <li><h3 data-t="cp2">Recibe tu clave de licencia</h3><p data-t="cp2d">Te llega por correo, normalmente el mismo día hábil.</p></li>
+    <li><h3 data-t="cp3">Pégala en DataCleanboard</h3><p data-t="cp3d">En «Licencia y planes». Tus datos y ajustes de la prueba se mantienen.</p></li>
+  </ol>
 </div></section>
 
 <section id="descargar" class="gris"><div class="cont">
-  <h2 data-t="d_titulo">Instala DataCleanboard en Windows con un clic</h2>
-  <p class="sub" data-t="d_sub">No necesitas instalar Python ni nada más. No pide permisos de administrador.</p>
-  <div class="pasos">
-    <div class="tarjeta paso"><h3 data-t="p1">Descarga el instalador</h3><p><a class="enlace-descarga" href="#" data-t="p1d">DataCleanboard_Instalador.exe</a></p></div>
-    <div class="tarjeta paso"><h3 data-t="p2">Ábrelo y pulsa «Siguiente»</h3><p data-t="p2d">Si Windows muestra «Windows protegió su PC», pulsa «Más información» y luego «Ejecutar de todas formas».</p></div>
-    <div class="tarjeta paso"><h3 data-t="p3">Abre DataCleanboard</h3><p data-t="p3d">Desde el acceso directo del escritorio. Se abre en tu navegador y funciona sin internet.</p></div>
+  <div class="equipos">
+    <div>
+      <h2 data-t="d_titulo">Instala DataCleanboard en Windows con un clic</h2>
+      <p class="sub" data-t="d_sub">No necesitas instalar Python ni nada más. No pide permisos de administrador.</p>
+      <ol class="orden">
+        <li><h3 data-t="p1">Descarga el instalador</h3><p><a class="enlace-descarga" href="#" data-t="p1d">DataCleanboard_Instalador.exe</a></p></li>
+        <li><h3 data-t="p2">Ábrelo y pulsa «Siguiente»</h3><p data-t="p2d">Si Windows muestra «Windows protegió su PC», pulsa «Más información» y luego «Ejecutar de todas formas».</p></li>
+        <li><h3 data-t="p3">Abre DataCleanboard</h3><p data-t="p3d">Desde el acceso directo del escritorio. Se abre en tu navegador y funciona sin internet.</p></li>
+      </ol>
+      <div class="botones"><a class="btn prim enlace-descarga" href="#" data-t="btn_desc">⬇ Descargar para Windows</a></div>
+      <p class="nota"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
+    </div>
+    <div id="mac">
+      <h2 data-t="m_titulo">Instala DataCleanboard en Mac</h2>
+      <p class="sub" data-t="m_sub">También trae todo incluido: no necesitas instalar Python. Elige la versión de tu Mac (menú Apple → Acerca de este Mac).</p>
+      <ol class="orden">
+        <li><h3 data-t="m1">Descarga y abre el .dmg</h3><p data-t="m1d">«Chip Apple» (M1, M2, M3, M4…) = Apple Silicon. «Procesador Intel» = Intel.</p></li>
+        <li><h3 data-t="m2">Arrastra DataCleanboard a Aplicaciones</h3><p data-t="m2d">La primera vez, si el Mac dice que no puede verificar DataCleanboard, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa «Abrir igualmente».</p></li>
+        <li><h3 data-t="p3">Abre DataCleanboard</h3><p data-t="m3d">Desde Aplicaciones o Launchpad. Se abre en tu navegador y funciona sin internet.</p></li>
+      </ol>
+      <div class="botones"><a class="btn prim enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
+        <a class="btn sec enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></div>
+      <p class="nota"><span data-t="req_mac">Requisitos: macOS 12 o superior, 2 GB libres.</span> <span class="version"></span></p>
+    </div>
   </div>
-  <p style="margin-top:28px"><a class="btn prim enlace-descarga" href="#" data-t="btn_desc">⬇ Descargar para Windows</a></p>
-<p class="nota-cuenta" hidden>🔒 <span data-t="d_cuenta">Para descargar, primero crea tu cuenta con los datos de tu empresa o negocio. Tarda un minuto.</span> <a href="registro.html?plan=prueba" data-t="d_cuenta_btn">Crear mi cuenta</a></p>
-  <p class="nota" style="color:var(--suave)"><span data-t="req">Requisitos: Windows 10 u 11 de 64 bits, 2 GB libres.</span> <span class="version"></span></p>
+  <p class="nota-cuenta" hidden><span data-t="d_cuenta">Para descargar, primero crea tu cuenta con los datos de tu empresa o negocio. Tarda un minuto.</span> <a href="registro.html?plan=prueba" data-t="d_cuenta_btn">Crear mi cuenta</a></p>
 </div></section>
 
-<section id="mac"><div class="cont">
-  <h2 data-t="m_titulo">Instala DataCleanboard en Mac</h2>
-  <p class="sub" data-t="m_sub">También trae todo incluido: no necesitas instalar Python. Elige la versión de tu Mac (menú Apple → Acerca de este Mac).</p>
-  <div class="pasos">
-    <div class="tarjeta paso"><h3 data-t="m1">Descarga y abre el .dmg</h3><p data-t="m1d">«Chip Apple» (M1, M2, M3, M4…) = Apple Silicon. «Procesador Intel» = Intel.</p></div>
-    <div class="tarjeta paso"><h3 data-t="m2">Arrastra DataCleanboard a Aplicaciones</h3><p data-t="m2d">La primera vez, si el Mac dice que no puede verificar DataCleanboard, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa «Abrir igualmente».</p></div>
-    <div class="tarjeta paso"><h3 data-t="p3">Abre DataCleanboard</h3><p data-t="m3d">Desde Aplicaciones o Launchpad. Se abre en tu navegador y funciona sin internet.</p></div>
-  </div>
-  <p style="margin-top:28px"><a class="btn prim enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_AppleSilicon.dmg" data-t="btn_mac_as">⬇ Mac con chip Apple</a>
-    <a class="btn sec enlace-mac" href="registro.html?plan=prueba" data-real="https://github.com/jean-ostema/appdatos/releases/latest/download/DataCleanboard_Mac_Intel.dmg" data-t="btn_mac_in">⬇ Mac con Intel</a></p>
-<p class="nota-cuenta" hidden>🔒 <span data-t="d_cuenta">Para descargar, primero crea tu cuenta con los datos de tu empresa o negocio. Tarda un minuto.</span> <a href="registro.html?plan=prueba" data-t="d_cuenta_btn">Crear mi cuenta</a></p>
-  <p class="nota" style="color:var(--suave)"><span data-t="req_mac">Requisitos: macOS 12 o superior, 2 GB libres.</span> <span class="version"></span></p>
-</div></section>
-
-<section id="telefono" class="gris" hidden><div class="cont">
+<section id="telefono" hidden><div class="cont">
   <h2 data-t="tel_titulo">Usa DataCleanboard en tu teléfono</h2>
   <p class="sub" data-t="tel_sub">Mira tus datos, tu dashboard y tu informe desde el celular, estés donde estés. Se instala desde esta página, sin pasar por la tienda de apps, y ocupa casi nada de espacio.</p>
-  <div class="pasos">
-    <div class="tarjeta"><div class="ico">🤖</div><h3 data-t="tel1">Android (Chrome)</h3><p data-t="tel1d">Pulsa «Instalar DataCleanboard» aquí abajo. Si no aparece, abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Agregar a la pantalla principal».</p></div>
-    <div class="tarjeta"><div class="ico">🍎</div><h3 data-t="tel2">iPhone y iPad (Safari)</h3><p data-t="tel2d">Abre DataCleanboard en el teléfono, toca Compartir ⬆ y luego «Agregar a inicio». El ícono queda junto a tus otras apps.</p></div>
-    <div class="tarjeta"><div class="ico">✨</div><h3 data-t="tel3">Ábrelo desde el ícono</h3><p data-t="tel3d">Se abre a pantalla completa, como cualquier app: cargas tu archivo, se limpia solo y ves tu dashboard. Siempre está al día.</p></div>
+  <div class="perfiles">
+    <div><h3 data-t="tel1">Android (Chrome)</h3><p data-t="tel1d">Pulsa «Instalar DataCleanboard» aquí abajo. Si no aparece, abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Agregar a la pantalla principal».</p></div>
+    <div><h3 data-t="tel2">iPhone y iPad (Safari)</h3><p data-t="tel2d">Abre DataCleanboard en el teléfono, toca Compartir ⬆ y luego «Agregar a inicio». El ícono queda junto a tus otras apps.</p></div>
+    <div><h3 data-t="tel3">Ábrelo desde el ícono</h3><p data-t="tel3d">Se abre a pantalla completa, como cualquier app: cargas tu archivo, se limpia solo y ves tu dashboard. Siempre está al día.</p></div>
   </div>
-  <p style="margin-top:28px" class="botones-tel">
+  <div class="botones">
     <button class="btn prim" type="button" id="tel-instalar" data-t="tel_instalar" hidden>📲 Instalar DataCleanboard</button>
     <a class="btn prim" id="tel-abrir" href="app/" data-t="tel_abrir">📱 Abrir DataCleanboard en el teléfono</a>
     <button class="btn borde" type="button" id="tel-compartir" data-t="tel_compartir">📩 Enviar el enlace a mi teléfono</button>
-  </p>
-  <p class="nota" style="color:var(--suave)" data-t="tel_nota">En el teléfono DataCleanboard funciona en línea: tus archivos se procesan en el servidor de DataCleanboard y no en tu equipo, y nunca se envían filas de datos a una IA. Si prefieres que nada salga de tu computador, usa la versión para Windows o Mac, que funciona sin internet.</p>
-</div></section>
-
-<section id="privacidad"><div class="cont">
-  <h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
-  <p class="sub" data-t="pr_sub">DataCleanboard procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p>
-  <div class="privacidad">
-    <div class="tarjeta"><h3 data-t="pr1">🔒 Datos personales protegidos</h3><p data-t="pr1d">La app detecta nombres, correos, teléfonos y RUT, y nunca los envía a una IA externa.</p></div>
-    <div class="tarjeta"><h3 data-t="pr2">🧾 Todo queda registrado</h3><p data-t="pr2d">Cada consulta queda en un registro de auditoría dentro de tu equipo.</p></div>
   </div>
-  <p style="margin-top:20px"><a href="privacidad.html" data-t="pr_link">Lee la política de privacidad completa</a></p>
+  <p class="nota" style="max-width:75ch" data-t="tel_nota">En el teléfono DataCleanboard funciona en línea: tus archivos se procesan en el servidor de DataCleanboard y no en tu equipo, y nunca se envían filas de datos a una IA. Si prefieres que nada salga de tu computador, usa la versión para Windows o Mac, que funciona sin internet.</p>
 </div></section>
 
-<section id="preguntas" class="gris" hidden><div class="cont faq">
+<section id="preguntas" hidden><div class="cont lado">
   <h2 data-t="fq_titulo">Preguntas frecuentes</h2>
-  <div id="lista-preguntas"></div>
+  <div class="filas-abrir" id="lista-preguntas"></div>
 </div></section>
 
 <section id="blog" class="gris" hidden><div class="cont">
-  <div class="blog-cab">
+  <div class="cab">
     <div><h2 data-t="b_titulo">Aprende a trabajar mejor con tus datos</h2>
     <p class="sub" data-t="b_sub">Guías prácticas y noticias sobre limpieza de datos, dashboards, indicadores, IA y protección de datos.</p></div>
-    <a class="btn prim chico" href="blog.html" data-t="b_todos">Ver todos los artículos →</a>
+    <a class="btn sec" href="blog.html" data-t="b_todos">Ver todos los artículos →</a>
   </div>
   <div class="blog" id="lista-blog"></div>
 </div></section>
 
-<div class="llamado"><div class="cont">
-  <div><h2 data-t="l_titulo">Empieza hoy con tus propios datos</h2>
-  <p><span data-t="l_sub">Instálalo en minutos y pruébalo gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p></div>
-  <div><a class="btn blanco enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
-  <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a></div>
-</div></div>
-
-<section id="contacto"><div class="cont">
-  <h2 data-t="co_titulo">¿Hablamos?</h2>
-  <p class="sub" id="contacto-texto" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
-  <div class="contacto">
-    <form class="tarjeta" id="form-contacto" hidden>
-      <div class="fila2">
-        <div><label for="fc-nombre" data-t="fc_nombre">Nombre</label><input id="fc-nombre" name="nombre" required autocomplete="name"></div>
-        <div><label for="fc-empresa" data-t="fc_empresa">Empresa</label><input id="fc-empresa" name="empresa" autocomplete="organization"></div>
-      </div>
-      <div class="fila2">
-        <div><label for="fc-correo" data-t="fc_correo">Correo</label><input id="fc-correo" name="correo" type="email" required autocomplete="email"></div>
-        <div><label for="fc-telefono" data-t="fc_tel">Teléfono o WhatsApp</label><input id="fc-telefono" name="telefono" autocomplete="tel"></div>
-      </div>
-      <label for="fc-motivo" data-t="fc_motivo">Motivo</label><select id="fc-motivo" name="motivo"></select>
-      <label for="fc-mensaje" data-t="fc_mensaje">Mensaje</label><textarea id="fc-mensaje" name="mensaje" required></textarea>
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
-      <button class="btn prim" type="submit" data-t="fc_enviar">Enviar mensaje</button>
-      <div id="form-ok" hidden></div>
-    </form>
-    <div class="tarjeta canales" id="canales">
+<section id="contacto"><div class="cont contacto">
+  <div>
+    <h2 data-t="co_titulo">¿Hablamos?</h2>
+    <p class="sub" id="contacto-texto" data-t="co_sub">Escríbenos para comprar, pedir una demostración o resolver dudas.</p>
+    <div class="canales" id="canales">
       <h3 data-t="co_canales">Otras formas de contactarnos</h3>
       <div id="lista-contacto"></div>
       <div class="redes" id="redes-contacto"></div>
     </div>
   </div>
+  <form id="form-contacto" hidden>
+    <div class="fila2">
+      <div><label for="fc-nombre" data-t="fc_nombre">Nombre</label><input id="fc-nombre" name="nombre" required autocomplete="name"></div>
+      <div><label for="fc-empresa" data-t="fc_empresa">Empresa</label><input id="fc-empresa" name="empresa" autocomplete="organization"></div>
+    </div>
+    <div class="fila2">
+      <div><label for="fc-correo" data-t="fc_correo">Correo</label><input id="fc-correo" name="correo" type="email" required autocomplete="email"></div>
+      <div><label for="fc-telefono" data-t="fc_tel">Teléfono o WhatsApp</label><input id="fc-telefono" name="telefono" autocomplete="tel"></div>
+    </div>
+    <div><label for="fc-motivo" data-t="fc_motivo">Motivo</label><select id="fc-motivo" name="motivo"></select></div>
+    <div><label for="fc-mensaje" data-t="fc_mensaje">Mensaje</label><textarea id="fc-mensaje" name="mensaje" required></textarea></div>
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <button class="btn prim" type="submit" data-t="fc_enviar">Enviar mensaje</button>
+    <div id="form-ok" role="status" hidden></div>
+  </form>
 </div></section>
+
+<div class="llamado campo"><div class="cont">
+  <div><h2 data-t="l_titulo">Empieza hoy con tus propios datos</h2>
+  <p><span data-t="l_sub">Instálalo en minutos y pruébalo gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span>.</p></div>
+  <div class="botones"><a class="btn blanco enlace-descarga" href="#descargar" data-t="btn_desc">⬇ Descargar para Windows</a>
+  <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a></div>
+</div></div>
+</main>
 
 <a class="wa-flotante" id="wa-flotante" target="_blank" rel="noopener" aria-label="WhatsApp" hidden></a>
 <footer><div class="cont">
   <div class="cols">
     <div><a class="marca" href="#"><img src="img/logo.png" alt="">DataCleanboard</a><p data-t="pie_lema">Datos confiables, decisiones rápidas.</p><div class="redes" id="redes-pie"></div></div>
-    <div><h4 data-t="pie_producto">Producto</h4><a href="#funciones" data-t="nav_func">Funciones</a><a href="#como-funciona" data-t="nav_como">Cómo funciona</a><a href="#planes" data-t="nav_planes">Planes</a><a href="#descargar" data-t="nav_desc">Descargar</a></div>
-    <div><h4 data-t="pie_recursos">Recursos</h4><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo</a></div>
-    <div><h4 data-t="pie_empresa">Empresa</h4><a href="nosotros.html" data-t="pie_nos">Quiénes somos</a><a href="nosotros.html#diferencias" data-t="pie_dif">Por qué DataCleanboard</a><a href="nosotros.html#servicios" data-t="pie_srv">Servicios</a><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
+    <div><h3 data-t="pie_producto">Producto</h3><a href="#funciones" data-t="nav_func">Funciones</a><a href="#como-funciona" data-t="nav_como">Cómo funciona</a><a href="#planes" data-t="nav_planes">Planes</a><a href="#descargar" data-t="nav_desc">Descargar</a></div>
+    <div><h3 data-t="pie_recursos">Recursos</h3><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo</a></div>
+    <div><h3 data-t="pie_empresa">Empresa</h3><a href="nosotros.html" data-t="pie_nos">Quiénes somos</a><a href="nosotros.html#diferencias" data-t="pie_dif">Por qué DataCleanboard</a><a href="nosotros.html#servicios" data-t="pie_srv">Servicios</a><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
   </div>
   <div class="base"><div>© <span id="anio"></span> DataCleanboard · <span class="version"></span></div></div>
 </div></footer>
@@ -492,7 +507,7 @@ html[data-tema="noche"] .botones-tel .btn.borde { background:#13223f; color:var(
 <script src="cuenta.js"></script>
 <script>
 const T = {
-  en: { hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your data. In seconds you get your report and the questions your business needs to answer.", hero_formatos:"Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows, Mac and phone", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataCleanboard and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataCleanboard is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataCleanboard", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
+  en: { hoja_nota:"Example with made-up data.", hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your data. In seconds you get your report and the questions your business needs to answer.", hero_formatos:"Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows, Mac and phone", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataCleanboard and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataCleanboard is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataCleanboard", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
     q_titulo:"Who DataCleanboard is for", q_sub:"For any team that loses hours tidying spreadsheets before it can answer a simple question.",
     q1:"Small businesses and retail", q1d:"Sales by month, product and branch without depending on an analyst.",
     q2:"Accounting and finance", q2d:"Month-end close, SII register, UF and verified figures for the board.",
@@ -549,7 +564,7 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.", hero_formatos:"Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows, Mac e telefone", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataCleanboard e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataCleanboard é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataCleanboard", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
+  pt: { hoja_nota:"Exemplo com dados fictícios.", hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.", hero_formatos:"Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows, Mac e telefone", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataCleanboard e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataCleanboard é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataCleanboard", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
     q_titulo:"Para quem é o DataCleanboard", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
     q1:"Pequenas empresas e comércio", q1d:"Vendas por mês, produto e filial sem depender de um analista.",
     q2:"Contabilidade e finanças", q2d:"Fechamento do mês, registro do SII, UF e números verificados para a diretoria.",
@@ -627,6 +642,8 @@ function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != n
 function dibujar() {
   document.documentElement.lang = idioma;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-alt]").forEach(e => { e.alt = t(e.dataset.alt); });
+  document.querySelectorAll(".comparar tbody tr").forEach(f => { f.children[1].dataset.col = t("v_antes"); f.children[2].dataset.col = t("v_con"); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
   if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); dibujarPortada(); }
   if (!P) return;
@@ -676,9 +693,9 @@ function dibujarPlanes() {
   document.getElementById("ahorro").textContent = ah > 0 ? " · " + t("ahorra").replace("{p}", ah) : "";
   lista.replaceChildren();
   planes.forEach(pl => {
-    const c = el("div", null, "tarjeta plan" + (pl.destacado ? " destacado" : ""));
-    if (pl.destacado) c.append(el("span", t("destacado"), "insignia"));
-    c.append(el("h3", pl.nombre));
+    const c = el("div", null, "plan" + (pl.destacado ? " destacado" : "")), nom = el("h3", pl.nombre);
+    if (pl.destacado) nom.append(el("span", t("destacado"), "insignia"));
+    c.append(nom);
     const v = DLMoneda.precio(P, pl, ciclo, moneda), pv = precio(v);
     const caja = el("div", null, "precio");
     if (pv) { caja.append(document.createTextNode(pv + " "), el("small", t(ciclo === "anio" ? "al_anio" : "al_mes"))); }
@@ -728,13 +745,15 @@ function dibujarExtras() {
   caja.textContent = av; caja.hidden = !av.trim();
   const ld = document.getElementById("lista-detalle"); ld.replaceChildren();
   (P.detalle || []).forEach(d => {
-    const c = el("div", null, "tarjeta"); c.append(el("div", d.icono || "", "ico"), el("h3", d.titulo), el("p", d.texto));
-    if ((d.puntos || []).length) { const ul = el("ul"); d.puntos.forEach(x => ul.append(el("li", x))); c.append(ul); }
-    ld.append(c);
+    // El título trae su número («1. Cargas tus datos»): va aparte, en su propia columna
+    const c = el("details"), num = /^\s*(\d+)\.\s*(.*)$/.exec(d.titulo || ""), s = el("summary"), dentro = el("div", null, "dentro");
+    s.append(el("span", num ? num[1] : "", "n"), el("span", num ? num[2] : d.titulo)); dentro.append(el("p", d.texto));
+    if ((d.puntos || []).length) { const ul = el("ul"); d.puntos.forEach(x => ul.append(el("li", x))); dentro.append(ul); }
+    c.name = "pasos"; c.open = !ld.children.length; c.append(s, dentro); ld.append(c);
   });
   document.getElementById("como-funciona").hidden = !(P.detalle || []).length;
   const lp = document.getElementById("lista-preguntas"); lp.replaceChildren();
-  (P.preguntas_frecuentes || []).forEach(q => { const d = el("details"); d.append(el("summary", q.pregunta), el("p", q.respuesta)); lp.append(d); });
+  (P.preguntas_frecuentes || []).forEach(q => { const d = el("details"); const r = el("div", null, "dentro"); r.append(el("p", q.respuesta)); d.append(el("summary", q.pregunta), r); lp.append(d); });
   document.getElementById("preguntas").hidden = !(P.preguntas_frecuentes || []).length;
   // Contacto
   const s = P.soporte || {}, co = P.contacto || {}, lc = document.getElementById("lista-contacto");
@@ -769,7 +788,7 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
   const s = P.soporte || {}, destino = enlaceSeguro((P.contacto || {}).formulario), wa = String(s.whatsapp || "").replace(/\D/g, "");
   const texto = "Nombre: " + datos.nombre + "\nEmpresa: " + (datos.empresa || "-") + "\nCorreo: " + datos.correo +
     "\nTeléfono: " + (datos.telefono || "-") + "\nMotivo: " + (datos.motivo || "-") + "\n\n" + datos.mensaje;
-  const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "#b91c1c" : ""; ok.hidden = false; };
+  const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "var(--error)" : ""; ok.hidden = false; };
   if (destino) {
     fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ ...datos, _subject: "Contacto DataCleanboard: " + (datos.motivo || "") }) })
@@ -800,46 +819,95 @@ function dibujarPortada() {
   document.getElementById("ad-archivo").textContent = pv("demo_archivo") || "";
   animarDemo(true);
 }
-let demoTimer = null, demoPaso = 0;
-function animarDemo(reiniciar) {
+// Ejemplo de la portada: una planilla con errores típicos se corrige celda por celda y después responde las preguntas.
+// Cada fila: fecha, sucursal, producto, cliente y monto. Una celda [antes, después] es un error que se corrige.
+const HOJA = {
+  es: { cols: ["Fecha", "Sucursal", "Producto", "Cliente", "Monto"], filas: [
+      ["03-03-2025", "Norte", "Zapatillas urbanas", "Comercial Andes", "48.900"],
+      [["3/4/25", "04-03-2025"], "Norte", "Mochila 20 L", "Luis Rojas", "32.500"],
+      ["05-03-2025", ["  sur", "Sur"], "Polera básica", "Tienda Lago", "12.900"],
+      ["05-03-2025", "Sur", "Polera básica", "Tienda Lago", "12.900"],
+      ["06-03-2025", "Centro", "Zapatillas urbanas", "Ana Soto", ["vacío", "48.900"]],
+      ["07-03-2025", "Norte", "Chaqueta liviana", "Marta Díaz", "64.900"],
+      ["08-03-2025", "Sur", "Zapatillas running", "Pedro Vera", "55.900"]],
+    log: ["1 fecha corregida", "1 texto ordenado", "1 fila duplicada fuera", "1 faltante completado"] },
+  en: { cols: ["Date", "Branch", "Product", "Customer", "Amount"], filas: [
+      ["2025-03-03", "North", "Urban sneakers", "Andes Trading", "48,900"],
+      [["3/4/25", "2025-03-04"], "North", "Backpack 20 L", "Luis Rojas", "32,500"],
+      ["2025-03-05", ["  south", "South"], "Basic T-shirt", "Lake Store", "12,900"],
+      ["2025-03-05", "South", "Basic T-shirt", "Lake Store", "12,900"],
+      ["2025-03-06", "Central", "Urban sneakers", "Ana Soto", ["empty", "48,900"]],
+      ["2025-03-07", "North", "Light jacket", "Marta Diaz", "64,900"],
+      ["2025-03-08", "South", "Running shoes", "Pedro Vera", "55,900"]],
+    log: ["1 date fixed", "1 text tidied", "1 duplicate row removed", "1 missing value filled"] },
+  pt: { cols: ["Data", "Filial", "Produto", "Cliente", "Valor"], filas: [
+      ["03/03/2025", "Norte", "Tênis urbanos", "Comercial Andes", "489,00"],
+      [["2025-3-4", "04/03/2025"], "Norte", "Mochila 20 L", "Luis Rojas", "325,00"],
+      ["05/03/2025", ["  sul", "Sul"], "Camiseta básica", "Loja Lago", "129,00"],
+      ["05/03/2025", "Sul", "Camiseta básica", "Loja Lago", "129,00"],
+      ["06/03/2025", "Centro", "Tênis urbanos", "Ana Soto", ["vazio", "489,00"]],
+      ["07/03/2025", "Norte", "Jaqueta leve", "Marta Dias", "649,00"],
+      ["08/03/2025", "Sul", "Tênis de corrida", "Pedro Vera", "559,00"]],
+    log: ["1 data corrigida", "1 texto ajustado", "1 linha duplicada removida", "1 faltante preenchido"] }
+};
+const DUPLICADA = 3;                                  // fila repetida (igual a la anterior)
+let demoTimer = null, demoVista = false;
+function trazo(d) { const s = icono(d); s.setAttribute("class", "icono"); return s; }
+const VISTO = "M20 6 9 17l-5-5";
+function animarDemo() {
   if (!PORT) return;
-  const pasos = pv("demo_pasos") || [], preg = pv("preguntas") || [];
-  const filas = document.querySelectorAll(".ad-paso"), caja = document.getElementById("ad-preguntas"), resp = document.getElementById("ad-respuesta");
-  filas.forEach((f, i) => { f.querySelector(".ad-txt").textContent = pasos[i] || ""; });
-  caja.replaceChildren(...preg.map(q => el("span", q.pregunta)));
-  const quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const h = HOJA[idioma] || HOJA.es, preg = pv("preguntas") || [], cuerpo = document.getElementById("hoja-filas");
+  const caja = document.getElementById("ad-preguntas"), resp = document.getElementById("ad-respuesta"), log = document.getElementById("hoja-bitacora");
   clearTimeout(demoTimer);
-  if (quieto || !preg.length) {                       // sin animación: todo visible
-    filas.forEach(f => f.classList.add("ver")); caja.querySelectorAll("span").forEach(s => s.classList.add("ver"));
-    if (preg.length) { caja.firstChild.classList.add("activa"); resp.textContent = "→ " + preg[0].respuesta; }
-    return;
-  }
-  if (reiniciar) demoPaso = 0;
-  filas.forEach(f => f.classList.remove("ver"));
-  const chips = [...caja.children];
-  let paso = 0;
+  const cols = h.cols.map((c, i) => { const x = el("th", c, "c" + (i + 1)); x.scope = "col"; return x; });
+  document.getElementById("hoja-cols").replaceChildren(el("td", "", "n"), ...cols);
+  const arreglos = [];                                // en orden: cada uno deja su celda corregida
+  cuerpo.replaceChildren(...h.filas.map((f, i) => {
+    const r = el("tr"); r.append(el("th", i + 1));
+    f.forEach((v, j) => {
+      const mal = Array.isArray(v), c = el("td", mal ? v[0] : v, "c" + (j + 1) + (mal ? " sucia" : "")); r.append(c);
+      if (mal) arreglos.push(() => { c.textContent = v[1]; c.classList.replace("sucia", "lista"); });
+    });
+    if (i === DUPLICADA) { r.className = "repetida"; arreglos.push(() => { r.className = "fuera"; }); }
+    return r;
+  }));
+  log.replaceChildren();
+  const anotar = i => { const li = el("li"); li.append(trazo(VISTO), document.createTextNode(h.log[i])); log.append(li); };
+  const pasos = (pv("demo_pasos") || []).map(p => { const d = el("div", null, "ad-paso falta"); d.append(trazo(VISTO), document.createTextNode(p)); return d; });
+  document.getElementById("ad-pasos").replaceChildren(...pasos);
+  const responder = i => {
+    [...caja.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); resp.textContent = preg[i] ? preg[i].respuesta : "";
+  };
+  caja.replaceChildren(...preg.map((q, i) => { const b = el("button", q.pregunta); b.type = "button"; b.addEventListener("click", () => { clearTimeout(demoTimer); terminar(); responder(i); }); return b; }));
+  let hechos = 0;
+  const terminar = () => { while (hechos < arreglos.length) { arreglos[hechos](); anotar(hechos++); } pasos.forEach(p => p.classList.remove("falta")); demoVista = true; };
+  if (demoVista || matchMedia("(prefers-reduced-motion: reduce)").matches) { terminar(); responder(0); return; }   // sin animación: todo resuelto
+  // Una sola pasada: corrige, marca los pasos y recorre las preguntas una vez; después queda quieto y se puede pulsar
+  let paso = 0, p = 0;
+  resp.textContent = "";
   const sig = () => {
-    if (paso < filas.length) { filas[paso].classList.add("ver"); paso++; demoTimer = setTimeout(sig, 650); return; }
-    chips.forEach((c, i) => setTimeout(() => c.classList.add("ver"), i * 120));
-    demoTimer = setTimeout(pregunta, 700);
+    if (hechos < arreglos.length) { arreglos[hechos](); anotar(hechos++); demoTimer = setTimeout(sig, 750); }
+    else if (paso < pasos.length) { pasos[paso++].classList.remove("falta"); demoTimer = setTimeout(sig, 350); }
+    else if (p < preg.length) { responder(p++); demoTimer = setTimeout(sig, 2400); }
+    else { demoVista = true; responder(0); }
   };
-  const pregunta = () => {
-    const i = demoPaso % preg.length; demoPaso++;
-    chips.forEach((c, j) => c.classList.toggle("activa", j === i));
-    const txt = "→ " + preg[i].respuesta; let n = 0;
-    const cursor = el("span", null, "ad-cursor");
-    const escribir = () => { resp.textContent = txt.slice(0, n); resp.append(cursor); if (n++ < txt.length) demoTimer = setTimeout(escribir, 28); else demoTimer = setTimeout(pregunta, 2300); };
-    escribir();
-  };
-  sig();
+  demoTimer = setTimeout(sig, 1300);
 }
+// «Así se ve»: el video y las capturas en un mismo visor
+function verEnVisor(id) {
+  document.querySelectorAll("#visor > *").forEach(x => { x.hidden = x.id !== id; });
+  document.querySelectorAll("#visor-tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ver === id));
+  if (id !== "demo") document.getElementById("demo").pause();
+}
+document.querySelectorAll("#visor-tabs button").forEach(b => b.addEventListener("click", () => verEnVisor(b.dataset.ver)));
+document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener("click", () => verEnVisor("demo")));
 // «Por qué DataCleanboard»: las 4 primeras diferencias de nosotros.json (se editan en el panel)
 let NOS = null;
 function dibujarPorQue() {
   if (!NOS) return;
   const x = (NOS[idioma] || {}).diferencias, lista = ((x && x.length) ? x : (NOS.es || {}).diferencias || []).slice(0, 4);
   const caja = document.getElementById("lista-por-que"); caja.replaceChildren();
-  lista.forEach(d => { const c = el("div", null, "tarjeta"); c.append(el("div", d.icono || "", "ico"), el("h3", d.titulo || ""), el("p", d.texto || "")); caja.append(c); });
+  lista.forEach(d => { const c = el("div"); c.append(el("span", d.icono || "", "ico"), el("h3", d.titulo || ""), el("p", d.texto || "")); caja.append(c); });
   document.getElementById("por-que").hidden = !lista.length;
 }
 function dibujarBlog() {
@@ -850,8 +918,9 @@ function dibujarBlog() {
   caja.replaceChildren();
   lista.forEach(a => {
     const x = (a[idioma] || {}).titulo ? a[idioma] : a.es, cat = ((ART.categorias || {})[a.categoria] || {});
-    const c = el("a", null, "tarjeta" + (a.tipo === "noticia" ? " noticia" : "")); c.href = "blog.html?a=" + encodeURIComponent(a.id);
-    const tapa = el("div", a.icono || (a.tipo === "noticia" ? "📰" : "📘"), "tapa"), cu = el("div", null, "cuerpo");
+    const c = el("a", null, a.tipo === "noticia" ? "noticia" : ""); c.href = "blog.html?a=" + encodeURIComponent(a.id);
+    const img = /^(https:\/\/[^\s"'()]+|img\/[\w./-]+)$/i.test(a.imagen || "") ? a.imagen : "", cu = document.createDocumentFragment();
+    const tapa = el("div", img ? "" : a.icono || (a.tipo === "noticia" ? "📰" : "📘"), "tapa"); if (img) tapa.style.backgroundImage = "url('" + img + "')";
     let f = a.fecha; try { f = new Date(a.fecha + "T12:00:00").toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
     cu.append(el("div", t(a.tipo === "noticia" ? "noticia" : "articulo") + " · " + (cat[idioma] || cat.es || "") + " · " + f, "meta"),
               el("h3", x.titulo), el("p", x.resumen || ""), el("span", t("leer"), "leer"));

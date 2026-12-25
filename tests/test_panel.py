@@ -354,7 +354,7 @@ def test_web_tiene_blog():
 def test_web_modo_noche():
     for f in ("index.html", "blog.html", "privacidad.html", "terminos.html"):
         html = (RAIZ / "docs" / f).read_text(encoding="utf-8")
-        assert 'href="tema.css"' in html and 'src="tema.js"' in html and "boton-tema" in html, f
+        assert 'href="tema.css' in html and 'src="tema.js"' in html and "boton-tema" in html, f
     js = (RAIZ / "docs" / "tema.js").read_text(encoding="utf-8")
     assert "prefers-color-scheme" in js and "datalab_tema" in js
 

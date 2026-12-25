@@ -10,120 +10,60 @@
 <meta property="og:description" content="Guías prácticas sobre limpieza de datos, calidad, dashboards, indicadores, IA y protección de datos.">
 <meta property="og:image" content="img/dashboard_por_pais.jpg">
 <link rel="icon" href="favicon.ico">
-<link rel="stylesheet" href="tema.css">
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="iconos.js"></script>
 <script src="cuenta.js"></script>
 <style>
-:root { --azul:#2563eb; --azul2:#1d4ed8; --noche:#0b1f44; --texto:#0f172a; --suave:#475569; --fondo:#f4f6fb; --borde:#e3e8f1; }
-* { box-sizing:border-box; }
-body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.6; }
-a { color:var(--azul2); }
-.cont { max-width:1120px; margin:0 auto; padding:0 24px; }
-header { background:var(--noche); color:#e6ecf8; position:sticky; top:0; z-index:5; }
-header .cont { display:flex; align-items:center; gap:16px; height:64px; }
-.marca { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:#fff; text-decoration:none; }
-.marca img { width:34px; height:34px; border-radius:8px; }
-nav { margin-left:auto; display:flex; gap:20px; align-items:center; }
-nav a { color:#c7d4ee; text-decoration:none; font-size:.93rem; }
-nav a:hover, nav a.activo { color:#fff; }
-.idiomas { display:flex; gap:4px; margin-left:8px; }
-.idiomas button { background:transparent; border:1px solid #2b4479; color:#c7d4ee; border-radius:6px; padding:3px 8px; cursor:pointer; font:600 .78rem inherit; }
-.idiomas button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:#fff; }
-.btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; border:0; cursor:pointer; font-size:1rem; }
-.btn.prim { background:var(--azul); color:#fff; } .btn.prim:hover { background:var(--azul2); }
-.btn.chico { padding:8px 14px; font-size:.9rem; }
-.btn.blanco { background:#fff; color:var(--noche); }
-.btn.borde { border:1px solid rgba(255,255,255,.4); color:#fff; margin-left:10px; }
-.portada { background:linear-gradient(160deg, var(--noche) 0%, #163a7a 100%); color:#fff; padding:56px 0 48px; }
-.eti { font-size:.78rem; letter-spacing:1.6px; font-weight:700; color:#93c5fd; text-transform:uppercase; }
-.portada h1 { font-size:2.4rem; line-height:1.15; margin:10px 0 12px; }
-.portada p { color:#cfdaf0; font-size:1.08rem; margin:0; max-width:720px; }
-.filtros { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:28px 0 8px; }
-.pestanas { display:inline-flex; background:#e3e9f4; border-radius:999px; padding:4px; }
-.pestanas button { border:0; background:transparent; padding:8px 16px; border-radius:999px; font:600 .92rem inherit; color:var(--suave); cursor:pointer; }
-.pestanas button[aria-pressed="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px rgba(15,23,42,.12); }
-.buscar { margin-left:auto; padding:10px 14px; border:1px solid var(--borde); border-radius:999px; font:inherit; min-width:240px; background:#fff; }
-.chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 26px; }
-.chips button { border:1px solid var(--borde); background:#fff; border-radius:999px; padding:6px 12px; font:600 .85rem inherit; color:var(--suave); cursor:pointer; }
-.chips button[aria-pressed="true"] { border-color:var(--azul); color:var(--azul2); background:#eff6ff; }
-.lista { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; padding-bottom:64px; }
-.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; text-decoration:none; color:inherit; transition:box-shadow .15s, transform .15s; }
-.tarjeta:hover { box-shadow:0 14px 34px rgba(15,23,42,.10); transform:translateY(-2px); }
-.tarjeta .tapa { height:130px; display:grid; place-items:center; font-size:3rem; background:linear-gradient(135deg,#dbeafe,#eef2ff); background-size:cover; background-position:center; }
-.tarjeta.noticia .tapa { background:linear-gradient(135deg,#fef3c7,#ffedd5); }
-.tarjeta .cuerpo { padding:18px 20px 20px; display:flex; flex-direction:column; gap:8px; flex:1; }
-.meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.8rem; color:var(--suave); }
-.insignia { font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#dbeafe; color:var(--azul2); letter-spacing:.2px; }
-.insignia.noticia { background:#fef3c7; color:#92400e; }
-.tarjeta h3 { margin:0; font-size:1.1rem; line-height:1.35; }
-.tarjeta p { margin:0; color:var(--suave); font-size:.94rem; }
-.tarjeta .leer { margin-top:auto; font-weight:700; color:var(--azul2); font-size:.92rem; }
-.lista .grande { grid-column:1 / -1; flex-direction:row; }
-.lista .grande .tapa { height:auto; min-height:220px; flex:0 0 42%; font-size:5rem; }
-.lista .grande .cuerpo { padding:30px 34px; justify-content:center; }
-.lista .grande h3 { font-size:1.6rem; }
-.vacio { grid-column:1 / -1; text-align:center; color:var(--suave); padding:40px 0; }
+.filtros { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:40px 0 0; }
+.pestanas { display:inline-flex; background:var(--fondo); border:1px solid var(--borde); border-radius:var(--r); padding:3px; }
+.pestanas button { border:0; background:transparent; min-height:40px; padding:6px 16px; border-radius:4px; font-family:inherit; font-size:.98rem; font-weight:600; color:var(--suave); cursor:pointer; }
+.pestanas button[aria-pressed="true"] { background:var(--papel); color:var(--texto); box-shadow:0 1px 3px rgba(15,28,54,.2); }
+.buscar { margin-left:auto; min-height:46px; padding:10px 14px; border:1px solid var(--control); border-radius:var(--r); font:inherit; font-size:1rem; min-width:260px; background:var(--papel); color:var(--texto); }
+.buscar::placeholder { color:var(--suave); opacity:1; }
+.chips { display:flex; flex-wrap:wrap; gap:2px 20px; margin:16px 0 40px; }
+.chips button { border:0; background:none; min-height:40px; padding:0; font-family:inherit; font-size:.98rem; font-weight:520; color:var(--suave); cursor:pointer; }
+.chips button:hover { color:var(--texto); }
+.chips button[aria-pressed="true"] { color:var(--azul); font-weight:640; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.45em; }
+.lista { display:grid; grid-template-columns:repeat(3,1fr); gap:52px 36px; padding-bottom:104px; }
+.entrada { display:flex; flex-direction:column; text-decoration:none; color:inherit; } .entrada:hover { color:inherit; }
+.entrada .tapa { height:176px; border-radius:var(--r2); display:grid; place-items:center; font-size:3.4rem; background:var(--tinte) left top/cover; color:var(--azul); margin-bottom:18px; }
+.tapa .icono { stroke-width:1.3; } .entrada.noticia .tapa { background-color:var(--sucio-f); color:var(--sucio); }
+.entrada .cuerpo { display:flex; flex-direction:column; gap:8px; flex:1; }
+.meta { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:center; font-size:.92rem; color:var(--suave); } .insignia { font-weight:640; color:var(--azul); } .insignia.noticia { color:var(--sucio); }
+.entrada h2 { font-size:1.25rem; line-height:1.3; font-weight:660; font-stretch:100%; letter-spacing:0; text-decoration:underline transparent; transition:text-decoration-color .18s; }
+.entrada:hover h2 { text-decoration-color:currentColor; }
+.entrada p { margin:0; color:var(--suave); font-size:1rem; } .entrada .leer { margin-top:auto; padding-top:8px; font-weight:640; color:var(--azul); }
+.lista .grande { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:center; padding-bottom:52px; border-bottom:1px solid var(--borde); }
+.grande .tapa { height:340px; margin:0; font-size:6rem; border:1px solid var(--borde); } .grande .cuerpo { gap:14px; } .grande h2 { font-size:clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height:1.14; font-stretch:112%; letter-spacing:-.02em; } .grande p { font-size:1.1rem; } .grande .leer { margin:0; }
+.vacio { grid-column:1/-1; color:var(--suave); padding:24px 0; }
 /* Artículo */
-.articulo { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:32px; padding:36px 0 64px; align-items:start; }
-.migas { font-size:.88rem; color:var(--suave); margin-bottom:10px; }
-.migas a { color:var(--suave); }
-article { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:36px 44px; }
-article h1 { font-size:2.1rem; line-height:1.2; margin:12px 0 10px; letter-spacing:-.01em; }
-article .bajada { font-size:1.12rem; color:var(--suave); margin:0 0 18px; }
-article .texto { font-size:1.04rem; }
-article .texto h2 { font-size:1.35rem; margin:30px 0 8px; }
-article .texto h3 { font-size:1.12rem; margin:22px 0 6px; }
-article .texto li { margin:6px 0; }
-article .texto p { margin:0 0 14px; }
-.aviso-idioma { background:#fef3c7; color:#78350f; border-radius:10px; padding:8px 12px; font-size:.88rem; margin-bottom:14px; }
-.compartir { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:28px; padding-top:20px; border-top:1px solid var(--borde); font-size:.9rem; color:var(--suave); }
-.compartir a, .compartir button { border:1px solid var(--borde); background:#fff; border-radius:999px; padding:6px 12px; font:600 .85rem inherit; color:var(--texto); text-decoration:none; cursor:pointer; }
-aside .caja { background:var(--noche); color:#e6ecf8; border-radius:16px; padding:24px; position:sticky; top:84px; }
-aside .caja h3 { margin:0 0 8px; color:#fff; }
-aside .caja p { color:#cfdaf0; font-size:.94rem; margin:0 0 16px; }
-aside .caja .btn { display:block; text-align:center; margin-top:8px; }
-aside .caja .btn.borde { margin-left:0; }
-.relacionados { margin-top:36px; }
-.relacionados h2 { font-size:1.3rem; }
-.relacionados .lista { grid-template-columns:repeat(3,1fr); padding-bottom:0; }
-footer { background:var(--noche); color:#a9bbdf; padding:32px 0; font-size:.9rem; }
-footer a { color:#c7d4ee; }
-footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; }
-.menu-boton { display:none; background:transparent; border:1px solid #2b4479; color:#fff; border-radius:8px; padding:6px 10px; font-size:1.1rem; cursor:pointer; }
-/* Recuadro para probar DataCleanboard dentro del artículo y barra fija en el celular */
-.cta-art { margin:30px 0 4px; border-radius:16px; padding:24px 26px; background:linear-gradient(135deg, var(--noche) 0%, #1e3a8a 100%); color:#e6ecf8; display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:start; }
-.cta-art .ico { font-size:2.2rem; line-height:1; grid-row:span 3; }
-.cta-art h3 { margin:0; color:#fff; font-size:1.2rem; }
-.cta-art p { margin:0; color:#cfdaf0; font-size:.97rem; }
-.cta-art .botones { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; align-items:center; }
-.cta-art .btn.borde { margin-left:0; }
-.cta-art small { color:#a9bbdf; font-size:.82rem; }
+.articulo { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:88px; padding-top:44px; padding-bottom:104px; align-items:start; }
+.migas { margin-bottom:28px; } .migas a { min-height:44px; text-decoration:none; font-weight:560; }
+article h1 { font-size:clamp(1.9rem, 1.3rem + 2.2vw, 3rem); line-height:1.1; margin:14px 0 18px; }
+article .bajada { font-size:1.25rem; line-height:1.5; color:var(--suave); margin:0 0 36px; max-width:60ch; }
+article .texto { font-size:1.125rem; line-height:1.7; max-width:68ch; }
+.texto h2 { font-size:1.6rem; margin:52px 0 12px; } .texto h3 { font-size:1.25rem; margin:36px 0 8px; } .texto li { margin:8px 0; } .texto p { margin:0 0 20px; }
+.aviso-idioma { background:var(--sucio-f); color:var(--sucio); border-radius:var(--r); padding:12px 16px; font-size:.98rem; margin-bottom:24px; }
+.compartir { display:flex; flex-wrap:wrap; gap:2px 20px; align-items:center; margin-top:36px; color:var(--suave); font-size:.98rem; }
+.compartir a, .compartir button { display:inline-flex; align-items:center; min-height:44px; border:0; background:none; padding:0; font-family:inherit; font-size:inherit; font-weight:600; color:var(--azul); text-decoration:underline; text-underline-offset:.18em; cursor:pointer; }
+aside .caja { position:sticky; top:108px; border-top:2px solid var(--azul); padding-top:20px; } aside h2 { font-size:1.3rem; } aside p { color:var(--suave); font-size:1rem; margin:10px 0 20px; } aside .btn { width:100%; margin-top:10px; }
+.relacionados { margin-top:72px; padding-top:44px; border-top:1px solid var(--borde); } .relacionados .lista { padding:28px 0 0; gap:36px 28px; } .relacionados .tapa { height:110px; font-size:2.4rem; } .relacionados .entrada h2 { font-size:1.1rem; } .relacionados .entrada p { display:none; }
+.cta-art { margin:52px 0 0; border-radius:var(--r2); padding:34px 36px; display:grid; gap:8px; } .cta-art .ico { display:none; } .cta-art h2 { font-size:1.5rem; } .cta-art p { margin:0; color:#dde7ff; } .cta-art .botones { margin-top:16px; } .cta-art small { color:#dde7ff; font-size:.92rem; flex-basis:100%; }
+.cta-art .btn.prim { background:#fff; color:#0b1f44; } .cta-art .btn.prim:hover { background:#dfe9ff; }
 .barra-cta { display:none; }
-[hidden] { display:none !important; }
-@media (max-width: 900px) {
-  .cta-art { grid-template-columns:1fr; } .cta-art .ico { grid-row:auto; }
-  .barra-cta:not([hidden]) { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:8; gap:10px; align-items:center; justify-content:space-between;
-    background:var(--noche); color:#fff; padding:10px 16px; box-shadow:0 -8px 24px rgba(0,0,0,.25); font-size:.9rem; }
-  .barra-cta .btn { padding:10px 16px; font-size:.92rem; white-space:nowrap; }
-  body.con-barra { padding-bottom:64px; }
-  .lista, .relacionados .lista { grid-template-columns:1fr; }
-  .lista .grande { flex-direction:column; } .lista .grande .tapa { min-height:140px; }
-  .articulo { grid-template-columns:1fr; } article { padding:24px 20px; } article h1 { font-size:1.6rem; }
-  .portada h1 { font-size:1.8rem; } .buscar { margin-left:0; min-width:0; width:100%; }
-  .menu-boton { display:inline-block; }
-  nav a.menu { display:none; }
-  header.abierto nav { position:absolute; top:64px; left:0; right:0; background:var(--noche); flex-direction:column; align-items:flex-start; padding:12px 24px 18px; gap:12px; }
-  header.abierto nav a.menu { display:block; }
-  header.abierto .menu-boton { margin-left:auto; }
-  nav .btn.chico { display:none; } header.abierto nav .btn.chico { display:inline-block; }
-  .marca { font-size:1.05rem; } .menu-boton { margin-left:6px; }
-  nav { gap:10px; } .idiomas { margin-left:0; }
+@media (max-width:1000px) {
+  .barra-cta:not([hidden]) { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:8; gap:12px; align-items:center; justify-content:space-between; background:var(--noche); color:#fff; padding:10px 20px; font-size:.96rem; line-height:1.3; border-top:1px solid #243a66; }
+  .barra-cta .btn { white-space:nowrap; } body.con-barra footer { padding-bottom:110px; }
+  .articulo { grid-template-columns:minmax(0,1fr); gap:56px; } .lista, .relacionados .lista { grid-template-columns:1fr 1fr; } .lista .grande { grid-template-columns:minmax(0,1fr); gap:22px; } .grande .tapa { height:260px; }
 }
+@media (max-width:620px) { .lista, .relacionados .lista { grid-template-columns:minmax(0,1fr); padding-bottom:72px; } .buscar { margin-left:0; min-width:0; width:100%; } .grande .tapa { height:190px; font-size:4rem; } .cta-art { padding:26px 22px; } .cta-art .btn { flex:1 1 auto; } }
 </style>
 </head>
 <body>
 <header id="cabecera"><div class="cont">
-  <a class="marca" href="./"><img src="img/logo.png" alt="">DataCleanboard</a>
+  <a class="marca" href="./"><img src="img/logo.png" alt="" width="32" height="32">DataCleanboard</a>
   <nav>
     <a class="menu" href="./#funciones" data-t="nav_func">Funciones</a>
     <a class="menu" href="./#planes" data-t="nav_planes">Planes</a>
@@ -140,8 +80,7 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
 </div></header>
 
 <main id="vista-lista">
-  <div class="portada"><div class="cont">
-    <div class="eti" data-t="eti">Blog de DataCleanboard</div>
+  <div class="portada campo"><div class="cont">
     <h1 data-t="titulo">Artículos y noticias sobre datos</h1>
     <p data-t="bajada">Guías prácticas para limpiar tus datos, medir su calidad, armar dashboards que se entienden y decidir con cifras confiables. Más las noticias que importan a quien trabaja con datos.</p>
   </div></div>
@@ -167,9 +106,9 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
         <p class="bajada" id="a-resumen"></p>
         <div class="aviso-idioma" id="a-idioma" hidden></div>
         <div class="texto" id="a-texto"></div>
-        <div class="cta-art" id="a-cta">
+        <div class="cta-art campo" id="a-cta">
           <div class="ico" id="cta-ico">🧹</div>
-          <h3 id="cta-titulo"></h3>
+          <h2 id="cta-titulo"></h2>
           <p id="cta-texto"></p>
           <div class="botones">
             <a class="btn prim" id="cta-principal" href="./#descargar"></a>
@@ -192,8 +131,7 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
       </div>
     </div>
     <aside><div class="caja">
-      <div class="eti" data-t="cta_eti">Prueba DataCleanboard</div>
-      <h3 data-t="cta_titulo">Limpia tus datos y arma tu informe en minutos</h3>
+      <h2 data-t="cta_titulo">Limpia tus datos y arma tu informe en minutos</h2>
       <p data-t="cta_texto">Carga un Excel o tu base de datos: DataCleanboard corrige faltantes y duplicados, arma el dashboard y te entrega el informe. Tus datos no salen de tu computador.</p>
       <a class="btn prim enlace-descarga" href="./#descargar" data-t="cta_descargar">⬇ Probar gratis</a>
       <a class="btn borde" href="./#planes" data-t="cta_planes">Ver planes y precios</a>
@@ -213,10 +151,10 @@ footer .cont { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-bet
 
 <script>
 const T = {
-  en: { nav_nos:"About us", nav_func:"Features", nav_planes:"Plans", nav_blog:"Blog", nav_cont:"Contact", btn_contratar_nav:"Buy now", eti:"DataCleanboard blog",
+  en: { nav_nos:"About us", nav_func:"Features", nav_planes:"Plans", nav_blog:"Blog", nav_cont:"Contact", btn_contratar_nav:"Buy now",
     titulo:"Articles and news about data", bajada:"Practical guides to clean your data, measure its quality, build dashboards people understand and decide with figures you can trust. Plus the news that matters to anyone who works with data.",
     todo:"All", articulos:"Articles", noticias:"News", cargando:"Loading…", buscar:"Search…", todas:"All topics", volver:"← All articles", compartir:"Share:", copiar:"Copy link", copiado:"Link copied",
-    relacionados:"You may also like", cta_eti:"Try DataCleanboard", cta_titulo:"Clean your data and build your report in minutes",
+    relacionados:"You may also like", cta_titulo:"Clean your data and build your report in minutes",
     cta_texto:"Load an Excel file or your database: DataCleanboard fixes missing values and duplicates, builds the dashboard and delivers the report. Your data never leaves your computer.",
     cta_descargar:"⬇ Try it free", cta_planes:"See plans and pricing", inicio:"Home", privacidad:"Privacy", terminos:"Terms of use",
     articulo:"Article", noticia:"News", min:"{n} min read", leer:"Read more →", sin_resultados:"No articles match your search.",
@@ -229,10 +167,10 @@ const T = {
     cta_ia:["Ask your data without exposing it", "With DataCleanboard you type the question in your own words and the answer is computed on your computer. No rows are ever sent to an AI."],
     cta_privacidad:["Analyze your data without it leaving your company", "DataCleanboard processes everything on your computer, detects personal data and logs every query."],
     cta_general:["Try DataCleanboard free", "Load an Excel file or your database: DataCleanboard cleans it, builds the dashboard, forecasts and delivers the report in minutes."], no_existe:"This article does not exist or is no longer published.", destacado:"Featured" },
-  pt: { nav_nos:"Quem somos", nav_func:"Funções", nav_planes:"Planos", nav_blog:"Blog", nav_cont:"Contato", btn_contratar_nav:"Contratar", eti:"Blog do DataCleanboard",
+  pt: { nav_nos:"Quem somos", nav_func:"Funções", nav_planes:"Planos", nav_blog:"Blog", nav_cont:"Contato", btn_contratar_nav:"Contratar",
     titulo:"Artigos e notícias sobre dados", bajada:"Guias práticos para limpar seus dados, medir sua qualidade, montar dashboards que se entendem e decidir com números confiáveis. Além das notícias que importam a quem trabalha com dados.",
     todo:"Tudo", articulos:"Artigos", noticias:"Notícias", cargando:"Carregando…", buscar:"Buscar…", todas:"Todos os temas", volver:"← Todos os artigos", compartir:"Compartilhar:", copiar:"Copiar link", copiado:"Link copiado",
-    relacionados:"Você também pode gostar", cta_eti:"Teste o DataCleanboard", cta_titulo:"Limpe seus dados e monte seu relatório em minutos",
+    relacionados:"Você também pode gostar", cta_titulo:"Limpe seus dados e monte seu relatório em minutos",
     cta_texto:"Carregue um Excel ou seu banco de dados: o DataCleanboard corrige faltantes e duplicados, monta o dashboard e entrega o relatório. Seus dados não saem do seu computador.",
     cta_descargar:"⬇ Testar grátis", cta_planes:"Ver planos e preços", inicio:"Início", privacidad:"Privacidade", terminos:"Termos de uso",
     articulo:"Artigo", noticia:"Notícia", min:"{n} min de leitura", leer:"Ler mais →", sin_resultados:"Nenhum artigo corresponde à busca.",
@@ -294,14 +232,14 @@ function publicados() {
     .sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
 }
 function tarjeta(a, grande) {
-  const x = texto(a), c = el("a", null, "tarjeta " + (a.tipo === "noticia" ? "noticia" : "") + (grande ? " grande" : ""));
+  const x = texto(a), c = el("a", null, "entrada " + (a.tipo === "noticia" ? "noticia" : "") + (grande ? " grande" : ""));
   c.href = "blog.html?a=" + encodeURIComponent(a.id);
   const tapa = el("div", null, "tapa"), img = imagenSegura(a.imagen);
   if (img) tapa.style.backgroundImage = "url('" + img + "')"; else tapa.textContent = a.icono || (a.tipo === "noticia" ? "📰" : "📘");
   const cu = el("div", null, "cuerpo"), m = el("div", null, "meta");
   m.append(el("span", t(a.tipo === "noticia" ? "noticia" : "articulo"), "insignia" + (a.tipo === "noticia" ? " noticia" : "")),
            el("span", nombreCat(a.categoria)), el("span", "· " + fecha(a.fecha)));
-  cu.append(m, el("h3", x.titulo), el("p", x.resumen || ""), el("span", t("leer"), "leer"));
+  cu.append(m, el("h2", x.titulo), el("p", x.resumen || ""), el("span", t("leer"), "leer"));
   c.append(tapa, cu);
   return c;
 }

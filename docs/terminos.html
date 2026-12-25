@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Términos de uso · DataCleanboard</title>
 <link rel="icon" href="favicon.ico">
-<link rel="stylesheet" href="tema.css">
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="iconos.js"></script>
 <style>
-body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:#0f172a; line-height:1.65; background:#f4f6fb; }
-header { background:#0b1f44; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; } header a { color:#fff; font-weight:800; text-decoration:none; }
-main { max-width:800px; margin:32px auto; background:#fff; border:1px solid #e3e8f1; border-radius:14px; padding:32px 40px; }
-li { margin:4px 0; }
+.doc-cab .cont { max-width:860px; } .doc-cab .boton-tema { margin-left:auto; }
+main { max-width:860px; margin:0 auto; padding:64px 32px 104px; font-size:1.09rem; line-height:1.7; } main > * { max-width:68ch; } main > :first-child { margin-top:0; } main b { font-weight:660; } main li { margin:6px 0; }
+@media (max-width:860px) { main { padding:40px 20px 72px; } }
 </style>
 </head>
 <body>
-<header><a href="./">← DataCleanboard</a><button class="boton-tema" type="button" aria-label="Modo noche">🌙</button></header>
+<header class="doc-cab"><div class="cont"><a class="marca" href="./"><img src="img/logo.png" alt="" width="32" height="32">DataCleanboard</a><button class="boton-tema" type="button" aria-label="Modo noche">🌙</button></div></header>
 <main id="doc">Cargando…</main>
 <script>
 // Muestra terminos.md (el mismo texto que aparece dentro de la app)

@@ -3,6 +3,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import pandas as pd
 import pytest
 
 from modulos import consultas, nl
@@ -105,3 +106,47 @@ def test_si_la_ia_falla_usa_reglas(ventas, mets, monkeypatch):
     _, df, _, _ = ventas
     r = nl.responder("Venta por categoría", df, "v", mets)
     assert r["motor"] == "reglas" and r["aviso"] and r["peticion"]["dimensiones"] == ["categoria"]
+
+
+# «¿Cuánto vendimos por ciudad?» respondía con la cantidad de filas cuando no había una métrica oficial definida.
+@pytest.mark.parametrize("pregunta", ["¿Cuánto vendimos por ciudad?", "¿Qué ciudad vende más?", "¿Cuánto facturamos por ciudad?",
+                                      "How much did we sell by city?", "Quanto vendemos por cidade?"])
+def test_cuanto_vendimos_suma_el_monto(ventas, pregunta):
+    _, df, _, _ = ventas
+    r = nl.responder(pregunta, df, "v", [], False)
+    res = consultas.ejecutar(r["sql"], {"v": df}).set_index("ciudad").iloc[:, 0]
+    assert res.round(2).to_dict() == df.groupby("ciudad")["Venta"].sum().round(2).to_dict()
+    assert r["aviso"] is None
+
+
+@pytest.mark.parametrize("pregunta, descripcion", [
+    ("¿Cuánto vendimos?", "suma de Venta"),
+    ("¿Cuál es el promedio vendido por ciudad?", "promedio de Venta"),
+    ("¿Cuántas unidades vendimos por ciudad?", "suma de cantidad"),
+    ("¿Cuántos pedidos vendimos por ciudad?", "conteo de filas"),      # los conteos siguen siendo conteos
+    ("¿Cuántos registros hay por ciudad?", "conteo de filas"),
+])
+def test_monto_unidades_o_conteo(ventas, pregunta, descripcion):
+    _, df, _, _ = ventas
+    assert nl.responder(pregunta, df, "v", [], False)["descripcion"] == descripcion
+
+
+def test_columna_del_monto_vendido():
+    assert nl.columnas_de_venta(["inventario", "Precio venta", "total_venta", "meta_ventas"]) == ["total_venta"]
+    assert nl.columnas_de_venta(["sales_rep_age", "Sales Target", "TotalSales"]) == ["TotalSales"]
+    assert nl.columnas_de_venta(["Monto Exento", "Monto Neto", "Monto IVA", "Monto total"]) == ["Monto total", "Monto Neto"]
+    assert nl.columnas_de_venta(["Total phenols", "edad"]) == []
+
+
+def test_monto_en_pesos_sin_repetidos_no_es_identificador():
+    df = pd.DataFrame({"ciudad": ["Arica", "Talca"] * 15, "venta": [10_000 + 37 * i for i in range(30)]})
+    r = nl.responder("¿Cuánto vendimos por ciudad?", df, "v", [], False)
+    assert r["descripcion"] == "suma de venta"
+
+
+def test_avisa_si_no_hay_monto_o_hay_dos():
+    sin = pd.DataFrame({"ciudad": ["Arica", "Talca", "Arica"], "peso": [1.5, 2.5, 3.0]})
+    assert "cantidad de filas" in nl.responder("¿Cuánto vendimos por ciudad?", sin, "v", [], False)["aviso"]
+    dos = pd.DataFrame({"ciudad": ["Arica", "Talca"], "Monto Neto": [100.0, 200.0], "Monto total": [119.0, 238.0]})
+    r = nl.responder("¿Cuánto vendimos por ciudad?", dos, "v", [], False)
+    assert r["descripcion"] == "suma de Monto total" and "Monto Neto" in r["aviso"]

@@ -1,6 +1,10 @@
-## DataCleanboard 2.2.1
+## DataCleanboard 2.2.2
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
+
+**Novedades de la versión 2.2.2**
+- «¿Cuánto vendimos por ciudad?» y preguntas parecidas responden con el monto vendido. Antes respondían con la cantidad de filas.
+- Si tus datos no tienen una columna con el monto vendido, o tienen más de una, la aplicación te avisa.
 
 **Novedades de la versión 2.2.1**
 - La aplicación muestra el correo de soporte: datacleanboard@gmail.com.

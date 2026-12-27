@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import consultas
-from .analisis import columnas_fecha, columnas_numericas, es_id
+from .analisis import _ID, columnas_fecha, columnas_numericas, es_id
 from .limpieza import tipo_columna
 from .privacidad import detectar as detectar_personales
 
@@ -242,6 +242,28 @@ _VENTA_OTROS = r"\b(sales|sale|sold|sell|sells|selling|vendas|venda|vendemos|ven
 _FACTURA_OTROS = r"\b(revenue|revenues|income|billing|billed|turnover|faturamento|faturado|receita|receitas)\b"
 
 
+# «¿Cuánto vendimos…?», «facturamos», «ventas», «ingresos»: la pregunta pide un MONTO («vendedor» es una persona).
+_PIDE_VENTA = r"\b(vend(?!edor)\w*|ventas?|factur(?:amos|ado|ada|aron|o|acion|ar)|ingresos?)\b"
+_COL_VENTA = r"(?<!in)venta(?!n)|venda(?!s?dor)|sales(?! ?(?:rep|person|man))|factura(?:cion|do|mento)|ingresos?\b|revenue|receita|turnover"
+_COL_MONTO = (r"\b(monto|importe|amount|valor total)\b|"      # «Total phenols» no es dinero: «total» solo vale como nombre completo
+              r"^(sub ?)?total( (general|pagado|neto|bruto|final|factura|boleta|clp|usd))?$")
+_COL_UNIDADES = r"\b(cantidad|unidades|quantity|qty|units|quantidade)|quantity"
+# Números que no son el monto vendido aunque su nombre diga «venta» (precio de venta, meta de ventas, cantidad vendida…)
+_COL_NO_MONTO = (r"\b(precio|price|preco|costo|coste|cost|custo|meta|goal|target|presupuesto|budget|descuento|discount|iva|"
+                 r"impuesto|tax|exento|cantidad|quantity|qty|quantidade|unidades|units|numero|nro|n|clientes|margen|margin|"
+                 r"porcentaje|pct|percent|tasa|rate|comision|gastos?|compras?|stock|dias|anio|ano|mes id)\b")
+
+
+def columnas_de_venta(nums: list[str]) -> list[str]:
+    """Columnas numéricas que guardan el monto vendido, la más probable primero. Las que se llaman «venta» o «sales»
+    ganan a las genéricas («monto», «total»); entre iguales, la que dice «total» y luego la de nombre más corto."""
+    for patron in (_COL_VENTA, _COL_MONTO):
+        cand = [c for c in nums if re.search(patron, norm(c)) and not re.search(_COL_NO_MONTO, norm(c))]
+        if cand:
+            return sorted(cand, key=lambda c: ("total" not in norm(c).split(), len(norm(c))))
+    return []
+
+
 def _a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
     """Pasa a español las palabras de función de una pregunta en inglés o portugués (texto ya normalizado).
     Las palabras que son nombres de columnas de la tabla no se tocan."""
@@ -337,9 +359,28 @@ def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_ofi
     nums = [c for c in columnas_numericas(df) if not es_id(df, c)]
     mencionadas = sorted([c for c in nums if _contiene(t, c)], key=lambda c: -len(norm(c)))
     calc_pedido = next((calc for patron, calc in _CALCULOS if re.search(patron, t)), None)
+    # «¿Cuánto vendimos por ciudad?» no nombra ninguna columna: se busca la del monto vendido, para no contar filas.
+    # «¿Cuántos pedidos vendimos?» sí pide un conteo y «precio de venta» no es un monto vendido.
+    pide_venta = (re.search(_PIDE_VENTA, t) or re.search(_VENTA_OTROS, t_orig) or re.search(_FACTURA_OTROS, t_orig)) \
+        and not re.search(r"\b(cuantos|cuantas|numero de|cantidad|conteo|precio|distintos|distintas|unicos|diferentes)\b", t)
+    if pide_venta and not pet["metrica_oficial"]:
+        mencionadas = [c for c in mencionadas if c not in pet["dimensiones"]]
+        if not mencionadas:
+            # aquí no sirve es_id: un monto en pesos sin repetidos (759359, 39208…) parece un identificador
+            de_venta = columnas_de_venta([c for c in columnas_numericas(df) if not _ID.search(c) and c not in pet["dimensiones"]])
+            if de_venta:
+                mencionadas = de_venta[:1]
+                if len(de_venta) > 1:
+                    pet["nota"] = (f"Usé la columna «{de_venta[0]}» como monto vendido. También existe «{de_venta[1]}»: "
+                                   "si prefieres esa, nómbrala en la pregunta.")
+            else:
+                pet["nota"] = ("No encontré una columna con el monto vendido: el resultado es la cantidad de filas, no dinero. "
+                               "Nombra en la pregunta la columna que tiene el monto.")
     # "máximo / promedio / mediana de X" pide un cálculo sobre la columna, no la métrica oficial
     if pet["metrica_oficial"] and calc_pedido in ("Promedio", "Mediana", "Máximo", "Mínimo") and mencionadas:
         pet["metrica_oficial"] = None
+    elif not pet["metrica_oficial"] and not mencionadas and re.search(r"\b(cuantas|total de|numero de) (unidades|cantidad)\b", t):
+        mencionadas = [c for c in nums if re.search(_COL_UNIDADES, norm(c))][:1]      # «¿Cuántas unidades vendimos?»
     if not pet["metrica_oficial"]:
         pet["calculo"] = calc_pedido
         if pet["calculo"] == "Conteo de distintos":
@@ -552,6 +593,9 @@ def responder(pregunta: str, df: pd.DataFrame, tabla: str, metricas_oficiales: l
     if pet is None:
         pet = interpretar_reglas(pregunta, df, tabla, metricas_oficiales, diccionario, terminos)
     pet = _valida(pet, df, tabla, metricas_oficiales, terminos)
+    nota = pet.pop("nota", None) if motor == "reglas" else None
+    if nota and not pet["listar"]:
+        aviso = f"{aviso} {nota}" if aviso else nota
     amb = [a for a in ambiguedades(pregunta, pet, df, diccionario) if a["valor"] not in (aclarar or {})]
     pet = _aplicar_aclaracion(pet, aclarar)
     sql, desc, met = a_sql(pet, tabla, metricas_oficiales, terminos)

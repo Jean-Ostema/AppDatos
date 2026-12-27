@@ -1160,6 +1160,8 @@
 "No se pudo ejecutar: {0}": "Could not run: {0}",
 "No se pudo leer el archivo grande: {0}": "Could not read the large file: {0}",
 "No se pudo responder: {0}": "Could not answer: {0}",
+"Usé la columna «{0}» como monto vendido. También existe «{1}»: si prefieres esa, nómbrala en la pregunta.": "I used the column «{0}» as the amount sold. «{1}» also exists: if you prefer that one, name it in the question.",
+"No encontré una columna con el monto vendido: el resultado es la cantidad de filas, no dinero. Nombra en la pregunta la columna que tiene el monto.": "I couldn't find a column with the amount sold: the result is the number of rows, not money. Name the column that holds the amount in your question.",
 "No se pudo usar la IA": "The AI could not be used",
 "No se pudo usar la IA ({0}); se respondió con las reglas sin IA.": "The AI could not be used ({0}); it was answered with the rules, without AI.",
 "No se ubicaron en el mapa (nombre no reconocido): ": "Not placed on the map (name not recognized): ",

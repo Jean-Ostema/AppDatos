@@ -1160,6 +1160,8 @@
 "No se pudo ejecutar: {0}": "Não foi possível executar: {0}",
 "No se pudo leer el archivo grande: {0}": "Não foi possível ler o arquivo grande: {0}",
 "No se pudo responder: {0}": "Não foi possível responder: {0}",
+"Usé la columna «{0}» como monto vendido. También existe «{1}»: si prefieres esa, nómbrala en la pregunta.": "Usei a coluna «{0}» como valor vendido. Também existe «{1}»: se preferir essa, escreva o nome dela na pergunta.",
+"No encontré una columna con el monto vendido: el resultado es la cantidad de filas, no dinero. Nombra en la pregunta la columna que tiene el monto.": "Não encontrei uma coluna com o valor vendido: o resultado é a quantidade de linhas, não dinheiro. Escreva na pergunta o nome da coluna que tem o valor.",
 "No se pudo usar la IA": "Não foi possível usar a IA",
 "No se pudo usar la IA ({0}); se respondió con las reglas sin IA.": "Não foi possível usar a IA ({0}); respondeu-se com as regras sem IA.",
 "No se ubicaron en el mapa (nombre no reconocido): ": "Não foram localizados no mapa (nome não reconhecido): ",

@@ -800,9 +800,11 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
     .map(([k, v]) => t("fm_" + k) + ": " + (v || "-")).join("\n") + "\n\n" + datos.mensaje;
   const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "var(--error)" : ""; ok.hidden = false; };
   if (destino) {
+    // «email» y «subject» son los nombres que Formspree usa para que «Responder» le escriba a la persona y para el asunto
+    const b = f.querySelector('button[type="submit"]'); b.disabled = true; ok.hidden = true;
     fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ ...datos, _subject: "Contacto DataCleanboard: " + (datos.motivo || "") }) })
-      .then(r => { if (!r.ok) throw 0; f.reset(); listo("fc_ok"); }).catch(() => listo("fc_error"));
+      body: JSON.stringify({ ...datos, idioma, email: datos.correo, subject: "Contacto DataCleanboard: " + (datos.motivo || "") }) })
+      .then(r => { if (!r.ok) throw 0; f.reset(); listo("fc_ok"); }).catch(() => listo("fc_error")).finally(() => { b.disabled = false; });
   } else if (s.correo) {
     location.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent(t("fm_asunto") + ": " + tr(datos.motivo || "")) + "&body=" + encodeURIComponent(texto);
     listo("fc_ok_correo");

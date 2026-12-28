@@ -187,3 +187,30 @@ def test_pantalla_dashboard_web_real(conectado):
     valores = {m.label: m.value for m in at.metric}
     assert valores["👥 Visitas"] == "300"
     assert valores["📦 Descargas reales"] == "200"
+
+
+def _gc_que_responde(monkeypatch, *respuestas):
+    """GoatCounter simulado: entrega cada respuesta en orden (un número es un error HTTP)."""
+    import urllib.error
+    cola = list(respuestas)
+
+    def abrir(req, timeout=0):
+        codigo, cuerpo = cola.pop(0)
+        if codigo != 200:
+            raise urllib.error.HTTPError(req.full_url, codigo, "", {}, io.BytesIO(cuerpo))
+        return io.BytesIO(cuerpo)
+    monkeypatch.setattr(A.urllib.request, "urlopen", abrir)
+    monkeypatch.setattr(A.time, "sleep", lambda s: None)
+    return cola
+
+
+def test_primer_uso_de_la_clave_reintenta(monkeypatch):
+    """GoatCounter responde 404 la primera vez que se usa una clave, aunque el contador exista."""
+    cola = _gc_que_responde(monkeypatch, (404, b'{"error":"not found"}'), (200, b'{"total": 7}'))
+    assert A.probar_conexion("datacleanboard", "clave") == 7 and not cola
+
+
+def test_contador_que_no_existe(monkeypatch):
+    _gc_que_responde(monkeypatch, (400, b'{"error":"no site at this domain"}'))
+    with pytest.raises(ValueError, match="No existe el contador"):
+        A.probar_conexion("otro", "clave")

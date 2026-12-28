@@ -109,10 +109,13 @@ def _gc(ruta: str, params: dict | None = None, cod: str | None = None, tok: str 
             if e.code == 429 and intento < 2:          # máximo 4 consultas por segundo: espera y reintenta
                 time.sleep(1.2)
                 continue
+            if e.code == 404 and intento < 2:          # GoatCounter falla así en el primer uso de una clave (y el primero de cada día)
+                time.sleep(1.2)
+                continue
             if e.code in (401, 403):
                 raise ValueError("GoatCounter no aceptó la clave de la API. Revisa que la copiaste completa y que "
                                  "tiene el permiso «Read statistics».") from e
-            if e.code == 404:
+            if e.code == 400 and b"no site" in e.read():
                 raise ValueError(f"No existe el contador «{cod}». Revisa el código.") from e
             raise ValueError(f"GoatCounter respondió con un error ({e.code}).") from e
         except urllib.error.URLError as e:

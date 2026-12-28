@@ -147,3 +147,9 @@ def test_app_en_otro_idioma(lang, titulo, resuelto):
     assert [idioma.desde_navegador(x) for x in ("en-US", "pt-BR", "es-CL", None)] == ["en", "pt", "es", "es"]
     idioma.fijar(lang)
     assert idioma.t("📝 Requerimiento") == titulo and idioma.t("Resueltos con los datos") == resuelto
+
+
+@pytest.mark.parametrize("lang, esperado", [("en", "Word, PDF or text"), ("pt", "Word, PDF ou texto")])
+def test_etiqueta_para_subir_el_requerimiento(lang, esperado):
+    idioma.fijar(lang)
+    assert idioma.t("Word, PDF o texto") == esperado

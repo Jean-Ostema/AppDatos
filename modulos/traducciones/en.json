@@ -773,7 +773,7 @@
 "Escribe cada pregunta como la haría un gerente y, al lado, el SQL que la responde, escrito a mano (es la «verdad»). Usa el nombre de la tabla entre comillas: \"{0}\". Solo se permiten consultas de lectura. Si la app debe NEGARSE a responder (por ejemplo «margen bruto», que no está en el modelo), escribe «SIN RESPUESTA» como control.": "Write each question as a manager would ask it and, next to it, the SQL that answers it, written by hand (it's the «truth»). Use the table name in quotes: \"{0}\". Only read queries are allowed. If the app must REFUSE to answer (for example «gross margin», which isn't in the model), write «SIN RESPUESTA» as the control.",
 "Escribe el nuevo valor solo donde quieras cambiarlo. Ej.: «Classic Cars» y «Vintage Cars» → «Autos».": "Write the new value only where you want to change it. E.g.: «Classic Cars» and «Vintage Cars» → «Cars».",
 "Escribe la fórmula.": "Write the formula.",
-"Escribe o pega aquí tu pregunta. Ej.: Total de venta por región": "Type or paste your question here. E.g.: Total sales by region",
+"Escribe o pega aquí tu pregunta. Ej.: Total de venta por región": "Write or paste your question here. E.g.: Total sales by region",
 "Escribe una consulta SELECT sobre cualquiera de tus tablas (datos limpios). La app es de solo lectura: rechaza INSERT, UPDATE, DELETE o DROP. Pon los nombres con espacios entre comillas dobles: \"Precio unitario\".": "Write a SELECT query on any of your tables (clean data). The app is read-only: it rejects INSERT, UPDATE, DELETE or DROP. Put names with spaces in double quotes: \"Unit price\".",
 "Escritas solas a partir de los datos: qué pasó y qué hacer": "Written automatically from the data: what happened and what to do",
 "Espacios": "Spaces",
@@ -2452,5 +2452,6 @@
 "Tamaño: {0} caracteres. {1}": "Size: {0} characters. {1}",
 "conteo": "count",
 "promedio": "average",
-"frecuencia": "frequency"
+"frecuencia": "frequency",
+"Word, PDF o texto": "Word, PDF or text"
 }

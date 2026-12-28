@@ -153,3 +153,16 @@ def test_app_en_otro_idioma(lang, titulo, resuelto):
 def test_etiqueta_para_subir_el_requerimiento(lang, esperado):
     idioma.fijar(lang)
     assert idioma.t("Word, PDF o texto") == esperado
+
+
+def test_un_texto_visto_en_portugues_se_traduce_igual_al_ingles():
+    """La memoria de textos ya traducidos va por idioma: usar la app en portugués no deja textos sin traducir en inglés."""
+    texto = "<b>7.823</b><br>registros"
+    anterior = idioma.actual()
+    try:
+        idioma.fijar("pt")
+        assert idioma.t(texto) == "<b>7.823</b><br>registros"
+        idioma.fijar("en")
+        assert idioma.t(texto) == "<b>7,823</b><br>records"
+    finally:
+        idioma.fijar(anterior)

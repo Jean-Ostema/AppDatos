@@ -76,7 +76,7 @@
       "filtro": "\"STATUS\" <> 'Cancelled'",
       "descripcion": "Unidades vendidas sin pedidos cancelados",
       "dueno": "Operaciones",
-      "sinonimos": "unidades vendidas, cantidad vendida, unidades",
+      "sinonimos": "unidades vendidas, cantidad vendida, unidades, units sold, units",
       "version": 1,
       "fecha": "2026-12-16"
     },
@@ -87,7 +87,7 @@
       "filtro": "",
       "descripcion": "Número de pedidos distintos (cualquier estado)",
       "dueno": "Comercial",
-      "sinonimos": "pedidos, órdenes, ordenes, número de pedidos",
+      "sinonimos": "pedidos, órdenes, ordenes, número de pedidos, orders, number of orders",
       "version": 1,
       "fecha": "2026-12-16"
     },
@@ -98,7 +98,7 @@
       "filtro": "\"STATUS\" = 'Cancelled'",
       "descripcion": "Pedidos distintos con estado Cancelled",
       "dueno": "Operaciones",
-      "sinonimos": "pedidos cancelados, cancelaciones, órdenes canceladas, cancelados",
+      "sinonimos": "pedidos cancelados, cancelaciones, órdenes canceladas, cancelados, cancelled orders, canceled orders, cancellations",
       "version": 1,
       "fecha": "2026-12-16"
     },
@@ -137,7 +137,14 @@
       "buses": "Trucks and Buses",
       "aviones": "Planes",
       "barcos": "Ships",
-      "trenes": "Trains"
+      "trenes": "Trains",
+      "carros clássicos": "Classic Cars",
+      "carros antigos": "Vintage Cars",
+      "caminhões": "Trucks and Buses",
+      "ônibus": "Trucks and Buses",
+      "aviões": "Planes",
+      "navios": "Ships",
+      "trens": "Trains"
     },
     "COUNTRY": {
       "Japón": "Japan",
@@ -158,7 +165,17 @@
       "Singapur": "Singapore",
       "Filipinas": "Philippines",
       "Canadá": "Canada",
-      "Nueva Zelanda": "New Zealand"
+      "Nueva Zelanda": "New Zealand",
+      "Japão": "Japan",
+      "Espanha": "Spain",
+      "França": "France",
+      "Alemanha": "Germany",
+      "Itália": "Italy",
+      "Suécia": "Sweden",
+      "Finlândia": "Finland",
+      "Suíça": "Switzerland",
+      "Singapura": "Singapore",
+      "Nova Zelândia": "New Zealand"
     },
     "TERRITORY": {
       "Norteamérica": "NA",
@@ -248,7 +265,7 @@
       "condicion": "\"DEALSIZE\" = 'Large'",
       "descripcion": "Líneas de pedido de tamaño Large (venta de la línea ≥ 7.000)",
       "dueno": "Comercial",
-      "sinonimos": "negocios grandes, ventas grandes",
+      "sinonimos": "negocios grandes, ventas grandes, large orders, big orders",
       "version": 1,
       "fecha": "2026-12-16"
     },

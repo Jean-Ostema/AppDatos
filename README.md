@@ -405,7 +405,11 @@ intervalos precalculados y la dispersión dibuja una muestra de 5.000 puntos (la
 ## Manual de usuario
 
 El manual (PDF y Word) se descarga desde el menú lateral («📘 Manual de usuario») y desde el pie de cada página.
-Los archivos están en `static/manual/`.
+Está en español, inglés y portugués: se entrega el del idioma en que se está usando la app. Los archivos están en `static/manual/`.
+
+Las versiones en inglés (`_en`) y portugués (`_pt`) salen del Word en español. Si cambia el manual en español: actualiza
+`herramientas/manual/textos.txt`, toma las imágenes con `herramientas/manual/capturas.js` y ejecuta
+`python herramientas/manual/traducir_manual.py CARPETA`. Si falta traducir un párrafo, el programa lo avisa y se detiene.
 
 ## Pruebas automáticas
 

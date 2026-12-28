@@ -224,9 +224,11 @@ _OTROS_RX = [(re.compile(rf"\b(?:{p})\b"), r) for p, r in _OTROS_IDIOMAS]
 # («customers» → «cliente» cuando existe la columna «cliente»; si la columna se llama «Customer», no se toca).
 _SUSTANTIVOS = [
     (r"categor(?:y|ies)", "categoria"),
-    (r"customers?|clients?", "cliente"),
+    (r"customers|clients", "clientes"),
+    (r"customer|client", "cliente"),
     (r"cit(?:y|ies)|cidades?", "ciudad"),
     (r"countr(?:y|ies)", "pais"),
+    (r"product lines?|linhas? de produtos?", "linea de producto"),
     (r"products?|produtos?", "producto"),
     (r"regions?|regioes|regiao", "region"),
     (r"stores?|shops?|lojas?", "tienda"),
@@ -264,15 +266,18 @@ def columnas_de_venta(nums: list[str]) -> list[str]:
     return []
 
 
-def a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
+def a_espanol(t_norm: str, df: pd.DataFrame | None = None, diccionario: dict | None = None) -> str:
     """Pasa a español las palabras de función de una pregunta en inglés o portugués (texto ya normalizado).
-    Las palabras que son nombres de columnas de la tabla no se tocan."""
+    Las palabras que son nombres de columnas de la tabla no se tocan. Los nombres de negocio se pasan a español si así se
+    llama una columna o si el diccionario de la tabla los conoce («país» → COUNTRY)."""
     cols = {norm(c) for c in (df.columns if df is not None else [])}
+    alias = {norm(a) for a in (diccionario or {}).get(COLUMNAS, {})}
     out = t_norm
     for rx, rep in _OTROS_RX:
         out = rx.sub(lambda m: m.group(0) if m.group(0) in cols else rep, out)
     for rx, rep in _SUST_RX:
-        if any(c == rep or c.startswith(rep + " ") or c.startswith(rep + "_") for c in cols):
+        base = "cliente" if rep == "clientes" else rep
+        if any(c == base or c.startswith(base + " ") or c.startswith(base + "_") for c in cols) or base in alias:
             out = rx.sub(lambda m: m.group(0) if m.group(0) in cols else rep, out)
     return out
 
@@ -280,7 +285,7 @@ def a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
 def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[dict],
                        diccionario: dict | None = None, terminos: list[dict] | None = None) -> dict:
     t_orig = norm(pregunta)
-    t0 = _numeros(a_espanol(t_orig, df))
+    t0 = _numeros(a_espanol(t_orig, df, diccionario))
     t = t0
     # Verbos frecuentes → sustantivo de la métrica ("vendimos" → "venta"), solo si no se nombró otra métrica
     extra = ""
@@ -304,6 +309,8 @@ def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_ofi
     #     («mercado Japón» → TERRITORY = Japan; luego «Japón» ya no se usa como país)
     frases = [(norm(x), "termino", tr["nombre"], None) for tr in (terminos or []) if tr["tabla"] == tabla
               for x in [tr["nombre"], tr["nombre"].replace("_", " ")] + [y for y in (tr.get("sinonimos") or "").split(",") if y.strip()]]
+    # un sinónimo en inglés o portugués («vip customers») se busca también como quedó la pregunta al pasarla a español
+    frases += [(a_espanol(f, df, diccionario), *resto) for f, *resto in frases if a_espanol(f, df, diccionario) != f]
     frases += [(norm(sinonimo), "valor", col, valor) for col, mapa in (diccionario or {}).items()
                if col != COLUMNAS and col in df.columns for sinonimo, valor in mapa.items()]
     for frase, tipo, a, b in sorted(frases, key=lambda f: -len(f[0])):

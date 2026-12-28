@@ -103,11 +103,13 @@ footer { visibility: hidden; }
 /* ── Menú lateral ── */
 [data-testid="stSidebar"] { background: radial-gradient(120% 60% at 0% 0%, #17336e 0%, #0b1f44 55%, #08162f 100%); }
 [data-testid="stSidebar"] .block-container, [data-testid="stSidebarContent"] { padding-top: .4rem; }
-.marca { display:flex; align-items:center; gap:10px; margin: 4px 0 2px 2px; }
-.marca .logo { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center;
-               background: linear-gradient(135deg,#60a5fa,#2563eb); box-shadow: 0 6px 16px rgba(37,99,235,.45); font-size:1.2rem; }
-.marca .nombre { font-size:1.35rem; font-weight:800; letter-spacing:.2px; color:#fff; line-height:1.1; }
-.marca .lema { font-size:.74rem; color:#9fb3d9; letter-spacing:.4px; }
+/* La barra lateral se puede angostar: el nombre y los botones de idioma se achican con ella, sin cortarse */
+[data-testid="stSidebarUserContent"] { container-type: inline-size; }
+.marca { --logo:clamp(26px, 17cqi, 38px); display:flex; align-items:center; gap:10px; margin: 4px 0 2px 2px; }
+.marca .logo { flex:none; width:var(--logo); height:var(--logo); border-radius:11px; display:flex; align-items:center; justify-content:center;
+               background: linear-gradient(135deg,#60a5fa,#2563eb); box-shadow: 0 6px 16px rgba(37,99,235,.45); font-size:calc(var(--logo) * .48); }
+.marca .nombre { font-size:clamp(.7rem, calc((100cqi - var(--logo) - 12px) / 9), 1.35rem); white-space:nowrap; font-weight:800; letter-spacing:.2px; color:#fff; line-height:1.1; }
+.marca .lema { font-size:clamp(.5rem, 5cqi, .74rem); white-space:nowrap; color:#9fb3d9; letter-spacing:.4px; }
 /* Botones de los gráficos (zoom, PNG…): la ayuda sale a la izquierda, en la misma franja, y nunca tapa el título */
 .js-plotly-plot .plotly .modebar-btn[data-title]::before { display:none !important; }
 .js-plotly-plot .plotly .modebar-btn[data-title]::after { top:50% !important; bottom:auto !important; left:auto !important;
@@ -145,8 +147,8 @@ footer { visibility: hidden; }
 [data-testid="stSidebar"] button * { color: #fff !important; font-weight: 600; }
 .st-key-idioma [data-testid="stWidgetLabel"] { margin-bottom: 4px; min-height: 0; }
 .st-key-idioma [role="radiogroup"] { flex-wrap: nowrap !important; gap: 4px !important; padding-top: 0 !important; }
-.st-key-idioma [role="radio"] { flex: 1 1 0; min-width: 0; padding: 6px 2px !important; border-radius: 8px !important; }
-.st-key-idioma [role="radio"] p { font-size: .8rem; white-space: nowrap; }
+.st-key-idioma [role="radio"] { flex: 1 1 auto; min-width: 0; padding: 6px 2px !important; border-radius: 8px !important; }
+.st-key-idioma [role="radio"] p { font-size: clamp(.6rem, 6cqi, .8rem); white-space: nowrap; }
 [data-testid="stSidebar"] .st-key-idioma [role="radio"][aria-checked="false"] { background: rgba(255,255,255,.10) !important; }
 [data-testid="stSidebar"] .st-key-idioma [role="radio"][aria-checked="false"]:hover { background: rgba(255,255,255,.22) !important; }
 
@@ -1276,9 +1278,10 @@ def editor_marca(compacto=False):
 
 
 def botones_manual(clave, horizontal=True):
-    """Descarga del manual de usuario (PDF y Word) para entender y usar la app."""
-    archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataCleanboard.pdf", "application/pdf"),
-                ("📘 Manual en Word", "Manual_de_usuario_DataCleanboard.docx",
+    """Descarga del manual de usuario (PDF y Word), en el idioma en que se está usando la app."""
+    base = "Manual_de_usuario_DataCleanboard" + ("" if IDIOMA == "es" else f"_{IDIOMA}")
+    archivos = [("📕 Manual en PDF", f"{base}.pdf", "application/pdf"),
+                ("📘 Manual en Word", f"{base}.docx",
                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
     cols = st.columns(len(archivos)) if horizontal else [st.container() for _ in archivos]
     for col, (etq, arch, tipo) in zip(cols, archivos):
@@ -3594,7 +3597,7 @@ elif pagina == P_VERIF:
         preguntas = [dict(pregunta=str(r["Pregunta en español"]).strip(), sql_control=str(r["SQL de control (sin IA)"]).strip())
                      for _, r in ed.iterrows() if str(r["Pregunta en español"] or "").strip() and str(r["SQL de control (sin IA)"] or "").strip()]
         errores = [f"«{p['pregunta']}»: {consultas.validar_sql(p['sql_control'])[1]}" for p in preguntas
-                   if p["sql_control"].upper() != verificacion.SIN_RESPUESTA and not consultas.validar_sql(p["sql_control"])[0]]
+                   if not verificacion.es_sin_respuesta(p["sql_control"]) and not consultas.validar_sql(p["sql_control"])[0]]
         if not preguntas:
             st.error("Escribe al menos una pregunta con su SQL de control.")
         elif errores:

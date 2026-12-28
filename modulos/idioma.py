@@ -405,7 +405,7 @@ def _por_columna(s: str, idioma: str, prot: frozenset) -> str | None:
 
 @lru_cache(maxsize=60000)
 def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
-    if not s or s in prot or s in _hechos:
+    if not s or s in prot or s in _hechos[idioma]:
         return s
     if not _LETRAS.search(s):                           # «2.823» → «2,823» en inglés (también dentro de **…** o (…))
         return _NUM_SUELTO.sub(lambda m: numero(m.group(0), idioma), s) if idioma == "en" else s
@@ -504,14 +504,16 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
 
 # Textos con cifras que ya salieron traducidos: si vuelven a pasar por t() (p. ej. dentro de una tarjeta HTML) quedan igual.
 # Sin esto, «50,951» (inglés) se leería como decimal en español y saldría «50.951».
-_hechos: set[str] = set()
+# Va por idioma: lo que salió en portugués («2.823 registros») todavía hay que traducirlo si alguien usa la app en inglés.
+_hechos: dict[str, set[str]] = {i: set() for i in IDIOMAS}
 
 
 def _anotar_hecho(r: str) -> str:
     if _LETRAS.search(r) and re.search(r"\d[.,]\d", r):
-        if len(_hechos) > 20000:
-            _hechos.clear()
-        _hechos.update((r, html.escape(r)))
+        hechos = _hechos[_st()["idioma"]]
+        if len(hechos) > 20000:
+            hechos.clear()
+        hechos.update((r, html.escape(r)))
     return r
 
 

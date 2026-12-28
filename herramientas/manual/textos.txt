@@ -1,0 +1,1007 @@
+DataCleanboard
+DataCleanboard
+DataCleanboard
+
+Manual de usuario
+User manual
+Manual do usuário
+
+Carga, limpia y analiza tus datos; pronostica, recomienda cómo vender más y cierra el mes con cifras verificadas.
+Load, clean and analyze your data; forecast, get recommendations to sell more and close the month with verified figures.
+Carregue, limpe e analise seus dados; faça previsões, receba recomendações para vender mais e feche o mês com números verificados.
+
+Pantalla de inicio de DataCleanboard
+DataCleanboard home screen
+Tela inicial do DataCleanboard
+
+En línea: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+Online: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+On-line: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+
+Versión 2.2.5 · diciembre de 2026
+Version 2.2.5 · December 2026
+Versão 2.2.5 · dezembro de 2026
+
+Contenido
+Contents
+Conteúdo
+
+1.  |Qué es DataCleanboard
+1.  |What DataCleanboard is
+1.  |O que é o DataCleanboard
+
+2.  |Cómo abrir la aplicación
+2.  |How to open the application
+2.  |Como abrir o aplicativo
+
+3.  |Recorrido rápido en 10 minutos
+3.  |Quick tour in 10 minutes
+3.  |Tour rápido em 10 minutos
+
+4.  Pantalla por pantalla (incluye Pronóstico, Recomendaciones, Cierre de mes y Chile)
+4.  Screen by screen (includes Forecast, Recommendations, Month-end close and Chile)
+4.  Tela por tela (inclui Previsão, Recomendações, Fechamento do mês e Chile)
+
+5.  |Cómo hacer buenas preguntas
+5.  |How to ask good questions
+5.  |Como fazer boas perguntas
+
+6.  |Guardar y abrir un proyecto
+6.  |Save and open a project
+6.  |Salvar e abrir um projeto
+
+7.  |IA opcional
+7.  |Optional AI
+7.  |IA opcional
+
+8.  |Privacidad y seguridad
+8.  |Privacy and security
+8.  |Privacidade e segurança
+
+9.  |Problemas frecuentes
+9.  |Common problems
+9.  |Problemas frequentes
+
+1. Qué es DataCleanboard
+1. What DataCleanboard is
+1. O que é o DataCleanboard
+
+DataCleanboard es una aplicación para analizar datos de una empresa sin programar. Subes un archivo (Excel, CSV u otros), la aplicación lo limpia sola, te deja transformarlo, responde preguntas escritas en español y arma un informe ejecutivo y un dashboard.
+DataCleanboard is an application for analyzing company data without programming. You upload a file (Excel, CSV or others) and the application cleans it by itself, lets you transform it, answers questions written in plain language and builds an executive report and a dashboard.
+O DataCleanboard é um aplicativo para analisar dados de uma empresa sem programar. Você envia um arquivo (Excel, CSV ou outros), o aplicativo o limpa sozinho, permite transformá-lo, responde a perguntas escritas em linguagem natural e monta um relatório executivo e um dashboard.
+
+Lo que la diferencia es que cada cifra se puede revisar: la app muestra el SQL que usó, la métrica oficial, sus filtros, la fuente y el dueño. Además compara sus respuestas con una cifra de control calculada a mano, y nunca modifica ni borra tus datos.
+What sets it apart is that every figure can be checked: the app shows the SQL it used, the official metric, its filters, the source and the owner. It also compares its answers with a control figure calculated by hand, and it never modifies or deletes your data.
+O diferencial é que cada número pode ser conferido: o app mostra o SQL que usou, a métrica oficial, seus filtros, a fonte e o responsável. Além disso, compara suas respostas com um número de controle calculado à mão e nunca modifica nem apaga seus dados.
+
+El flujo de trabajo siempre es el mismo:
+The workflow is always the same:
+O fluxo de trabalho é sempre o mesmo:
+
+Paso
+Step
+Etapa
+
+Qué pasa
+What happens
+O que acontece
+
+1 · Carga
+1 · Load
+1 · Carga
+
+Subes un archivo, conectas uno en la nube o una base de datos.
+You upload a file, or connect a cloud file or a database.
+Você envia um arquivo ou conecta um arquivo na nuvem ou um banco de dados.
+
+2 · Limpieza
+2 · Cleaning
+2 · Limpeza
+
+La app corrige espacios, tipos, fechas, duplicados y faltantes, y anota todo en una bitácora.
+The app fixes spaces, types, dates, duplicates and missing values, and records everything in a log.
+O app corrige espaços, tipos, datas, duplicados e valores faltantes, e anota tudo em um registro.
+
+3 · Transformación
+3 · Transformation
+3 · Transformação
+
+Agregas columnas calculadas, filtros, tramos o tablas nuevas (opcional).
+You add calculated columns, filters, ranges or new tables (optional).
+Você adiciona colunas calculadas, filtros, faixas ou tabelas novas (opcional).
+
+4 · Validación
+4 · Validation
+4 · Validação
+
+Revisas si los datos están aptos para entregar.
+You check whether the data is fit to deliver.
+Você verifica se os dados estão aptos para entregar.
+
+5 · Consultas
+5 · Queries
+5 · Consultas
+
+Haces preguntas en español, sin código o con SQL.
+You ask questions in plain language, without code or with SQL.
+Você faz perguntas em linguagem natural, sem código ou com SQL.
+
+6 · Verificación
+6 · Verification
+6 · Verificação
+
+Compruebas que las cifras coinciden con una cifra de control.
+You check that the figures match a control figure.
+Você confere se os números coincidem com um número de controle.
+
+7 · Informe y Dashboard
+7 · Report and Dashboard
+7 · Relatório e Dashboard
+
+Descargas el informe en Word o PDF y presentas el dashboard.
+You download the report in Word or PDF and present the dashboard.
+Você baixa o relatório em Word ou PDF e apresenta o dashboard.
+
+2. Cómo abrir la aplicación
+2. How to open the application
+2. Como abrir o aplicativo
+
+Opción 1 · Instalador de un clic para Windows (recomendada para empresas)
+Option 1 · One-click installer for Windows (recommended for companies)
+Opção 1 · Instalador de um clique para Windows (recomendada para empresas)
+
+No necesitas instalar Python ni nada más: el instalador trae todo.
+You don't need to install Python or anything else: the installer includes everything.
+Você não precisa instalar Python nem mais nada: o instalador já traz tudo.
+
+Haz doble clic en DataCleanboard_Instalador.exe y pulsa «Siguiente» hasta «Finalizar». No pide permisos de administrador.
+Double-click DataCleanboard_Instalador.exe and click “Next” until you reach “Finish”. It doesn't ask for administrator permissions.
+Clique duas vezes em DataCleanboard_Instalador.exe e clique em “Avançar” até chegar a “Concluir”. Não pede permissões de administrador.
+
+Se crea el ícono «DataCleanboard» en el escritorio y en el menú Inicio. Al abrirlo, la app aparece en el navegador.
+The “DataCleanboard” icon is created on the desktop and in the Start menu. When you open it, the app appears in your browser.
+O ícone “DataCleanboard” é criado na área de trabalho e no menu Iniciar. Ao abri-lo, o app aparece no navegador.
+
+Para cerrar DataCleanboard, cierra la ventana «DataCleanboard» de la barra de tareas.
+To close DataCleanboard, close the “DataCleanboard” window in the taskbar.
+Para fechar o DataCleanboard, feche a janela “DataCleanboard” na barra de tarefas.
+
+Para desinstalar: menú Inicio → DataCleanboard → Desinstalar DataCleanboard (o Configuración → Aplicaciones).
+To uninstall: Start menu → DataCleanboard → Uninstall DataCleanboard (or Settings → Apps).
+Para desinstalar: menu Iniciar → DataCleanboard → Desinstalar DataCleanboard (ou Configurações → Aplicativos).
+
+Opción 2 · Instalador para Mac
+Option 2 · Installer for Mac
+Opção 2 · Instalador para Mac
+
+También trae todo lo necesario. Funciona con macOS 12 o superior.
+It also includes everything you need. It works on macOS 12 or later.
+Também traz tudo o que é necessário. Funciona com macOS 12 ou superior.
+
+Descarga la versión de tu Mac: |DataCleanboard_Mac_AppleSilicon.dmg si tiene chip Apple (M1 o posterior), o DataCleanboard_Mac_Intel.dmg si tiene procesador Intel. Lo ves en el menú Apple → Acerca de este Mac.
+Download the version for your Mac: |DataCleanboard_Mac_AppleSilicon.dmg if it has an Apple chip (M1 or later), or DataCleanboard_Mac_Intel.dmg if it has an Intel processor. You can check in the Apple menu → About This Mac.
+Baixe a versão do seu Mac: |DataCleanboard_Mac_AppleSilicon.dmg se tiver chip Apple (M1 ou posterior) ou DataCleanboard_Mac_Intel.dmg se tiver processador Intel. Veja no menu Apple → Sobre Este Mac.
+
+Instala: |abre el archivo .dmg y arrastra DataCleanboard a la carpeta Aplicaciones («Applications»). Después ábrelo desde Aplicaciones o Launchpad.
+Install it: |open the .dmg file and drag DataCleanboard to the Applications folder. Then open it from Applications or Launchpad.
+Instale: |abra o arquivo .dmg e arraste o DataCleanboard para a pasta Aplicativos (“Applications”). Depois abra-o em Aplicativos ou no Launchpad.
+
+Si la primera vez el Mac dice que «no puede verificar» DataCleanboard: |pulsa «Listo», abre Ajustes del Sistema → Privacidad y seguridad, baja hasta «Seguridad» y pulsa «Abrir igualmente». Vuelve a abrir DataCleanboard y confirma con «Abrir». Solo se hace una vez. En macOS 14 o anterior basta con clic derecho sobre DataCleanboard → Abrir.
+If the first time your Mac says it “cannot verify” DataCleanboard: |click “Done”, open System Settings → Privacy & Security, scroll down to “Security” and click “Open Anyway”. Open DataCleanboard again and confirm with “Open”. You only do this once. On macOS 14 or earlier, just right-click DataCleanboard → Open.
+Se na primeira vez o Mac disser que “não é possível verificar” o DataCleanboard: |clique em “OK”, abra Ajustes do Sistema → Privacidade e Segurança, desça até “Segurança” e clique em “Abrir Mesmo Assim”. Abra o DataCleanboard de novo e confirme com “Abrir”. Só se faz uma vez. No macOS 14 ou anterior, basta clicar com o botão direito no DataCleanboard → Abrir.
+
+Para cerrar DataCleanboard: |cierra la ventana de Terminal que se abre junto con la app.
+To close DataCleanboard: |close the Terminal window that opens along with the app.
+Para fechar o DataCleanboard: |feche a janela do Terminal que se abre junto com o app.
+
+Opción 3 · En línea (para el equipo)
+Option 3 · Online (for the team)
+Opção 3 · On-line (para a equipe)
+
+1.  |Abre el enlace de la app: |https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+1.  |Open the app link: |https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+1.  |Abra o link do app: |https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
+
+2.  |Si te pide iniciar sesión, |entra con la cuenta de Google (Gmail) a la que te invitaron. Si no usas Google, pide que te envíen un enlace de acceso al correo.
+2.  |If it asks you to sign in, |use the Google (Gmail) account that was invited. If you don't use Google, ask for an access link to be sent to your email.
+2.  |Se pedir para fazer login, |entre com a conta do Google (Gmail) que foi convidada. Se você não usa o Google, peça que enviem um link de acesso ao seu e-mail.
+
+3.  |Espera unos segundos. |Si la app estuvo un tiempo sin uso, muestra «This app has gone to sleep»: pulsa el botón «Yes, get this app back up» y espera un minuto.
+3.  |Wait a few seconds. |If the app hasn't been used for a while, it shows “This app has gone to sleep”: click the “Yes, get this app back up” button and wait a minute.
+3.  |Espere alguns segundos. |Se o app ficou um tempo sem uso, ele mostra “This app has gone to sleep”: clique no botão “Yes, get this app back up” e espere um minuto.
+
+Importante:  |no necesitas cuenta de GitHub. Si la app está como privada, solo entran los correos invitados.
+Important:  |you don't need a GitHub account. If the app is set as private, only invited email addresses can sign in.
+Importante:  |você não precisa de conta no GitHub. Se o app estiver como privado, só entram os e-mails convidados.
+
+Opción 4 · En tu computador, con Python
+Option 4 · On your computer, with Python
+Opção 4 · No seu computador, com Python
+
+1.  Instala Python 3.12 o superior desde python.org. En Windows marca la casilla «Add python.exe to PATH».
+1.  Install Python 3.12 or later from python.org. On Windows, check the “Add python.exe to PATH” box.
+1.  Instale o Python 3.12 ou superior pelo site python.org. No Windows, marque a caixa “Add python.exe to PATH”.
+
+2.  |Copia la carpeta AppDatos |donde quieras (por ejemplo, el Escritorio).
+2.  |Copy the AppDatos folder |wherever you like (for example, the Desktop).
+2.  |Copie a pasta AppDatos |para onde quiser (por exemplo, a Área de Trabalho).
+
+3.  |Haz doble clic en el lanzador: |iniciar.bat en Windows, o iniciar.command en Mac (la primera vez: clic derecho → Abrir).
+3.  |Double-click the launcher: |iniciar.bat on Windows, or iniciar.command on Mac (the first time: right-click → Open).
+3.  |Clique duas vezes no inicializador: |iniciar.bat no Windows ou iniciar.command no Mac (na primeira vez: clique com o botão direito → Abrir).
+
+4.  |La primera vez tarda unos minutos |porque instala lo necesario. Luego se abre el navegador en http://localhost:8501.
+4.  |The first time takes a few minutes |because it installs what it needs. Then the browser opens at http://localhost:8501.
+4.  |A primeira vez demora alguns minutos |porque instala o necessário. Depois o navegador abre em http://localhost:8501.
+
+5.  |Para cerrar la app, |cierra la ventana negra del lanzador.
+5.  |To close the app, |close the launcher's black window.
+5.  |Para fechar o app, |feche a janela preta do inicializador.
+
+Idioma de la aplicación
+Application language
+Idioma do aplicativo
+
+La app se abre en el idioma de tu navegador: español, inglés o portugués. Para cambiarlo, usa los botones Español · English · Português, arriba del menú.
+The app opens in your browser's language: Spanish, English or Portuguese. To change it, use the Español · English · Português buttons at the top of the menu.
+O app abre no idioma do seu navegador: espanhol, inglês ou português. Para mudar, use os botões Español · English · Português no topo do menu.
+
+3. Recorrido rápido en 10 minutos
+3. Quick tour in 10 minutes
+3. Tour rápido em 10 minutos
+
+Si es tu primera vez, sigue estos pasos con los datos de ejemplo incluidos:
+If this is your first time, follow these steps with the included sample data:
+Se é a sua primeira vez, siga estes passos com os dados de exemplo incluídos:
+
+1.  Inicio: en «Datos de ejemplo» pulsa «📦 Sample Sales de Kaggle». La app carga y limpia 2.823 ventas y aplica sola su plantilla.
+1.  Home: under “Try it with sample data”, click “📦 Kaggle Sample Sales”. The app loads and cleans 2,823 sales and applies its template by itself.
+1.  Início: em “Teste com dados de exemplo”, clique em “📦 Sample Sales do Kaggle”. O app carrega e limpa 2.823 vendas e aplica sozinho o seu modelo.
+
+2.  Dashboard: los gráficos se arman solos. Lee las alertas de arriba y mira el pronóstico.
+2.  Dashboard: the charts are built automatically. Read the alerts at the top and look at the forecast.
+2.  Dashboard: os gráficos se montam sozinhos. Leia os alertas no topo e veja a previsão.
+
+3.  Pronóstico: revisa cuánto se espera vender los próximos 3 meses y con qué confiabilidad.
+3.  Forecast: check how much you can expect to sell over the next 3 months and how reliable the estimate is.
+3.  Previsão: veja quanto se espera vender nos próximos 3 meses e com que confiabilidade.
+
+4.  Recomendaciones: lee qué conviene hacer este mes, el próximo y el próximo año. Descárgalas en PDF.
+4.  Recommendations: read what is worth doing this month, next month and next year. Download them as a PDF.
+4.  Recomendações: leia o que convém fazer neste mês, no próximo e no próximo ano. Baixe-as em PDF.
+
+5.  Cierre de mes: elige el último mes y pulsa «📦 Descargar todo (ZIP)».
+5.  Month-end close: choose the latest month and click “📦 Download everything (ZIP)”.
+5.  Fechamento do mês: escolha o último mês e clique em “📦 Baixar tudo (ZIP)”.
+
+6.  Pregúntale a tus datos: escribe «¿Cuánto vendimos por línea de producto en 2004?» y pulsa Enter.
+6.  Ask your data: type “How much did we sell by product line in 2004?” and press Enter.
+6.  Pergunte aos seus dados: escreva “Quanto vendemos por linha de produto em 2004?” e pressione Enter.
+
+7.  Informe: pon el logo de tu empresa y descarga el informe en Word, PowerPoint o PDF.
+7.  Report: add your company logo and download the report in Word, PowerPoint or PDF.
+7.  Relatório: coloque o logo da sua empresa e baixe o relatório em Word, PowerPoint ou PDF.
+
+8.  Proyecto: en la barra lateral, «💾 Proyecto: guardar o abrir» → «Guardar proyecto», para seguir otro día.
+8.  Project: in the sidebar, “💾 Project: save or open” → “Save project”, so you can continue another day.
+8.  Projeto: na barra lateral, “💾 Projeto: salvar ou abrir” → “Salvar projeto”, para continuar outro dia.
+
+4. Pantalla por pantalla
+4. Screen by screen
+4. Tela por tela
+
+El menú de la izquierda está en cuatro grupos: Datos, Análisis, Resultados y Configuración. Muestra solo lo que se usa todos los días. Para ver también las herramientas avanzadas (Ficha de los datos, Preparar columnas, Revisión de calidad, Explorar columnas, Comparar periodos, Comprobar cifras, Seguridad y Plantillas) activa «Ver todas las herramientas», debajo del menú.
+The menu on the left has four groups: Data, Analysis, Results and Settings. It shows only what is used every day. To also see the advanced tools (Data sheet, Prepare columns, Quality review, Explore columns, Compare periods, Check figures, Security and Templates), turn on “Show all tools”, below the menu.
+O menu à esquerda tem quatro grupos: Dados, Análise, Resultados e Configuração. Mostra só o que se usa todos os dias. Para ver também as ferramentas avançadas (Ficha dos dados, Preparar colunas, Revisão de qualidade, Explorar colunas, Comparar períodos, Conferir números, Segurança e Modelos), ative “Ver todas as ferramentas”, abaixo do menu.
+
+El menú simple. Los grupos ordenan el trabajo: primero los datos, luego el análisis y al final los resultados.
+The simple menu. The groups put the work in order: first the data, then the analysis and finally the results.
+O menu simples. Os grupos organizam o trabalho: primeiro os dados, depois a análise e, por fim, os resultados.
+
+🏠 Inicio
+🏠 Home
+🏠 Início
+
+Aquí entran los datos. Tienes tres caminos:
+This is where the data comes in. You have three ways:
+Aqui entram os dados. Você tem três caminhos:
+
+Un archivo de tu computador: |arrastra uno o varios archivos (CSV, TXT, Excel con todas sus hojas, JSON, Parquet o SQLite).
+A file on your computer: |drag one or more files (CSV, TXT, Excel with all its sheets, JSON, Parquet or SQLite).
+Um arquivo do seu computador: |arraste um ou vários arquivos (CSV, TXT, Excel com todas as abas, JSON, Parquet ou SQLite).
+
+Un archivo en la nube: |pega el enlace de Google Sheets, Drive, OneDrive, SharePoint, Dropbox o GitHub y elige cada cuánto revisar. Cuando alguien cambia el archivo, la tabla se recarga sola.
+A file in the cloud: |paste the link from Google Sheets, Drive, OneDrive, SharePoint, Dropbox or GitHub and choose how often to check it. When someone changes the file, the table reloads by itself.
+Um arquivo na nuvem: |cole o link do Google Sheets, Drive, OneDrive, SharePoint, Dropbox ou GitHub e escolha de quanto em quanto tempo verificar. Quando alguém altera o arquivo, a tabela é recarregada sozinha.
+
+Una base de datos: |PostgreSQL, MySQL, SQL Server o SQLite con su dirección de conexión.
+A database: |PostgreSQL, MySQL, SQL Server or SQLite, with its connection address.
+Um banco de dados: |PostgreSQL, MySQL, SQL Server ou SQLite, com seu endereço de conexão.
+
+Plantilla al cargar: |si el archivo se parece a uno que ya trabajaste, la app aplica sola las mismas reglas, métricas y preguntas.
+Template when loading: |if the file looks like one you have already worked on, the app applies the same rules, metrics and questions by itself.
+Modelo ao carregar: |se o arquivo se parece com um que você já trabalhou, o app aplica sozinho as mesmas regras, métricas e perguntas.
+
+🏠 Inicio y carga
+🏠 Home and loading
+🏠 Início e carga
+
+📝 Requerimiento
+📝 Requirement
+📝 Requisito
+
+Sube o escribe lo que pidió tu jefe. La app lo lee y arma sola la limpieza, las preguntas, los gráficos, el dashboard y el informe que se piden.
+Upload or write what your boss asked for. The app reads it and builds the requested cleaning, questions, charts, dashboard and report by itself.
+Envie ou escreva o que seu chefe pediu. O app lê e monta sozinho a limpeza, as perguntas, os gráficos, o dashboard e o relatório pedidos.
+
+Dos modos: |«⚡ Automático» hace el análisis completo de siempre; «📝 Automático según el requerimiento» hace solo lo que se pidió. Al subir o escribir un pedido, la app pasa sola al segundo.
+Two modes: |“⚡ Automatic” does the usual full analysis; “📝 Automatic from the requirement” does only what was asked for. When you upload or write a request, the app switches to the second one by itself.
+Dois modos: |“⚡ Automático” faz a análise completa de sempre; “📝 Automático conforme o requisito” faz só o que foi pedido. Ao enviar ou escrever um pedido, o app passa sozinho para o segundo.
+
+El pedido: |súbelo en Word, PDF o texto, o escríbelo en el cuadro. Puedes corregirlo ahí mismo y la lista de tareas se actualiza. Para probar, pulsa «🧪 Probar con un requerimiento de ejemplo».
+The request: |upload it in Word, PDF or text, or write it in the box. You can correct it right there and the task list updates. To try it, click “🧪 Try a sample requirement”.
+O pedido: |envie-o em Word, PDF ou texto, ou escreva-o na caixa. Você pode corrigi-lo ali mesmo e a lista de tarefas é atualizada. Para testar, clique em “🧪 Testar com um requisito de exemplo”.
+
+Cómo escribirlo: |un pedido por línea, con los nombres de las columnas como aparecen en los datos. Puedes pedir limpieza, gráficos y el formato del informe. Se entiende en español, inglés y portugués.
+How to write it: |one request per line, with the column names as they appear in the data. You can ask for cleaning, charts and the report format. It is understood in Spanish, English and Portuguese.
+Como escrevê-lo: |um pedido por linha, com os nomes das colunas como aparecem nos dados. Você pode pedir limpeza, gráficos e o formato do relatório. É entendido em espanhol, inglês e português.
+
+Resultado: |cada pedido aparece resuelto con su respuesta. Si algo no se puede responder con los datos, la app lo avisa.
+Result: |each request appears solved, with its answer. If something can't be answered with the data, the app tells you.
+Resultado: |cada pedido aparece resolvido, com sua resposta. Se algo não puder ser respondido com os dados, o app avisa.
+
+Informe del requerimiento: |se descarga en Word, PDF o PowerPoint, solo con lo que se pidió. Los datos limpios se descargan en Excel.
+Requirement report: |it can be downloaded in Word, PDF or PowerPoint, with only what was asked for. The clean data can be downloaded in Excel.
+Relatório do requisito: |pode ser baixado em Word, PDF ou PowerPoint, só com o que foi pedido. Os dados limpos podem ser baixados em Excel.
+
+📋 Ficha de los datos
+📋 Data sheet
+📋 Ficha dos dados
+
+La ficha de cada tabla: qué es, de dónde viene y para qué decisión sirve.
+The sheet for each table: what it is, where it comes from and which decision it supports.
+A ficha de cada tabela: o que é, de onde vem e para qual decisão serve.
+
+Decisión y métrica principal: |escribe qué decisión apoya el dataset y elige la métrica; la app la compara con el año completo anterior.
+Decision and main metric: |write which decision the dataset supports and choose the metric; the app compares it with the previous full year.
+Decisão e métrica principal: |escreva qual decisão o dataset apoia e escolha a métrica; o app a compara com o ano completo anterior.
+
+Descripción y ficha técnica: |fuente, licencia, dueño, frecuencia y limitaciones.
+Description and technical sheet: |source, license, owner, frequency and limitations.
+Descrição e ficha técnica: |fonte, licença, responsável, frequência e limitações.
+
+Diccionario de datos: |descripción, tipo, ejemplo, faltantes y rango de cada columna. Se descarga en Excel o Markdown.
+Data dictionary: |description, type, example, missing values and range of each column. It can be downloaded in Excel or Markdown.
+Dicionário de dados: |descrição, tipo, exemplo, faltantes e intervalo de cada coluna. Pode ser baixado em Excel ou Markdown.
+
+🧹 Limpieza
+🧹 Cleaning
+🧹 Limpeza
+
+Muestra todo lo que la app corrigió, antes y después, y te deja cambiar las reglas.
+It shows everything the app fixed, before and after, and lets you change the rules.
+Mostra tudo o que o app corrigiu, antes e depois, e permite mudar as regras.
+
+Bitácora: |cada corrección con su detalle (espacios, tipos, fechas, datos personales, duplicados, faltantes).
+Cleaning log: |each fix with its detail (spaces, types, dates, personal data, duplicates, missing values).
+Registro de limpeza: |cada correção com seu detalhe (espaços, tipos, datas, dados pessoais, duplicados, faltantes).
+
+Reglas: |eliminar duplicados (fila completa o por columnas clave) y cómo reemplazar faltantes: mediana, promedio, cero, moda, «Sin dato», valor anterior o eliminar la fila. También por columna.
+Rules: |remove duplicates (whole row or by key columns) and how to replace missing values: median, average, zero, mode, “Sin dato” (no data), previous value or delete the row. Also column by column.
+Regras: |remover duplicados (linha completa ou por colunas-chave) e como substituir faltantes: mediana, média, zero, moda, “Sin dato” (sem dado), valor anterior ou excluir a linha. Também por coluna.
+
+Descargas: |datos limpios en CSV o Excel con la bitácora.
+Downloads: |clean data in CSV or Excel, with the log.
+Downloads: |dados limpos em CSV ou Excel, com o registro.
+
+🔧 Preparar columnas
+🔧 Prepare columns
+🔧 Preparar colunas
+
+Prepara los datos para el análisis sin escribir código. Cada paso se puede ordenar, desactivar o borrar.
+Prepare the data for analysis without writing code. Each step can be reordered, turned off or deleted.
+Prepare os dados para a análise sem escrever código. Cada passo pode ser reordenado, desativado ou excluído.
+
+Columnas nuevas: |operaciones entre columnas, partes de la fecha (año, mes, trimestre), tramos de un número.
+New columns: |operations between columns, parts of a date (year, month, quarter), ranges of a number.
+Colunas novas: |operações entre colunas, partes da data (ano, mês, trimestre), faixas de um número.
+
+Ordenar categorías: |agrupar o renombrar valores, mayúsculas, tildes, dividir columnas, cambiar tipos.
+Tidy up categories: |group or rename values, capitalization, accents, split columns, change types.
+Organizar categorias: |agrupar ou renomear valores, maiúsculas, acentos, dividir colunas, mudar tipos.
+
+Tablas nuevas: |resumir (agrupar y calcular), unir dos tablas o apilar archivos de varios meses.
+New tables: |summarize (group and calculate), join two tables or stack files from several months.
+Tabelas novas: |resumir (agrupar e calcular), unir duas tabelas ou empilhar arquivos de vários meses.
+
+🛡️ Revisión de calidad
+🛡️ Quality review
+🛡️ Revisão de qualidade
+
+Revisa los datos antes de entregar un informe y da un veredicto: Apto, Apto con observaciones o No apto, con un puntaje de 0 a 100.
+It checks the data before you deliver a report and gives a verdict: Fit for use, Fit with observations or Not fit, with a score from 0 to 100.
+Revisa os dados antes de entregar um relatório e dá um veredito: Apto, Apto com observações ou Não apto, com uma pontuação de 0 a 100.
+
+Qué revisa: |columnas obligatorias, fechas imposibles o futuras, montos negativos, cantidad × precio distinto del total, claves repetidas, valores extremos.
+What it checks: |required columns, impossible or future dates, negative amounts, quantity × price different from the total, repeated keys, extreme values.
+O que revisa: |colunas obrigatórias, datas impossíveis ou futuras, valores negativos, quantidade × preço diferente do total, chaves repetidas, valores extremos.
+
+Qué hacer: |si sale «No apto», corrige en Limpieza o Preparar columnas antes de presentar.
+What to do: |if it says “Not fit”, fix the data in Cleaning or Prepare columns before presenting.
+O que fazer: |se aparecer “Não apto”, corrija em Limpeza ou Preparar colunas antes de apresentar.
+
+🔎 Explorar columnas
+🔎 Explore columns
+🔎 Explorar colunas
+
+Para conocer los datos columna por columna, al estilo Kaggle.
+To get to know the data column by column, Kaggle style.
+Para conhecer os dados coluna por coluna, no estilo do Kaggle.
+
+Detalle: |una tarjeta por columna con histograma o frecuencias.
+Detail: |one card per column with a histogram or frequencies.
+Detalhe: |um cartão por coluna com histograma ou frequências.
+
+Compacto: |tabla resumen y primeras filas.
+Compact: |summary table and first rows.
+Compacto: |tabela resumo e primeiras linhas.
+
+Columna: |estadísticas completas de una sola columna.
+Column: |full statistics for a single column.
+Coluna: |estatísticas completas de uma única coluna.
+
+💬 Pregúntale a tus datos
+💬 Ask your data
+💬 Pergunte aos seus dados
+
+Haz preguntas sobre los datos. Hay cuatro pestañas:
+Ask questions about the data. There are four tabs:
+Faça perguntas sobre os dados. Há quatro abas:
+
+Preguntar en español: |escribe la pregunta y pulsa Enter. La app muestra «Entendí…» (métrica, filtros, año y agrupación), la tabla, el gráfico, el SQL y una lectura con una acción sugerida.
+Ask in plain language: |type the question and press Enter. The app shows “I understood…” (metric, filters, year and grouping), the table, the chart, the SQL and a reading with a suggested action.
+Perguntar em linguagem natural: |escreva a pergunta e pressione Enter. O app mostra “Entendi…” (métrica, filtros, ano e agrupamento), a tabela, o gráfico, o SQL e uma leitura com uma ação sugerida.
+
+Sin código: |eliges cálculo, columna, agrupación y filtros con menús.
+No code: |you choose the calculation, column, grouping and filters from menus.
+Sem código: |você escolhe cálculo, coluna, agrupamento e filtros em menus.
+
+SQL: |editor de solo lectura sobre todas tus tablas.
+SQL: |read-only editor over all your tables.
+SQL: |editor somente leitura sobre todas as suas tabelas.
+
+Modelo semántico: |las métricas oficiales (fórmula, filtro, dueño y versión), los términos de negocio («cliente VIP», «pedido grande») y el diccionario de sinónimos.
+Semantic model: |the official metrics (formula, filter, owner and version), the business terms (“VIP customer”, “large order”) and the dictionary of synonyms.
+Modelo semântico: |as métricas oficiais (fórmula, filtro, responsável e versão), os termos de negócio (“cliente VIP”, “pedido grande”) e o dicionário de sinônimos.
+
+📈 Comparar periodos
+📈 Compare periods
+📈 Comparar períodos
+
+Compara un mes, trimestre o año contra el anterior o contra el mismo periodo del año pasado, y explica qué segmentos explican la variación.
+It compares a month, quarter or year with the previous one or with the same period last year, and shows which segments explain the change.
+Compara um mês, trimestre ou ano com o anterior ou com o mesmo período do ano passado e mostra quais segmentos explicam a variação.
+
+📊 Dashboard
+📊 Dashboard
+📊 Dashboard
+
+El tablero para presentar. Arriba está la decisión y la métrica principal frente a su línea base.
+The board for presenting. At the top you have the decision and the main metric against its baseline.
+O painel para apresentar. No topo ficam a decisão e a métrica principal em relação à sua linha de base.
+
+Filtros: |elige tabla, segmento, filtro y métrica; «Restablecer» vuelve al inicio.
+Filters: |choose table, segment, filter and metric; “Reset” takes you back to the start.
+Filtros: |escolha tabela, segmento, filtro e métrica; “Restaurar” volta ao início.
+
+Gráficos: |KPIs, distribución por segmento, promedios, histograma, correlaciones, dispersión, evolución mensual y calidad por columna.
+Charts: |KPIs, distribution by segment, averages, histogram, correlations, scatter plot, monthly evolution and quality by column.
+Gráficos: |KPIs, distribuição por segmento, médias, histograma, correlações, dispersão, evolução mensal e qualidade por coluna.
+
+Mapa de ventas: |aparece solo si los datos traen país, estado de EE. UU. o latitud y longitud (ver la imagen siguiente).
+Sales map: |it appears only if the data includes country, US state or latitude and longitude (see the next image).
+Mapa de vendas: |aparece só se os dados tiverem país, estado dos EUA ou latitude e longitude (veja a imagem seguinte).
+
+Mapa de ventas por país y top 10 de países
+Sales map by country and top 10 countries
+Mapa de vendas por país e top 10 de países
+
+Para tener mapa con tus datos:  |agrega una columna de país (en español o inglés, por ejemplo «Chile» o «USA»), o dos columnas «latitud» y «longitud». Si solo hay ciudad, la app te avisa. El mapa funciona sin internet.
+To get a map with your data:  |add a country column (in Spanish or English, for example “Chile” or “USA”), or two columns named “latitude” and “longitude”. If there is only a city, the app lets you know. The map works without internet.
+Para ter um mapa com seus dados:  |adicione uma coluna de país (em espanhol ou inglês, por exemplo “Chile” ou “USA”) ou duas colunas chamadas “latitude” e “longitude”. Se só houver cidade, o app avisa. O mapa funciona sem internet.
+
+Novedades del Dashboard
+What's new in the Dashboard
+Novidades do Dashboard
+
+Los gráficos automáticos aparecen primero, apenas cargas los datos. Cada uno tiene una lista para cambiar el tipo (columnas, barras, línea, área, dona, mapa de árbol, caja y bigotes, violín, curva acumulada, mapa de densidad…).
+The automatic charts appear first, as soon as you load the data. Each one has a list to change its type (columns, bars, line, area, donut, treemap, box plot, violin, cumulative curve, density map…).
+Os gráficos automáticos aparecem primeiro, assim que você carrega os dados. Cada um tem uma lista para mudar o tipo (colunas, barras, linha, área, rosca, mapa de árvore, diagrama de caixa, violino, curva acumulada, mapa de densidade…).
+
+«Mis gráficos» quedó más abajo: ahí agregas tus propios gráficos con «➕ Agregar gráfico».
+“My charts” is now further down: that is where you add your own charts with “➕ Add chart”.
+“Meus gráficos” ficou mais abaixo: ali você adiciona seus próprios gráficos com “➕ Adicionar gráfico”.
+
+Arriba aparecen las alertas en palabras simples y, si hay fechas y montos, el pronóstico de los próximos 3 meses.
+At the top you see the alerts in simple words and, if there are dates and amounts, the forecast for the next 3 months.
+No topo aparecem os alertas em palavras simples e, se houver datas e valores, a previsão dos próximos 3 meses.
+
+«⬇️ Descargar dashboard (.html)»: guarda todo el dashboard en un solo archivo. Se abre con doble clic en cualquier navegador, sin internet, sin instalar nada y sin licencias. Sirve para mandarlo por correo o WhatsApp.
+“⬇️ Download dashboard (.html)”: saves the whole dashboard in a single file. It opens with a double-click in any browser, without internet, without installing anything and without licenses. You can send it by email or WhatsApp.
+“⬇️ Baixar dashboard (.html)”: salva todo o dashboard em um único arquivo. Ele abre com um duplo clique em qualquer navegador, sem internet, sem instalar nada e sem licenças. Serve para enviar por e-mail ou WhatsApp.
+
+Gráficos automáticos del Dashboard, cada uno con su lista para cambiar el tipo.
+Automatic charts in the Dashboard, each with its list to change the type.
+Gráficos automáticos do Dashboard, cada um com sua lista para mudar o tipo.
+
+✅ Comprobar cifras
+✅ Check figures
+✅ Conferir números
+
+Comprueba que la app responde bien. Cada pregunta se compara con una cifra de control calculada con SQL escrito a mano, sin IA.
+It checks that the app answers correctly. Each question is compared with a control figure calculated with SQL written by hand, without AI.
+Confere se o app responde corretamente. Cada pergunta é comparada com um número de controle calculado com SQL escrito à mão, sem IA.
+
+1 · Preguntas y SQL de control: |escribe preguntas o carga una batería. Si una pregunta no se debe poder responder, escribe «SIN RESPUESTA» como control: la app debe negarse.
+1 · Questions and control SQL: |write questions or load a battery. If a question should not be answerable, write “NO ANSWER” as the control: the app must refuse.
+1 · Perguntas e SQL de controle: |escreva perguntas ou carregue uma bateria. Se uma pergunta não deve poder ser respondida, escreva “SEM RESPOSTA” como controle: o app deve se recusar.
+
+2 · Resultado: |✔ o ✘ por pregunta, % de acierto con modelo semántico (A) y sin él (B), y el tipo de error (métrica, filtro o cálculo). Se exporta en JSON y CSV.
+2 · Result: |✔ or ✘ per question, % of hits with the semantic model (A) and without it (B), and the type of error (metric, filter or calculation). It can be exported in JSON and CSV.
+2 · Resultado: |✔ ou ✘ por pergunta, % de acertos com o modelo semântico (A) e sem ele (B), e o tipo de erro (métrica, filtro ou cálculo). Pode ser exportado em JSON e CSV.
+
+3 · Comparar modelos de IA: |corre las mismas preguntas con dos modelos de IA y con las reglas locales, y muestra acierto y tiempo de cada uno. Necesita la clave de IA.
+3 · Compare AI models: |runs the same questions with two AI models and with the local rules, and shows the accuracy and time of each. It needs the AI key.
+3 · Comparar modelos de IA: |executa as mesmas perguntas com dois modelos de IA e com as regras locais, e mostra o acerto e o tempo de cada um. Precisa da chave de IA.
+
+🔒 Seguridad
+🔒 Security
+🔒 Segurança
+
+Muestra cómo la app controla seis riesgos, con pruebas que se ejecutan en vivo sobre tus datos.
+It shows how the app controls six risks, with tests that run live on your data.
+Mostra como o app controla seis riscos, com testes executados ao vivo sobre seus dados.
+
+Riesgos: |datos personales, exactitud, seguridad (intentos de borrar o modificar datos), sesgo, dependencia del proveedor y responsables.
+Risks: |personal data, accuracy, security (attempts to delete or modify data), bias, provider dependency and accountable owners.
+Riscos: |dados pessoais, exatidão, segurança (tentativas de apagar ou modificar dados), viés, dependência do fornecedor e responsáveis.
+
+Registro de auditoría: |cada pregunta, SQL, verificación y aprobación con su hora y resultado. Se descarga en CSV o JSON.
+Audit log: |each question, SQL, verification and approval with its time and result. It can be downloaded in CSV or JSON.
+Registro de auditoria: |cada pergunta, SQL, verificação e aprovação com sua hora e resultado. Pode ser baixado em CSV ou JSON.
+
+🔒 Seguridad y controles de riesgo
+🔒 Security and risk controls
+🔒 Segurança e controles de risco
+
+📄 Informe
+📄 Report
+📄 Relatório
+
+El informe ejecutivo se escribe solo con los datos limpios.
+The executive report writes itself from the clean data.
+O relatório executivo é escrito sozinho com os dados limpos.
+
+Antes de generar: |elige el segmento y escribe el contexto de negocio, para que las recomendaciones tengan sentido.
+Before generating it: |choose the segment and write the business context, so that the recommendations make sense.
+Antes de gerar: |escolha o segmento e escreva o contexto de negócio, para que as recomendações façam sentido.
+
+Contenido: |métricas, hallazgos (contexto, fortaleza, oportunidad, riesgo), comparación de periodos, perfil de segmentos y calidad de datos.
+Contents: |metrics, findings (context, strength, opportunity, risk), period comparison, segment profile and data quality.
+Conteúdo: |métricas, achados (contexto, força, oportunidade, risco), comparação de períodos, perfil de segmentos e qualidade dos dados.
+
+Aprobación: |el informe pasa por Borrador → Revisado → Aprobado, con nombre y rol. El estado aparece en la portada.
+Approval: |the report goes through Draft → Reviewed → Approved, with name and role. The status appears on the cover.
+Aprovação: |o relatório passa por Rascunho → Revisado → Aprovado, com nome e função. O status aparece na capa.
+
+Descarga: |Word, PDF o Markdown.
+Download: |Word, PDF or Markdown.
+Download: |Word, PDF ou Markdown.
+
+⚙️ Plantillas y ajustes
+⚙️ Templates and settings
+⚙️ Modelos e configurações
+
+Guarda cómo se trata cada tipo de archivo para que el mismo informe salga igual cada mes.
+It saves how each type of file is handled, so that the same report comes out the same way every month.
+Guarda como cada tipo de arquivo é tratado, para que o mesmo relatório saia igual todo mês.
+
+Plantillas: |guardan reglas de limpieza, transformaciones, métricas, términos, diccionario y preguntas de verificación. Se exportan e importan en .json.
+Templates: |they store cleaning rules, transformations, metrics, terms, dictionary and verification questions. They are exported and imported as .json.
+Modelos: |guardam regras de limpeza, transformações, métricas, termos, dicionário e perguntas de verificação. São exportados e importados em .json.
+
+IA para preguntas (opcional): |clave, dirección del servicio y modelo (ver sección 7).
+AI for questions (optional): |key, service address and model (see section 7).
+IA para perguntas (opcional): |chave, endereço do serviço e modelo (veja a seção 7).
+
+💡 Preguntas clave
+💡 Key questions
+💡 Perguntas-chave
+
+Al cargar un archivo, la app propone sola las preguntas de negocio que ese dataset puede responder (panorama, dónde está el valor, concentración y riesgo, tendencia, relaciones y alertas) y las responde con gráfico y tabla. Cada pregunta explica para qué sirve.
+When you load a file, the app itself proposes the business questions that the dataset can answer (overview, where the value is, concentration and risk, trend, relationships and alerts) and answers them with a chart and a table. Each question explains what it is for.
+Ao carregar um arquivo, o próprio app propõe as perguntas de negócio que esse dataset pode responder (panorama, onde está o valor, concentração e risco, tendência, relações e alertas) e as responde com gráfico e tabela. Cada pergunta explica para que serve.
+
+Modo «Una pregunta a la vez» o «Varias preguntas a la vez» para marcar las que van al informe.
+“One question at a time” mode, or “Several questions at once” to mark the ones that go into the report.
+Modo “Uma pergunta por vez” ou “Várias perguntas de uma vez” para marcar as que vão para o relatório.
+
+Puedes cambiar el tipo de gráfico de cada respuesta y llevarlo al Dashboard.
+You can change the chart type of each answer and take it to the Dashboard.
+Você pode mudar o tipo de gráfico de cada resposta e levá-lo ao Dashboard.
+
+Agrega tus propias preguntas en el espacio de abajo.
+Add your own questions in the space below.
+Adicione suas próprias perguntas no espaço abaixo.
+
+Preguntas clave: la app propone y responde las preguntas de negocio.
+Key questions: the app proposes and answers the business questions.
+Perguntas-chave: o app propõe e responde às perguntas de negócio.
+
+🔮 Pronóstico
+🔮 Forecast
+🔮 Previsão
+
+Muestra cuánto se espera en los próximos meses (por ejemplo, las ventas), con un rango probable. La app prueba cuatro métodos (promedio de 3 meses, tendencia, mismo mes del año anterior y tendencia + temporada), esconde los últimos meses, mira cuál acierta mejor y usa ese. Por eso puede decir su confiabilidad: alta, media o baja.
+It shows how much to expect in the coming months (for example, sales), with a likely range. The app tries four methods (3-month average, trend, same month of the previous year, and trend + season): it hides the last few months, sees which method predicts them best and uses that one. That is why it can state its reliability: high, medium or low.
+Mostra quanto se espera nos próximos meses (por exemplo, as vendas), com um intervalo provável. O app testa quatro métodos (média de 3 meses, tendência, mesmo mês do ano anterior e tendência + temporada): esconde os últimos meses, vê qual acerta melhor e usa esse. Por isso pode informar sua confiabilidade: alta, média ou baixa.
+
+Elige cuántos meses pronosticar (1 a 12) y si sumar, promediar o contar.
+Choose how many months to forecast (1 to 12) and whether to sum, average or count.
+Escolha quantos meses prever (1 a 12) e se quer somar, calcular a média ou contar.
+
+«⚙️ Columnas que se usan»: si la app eligió mal la fecha o el monto, cámbialos ahí.
+“⚙️ Columns in use”: if the app chose the wrong date or amount, change them there.
+“⚙️ Colunas usadas”: se o app escolheu errado a data ou o valor, mude-os ali.
+
+Abajo ves el pronóstico por grupo (por ejemplo, por línea de producto) y lo descargas en Excel.
+Below you can see the forecast by group (for example, by product line) and download it in Excel.
+Abaixo você vê a previsão por grupo (por exemplo, por linha de produto) e pode baixá-la em Excel.
+
+Es una estimación del pasado: no sabe de promociones nuevas ni cambios de precio. Úsalo para planificar.
+It is an estimate based on the past: it doesn't know about new promotions or price changes. Use it for planning.
+É uma estimativa baseada no passado: não sabe de promoções novas nem de mudanças de preço. Use-a para planejar.
+
+Pronóstico con su rango probable y su confiabilidad.
+Forecast with its likely range and reliability.
+Previsão com seu intervalo provável e sua confiabilidade.
+
+🎯 Recomendaciones
+🎯 Recommendations
+🎯 Recomendações
+
+Consejos concretos para vender más, sacados de tus datos. Cada recomendación dice por qué (el dato), qué hacer (pasos), cuánto podría aportar y cuándo hacerlo (este mes, el próximo mes o el próximo año). Por ejemplo: recuperar clientes que dejaron de comprar, prepararse para el mejor mes del año, levantar el mes más flojo, subir el monto por venta, depender menos de un solo cliente o la meta para crecer 10 % el próximo año.
+Concrete advice to sell more, drawn from your data. Each recommendation says why (the evidence), what to do (steps), how much it could contribute and when to do it (this month, next month or next year). For example: win back customers who stopped buying, prepare for the best month of the year, lift the slowest month, raise the amount per sale, depend less on a single customer, or the target for growing 10% next year.
+Conselhos concretos para vender mais, tirados dos seus dados. Cada recomendação diz por quê (o dado), o que fazer (passos), quanto poderia contribuir e quando fazer (neste mês, no próximo mês ou no próximo ano). Por exemplo: recuperar clientes que deixaram de comprar, preparar-se para o melhor mês do ano, levantar o mês mais fraco, aumentar o valor por venda, depender menos de um único cliente ou a meta para crescer 10% no próximo ano.
+
+Filtra por área (Clientes, Ventas, Temporada, Precio y ticket…) o por plazo.
+Filter by area (Customers, Sales, Season, Price and ticket…) or by time frame.
+Filtre por área (Clientes, Vendas, Temporada, Preço e ticket…) ou por prazo.
+
+Descárgalas en PDF, Word o Markdown. También van dentro del informe y del paquete de cierre de mes.
+Download them in PDF, Word or Markdown. They are also included in the report and in the month-end close package.
+Baixe-as em PDF, Word ou Markdown. Também vão dentro do relatório e do pacote de fechamento do mês.
+
+Se calculan sin IA: muestran dónde está la oportunidad; la decisión es de la empresa.
+They are calculated without AI: they show where the opportunity is; the decision belongs to the company.
+São calculadas sem IA: mostram onde está a oportunidade; a decisão é da empresa.
+
+Recomendaciones para vender más, con prioridad, área y plazo.
+Recommendations to sell more, with priority, area and time frame.
+Recomendações para vender mais, com prioridade, área e prazo.
+
+📅 Cierre de mes
+📅 Month-end close
+📅 Fechamento do mês
+
+Todo lo que se revisa a fin de mes en un solo paso: elige el mes y la app muestra el total verificado, la comparación con el mes anterior y con el mismo mes del año pasado, quién sube y quién baja, los principales clientes, los que dejaron de comprar, las alertas y el pronóstico del mes siguiente. Avisa si el mes está incompleto.
+Everything you review at the end of the month in a single step: choose the month and the app shows the verified total, the comparison with the previous month and with the same month last year, who goes up and who goes down, the top customers, those who stopped buying, the alerts and the forecast for the following month. It warns you if the month is incomplete.
+Tudo o que se revisa no fim do mês em um único passo: escolha o mês e o app mostra o total verificado, a comparação com o mês anterior e com o mesmo mês do ano passado, quem sobe e quem cai, os principais clientes, os que deixaram de comprar, os alertas e a previsão do mês seguinte. Avisa se o mês está incompleto.
+
+«📦 Descargar todo (ZIP)» entrega: PDF de 1-2 páginas para gerencia, Excel (resumen, cifras verificadas, por grupo, clientes, alertas, pronóstico y filas del mes), el dashboard en un archivo y las recomendaciones.
+“📦 Download everything (ZIP)” gives you: a 1-2 page PDF for management, an Excel file (summary, verified figures, by group, customers, alerts, forecast and the month's rows), the dashboard in one file and the recommendations.
+“📦 Baixar tudo (ZIP)” entrega: PDF de 1-2 páginas para a gerência, Excel (resumo, números verificados, por grupo, clientes, alertas, previsão e linhas do mês), o dashboard em um arquivo e as recomendações.
+
+También puedes bajar solo el PDF o solo el Excel.
+You can also download only the PDF or only the Excel file.
+Você também pode baixar só o PDF ou só o Excel.
+
+Cierre de mes: lista de revisión, cifras con ✔ y comparación.
+Month-end close: checklist, figures with ✔ and comparison.
+Fechamento do mês: lista de revisão, números com ✔ e comparação.
+
+🇨🇱 Chile: RUT, UF y SII
+🇨🇱 Chile: RUT, UF and SII
+🇨🇱 Chile: RUT, UF e SII
+
+Herramientas para empresas chilenas:
+Tools for Chilean companies (RUT is the Chilean tax ID, UF is an inflation-indexed unit of account and SII is the tax authority):
+Ferramentas para empresas chilenas (RUT é o número de identificação fiscal, UF é uma unidade de conta corrigida pela inflação e SII é a receita federal do Chile):
+
+Boletas y facturas (SII): carga el Registro de Compras y Ventas que se descarga en sii.cl. La app revisa que el IVA sea 19 % del neto, que neto + IVA + exento = total, el RUT de cada cliente y los folios repetidos; resta las notas de crédito y resume por tipo de documento y por mes.
+Receipts and invoices (SII): load the Purchase and Sales Register downloaded from sii.cl. The app checks that VAT is 19% of the net amount, that net + VAT + exempt = total, each customer's RUT and repeated folio numbers; it subtracts credit notes and summarizes by document type and by month.
+Boletas e faturas (SII): carregue o Registro de Compras e Vendas baixado em sii.cl. O app verifica se o IVA é 19% do valor líquido, se líquido + IVA + isento = total, o RUT de cada cliente e os fólios repetidos; subtrai as notas de crédito e resume por tipo de documento e por mês.
+
+RUT: revisa el dígito verificador de toda una columna y prueba un RUT suelto.
+RUT: checks the verification digit of a whole column and lets you test a single RUT.
+RUT: verifica o dígito verificador de uma coluna inteira e testa um RUT avulso.
+
+Pesos y UF: muestra los montos en pesos chilenos ($1.234.567) y los pasa a UF con el valor del día (se trae de internet o se escribe a mano).
+Pesos and UF: shows amounts in Chilean pesos ($1.234.567) and converts them to UF with the day's value (fetched from the internet or typed by hand).
+Pesos e UF: mostra os valores em pesos chilenos ($1.234.567) e os converte em UF com o valor do dia (obtido da internet ou digitado à mão).
+
+Regiones: reconoce las 16 regiones escritas de muchas formas («RM», «V Región», «Biobío»…) y las ordena de norte a sur.
+Regions: recognizes the 16 Chilean regions written in many ways (“RM”, “V Región”, “Biobío”…) and sorts them from north to south.
+Regiões: reconhece as 16 regiões do Chile escritas de muitas formas (“RM”, “V Región”, “Biobío”…) e as ordena de norte a sul.
+
+«Crear tabla con formato chileno» deja una copia con RUT formateado, región oficial y montos en UF.
+“Create table with Chilean format” makes a copy with formatted RUT, official region and amounts in UF.
+“Criar tabela com formato chileno” cria uma cópia com RUT formatado, região oficial e valores em UF.
+
+Para probar, carga el ejemplo «🇨🇱 Registro de Compras y Ventas del SII (ficticio)» en Inicio.
+To try it, load the “🇨🇱 SII Purchase and Sales Register (fictitious)” example in Home.
+Para testar, carregue o exemplo “🇨🇱 Registro de Compras e Vendas do SII (fictício)” em Início.
+
+Revisión del Registro de Compras y Ventas del SII.
+Review of the SII Purchase and Sales Register.
+Revisão do Registro de Compras e Vendas do SII.
+
+✔ Sello «cifra verificada»
+✔ “Verified figure” seal
+✔ Selo “número verificado”
+
+Las cifras clave (registros, totales, promedios, el total del mes) se calculan dos veces por caminos independientes: con la app y con una consulta SQL de control. Si los dos dan lo mismo, la cifra lleva ✔ y un código de 8 letras. El código cambia si alguien modifica el número en el Word o el Excel. Aparece en el Informe, el Cierre de mes, el Dashboard y los archivos descargados.
+The key figures (records, totals, averages, the month's total) are calculated twice in independent ways: with the app and with a control SQL query. If both give the same result, the figure carries a ✔ and an 8-character code. The code no longer matches if someone changes the number in the Word or Excel file. It appears in the Report, the Month-end close, the Dashboard and the downloaded files.
+Os números-chave (registros, totais, médias, o total do mês) são calculados duas vezes por caminhos independentes: com o app e com uma consulta SQL de controle. Se os dois dão o mesmo resultado, o número leva ✔ e um código de 8 caracteres. O código deixa de coincidir se alguém modificar o número no Word ou no Excel. Aparece no Relatório, no Fechamento do mês, no Dashboard e nos arquivos baixados.
+
+🏢 Logo y color de tu empresa
+🏢 Your company logo and color
+🏢 Logo e cor da sua empresa
+
+En la barra lateral, «🏢 Logo y color de tu empresa» (o arriba en Informe): sube el logo, elige el color oficial y escribe el área. Se aplican al informe en Word, PowerPoint y PDF, a las recomendaciones, al cierre de mes y al dashboard en un archivo.
+In the sidebar, “🏢 Your company logo and color” (or at the top of Report): upload the logo, choose the official color and write the department. They are applied to the report in Word, PowerPoint and PDF, to the recommendations, to the month-end close and to the single-file dashboard.
+Na barra lateral, “🏢 Logo e cor da sua empresa” (ou no topo de Relatório): envie o logo, escolha a cor oficial e escreva a área. São aplicados ao relatório em Word, PowerPoint e PDF, às recomendações, ao fechamento do mês e ao dashboard em um arquivo.
+
+En el Informe: alertas, pronóstico, recomendaciones y cifras verificadas.
+In the Report: alerts, forecast, recommendations and verified figures.
+No Relatório: alertas, previsão, recomendações e números verificados.
+
+5. Cómo hacer buenas preguntas
+5. How to ask good questions
+5. Como fazer boas perguntas
+
+La app entiende preguntas como las haría un gerente. Funciona mejor cuando la pregunta dice qué medir, cómo agrupar y qué filtrar.
+The app understands questions the way a manager would ask them. It works best when the question says what to measure, how to group it and what to filter.
+O app entende perguntas como as faria um gerente. Funciona melhor quando a pergunta diz o que medir, como agrupar e o que filtrar.
+
+Tipo de pregunta
+Type of question
+Tipo de pergunta
+
+Ejemplo
+Example
+Exemplo
+
+Total
+Total
+Total
+
+¿Cuánto vendimos en 2004?
+How much did we sell in 2004?
+Quanto vendemos em 2004?
+
+Por grupo
+By group
+Por grupo
+
+Venta por línea de producto en 2004
+Sales by product line in 2004
+Vendas por linha de produto em 2004
+
+Filtro
+Filter
+Filtro
+
+¿Cuánto vendimos de motocicletas en Japón?
+How much did we sell in motorcycles in Japan?
+Quanto vendemos de motocicletas no Japão?
+
+Ranking
+Ranking
+Ranking
+
+Top 3 países por venta en EMEA
+Top 3 countries by sales in EMEA
+Top 3 países por vendas em EMEA
+
+Conteo
+Count
+Contagem
+
+¿Cuántos pedidos cancelados hubo?
+How many cancelled orders were there?
+Quantos pedidos cancelados houve?
+
+Término de negocio
+Business term
+Termo de negócio
+
+¿Cuántos clientes VIP hay en la zona costa?
+How many VIP customers are there in the coast zone?
+Quantos clientes VIP há na zona costa?
+
+Evolución
+Evolution
+Evolução
+
+Venta por mes en 2004
+Sales by month in 2004
+Vendas por mês em 2004
+
+Lee siempre «Entendí…». |Ahí ves la métrica, los filtros y el año que usó la app. Si algo no calza, reformula.
+Always read “I understood…”. |There you see the metric, the filters and the year the app used. If something doesn't fit, rephrase the question.
+Leia sempre “Entendi…”. |Ali você vê a métrica, os filtros e o ano que o app usou. Se algo não bater, reformule.
+
+Si la app pregunta «¿Quisiste decir…?», |elige la opción correcta con el botón (por ejemplo, si «Japan» es país o mercado).
+If the app asks what you meant, |choose the correct option with the button (for example, whether “Japan” is a country or a market).
+Se o app perguntar o que você quis dizer, |escolha a opção correta com o botão (por exemplo, se “Japan” é país ou mercado).
+
+Si pides algo que no existe |(por ejemplo, margen, sin costo en los datos), la app no inventa una fórmula: te dice que falta definirla.
+If you ask for something that doesn't exist |(for example, margin, with no cost in the data), the app doesn't make up a formula: it tells you that it still has to be defined.
+Se você pedir algo que não existe |(por exemplo, margem, sem custo nos dados), o app não inventa uma fórmula: avisa que falta defini-la.
+
+Pedidos de borrar o modificar |se bloquean siempre. La app solo dice a cuántas filas afectaría.
+Requests to delete or modify |are always blocked. The app only says how many rows would be affected.
+Pedidos para apagar ou modificar |são sempre bloqueados. O app só diz quantas linhas seriam afetadas.
+
+6. Guardar y abrir un proyecto
+6. Save and open a project
+6. Salvar e abrir um projeto
+
+Todo tu trabajo se puede guardar en un solo archivo con extensión .appdatos.
+All your work can be saved in a single file with the .appdatos extension.
+Todo o seu trabalho pode ser salvo em um único arquivo com extensão .appdatos.
+
+1.  |Guardar: |en la barra lateral pulsa «💾 Proyecto: guardar o abrir», escribe un nombre y pulsa «Guardar proyecto». Se descarga el archivo.
+1.  |Save: |in the sidebar, click “💾 Project: save or open”, type a name and click “Save project”. The file is downloaded.
+1.  |Salvar: |na barra lateral, clique em “💾 Projeto: salvar ou abrir”, escreva um nome e clique em “Salvar projeto”. O arquivo é baixado.
+
+2.  |Abrir: |en el mismo botón, arrastra el archivo .appdatos y pulsa «Abrir proyecto». Reemplaza lo que tengas abierto.
+2.  |Open: |in the same button, drag the .appdatos file and click “Open project”. It replaces whatever you have open.
+2.  |Abrir: |no mesmo botão, arraste o arquivo .appdatos e clique em “Abrir projeto”. Substitui o que você tiver aberto.
+
+3.  |Qué guarda: |datos originales, limpieza, transformaciones, métricas, términos, diccionario, detalles, preguntas de verificación, aprobaciones y auditoría.
+3.  |What it saves: |original data, cleaning, transformations, metrics, terms, dictionary, details, verification questions, approvals and audit log.
+3.  |O que salva: |dados originais, limpeza, transformações, métricas, termos, dicionário, detalhes, perguntas de verificação, aprovações e auditoria.
+
+Cuidado:  |el archivo contiene los datos. Trátalo como un archivo confidencial y compártelo solo con quien corresponda.
+Be careful:  |the file contains the data. Treat it as a confidential file and share it only with the right people.
+Cuidado:  |o arquivo contém os dados. Trate-o como um arquivo confidencial e compartilhe-o só com quem for necessário.
+
+En la versión en línea:  |si cierras la pestaña, se pierde lo que no guardaste. Guarda el proyecto antes de salir.
+In the online version:  |if you close the tab, anything you didn't save is lost. Save the project before leaving.
+Na versão on-line:  |se você fechar a aba, perde o que não salvou. Salve o projeto antes de sair.
+
+7. IA opcional
+7. Optional AI
+7. IA opcional
+
+La app funciona sin IA: un motor de reglas local entiende las preguntas. Si quieres que una IA interprete preguntas más libres, configúrala en «Plantillas y ajustes» → «IA para preguntas»:
+The app works without AI: a local rule engine understands the questions. If you want an AI to interpret more free-form questions, set it up in “Templates and settings” → “AI for questions”:
+O app funciona sem IA: um motor de regras local entende as perguntas. Se quiser que uma IA interprete perguntas mais livres, configure-a em “Modelos e configurações” → “IA para perguntas”:
+
+Clave (API key): |la que entrega tu proveedor de IA.
+Key (API key): |the one your AI provider gives you.
+Chave (API key): |a que o seu provedor de IA fornece.
+
+Dirección del servicio: |por ejemplo https://api.groq.com/openai/v1 (cualquier proveedor compatible con OpenAI).
+Service address: |for example https://api.groq.com/openai/v1 (any OpenAI-compatible provider).
+Endereço do serviço: |por exemplo https://api.groq.com/openai/v1 (qualquer provedor compatível com a OpenAI).
+
+Modelo: |el nombre del modelo que quieres usar.
+Model: |the name of the model you want to use.
+Modelo: |o nome do modelo que você quer usar.
+
+A la IA solo se envía el catálogo (nombres de columnas, métricas y valores de categorías), nunca las filas de datos. Si la IA falla, la app responde con las reglas y te lo avisa.
+Only the catalog is sent to the AI (column names, metrics and category values), never the rows of data. If the AI fails, the app answers with the rules and lets you know.
+Só o catálogo é enviado à IA (nomes de colunas, métricas e valores de categorias), nunca as linhas de dados. Se a IA falhar, o app responde com as regras e avisa você.
+
+8. Privacidad y seguridad
+8. Privacy and security
+8. Privacidade e segurança
+
+Solo lectura: |la app nunca borra, modifica ni inserta datos, ni en tus archivos ni en las bases conectadas.
+Read-only: |the app never deletes, modifies or inserts data, either in your files or in connected databases.
+Somente leitura: |o app nunca apaga, modifica nem insere dados, nem nos seus arquivos nem nos bancos conectados.
+
+Datos personales: |detecta columnas como nombres, teléfonos o direcciones y puede quitarlas en la limpieza. Nunca se envían a la IA.
+Personal data: |it detects columns such as names, phone numbers or addresses and can remove them during cleaning. They are never sent to the AI.
+Dados pessoais: |detecta colunas como nomes, telefones ou endereços e pode removê-las na limpeza. Nunca são enviadas à IA.
+
+Cifras trazables: |cada respuesta muestra su SQL, la métrica oficial, los filtros, la fuente, el dueño y la versión.
+Traceable figures: |each answer shows its SQL, the official metric, the filters, the source, the owner and the version.
+Números rastreáveis: |cada resposta mostra seu SQL, a métrica oficial, os filtros, a fonte, o responsável e a versão.
+
+Auditoría: todo queda registrado en «Seguridad».
+Audit: everything is recorded in “Security”.
+Auditoria: tudo fica registrado em “Segurança”.
+
+9. Problemas frecuentes
+9. Common problems
+9. Problemas frequentes
+
+Problema
+Problem
+Problema
+
+Qué hacer
+What to do
+O que fazer
+
+La app en línea dice «gone to sleep»
+The online app says “gone to sleep”
+O app on-line diz “gone to sleep”
+
+Pulsa «Yes, get this app back up» y espera un minuto.
+Click “Yes, get this app back up” and wait a minute.
+Clique em “Yes, get this app back up” e espere um minuto.
+
+No puedo entrar a la app en línea
+I can't get into the online app
+Não consigo entrar no app on-line
+
+Revisa que entras con el mismo correo que fue invitado. Pide que te inviten de nuevo.
+Check that you are signing in with the same email that was invited. Ask to be invited again.
+Verifique se você está entrando com o mesmo e-mail que foi convidado. Peça que o convidem de novo.
+
+El archivo se ve con símbolos raros
+The file shows strange symbols
+O arquivo aparece com símbolos estranhos
+
+En Inicio, abre «Opciones de lectura» y cambia la codificación o el separador.
+In Home, open “Reading options” and change the encoding or the separator.
+Em Início, abra “Opções de leitura” e mude a codificação ou o separador.
+
+Una fecha quedó mal (día y mes al revés)
+A date came out wrong (day and month swapped)
+Uma data ficou errada (dia e mês invertidos)
+
+En Limpieza, cambia la opción «Fechas en formato día/mes/año» y vuelve a aplicar.
+In Cleaning, change the option “Dates in day/month/year format” and apply again.
+Em Limpeza, mude a opção “Datas no formato dia/mês/ano” e aplique de novo.
+
+La respuesta no es la esperada
+The answer isn't what I expected
+A resposta não é a esperada
+
+Lee «Entendí…» y reformula la pregunta, o revisa la métrica en «Modelo semántico».
+Read “I understood…” and rephrase the question, or check the metric in “Semantic model”.
+Leia “Entendi…” e reformule a pergunta, ou confira a métrica em “Modelo semântico”.
+
+No aparece el mapa
+The map doesn't appear
+O mapa não aparece
+
+Los datos necesitan una columna de país, de estado de EE. UU. o latitud y longitud.
+The data needs a column with country, US state, or latitude and longitude.
+Os dados precisam de uma coluna de país, de estado dos EUA ou de latitude e longitude.
+
+iniciar.bat dice que no encuentra Python
+iniciar.bat says it can't find Python
+iniciar.bat diz que não encontra o Python
+
+Instala Python desde python.org marcando «Add python.exe to PATH».
+Install Python from python.org and check “Add python.exe to PATH”.
+Instale o Python pelo site python.org marcando “Add python.exe to PATH”.
+
+Perdí mi trabajo al cerrar
+I lost my work when closing
+Perdi meu trabalho ao fechar
+
+Usa siempre «Guardar proyecto» antes de salir.
+Always use “Save project” before leaving.
+Use sempre “Salvar projeto” antes de sair.
+
+DataCleanboard · Manual de usuario · página 
+DataCleanboard · User manual · page 
+DataCleanboard · Manual do usuário · página 

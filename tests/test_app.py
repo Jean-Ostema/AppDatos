@@ -309,6 +309,20 @@ def test_manual_de_usuario_descargable(app):
     assert any("Primera vez en DataCleanboard" in m.value for m in app.markdown)
 
 
+@pytest.mark.parametrize("idioma_, sufijo", [("es", ""), ("en", "_en"), ("pt", "_pt")])
+def test_manual_en_el_idioma_de_la_app(idioma_, sufijo):
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent.parent / "static" / "manual"
+    at = AppTest.from_file(APP, default_timeout=240)          # aparte: la app compartida sigue en español
+    at.query_params["lang"] = idioma_
+    at.run()
+    assert not at.exception
+    for ext in ("pdf", "docx"):
+        nombre = f"Manual_de_usuario_DataCleanboard{sufijo}.{ext}"
+        assert (raiz / nombre).stat().st_size > 1_000_000
+        assert any(b.key == f"man_pie_{nombre}" for b in at.get("download_button"))
+
+
 def test_cambiar_tipo_de_grafico_en_el_dashboard(app):
     """Cada gráfico del Dashboard trae su lista de tipos y cambia ahí mismo, sin perder campos."""
     from modulos import visuales

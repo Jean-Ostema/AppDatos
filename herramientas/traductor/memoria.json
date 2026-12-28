@@ -421,7 +421,9 @@
   "**Uso responsable.** Los resultados (análisis, pronósticos y recomendaciones) son una ayuda para decidir; revísalos antes de usarlos en decisiones importantes. DataCleanboard se entrega «tal cual», sin garantía de que esté libre de errores.": "**Responsible use.** The results (analyses, forecasts and recommendations) are an aid for deciding; review them before using them in important decisions. DataCleanboard is provided «as is», without a guarantee that it is error-free.",
   "**Actualizaciones.** Durante la vigencia de la licencia puedes instalar las nuevas versiones publicadas.": "**Updates.** While the license is valid you can install the new published versions.",
   "**Renovación y término.** Al vencer, la licencia puede renovarse. Si no se renueva, la versión instalada deja de abrir el análisis, pero no borra tus archivos.": "**Renewal and termination.** When it expires, the license can be renewed. If it isn't renewed, the installed version stops opening the analysis, but it doesn't delete your files.",
-  "Equipo DataCleanboard": "DataCleanboard team"
+  "Equipo DataCleanboard": "DataCleanboard team",
+  "**Política de privacidad de DataCleanboard** · versión 1.1 · vigente desde el 28 de diciembre de 2026": "**DataCleanboard Privacy Policy** · version 1.1 · effective December 28, 2026",
+  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Support.** If you write to us, we use your email or number only to answer you. Don't send your data files unless we agree on it. If you use the contact form on the website, your message and the details you enter go through Formspree, a form service based in the United States, which stores them and forwards them to our email."
  },
  "pt": {
   "Empresa": "Empresa",
@@ -844,7 +846,9 @@
   "**Uso responsable.** Los resultados (análisis, pronósticos y recomendaciones) son una ayuda para decidir; revísalos antes de usarlos en decisiones importantes. DataCleanboard se entrega «tal cual», sin garantía de que esté libre de errores.": "**Uso responsável.** Os resultados (análises, previsões e recomendações) são uma ajuda para decidir; revise-os antes de usá-los em decisões importantes. O DataCleanboard é entregue «como está», sem garantia de estar livre de erros.",
   "**Actualizaciones.** Durante la vigencia de la licencia puedes instalar las nuevas versiones publicadas.": "**Atualizações.** Durante a vigência da licença você pode instalar as novas versões publicadas.",
   "**Renovación y término.** Al vencer, la licencia puede renovarse. Si no se renueva, la versión instalada deja de abrir el análisis, pero no borra tus archivos.": "**Renovação e término.** Ao vencer, a licença pode ser renovada. Se não for renovada, a versão instalada deixa de abrir a análise, mas não apaga seus arquivos.",
-  "Equipo DataCleanboard": "Equipe DataCleanboard"
+  "Equipo DataCleanboard": "Equipe DataCleanboard",
+  "**Política de privacidad de DataCleanboard** · versión 1.1 · vigente desde el 28 de diciembre de 2026": "**Política de privacidade do DataCleanboard** · versão 1.1 · vigente desde 28 de dezembro de 2026",
+  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Suporte.** Se você nos escrever, usamos seu e-mail ou número apenas para responder. Não envie seus arquivos de dados, a menos que combinemos. Se você usar o formulário de contato do site, sua mensagem e os dados que escrever nele passam pelo Formspree, um serviço de formulários dos Estados Unidos, que os guarda e os encaminha para o nosso e-mail."
  },
  "pares": {
   "en": {
@@ -1117,7 +1121,8 @@
    "0de0ba6d26a70276": "05445a750b5f3ff2",
    "774b96dcf7f4efc9": "d51d14b279e113ea",
    "5cc3e81104f19b72": "8abdacc5844c72c4",
-   "a20bede5e8d41831": "0a6d3ff573214496"
+   "a20bede5e8d41831": "0a6d3ff573214496",
+   "0f0b64d507b1bd62": "626c5a5b1693477e"
   },
   "pt": {
    "a4b1ff8ed3a3acf3": "a4b1ff8ed3a3acf3",
@@ -1389,7 +1394,8 @@
    "0de0ba6d26a70276": "776f0e5e3d4cd012",
    "774b96dcf7f4efc9": "783f857ddd5cf258",
    "5cc3e81104f19b72": "7e4c8db3f47f96e8",
-   "a20bede5e8d41831": "bf2547157abe2c8a"
+   "a20bede5e8d41831": "bf2547157abe2c8a",
+   "0f0b64d507b1bd62": "38c37d03eec54e85"
   }
  },
  "auto": {

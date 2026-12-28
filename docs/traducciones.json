@@ -15,7 +15,7 @@
   "Sesión de puesta en marcha por videollamada (1 hora)": "Setup session by video call (1 hour)",
   "Todo lo del plan Empresa": "Everything in the Business plan",
   "Un especialista te acompaña cada mes (2 horas)": "A specialist works with you every month (2 hours)",
-  "Capacitación para tu equipo": "Training for your team",
+  "Capacitación para tu equipo": "Team training",
   "Ayuda para armar tus dashboards e informes": "Help building your dashboards and reports",
   "Revisión mensual de tus indicadores": "Monthly review of your KPIs",
   "Escríbenos para comprar, pedir una demostración o resolver dudas. Te respondemos en menos de un día hábil.": "Write to us to buy, request a demo or ask a question. We reply in less than one business day.",
@@ -103,7 +103,8 @@
   "Cerrar": "Close",
   "Cargando…": "Loading…",
   "No se pudo cargar el documento.": "The document could not be loaded.",
-  "www.tuempresa.cl": "www.yourcompany.com"
+  "www.tuempresa.cl": "www.yourcompany.com",
+  "Equipo DataCleanboard": "DataCleanboard team"
  },
  "pt": {
   "Empresa": "Empresa",
@@ -120,7 +121,7 @@
   "Sesión de puesta en marcha por videollamada (1 hora)": "Sessão de implantação por videochamada (1 hora)",
   "Todo lo del plan Empresa": "Tudo do plano Empresa",
   "Un especialista te acompaña cada mes (2 horas)": "Um especialista acompanha você todo mês (2 horas)",
-  "Capacitación para tu equipo": "Treinamento para sua equipe",
+  "Capacitación para tu equipo": "Capacitação para sua equipe",
   "Ayuda para armar tus dashboards e informes": "Ajuda para montar seus dashboards e relatórios",
   "Revisión mensual de tus indicadores": "Revisão mensal dos seus indicadores",
   "Escríbenos para comprar, pedir una demostración o resolver dudas. Te respondemos en menos de un día hábil.": "Escreva para comprar, pedir uma demonstração ou tirar dúvidas. Respondemos em menos de um dia útil.",
@@ -208,6 +209,7 @@
   "Cerrar": "Fechar",
   "Cargando…": "Carregando…",
   "No se pudo cargar el documento.": "Não foi possível carregar o documento.",
-  "www.tuempresa.cl": "www.suaempresa.com"
+  "www.tuempresa.cl": "www.suaempresa.com",
+  "Equipo DataCleanboard": "Equipe DataCleanboard"
  }
 }

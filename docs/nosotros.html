@@ -163,7 +163,7 @@ document.getElementById("menu-boton").addEventListener("click", ev => {
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
-fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { N = j; dibujar(); }).catch(() => {});
+DLIdioma.leer("nosotros.json").then(j => { N = j; dibujar(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   document.querySelectorAll('a[href="./#descargar"].btn.blanco').forEach(a => DLCuenta.proteger(a, p.descarga || "./#descargar", "prueba"));
 }).catch(() => {});

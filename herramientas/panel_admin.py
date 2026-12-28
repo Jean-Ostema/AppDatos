@@ -684,7 +684,8 @@ def borrar_filas_web(cuentas: list, pagos_web: list) -> None:
 def pagina_contenido(u: dict) -> None:
     st.title("Contenido de la web")
     st.caption("Lo que explica en detalle qué hace DataCleanboard. Agrega, cambia o borra filas como en Excel "
-               "(la fila vacía de abajo sirve para agregar; para borrar, marca la fila y pulsa la papelera).")
+               "(la fila vacía de abajo sirve para agregar; para borrar, marca la fila y pulsa la papelera). "
+               "Escribe en español: al publicar, el inglés y el portugués se traducen solos.")
     prod = P.producto()
     st.subheader("Cómo funciona, paso a paso")
     det = pd.DataFrame([{"Ícono": d.get("icono", ""), "Título": d.get("titulo", ""), "Texto": d.get("texto", ""),
@@ -719,8 +720,8 @@ NUEVO = "➕ Escribir un artículo o noticia nueva"
 def pagina_portada(u: dict) -> None:
     st.title("Portada y consultor")
     st.caption("Lo primero que ve quien entra a la página: la frase principal, el ejemplo animado de preguntas y la "
-               "sección «Tu consultor de datos». Escribe en simple, sin palabras técnicas. Si dejas un idioma vacío, "
-               "se muestra el español. Luego pulsa «Publicar».")
+               "sección «Tu consultor de datos». Escribe en simple, sin palabras técnicas. Basta con escribir en "
+               "español: al publicar, el inglés y el portugués se traducen solos. Luego pulsa «Publicar».")
     idioma = st.radio("Idioma", list(P.IDIOMAS), format_func=P.IDIOMAS.get, horizontal=True, key="po_idioma")
     x = P.portada().get(idioma) or {}
     c = x.get("consultor") or {}
@@ -773,7 +774,8 @@ def pagina_portada(u: dict) -> None:
 def pagina_nosotros(u: dict) -> None:
     st.title("Quiénes somos y diferencias")
     st.caption("Lo que se ve en la página «Nosotros» (nosotros.html) y en el bloque «Por qué DataCleanboard» de la portada "
-               "(las 4 primeras diferencias). Si dejas un idioma vacío, se muestra el español. Luego pulsa «Publicar».")
+               "(las 4 primeras diferencias). Basta con escribir en español: al publicar, el inglés y el portugués "
+               "se traducen solos. Luego pulsa «Publicar».")
     idioma = st.radio("Idioma", list(P.IDIOMAS), format_func=P.IDIOMAS.get, horizontal=True, key="nos_idioma")
     d = P.nosotros()
     x = d.get(idioma) or {}
@@ -835,7 +837,7 @@ def pagina_nosotros(u: dict) -> None:
 def pagina_blog(u: dict) -> None:
     st.title("Artículos y noticias")
     st.caption("Lo que aparece en el blog de la página web (blog.html) y en la portada (los 3 más recientes). "
-               "El español es obligatorio; si dejas vacío inglés o portugués, en ese idioma se muestra el texto en español. "
+               "Basta con escribir en español: si dejas vacío inglés o portugués, se traducen solos al publicar. "
                "Al guardar queda en este computador; luego pulsa «Publicar».")
     d = P.blog()
     arts, cats = d["articulos"], d["categorias"]
@@ -1274,7 +1276,8 @@ def pagina_publicar(u: dict) -> None:
         if st.button("🚀 Publicar ahora", type="primary"):
             try:
                 hechos = P.publicar(u["usuario"])
-                aviso(f"Publicado: {', '.join(hechos)}. La página web se actualiza en 1 o 2 minutos.")
+                aviso(f"Publicado: {', '.join(hechos)}. La página web se actualiza en 1 o 2 minutos. "
+                      "El inglés y el portugués se traducen solos y aparecen unos minutos después.")
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))

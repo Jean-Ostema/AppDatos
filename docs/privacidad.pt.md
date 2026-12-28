@@ -1,4 +1,4 @@
-**Política de privacidade do DataCleanboard** · versão 1.0 · vigente desde 18 de dezembro de 2026
+**Política de privacidade do DataCleanboard** · versão 1.1 · vigente desde 28 de dezembro de 2026
 
 **1. Em resumo.** O DataCleanboard processa seus dados no seu próprio computador. Não temos servidores que recebam seus
 arquivos, não vendemos dados e não usamos seus dados para treinar modelos de inteligência artificial.
@@ -37,6 +37,8 @@ uma IA externa, para que sua empresa possa revisar o uso. Nada é enviado a luga
 
 **8. Suporte.** Se você nos escrever, usamos seu e-mail ou número apenas para responder. Não envie seus arquivos de
 dados, a menos que combinemos.
+Se você usar o formulário de contato do site, sua mensagem e os dados que escrever nele passam pelo Formspree, um
+serviço de formulários dos Estados Unidos, que os guarda e os encaminha para o nosso e-mail.
 
 **9. Estatísticas do site.** Para saber quantas pessoas visitam a página, de onde chegam e quantas baixam o
 DataCleanboard, o site usa o GoatCounter, um contador de visitas sem cookies. Ele não guarda seu endereço IP nem dados que

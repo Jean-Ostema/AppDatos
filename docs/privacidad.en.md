@@ -1,4 +1,4 @@
-**DataCleanboard Privacy Policy** · version 1.0 · effective December 18, 2026
+**DataCleanboard Privacy Policy** · version 1.1 · effective December 28, 2026
 
 **1. In short.** DataCleanboard processes your data on your own computer. We have no servers that receive your files, we don't
 sell data and we don't use your data to train artificial intelligence models.
@@ -36,6 +36,8 @@ external AI was used, so your company can review usage. It is not sent anywhere.
 
 **8. Support.** If you write to us, we use your email or number only to answer you. Don't send your data files unless we
 agree on it.
+If you use the contact form on the website, your message and the details you enter go through Formspree, a form
+service based in the United States, which stores them and forwards them to our email.
 
 **9. Website statistics.** To know how many people visit the page, where they come from and how many download
 DataCleanboard, the website uses GoatCounter, a cookie-free visit counter. It does not store your IP address or anything that

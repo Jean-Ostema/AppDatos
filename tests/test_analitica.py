@@ -44,8 +44,9 @@ VERSIONES = [{"tag_name": "v2.0.0", "published_at": "2026-12-01T10:00:00Z", "ass
 def gc_falso(ruta, params=None, **_):
     """Respuestas con la misma forma que la API de GoatCounter."""
     if ruta == "stats/total":
-        actual = params["start"].startswith("2026-11-20")
-        return {"total": 300 if actual else 200, "total_events": 50,
+        # Con «include_paths» (solo páginas) no vienen clics; sin él, GoatCounter los suma al total
+        paginas = params.get("include_paths") == ["1", "2", "3"]
+        return {"total": 300 if paginas else 250, "total_events": 0 if paginas else 50,
                 "stats": [{"day": "2026-12-18", "daily": 20, "hourly": [0] * 10 + [5, 10] + [0] * 12},
                           {"day": "2026-12-19", "daily": 10, "hourly": [0] * 20 + [10] + [0] * 3}]}
     if ruta == "stats/hits":
@@ -58,8 +59,12 @@ def gc_falso(ruta, params=None, **_):
             {"path_id": 6, "path": "vio-planes", "count": 90, "event": True},
             {"path_id": 7, "path": "vio-descargar", "count": 60, "event": True},
             {"path_id": 8, "path": "contacto-whatsapp", "count": 4, "event": True},
-            {"path_id": 9, "path": "contratar-pyme", "count": 2, "event": True}]}
+            {"path_id": 9, "path": "contratar-pyme", "count": 2, "event": True},
+            {"path_id": 10, "path": "registro-prueba", "count": 40, "event": True},
+            {"path_id": 11, "path": "registro-pyme", "count": 3, "event": True},
+            {"path_id": 12, "path": "registro-confirmado", "count": 35, "event": True}]}
     tipo = ruta.split("/")[1]
+    assert params["include_paths"] == ["1", "2", "3"]                     # los clics no se mezclan con las visitas
     datos = {"toprefs": [{"name": "", "count": 100}, {"name": "www.google.com", "count": 80, "ref_scheme": "g"},
                          {"name": "linkedin.com", "count": 40}],
              "locations": [{"id": "CL", "name": "Chile", "count": 200}, {"id": "PE", "name": "Peru", "count": 30}],
@@ -116,10 +121,12 @@ def test_resumen_con_datos(conectado):
     assert r["paginas"]["pagina"][0] == "Portada" and r["paginas"]["pagina"][1].startswith("Artículo: ")
     assert r["clics_descarga"] == 30 and r["clics_contacto"] == 6
     assert r["conversion"] == pytest.approx(10.0)
+    assert r["cuentas"] == 43                                             # sin los pasos de cuentas que ya existen
+    assert r["descargas_nuevas_total"] == 0 and r["descargas_inicio"] == "2026-12-19"   # la primera vez marca el inicio
     assert r["descargas_total"] == 200                                    # el borrador no cuenta
     assert set(r["origen"]["canal"]) == {"Directo", "Buscadores", "Redes sociales"}
     assert r["pct_telefono"] == pytest.approx(35.0)
-    assert list(r["embudo"]["personas"]) == [300, 90, 60, 30, 6]
+    assert list(r["embudo"]["personas"]) == [300, 90, 60, 43, 30, 6]
     assert len(r["por_dia"]) == 30 and r["por_dia"]["visitas"].sum() == 30
     assert r["calor"]["visitas"].sum() == 25
     xlsx = A.exportar_excel(r)
@@ -135,6 +142,23 @@ def test_descargas_por_dia(priv):
     A.guardar_foto_descargas(df, dt.date(2026, 12, 18))                 # el mismo día se reemplaza, no se suma
     d = A.descargas_por_dia()
     assert d.groupby("fecha")["descargas"].sum().to_dict() == {"2026-12-18": 6}
+
+
+def test_contar_desde_no_mezcla_pruebas(priv):
+    versiones = [{"tag_name": "v2.1.0", "published_at": "2026-12-21T10:00:00Z", "assets": [
+        {"name": "DataLab_Instalador.exe", "download_count": 27}, {"name": "DataLab_Mac_Intel.dmg", "download_count": 2}]},
+        {"tag_name": "v2.2.5", "published_at": "2026-12-28T10:00:00Z", "assets": [
+            {"name": "DataCleanboard_Instalador.exe", "download_count": 6}]}]
+    antes = A.descargas_por_archivo(versiones)
+    A.marcar_inicio_descargas(antes, dt.date(2026, 12, 28))
+    assert A.descargas_desde_inicio(antes)["descargas"].sum() == 0
+    versiones[0]["assets"][0]["download_count"] = 40                     # pruebas automáticas del instalador: no cuentan
+    versiones[0]["assets"][1]["download_count"] = 3
+    versiones[1]["assets"][0]["download_count"] = 4                      # se volvió a subir: GitHub empezó de cero
+    versiones.append({"tag_name": "v2.2.6", "assets": [{"name": "DataCleanboard_Instalador.exe", "download_count": 2}]})
+    despues = A.descargas_por_archivo(versiones)
+    assert A.descargas_desde_inicio(despues)["descargas"].tolist() == [1, 4, 2]
+    assert despues["descargas"].sum() == 49                              # el historial completo sigue ahí
 
 
 def test_sin_internet_no_se_cae(priv, docs, monkeypatch):
@@ -186,7 +210,12 @@ def test_pantalla_dashboard_web_real(conectado):
     assert not any("datos de ejemplo" in w.value for w in at.warning)
     valores = {m.label: m.value for m in at.metric}
     assert valores["👥 Visitas"] == "300"
-    assert valores["📦 Descargas reales"] == "200"
+    assert valores["⬇️ Descargas"] == "30" and valores["🆕 Cuentas"] == "43"
+    assert valores["📦 Total"] == "0"                                     # desde el punto de partida
+    at.radio(key="web_desc_ver").set_value("todas").run()
+    assert {m.label: m.value for m in at.metric}["📦 Total"] == "200"
+    at.button(key="web_desc_inicio").click().run()
+    assert not at.exception and A.inicio_descargas()["fecha"] == dt.date.today().isoformat()
 
 
 def _gc_que_responde(monkeypatch, *respuestas):

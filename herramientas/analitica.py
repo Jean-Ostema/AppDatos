@@ -5,8 +5,10 @@ De dónde salen los números:
   gratuito, sin cookies y sin datos personales. La web carga docs/analitica.js, que cuenta cada página vista y cada clic
   importante (descargar, contratar, WhatsApp, correo, redes sociales) y si la persona llegó a ver los planes o la sección
   de descarga. El panel lee esos números con la clave de la API de GoatCounter.
-- **Descargas reales del instalador**: GitHub Releases (cuántas veces se bajó cada archivo de cada versión). Como GitHub
-  solo entrega el total acumulado, el panel guarda una foto diaria para mostrar cuántas descargas hubo cada día.
+- **Descargas del instalador**: GitHub Releases (cuántas veces se bajó cada archivo de cada versión). GitHub solo entrega
+  el total acumulado y no dice quién bajó: ahí están también las pruebas del equipo y las automáticas. Por eso el panel
+  anota un punto de partida («contar desde») y muestra lo nuevo desde ese día; el historial completo se conserva. Además
+  guarda una foto diaria para mostrar cuántas descargas hubo cada día.
 - **Visitas al repositorio de GitHub** (opcional): la API de tráfico de GitHub, con la misma clave de «Publicar».
 
 Lo público (el código del contador) queda en docs/producto.json → «analitica». Lo privado (la clave de la API y el
@@ -42,13 +44,20 @@ EVENTOS = {
     "descarga-mac-intel": "⬇️ Descargó para Mac (Intel)", "descarga-otro": "⬇️ Descargó otro archivo",
     "contratar": "🛒 Pulsó «Contratar»", "contacto-whatsapp": "💬 Abrió WhatsApp", "contacto-correo": "✉️ Escribió por correo",
     "contacto-telefono": "📞 Pulsó el teléfono", "contacto-formulario": "📝 Envió el formulario de contacto",
+    "quiere-probar": "👉 Pulsó «Probar» o «Descargar» (sin cuenta todavía)", "registro-entrar": "🔑 Entró a su cuenta",
+    "registro-confirmado": "✅ Confirmó su correo", "registro-pago": "💳 Registró su medio de pago",
     "app-en-linea": "📱 Abrió la app en línea", "instalo-telefono": "📲 Instaló DataCleanboard en el teléfono",
     "vio-planes": "👀 Vio los planes y precios", "vio-descargar": "👀 Vio la sección de descarga",
     "vio-contacto": "👀 Vio la sección de contacto",
 }
 REDES = ("facebook", "instagram", "youtube", "tiktok", "linkedin", "x")
+# Al crear la cuenta la web anota «registro-<plan>»; los otros «registro-…» son pasos de una cuenta que ya existe
+CUENTA_NUEVA = "registro-(?!(?:entrar|confirmado|pago)$)"
+# Archivos que nadie baja desde la web: la prueba automática de cada instalador nuevo baja este para revisar la actualización
+AUTOMATICAS = {("v2.1.0", "DataLab_Instalador.exe")}
 PASOS_EMBUDO = [("Visitas a la web", None), ("Vieron los planes", "vio-planes"),
-                ("Vieron la sección de descarga", "vio-descargar"), ("Descargaron el instalador", "descarga-"),
+                ("Vieron la sección de descarga", "vio-descargar"), ("Crearon su cuenta", CUENTA_NUEVA),
+                ("Descargaron el instalador", "descarga-"),
                 ("Pidieron contacto o contrataron", "contacto-|contratar")]
 BUSCADORES = ("google", "bing", "duckduckgo", "yahoo", "ecosia", "yandex", "baidu", "brave", "startpage", "qwant")
 SOCIALES = {"facebook": "Facebook", "fb.": "Facebook", "instagram": "Instagram", "linkedin": "LinkedIn", "lnkd.in": "LinkedIn",
@@ -131,11 +140,16 @@ def _rango(inicio: dt.date, fin: dt.date) -> dict:
 def probar_conexion(cod: str, tok: str) -> int:
     """Comprueba código y clave. Devuelve las visitas de los últimos 7 días."""
     hoy = dt.date.today()
-    return int(_gc("stats/total", _rango(hoy - dt.timedelta(days=6), hoy), cod=cod, tok=tok).get("total", 0))
+    return _visitas(_gc("stats/total", _rango(hoy - dt.timedelta(days=6), hoy), cod=cod, tok=tok))
 
 
-def _total(inicio: dt.date, fin: dt.date) -> dict:
-    return _gc("stats/total", _rango(inicio, fin))
+def _visitas(total: dict) -> int:
+    """Solo páginas vistas: el «total» de GoatCounter suma también los clics y momentos («vio los planes»…)."""
+    return max(int(total.get("total") or 0) - int(total.get("total_events") or 0), 0)
+
+
+def _total(inicio: dt.date, fin: dt.date, rutas: list[str] | None = None) -> dict:
+    return _gc("stats/total", {**_rango(inicio, fin), **({"include_paths": rutas} if rutas else {})})
 
 
 def _hits(inicio: dt.date, fin: dt.date, maximo: int = 300) -> list[dict]:
@@ -151,10 +165,10 @@ def _hits(inicio: dt.date, fin: dt.date, maximo: int = 300) -> list[dict]:
     return filas
 
 
-def _desglose(tipo: str, inicio: dt.date, fin: dt.date, maximo: int = 200) -> list[dict]:
+def _desglose(tipo: str, inicio: dt.date, fin: dt.date, rutas: list[str], maximo: int = 200) -> list[dict]:
     filas, offset = [], 0
     while len(filas) < maximo:
-        d = _gc(f"stats/{tipo}", {**_rango(inicio, fin), "limit": 100, "offset": offset})
+        d = _gc(f"stats/{tipo}", {**_rango(inicio, fin), "include_paths": rutas, "limit": 100, "offset": offset})
         nuevas = d.get("stats") or []
         filas += nuevas
         offset += len(nuevas)
@@ -193,6 +207,8 @@ def nombre_evento(clave: str) -> str:
         return EVENTOS[clave]
     if clave.startswith("contratar-"):
         return f"🛒 Pulsó «Contratar» ({clave[10:].replace('-', ' ')})"
+    if clave.startswith("registro-"):
+        return f"🆕 Creó su cuenta ({clave[9:].replace('-', ' ')})"
     if clave.startswith("red-"):
         return f"🔗 Fue a {clave[4:].capitalize()}"
     if clave.startswith("articulo-"):
@@ -275,35 +291,68 @@ def descargas_por_archivo(versiones: list | None = None) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["version", "publicada", "archivo", "plataforma", "descargas"])
 
 
-def _archivo_historial():
-    return P.carpeta_privada() / "analitica_descargas.csv"
+def _archivo_inicio():
+    return P.carpeta_privada() / "analitica_inicio.json"
 
 
-def guardar_foto_descargas(df: pd.DataFrame, hoy: dt.date | None = None) -> None:
-    """Anota el total acumulado de cada plataforma de hoy (una fila por día y plataforma; reemplaza la de hoy)."""
+def inicio_descargas() -> dict:
+    """Punto de partida para contar descargas: {"fecha", "archivos": {"versión/archivo": total de ese día}} (vacío si no hay)."""
+    try:
+        d = json.loads(_archivo_inicio().read_text(encoding="utf-8"))
+        dt.date.fromisoformat(d["fecha"])
+        return {"fecha": d["fecha"], "archivos": {str(k): int(v) for k, v in d["archivos"].items()}}
+    except Exception:  # noqa: BLE001  (todavía no hay punto de partida)
+        return {}
+
+
+def marcar_inicio_descargas(df: pd.DataFrame, hoy: dt.date | None = None) -> None:
+    """Desde ahora se cuenta de cero. No borra nada: solo anota cuántas descargas tenía ya cada archivo."""
+    base = {f"{v}/{a}": int(n) for v, a, n in zip(df["version"], df["archivo"], df["descargas"])}
+    _archivo_inicio().write_text(json.dumps({"fecha": (hoy or dt.date.today()).isoformat(), "archivos": base},
+                                            ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def descargas_desde_inicio(df: pd.DataFrame) -> pd.DataFrame:
+    """Las descargas de cada archivo desde el punto de partida, sin las de las pruebas automáticas."""
+    base = inicio_descargas().get("archivos", {})
+    df = df[[(v, a) not in AUTOMATICAS for v, a in zip(df["version"], df["archivo"])]].copy()
+    antes = [base.get(f"{v}/{a}", 0) for v, a in zip(df["version"], df["archivo"])]
+    # Si el archivo se volvió a subir, GitHub empieza de cero: todo lo que marca es nuevo
+    df["descargas"] = [n - b if n >= b else n for n, b in zip(df["descargas"], antes)]
+    return df.reset_index(drop=True)
+
+
+def _archivo_historial(nuevas: bool = False):
+    return P.carpeta_privada() / ("analitica_descargas_nuevas.csv" if nuevas else "analitica_descargas.csv")
+
+
+def guardar_foto_descargas(df: pd.DataFrame, hoy: dt.date | None = None, nuevas: bool = False) -> None:
+    """Anota el total acumulado de cada plataforma de hoy (una fila por día y plataforma; reemplaza la de hoy).
+
+    Con «nuevas», la foto es de las descargas desde el punto de partida, en su propio archivo."""
     if df.empty:
         return
     hoy = (hoy or dt.date.today()).isoformat()
-    previas = [f for f in historial_crudo() if f["fecha"] != hoy]
+    previas = [f for f in historial_crudo(nuevas) if f["fecha"] != hoy]
     for plat, total in df.groupby("plataforma")["descargas"].sum().items():
         previas.append({"fecha": hoy, "plataforma": plat, "total": int(total)})
-    with _archivo_historial().open("w", newline="", encoding="utf-8") as f:
+    with _archivo_historial(nuevas).open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["fecha", "plataforma", "total"])
         w.writeheader()
         w.writerows(sorted(previas, key=lambda x: (x["fecha"], x["plataforma"])))
 
 
-def historial_crudo() -> list[dict]:
+def historial_crudo(nuevas: bool = False) -> list[dict]:
     try:
-        with _archivo_historial().open(encoding="utf-8") as f:
+        with _archivo_historial(nuevas).open(encoding="utf-8") as f:
             return [{"fecha": r["fecha"], "plataforma": r["plataforma"], "total": int(r["total"])} for r in csv.DictReader(f)]
     except Exception:  # noqa: BLE001  (todavía no hay historial)
         return []
 
 
-def descargas_por_dia() -> pd.DataFrame:
+def descargas_por_dia(nuevas: bool = False) -> pd.DataFrame:
     """Descargas nuevas de cada día, según las fotos diarias (el primer día solo sirve de punto de partida)."""
-    h = pd.DataFrame(historial_crudo())
+    h = pd.DataFrame(historial_crudo(nuevas))
     if h.empty:
         return pd.DataFrame(columns=["fecha", "plataforma", "descargas"])
     t = h.pivot_table(index="fecha", columns="plataforma", values="total", aggfunc="max").sort_index().ffill().fillna(0)
@@ -363,14 +412,17 @@ def resumen(dias: int = 30, hoy: dt.date | None = None) -> dict:
     titulos = _titulos_articulos()
     if configurado():
         try:
-            tot = _total(inicio, fin)
-            r["visitas"] = int(tot.get("total") or 0)
-            r["por_dia"], r["calor"] = _por_dia(tot, inicio, fin)
-            time.sleep(0.25)
-            r["visitas_anterior"] = int(_total(ant_inicio, ant_fin).get("total") or 0)
             hits = _hits(inicio, fin)
             pags = [h for h in hits if not h.get("event")]
             evs = [h for h in hits if h.get("event")]
+            # Los clics no son visitas: el total, los días y los desgloses se piden solo para las páginas
+            rutas = [str(h["path_id"]) for h in pags]
+            time.sleep(0.25)
+            tot = _total(inicio, fin, rutas) if rutas else {}
+            r["visitas"] = _visitas(tot)
+            r["por_dia"], r["calor"] = _por_dia(tot, inicio, fin)
+            time.sleep(0.25)
+            r["visitas_anterior"] = _visitas(_total(ant_inicio, ant_fin))
             r["paginas"] = (_df([{"pagina": nombre_pagina(h.get("path"), titulos), "ruta": h.get("path"),
                                   "visitas": int(h.get("count") or 0)} for h in pags], ["pagina", "ruta", "visitas"])
                             .groupby("pagina", as_index=False).agg(visitas=("visitas", "sum"), ruta=("ruta", "first"))
@@ -381,7 +433,7 @@ def resumen(dias: int = 30, hoy: dt.date | None = None) -> dict:
             d = {}
             for tipo in TIPOS_DESGLOSE:
                 time.sleep(0.25)
-                d[tipo] = _desglose(tipo, inicio, fin)
+                d[tipo] = _desglose(tipo, inicio, fin, rutas) if rutas else []
             r["origen"] = _df([{"sitio": nombre_sitio(x.get("name")), "canal": canal(x.get("name"), x.get("ref_scheme", "")),
                                 "visitas": int(x.get("count") or 0)} for x in d["toprefs"]], ["sitio", "canal", "visitas"])
             r["paises"] = _df([{"pais": x.get("name") or "Sin dato", "codigo": x.get("id") or "", "visitas": int(x.get("count") or 0)}
@@ -401,9 +453,17 @@ def resumen(dias: int = 30, hoy: dt.date | None = None) -> dict:
     try:
         r["descargas"] = descargas_por_archivo()
         guardar_foto_descargas(r["descargas"], hoy)
+        if not r["descargas"].empty:
+            if not inicio_descargas():
+                marcar_inicio_descargas(r["descargas"], hoy)
+            r["descargas_nuevas"] = descargas_desde_inicio(r["descargas"])
+            guardar_foto_descargas(r["descargas_nuevas"], hoy, nuevas=True)
     except ValueError as e:
         r["errores"].append("Descargas: " + str(e))
     r["descargas_dia"] = descargas_por_dia()
+    r["descargas_inicio"] = inicio_descargas().get("fecha")
+    nuevas = descargas_por_dia(nuevas=True)
+    r["descargas_dia_nuevas"] = nuevas[nuevas["fecha"] > r["descargas_inicio"]] if r["descargas_inicio"] else nuevas
     return completar(r)
 
 
@@ -412,7 +472,9 @@ VACIOS = {"por_dia": ["fecha", "visitas"], "calor": ["dia_semana", "hora", "visi
           "navegadores": ["nombre", "visitas"], "sistemas": ["nombre", "visitas"], "pantallas": ["nombre", "visitas"],
           "idiomas": ["nombre", "visitas"], "campanas": ["nombre", "visitas"],
           "descargas": ["version", "publicada", "archivo", "plataforma", "descargas"],
-          "descargas_dia": ["fecha", "plataforma", "descargas"]}
+          "descargas_dia": ["fecha", "plataforma", "descargas"],
+          "descargas_nuevas": ["version", "publicada", "archivo", "plataforma", "descargas"],
+          "descargas_dia_nuevas": ["fecha", "plataforma", "descargas"]}
 
 
 def completar(r: dict) -> dict:
@@ -425,17 +487,14 @@ def completar(r: dict) -> dict:
     ev = r["eventos"]
     clics = lambda patron: int(ev.loc[ev["clave"].str.contains(patron, regex=True), "clics"].sum()) if not ev.empty else 0  # noqa: E731
     r["clics_descarga"] = clics("^descarga-")
+    r["cuentas"] = clics("^" + CUENTA_NUEVA)
     r["clics_contacto"] = clics("^contacto-|^contratar")
     r["conversion"] = (r["clics_descarga"] / r["visitas"] * 100) if r["visitas"] else 0.0
     r["promedio_diario"] = r["visitas"] / max(int(r.get("dias") or 1), 1)
     r["variacion"] = ((r["visitas"] - r["visitas_anterior"]) / r["visitas_anterior"] * 100) if r["visitas_anterior"] else None
     r["descargas_total"] = int(r["descargas"]["descargas"].sum()) if not r["descargas"].empty else 0
-    dd = r["descargas_dia"]
-    if not dd.empty:
-        desde = pd.Timestamp(r["inicio"]).strftime("%Y-%m-%d")
-        r["descargas_periodo"] = int(dd.loc[dd["fecha"] >= desde, "descargas"].sum())
-    else:
-        r["descargas_periodo"] = None
+    r["descargas_nuevas_total"] = int(r["descargas_nuevas"]["descargas"].sum()) if not r["descargas_nuevas"].empty else 0
+    r.setdefault("descargas_inicio", None)
     p = r["pantallas"].groupby("nombre")["visitas"].sum() if not r["pantallas"].empty else pd.Series(dtype=float)
     r["pct_telefono"] = (p.get("Teléfono", 0) / p.sum() * 100) if p.sum() else None
     r["embudo"] = embudo(r)
@@ -485,7 +544,7 @@ def datos_ejemplo(dias: int = 30, hoy: dt.date | None = None) -> dict:
     paginas = rep([("Portada", .52), ("Blog (artículos y noticias)", .13), ("Artículo: Limpieza de datos: por qué importa", .08),
                    ("Quiénes somos", .07), ("Artículo: KPIs para pymes", .06), ("Artículo: Valores faltantes: media, mediana o moda", .05),
                    ("App en línea (teléfono)", .04), ("Política de privacidad", .02), ("Términos de uso", .01)])
-    eventos = rep([("vio-planes", .34), ("vio-descargar", .27), ("descarga-windows", .085), ("descarga-mac-apple", .02),
+    eventos = rep([("vio-planes", .34), ("vio-descargar", .27), ("quiere-probar", .16), ("registro-prueba", .11), ("descarga-windows", .085), ("descarga-mac-apple", .02),
                    ("descarga-mac-intel", .008), ("contacto-whatsapp", .022), ("contratar-pyme", .008), ("contratar-empresa", .006),
                    ("contacto-formulario", .006), ("vio-contacto", .12), ("red-linkedin", .01), ("app-en-linea", .015)])
     origen = rep([("", .38), ("www.google.com", .27), ("linkedin.com", .13), ("l.facebook.com", .06), ("wa.me", .05),
@@ -512,13 +571,15 @@ def datos_ejemplo(dias: int = 30, hoy: dt.date | None = None) -> dict:
              {"version": "v1.0.0", "publicada": (hoy - dt.timedelta(days=60)).isoformat(), "archivo": "DataCleanboard_Instalador.exe", "plataforma": "Windows", "descargas": 88}]),
          "descargas_dia": pd.DataFrame([{"fecha": f, "plataforma": p, "descargas": int(rng.poisson(m))}
                                         for f in fechas.strftime("%Y-%m-%d") for p, m in (("Windows", 3.2), ("Mac (chip Apple)", .8), ("Mac (Intel)", .25))])}
+    r["descargas_nuevas"], r["descargas_dia_nuevas"] = r["descargas"], r["descargas_dia"]
+    r["descargas_inicio"] = (hoy - dt.timedelta(days=60)).isoformat()
     return completar(r)
 
 
 # ─────────────────────────── Exportar ───────────────────────────
 HOJAS = {"Visitas por día": "por_dia", "Páginas": "paginas", "Clics": "eventos", "Embudo": "embudo", "Origen": "origen",
          "Países": "paises", "Navegadores": "navegadores", "Sistemas": "sistemas", "Pantallas": "pantallas",
-         "Idiomas": "idiomas", "Campañas": "campanas", "Descargas por versión": "descargas", "Descargas por día": "descargas_dia"}
+         "Idiomas": "idiomas", "Campañas": "campanas", "Descargas nuevas": "descargas_nuevas", "Descargas por versión": "descargas", "Descargas por día": "descargas_dia"}
 
 
 def exportar_excel(r: dict) -> bytes:
@@ -529,9 +590,11 @@ def exportar_excel(r: dict) -> bytes:
             {"Indicador": "Visitas", "Valor": r["visitas"]},
             {"Indicador": "Visitas período anterior", "Valor": r["visitas_anterior"]},
             {"Indicador": "Promedio diario", "Valor": round(r["promedio_diario"], 1)},
-            {"Indicador": "Clics en descargar", "Valor": r["clics_descarga"]},
+            {"Indicador": "Cuentas creadas en la web", "Valor": r["cuentas"]},
+            {"Indicador": "Descargas desde la web", "Valor": r["clics_descarga"]},
             {"Indicador": "Conversión a descarga (%)", "Valor": round(r["conversion"], 2)},
-            {"Indicador": "Descargas del instalador (total histórico)", "Valor": r["descargas_total"]},
+            {"Indicador": f"Descargas en GitHub desde el {r['descargas_inicio'] or 'inicio'}", "Valor": r["descargas_nuevas_total"]},
+            {"Indicador": "Descargas en GitHub, todo el historial (incluye pruebas)", "Valor": r["descargas_total"]},
             {"Indicador": "Contactos y contratar", "Valor": r["clics_contacto"]},
         ]).to_excel(w, sheet_name="Resumen", index=False)
         for hoja, k in HOJAS.items():

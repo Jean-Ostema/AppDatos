@@ -318,12 +318,12 @@ def pagina_inicio(u: dict) -> None:
     if r and A.configurado():
         var = r["variacion"]
         c[0].metric("👥 Visitas", _numero(r["visitas"]), None if var is None else f"{var:+.0f}% vs. semana anterior")
-        c[1].metric("⬇️ Botón Descargar", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas", delta_color="off")
+        c[1].metric("⬇️ Descargas desde la web", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas", delta_color="off")
     else:
         c[0].metric("👥 Visitas", "—", help="Abre el Dashboard de la web → Configurar para empezar a contar las visitas.")
-        c[1].metric("⬇️ Botón Descargar", "—")
-    c[2].metric("📦 Descargas reales", _numero(r["descargas_total"]) if r and not r["descargas"].empty else "—",
-                help="Total de descargas del instalador en GitHub, desde la primera versión.")
+        c[1].metric("⬇️ Descargas desde la web", "—")
+    c[2].metric("🆕 Cuentas creadas", _numero(r["cuentas"]) if r and A.configurado() else "—",
+                help="Personas que crearon su cuenta en la web en estos 7 días.")
     pagina_top = A.principal(r["paginas"], "pagina")[0] if r else "—"
     c[3].metric("📄 Página más vista", pagina_top)
     b = st.columns([1.3, 1.1, 1.1, 2])
@@ -1416,11 +1416,11 @@ def pagina_dashboard_web(u: dict) -> None:
     _kpi(c[0], "👥 Visitas", _numero(r["visitas"]), None if var is None else f"{var:+.0f}% vs. antes",
          "Cada persona se cuenta una vez por página en cada visita. No usa cookies.")
     _kpi(c[1], "📅 Promedio por día", _numero(r["promedio_diario"]))
-    _kpi(c[2], "⬇️ Botón Descargar", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas",
-         "Personas que pulsaron un botón de descarga en la web (Windows o Mac) en este período.", "off")
-    _kpi(c[3], "📦 Descargas reales", _numero(r["descargas_total"]),
-         None if r["descargas_periodo"] is None else f"+{_numero(r['descargas_periodo'])} en el período",
-         "Descargas reales del instalador desde que se publicó (GitHub). El aumento por período se calcula con una foto diaria.")
+    _kpi(c[2], "🆕 Cuentas", _numero(r["cuentas"]), None,
+         "Personas que crearon su cuenta en la web en este período.")
+    _kpi(c[3], "⬇️ Descargas", _numero(r["clics_descarga"]), f"{_pct(r['conversion'])} de las visitas",
+         "Personas que bajaron el instalador con un botón de la web (Windows o Mac) en este período. El total de GitHub, que "
+         "incluye pruebas, está en la pestaña «Descargas».", "off")
     _kpi(c[4], "💬 Contactos", _numero(r["clics_contacto"]), None,
          "Clics en WhatsApp, correo, teléfono, formulario y botones «Contratar».")
     c = st.columns(4)
@@ -1566,13 +1566,22 @@ def _web_dispositivos(r: dict) -> None:
 
 
 def _web_descargas(r: dict) -> None:
-    d = r["descargas"]
+    d, dd = r["descargas_nuevas"], r["descargas_dia_nuevas"]
+    if not r["descargas"].empty:
+        desde = f"{pd.Timestamp(r['descargas_inicio']):%d-%m-%Y}" if r["descargas_inicio"] else "el inicio"
+        ver = st.radio("Qué contar", ["nuevas", "todas"], horizontal=True, key="web_desc_ver", label_visibility="collapsed",
+                       format_func={"nuevas": f"Desde el {desde}", "todas": "Todo el historial (incluye pruebas)"}.get)
+        if ver == "todas":
+            d, dd = r["descargas"], r["descargas_dia"]
+        st.caption("GitHub cuenta cada vez que se baja un archivo, pero no dice quién lo bajó: el historial mezcla clientes con "
+                   "las pruebas del equipo y las automáticas. Para ver solo personas que llegaron por la web, mira la tarjeta "
+                   "«Descargas» de arriba.")
     if d.empty:
         st.info("Todavía no hay versiones publicadas con instalador en GitHub, o no se pudo leer GitHub.", icon=":material/info:")
     else:
         por_plat = d.groupby("plataforma")["descargas"].sum()
         c = st.columns(len(por_plat) + 1)
-        c[0].metric("📦 Total histórico", _numero(d["descargas"].sum()))
+        c[0].metric("📦 Total", _numero(d["descargas"].sum()))
         for i, (plat, n) in enumerate(por_plat.sort_values(ascending=False).items(), 1):
             c[i].metric(plat, _numero(n), f"{n / max(por_plat.sum(), 1) * 100:.0f}% del total", delta_color="off")
         izq, der = st.columns([1.4, 1])
@@ -1592,7 +1601,6 @@ def _web_descargas(r: dict) -> None:
             _dona(d.rename(columns={"descargas": "visitas"}), "plataforma", alto=260)
     with st.container(border=True):
         st.markdown("**Descargas nuevas por día**")
-        dd = r["descargas_dia"]
         if dd.empty:
             st.caption("GitHub solo entrega el total acumulado. El panel guarda una foto cada día que lo abres; desde la segunda "
                        "foto verás aquí cuántas descargas hubo cada día.")
@@ -1612,6 +1620,14 @@ def _web_descargas(r: dict) -> None:
         clics = ev[ev["clave"].str.startswith("descarga-")] if not ev.empty else ev
         _tabla(clics, {"accion": "Botón", "clics": "Clics"}, "clics")
         st.caption("Clics en los botones de descarga de la web. Las descargas de GitHub incluyen también enlaces compartidos directo.")
+    if not r["ejemplo"] and not r["descargas"].empty:
+        with st.expander("🔁 Volver a contar desde hoy"):
+            st.caption("Úsalo después de hacer pruebas de descarga. No borra nada: el historial completo se sigue viendo arriba.")
+            if st.button("Contar desde hoy", key="web_desc_inicio"):
+                A.marcar_inicio_descargas(r["descargas"])
+                _datos_web.clear()
+                aviso("Listo: las descargas se cuentan desde hoy. El historial completo se conserva.")
+                st.rerun()
     with st.expander("🐙 Visitas a la página de GitHub del proyecto (últimos 14 días)"):
         if r["ejemplo"]:
             st.caption("Con datos reales, aquí aparecen las visitas y de dónde llegan a github.com/jean-ostema/appdatos.")
@@ -1689,6 +1705,12 @@ def _web_configurar(u: dict) -> None:
                     st.error("Escribe el código del contador.")
             except ValueError as e:
                 st.error(str(e))
+    if listo:
+        st.markdown("**No contar tus propias visitas.** Abre este enlace una vez en cada navegador que uses (computador y "
+                    "teléfono) y la web dejará de contarte como visitante. Para volver a contarte, usa el segundo.")
+        c = st.columns(2)
+        c[0].link_button("No contar mis visitas aquí", WEB.rstrip("/") + "/?contar=no", icon=":material/visibility_off:")
+        c[1].link_button("Volver a contarme", WEB.rstrip("/") + "/?contar=si", icon=":material/visibility:")
     if A.codigo() and st.button("Apagar el contador de la web", icon=":material/block:"):
         A.guardar_codigo(u["usuario"], "")
         _datos_web.clear()

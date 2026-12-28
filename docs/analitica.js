@@ -2,9 +2,26 @@
 // Usa GoatCounter: sin cookies, sin guardar la dirección IP ni datos personales. Solo se activa si en producto.json
 // está «analitica.goatcounter» (el código del contador, se configura desde el panel).
 // Cuenta: cada página vista, cada clic importante (descargar, contratar, WhatsApp, correo, redes sociales, app en
-// línea, formulario de contacto) y si la persona llegó a ver los planes, la descarga o el contacto.
+// línea, formulario de contacto), quién quiere probar y crea su cuenta, y si la persona llegó a ver los planes, la descarga o el contacto.
 (function () {
   "use strict";
+  // El dueño de la página puede dejar de contarse en su navegador (Panel → Dashboard de la web → Configurar):
+  // ?contar=no lo apaga y ?contar=si lo vuelve a prender. «skipgc» es la marca que también respeta GoatCounter.
+  var pide = new URLSearchParams(location.search).get("contar"), fuera = false;
+  try {
+    if (pide === "no") localStorage.setItem("skipgc", "t");
+    if (pide === "si") localStorage.removeItem("skipgc");
+    fuera = localStorage.getItem("skipgc") === "t";
+  } catch (e) { /* modo privado */ }
+  if (pide === "no" || pide === "si") {
+    var nota = document.createElement("div");
+    nota.setAttribute("role", "status");
+    nota.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:520px;margin:auto;padding:14px 18px;border-radius:12px;background:#0f172a;color:#fff;font:15px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)";
+    nota.textContent = fuera ? "Listo: tus visitas desde este navegador ya no se cuentan en el Dashboard."
+                             : "Tus visitas desde este navegador se cuentan en el Dashboard.";
+    document.body.appendChild(nota);
+  }
+  if (fuera || navigator.webdriver) return;                  // ni el dueño ni las pruebas automáticas son clientes
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;          // respeta «No rastrear»
   if (/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === "file:") return;
   var yo = document.currentScript, base = yo ? yo.src : location.href, pendientes = [], vistos = {};
@@ -41,6 +58,8 @@
       var tarjeta = a.parentElement, h3 = tarjeta && tarjeta.querySelector("h3");
       return "contratar" + (h3 ? "-" + (tarjeta.dataset.plan || slug(h3.textContent)) : "");
     }
+    // «Pruébalo gratis» o «Descargar» de quien aún no tiene cuenta: lleva a registro.html
+    if (/registro\.html\?(.*&)?plan=prueba(&|$)/.test(l)) return "quiere-probar";
     if (/wa\.me|whatsapp/.test(l)) return "contacto-whatsapp";
     if (/^mailto:/.test(l)) return "contacto-correo";
     if (/^tel:/.test(l)) return "contacto-telefono";

@@ -1,8 +1,8 @@
-// Toma las 23 imágenes del manual con la app abierta en inglés o portugués y los datos de ejemplo.
-//   node herramientas/manual/capturas.js en CARPETA http://localhost:8501     (y otra vez con pt)
+// Toma las 24 imágenes del manual con la app abierta en español, inglés o portugués y los datos de ejemplo.
+//   node herramientas/manual/capturas.js en CARPETA http://localhost:8501     (y otra vez con pt y con es)
 // Deja CARPETA/cap_en/N.png, con N = número de la imagen dentro del Word en español (imageN.jpg).
-const {chromium}=require('playwright'),fs=require('fs');const L=process.argv[2],DEST=process.argv[3],URL_=process.argv[4]||'http://localhost:8501',loc={en:'en-US',pt:'pt-BR'}[L];const out=`${DEST}/cap_${L}`;fs.mkdirSync(out,{recursive:true});
-const D=JSON.parse(fs.readFileSync(`${__dirname}/../../modulos/traducciones/${L}.json`));
+const {chromium}=require('playwright'),fs=require('fs');const L=process.argv[2],DEST=process.argv[3],URL_=process.argv[4]||'http://localhost:8501',loc={es:'es-CL',en:'en-US',pt:'pt-BR'}[L];const out=`${DEST}/cap_${L}`;fs.mkdirSync(out,{recursive:true});
+const D=L=='es'?{}:JSON.parse(fs.readFileSync(`${__dirname}/../../modulos/traducciones/${L}.json`));
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1440,height:900},locale:loc,deviceScaleFactor:1.5});const g=await c.newPage();
 const idle=async(ms=900)=>{await g.waitForTimeout(500);await g.waitForFunction(()=>!document.querySelector('[data-testid=stStatusWidget]')&&!document.querySelector('[data-stale=true]'),null,{timeout:90000}).catch(()=>console.log('no idle'));await g.waitForTimeout(ms)};
 const side=()=>g.locator('[data-testid=stSidebar]');
@@ -18,10 +18,11 @@ await g.setViewportSize({width:1440,height:900});
 await side().locator('[class*=st-key-menu_completo] label').click();await idle(1500);
 for(const [n,p] of [['3','📋  Ficha de los datos'],['4','🧹  Limpieza'],['5','🔧  Preparar columnas'],['6','🛡️  Revisión de calidad'],['7','🔎  Explorar columnas'],['8','💬  Pregúntale a tus datos'],['9','📈  Comparar periodos'],['10','📊  Dashboard'],['12','✅  Comprobar cifras'],['13','🔒  Seguridad'],['14','📄  Informe'],['15','⚙️  Plantillas y ajustes'],['18','💡  Preguntas clave'],['19','🔮  Pronóstico'],['20','🎯  Recomendaciones'],['21','📅  Cierre de mes']]){
  await ir(p);
- if(n=='8'){const i=g.locator('[class*=st-key-preg_] input').first();await i.fill({en:'How much did we sell by product line in 2004?',pt:'Quanto vendemos por linha de produto em 2004?'}[L]);await i.press('Enter');await idle(3000);await g.evaluate(()=>document.querySelector('[data-testid=stMain]').scrollTop=0)}
+ if(n=='8'){const i=g.locator('[class*=st-key-preg_] input').first();await i.fill({es:'¿Cuánto vendimos por línea de producto en 2004?',en:'How much did we sell by product line in 2004?',pt:'Quanto vendemos por linha de produto em 2004?'}[L]);await i.press('Enter');await idle(3000);await g.evaluate(()=>document.querySelector('[data-testid=stMain]').scrollTop=0)}
  await foto(n);
- if(n=='10'){await baja({en:'Automatic charts',pt:'Gráficos automáticos'}[L]);await foto('17');await baja({en:'Map',pt:'Mapa'}[L]);await idle(3000);await foto('11')}
- if(n=='14'){await idle(1500);await baja({en:'Forecast',pt:'Previsão'}[L]);await foto('23')}
+ if(n=='10'){await baja({es:'Gráficos automáticos',en:'Automatic charts',pt:'Gráficos automáticos'}[L]);await foto('17');await baja({es:'Mapa',en:'Map',pt:'Mapa'}[L]);await idle(3000);await foto('11')}
+ if(n=='14'){await idle(1500);await baja({es:'Pronóstico',en:'Forecast',pt:'Previsão'}[L]);await foto('23')}
  }
+await ir('📝  Requerimiento');await g.locator('[class*=st-key-req_ej_] button').click();await idle(3000);await g.evaluate(()=>document.querySelector('[data-testid=stMain]').scrollTop=0);await foto('24');
 await ir('🏠  Inicio');await g.locator('[class*=st-key-ej_RCV] button').click();await idle(4000);await ir('🇨🇱  Chile: RUT, UF y SII');await foto('22');
 await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,600));process.exit(1)})

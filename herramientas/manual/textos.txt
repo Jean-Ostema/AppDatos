@@ -18,9 +18,9 @@ En línea: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
 Online: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
 On-line: https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
 
-Versión 2.0 · diciembre de 2026
-Version 2.0 · December 2026
-Versão 2.0 · dezembro de 2026
+Versión 2.2.5 · diciembre de 2026
+Version 2.2.5 · December 2026
+Versão 2.2.5 · dezembro de 2026
 
 Contenido
 Contents
@@ -170,9 +170,33 @@ Para desinstalar: menú Inicio → DataCleanboard → Desinstalar DataCleanboard
 To uninstall: Start menu → DataCleanboard → Uninstall DataCleanboard (or Settings → Apps).
 Para desinstalar: menu Iniciar → DataCleanboard → Desinstalar DataCleanboard (ou Configurações → Aplicativos).
 
-Opción 2 · En línea (para el equipo)
-Option 2 · Online (for the team)
-Opção 2 · On-line (para a equipe)
+Opción 2 · Instalador para Mac
+Option 2 · Installer for Mac
+Opção 2 · Instalador para Mac
+
+También trae todo lo necesario. Funciona con macOS 12 o superior.
+It also includes everything you need. It works on macOS 12 or later.
+Também traz tudo o que é necessário. Funciona com macOS 12 ou superior.
+
+Descarga la versión de tu Mac: |DataCleanboard_Mac_AppleSilicon.dmg si tiene chip Apple (M1 o posterior), o DataCleanboard_Mac_Intel.dmg si tiene procesador Intel. Lo ves en el menú Apple → Acerca de este Mac.
+Download the version for your Mac: |DataCleanboard_Mac_AppleSilicon.dmg if it has an Apple chip (M1 or later), or DataCleanboard_Mac_Intel.dmg if it has an Intel processor. You can check in the Apple menu → About This Mac.
+Baixe a versão do seu Mac: |DataCleanboard_Mac_AppleSilicon.dmg se tiver chip Apple (M1 ou posterior) ou DataCleanboard_Mac_Intel.dmg se tiver processador Intel. Veja no menu Apple → Sobre Este Mac.
+
+Instala: |abre el archivo .dmg y arrastra DataCleanboard a la carpeta Aplicaciones («Applications»). Después ábrelo desde Aplicaciones o Launchpad.
+Install it: |open the .dmg file and drag DataCleanboard to the Applications folder. Then open it from Applications or Launchpad.
+Instale: |abra o arquivo .dmg e arraste o DataCleanboard para a pasta Aplicativos (“Applications”). Depois abra-o em Aplicativos ou no Launchpad.
+
+Si la primera vez el Mac dice que «no puede verificar» DataCleanboard: |pulsa «Listo», abre Ajustes del Sistema → Privacidad y seguridad, baja hasta «Seguridad» y pulsa «Abrir igualmente». Vuelve a abrir DataCleanboard y confirma con «Abrir». Solo se hace una vez. En macOS 14 o anterior basta con clic derecho sobre DataCleanboard → Abrir.
+If the first time your Mac says it “cannot verify” DataCleanboard: |click “Done”, open System Settings → Privacy & Security, scroll down to “Security” and click “Open Anyway”. Open DataCleanboard again and confirm with “Open”. You only do this once. On macOS 14 or earlier, just right-click DataCleanboard → Open.
+Se na primeira vez o Mac disser que “não é possível verificar” o DataCleanboard: |clique em “OK”, abra Ajustes do Sistema → Privacidade e Segurança, desça até “Segurança” e clique em “Abrir Mesmo Assim”. Abra o DataCleanboard de novo e confirme com “Abrir”. Só se faz uma vez. No macOS 14 ou anterior, basta clicar com o botão direito no DataCleanboard → Abrir.
+
+Para cerrar DataCleanboard: |cierra la ventana de Terminal que se abre junto con la app.
+To close DataCleanboard: |close the Terminal window that opens along with the app.
+Para fechar o DataCleanboard: |feche a janela do Terminal que se abre junto com o app.
+
+Opción 3 · En línea (para el equipo)
+Option 3 · Online (for the team)
+Opção 3 · On-line (para a equipe)
 
 1.  |Abre el enlace de la app: |https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
 1.  |Open the app link: |https://appdatos-mqlf6yngbetacjihb9maow.streamlit.app
@@ -190,9 +214,9 @@ Importante:  |no necesitas cuenta de GitHub. Si la app está como privada, solo 
 Important:  |you don't need a GitHub account. If the app is set as private, only invited email addresses can sign in.
 Importante:  |você não precisa de conta no GitHub. Se o app estiver como privado, só entram os e-mails convidados.
 
-Opción 3 · En tu computador, con Python
-Option 3 · On your computer, with Python
-Opção 3 · No seu computador, com Python
+Opción 4 · En tu computador, con Python
+Option 4 · On your computer, with Python
+Opção 4 · No seu computador, com Python
 
 1.  Instala Python 3.12 o superior desde python.org. En Windows marca la casilla «Add python.exe to PATH».
 1.  Install Python 3.12 or later from python.org. On Windows, check the “Add python.exe to PATH” box.
@@ -213,6 +237,14 @@ Opção 3 · No seu computador, com Python
 5.  |Para cerrar la app, |cierra la ventana negra del lanzador.
 5.  |To close the app, |close the launcher's black window.
 5.  |Para fechar o app, |feche a janela preta do inicializador.
+
+Idioma de la aplicación
+Application language
+Idioma do aplicativo
+
+La app se abre en el idioma de tu navegador: español, inglés o portugués. Para cambiarlo, usa los botones Español · English · Português, arriba del menú.
+The app opens in your browser's language: Spanish, English or Portuguese. To change it, use the Español · English · Português buttons at the top of the menu.
+O app abre no idioma do seu navegador: espanhol, inglês ou português. Para mudar, use os botões Español · English · Português no topo do menu.
 
 3. Recorrido rápido en 10 minutos
 3. Quick tour in 10 minutes
@@ -258,9 +290,9 @@ Se é a sua primeira vez, siga estes passos com os dados de exemplo incluídos:
 4. Screen by screen
 4. Tela por tela
 
-El menú de la izquierda está en tres grupos: Datos, Análisis y Resultados. Muestra solo lo que se usa todos los días. Para ver también las herramientas avanzadas (Ficha de los datos, Preparar columnas, Revisión de calidad, Explorar columnas, Comparar periodos, Comprobar cifras, Seguridad y Plantillas) activa «Ver todas las herramientas», debajo del menú.
-The menu on the left has three groups: Data, Analysis and Results. It shows only what is used every day. To also see the advanced tools (Data sheet, Prepare columns, Quality review, Explore columns, Compare periods, Check figures, Security and Templates), turn on “Show all tools”, below the menu.
-O menu à esquerda tem três grupos: Dados, Análise e Resultados. Mostra só o que se usa todos os dias. Para ver também as ferramentas avançadas (Ficha dos dados, Preparar colunas, Revisão de qualidade, Explorar colunas, Comparar períodos, Conferir números, Segurança e Modelos), ative “Ver todas as ferramentas”, abaixo do menu.
+El menú de la izquierda está en cuatro grupos: Datos, Análisis, Resultados y Configuración. Muestra solo lo que se usa todos los días. Para ver también las herramientas avanzadas (Ficha de los datos, Preparar columnas, Revisión de calidad, Explorar columnas, Comparar periodos, Comprobar cifras, Seguridad y Plantillas) activa «Ver todas las herramientas», debajo del menú.
+The menu on the left has four groups: Data, Analysis, Results and Settings. It shows only what is used every day. To also see the advanced tools (Data sheet, Prepare columns, Quality review, Explore columns, Compare periods, Check figures, Security and Templates), turn on “Show all tools”, below the menu.
+O menu à esquerda tem quatro grupos: Dados, Análise, Resultados e Configuração. Mostra só o que se usa todos os dias. Para ver também as ferramentas avançadas (Ficha dos dados, Preparar colunas, Revisão de qualidade, Explorar colunas, Comparar períodos, Conferir números, Segurança e Modelos), ative “Ver todas as ferramentas”, abaixo do menu.
 
 El menú simple. Los grupos ordenan el trabajo: primero los datos, luego el análisis y al final los resultados.
 The simple menu. The groups put the work in order: first the data, then the analysis and finally the results.
@@ -294,6 +326,34 @@ Modelo ao carregar: |se o arquivo se parece com um que você já trabalhou, o ap
 🏠 Home and loading
 🏠 Início e carga
 
+📝 Requerimiento
+📝 Requirement
+📝 Requisito
+
+Sube o escribe lo que pidió tu jefe. La app lo lee y arma sola la limpieza, las preguntas, los gráficos, el dashboard y el informe que se piden.
+Upload or write what your boss asked for. The app reads it and builds the requested cleaning, questions, charts, dashboard and report by itself.
+Envie ou escreva o que seu chefe pediu. O app lê e monta sozinho a limpeza, as perguntas, os gráficos, o dashboard e o relatório pedidos.
+
+Dos modos: |«⚡ Automático» hace el análisis completo de siempre; «📝 Automático según el requerimiento» hace solo lo que se pidió. Al subir o escribir un pedido, la app pasa sola al segundo.
+Two modes: |“⚡ Automatic” does the usual full analysis; “📝 Automatic from the requirement” does only what was asked for. When you upload or write a request, the app switches to the second one by itself.
+Dois modos: |“⚡ Automático” faz a análise completa de sempre; “📝 Automático conforme o requisito” faz só o que foi pedido. Ao enviar ou escrever um pedido, o app passa sozinho para o segundo.
+
+El pedido: |súbelo en Word, PDF o texto, o escríbelo en el cuadro. Puedes corregirlo ahí mismo y la lista de tareas se actualiza. Para probar, pulsa «🧪 Probar con un requerimiento de ejemplo».
+The request: |upload it in Word, PDF or text, or write it in the box. You can correct it right there and the task list updates. To try it, click “🧪 Try a sample requirement”.
+O pedido: |envie-o em Word, PDF ou texto, ou escreva-o na caixa. Você pode corrigi-lo ali mesmo e a lista de tarefas é atualizada. Para testar, clique em “🧪 Testar com um requisito de exemplo”.
+
+Cómo escribirlo: |un pedido por línea, con los nombres de las columnas como aparecen en los datos. Puedes pedir limpieza, gráficos y el formato del informe. Se entiende en español, inglés y portugués.
+How to write it: |one request per line, with the column names as they appear in the data. You can ask for cleaning, charts and the report format. It is understood in Spanish, English and Portuguese.
+Como escrevê-lo: |um pedido por linha, com os nomes das colunas como aparecem nos dados. Você pode pedir limpeza, gráficos e o formato do relatório. É entendido em espanhol, inglês e português.
+
+Resultado: |cada pedido aparece resuelto con su respuesta. Si algo no se puede responder con los datos, la app lo avisa.
+Result: |each request appears solved, with its answer. If something can't be answered with the data, the app tells you.
+Resultado: |cada pedido aparece resolvido, com sua resposta. Se algo não puder ser respondido com os dados, o app avisa.
+
+Informe del requerimiento: |se descarga en Word, PDF o PowerPoint, solo con lo que se pidió. Los datos limpios se descargan en Excel.
+Requirement report: |it can be downloaded in Word, PDF or PowerPoint, with only what was asked for. The clean data can be downloaded in Excel.
+Relatório do requisito: |pode ser baixado em Word, PDF ou PowerPoint, só com o que foi pedido. Os dados limpos podem ser baixados em Excel.
+
 📋 Ficha de los datos
 📋 Data sheet
 📋 Ficha dos dados
@@ -313,10 +373,6 @@ Descrição e ficha técnica: |fonte, licença, responsável, frequência e limi
 Diccionario de datos: |descripción, tipo, ejemplo, faltantes y rango de cada columna. Se descarga en Excel o Markdown.
 Data dictionary: |description, type, example, missing values and range of each column. It can be downloaded in Excel or Markdown.
 Dicionário de dados: |descrição, tipo, exemplo, faltantes e intervalo de cada coluna. Pode ser baixado em Excel ou Markdown.
-
-📋 Detalles del dataset
-📋 Data sheet
-📋 Ficha dos dados
 
 🧹 Limpieza
 🧹 Cleaning
@@ -358,10 +414,6 @@ Tablas nuevas: |resumir (agrupar y calcular), unir dos tablas o apilar archivos 
 New tables: |summarize (group and calculate), join two tables or stack files from several months.
 Tabelas novas: |resumir (agrupar e calcular), unir duas tabelas ou empilhar arquivos de vários meses.
 
-🔧 Transformar
-🔧 Prepare columns
-🔧 Preparar colunas
-
 🛡️ Revisión de calidad
 🛡️ Quality review
 🛡️ Revisão de qualidade
@@ -374,13 +426,9 @@ Qué revisa: |columnas obligatorias, fechas imposibles o futuras, montos negativ
 What it checks: |required columns, impossible or future dates, negative amounts, quantity × price different from the total, repeated keys, extreme values.
 O que revisa: |colunas obrigatórias, datas impossíveis ou futuras, valores negativos, quantidade × preço diferente do total, chaves repetidas, valores extremos.
 
-Qué hacer: |si sale «No apto», corrige en Limpieza o Transformar antes de presentar.
+Qué hacer: |si sale «No apto», corrige en Limpieza o Preparar columnas antes de presentar.
 What to do: |if it says “Not fit”, fix the data in Cleaning or Prepare columns before presenting.
 O que fazer: |se aparecer “Não apto”, corrija em Limpeza ou Preparar colunas antes de apresentar.
-
-🛡️ Validación
-🛡️ Quality review
-🛡️ Revisão de qualidade
 
 🔎 Explorar columnas
 🔎 Explore columns
@@ -401,10 +449,6 @@ Compacto: |tabela resumo e primeiras linhas.
 Columna: |estadísticas completas de una sola columna.
 Column: |full statistics for a single column.
 Coluna: |estatísticas completas de uma única coluna.
-
-🔎 Explorar
-🔎 Explore columns
-🔎 Explorar colunas
 
 💬 Pregúntale a tus datos
 💬 Ask your data
@@ -429,10 +473,6 @@ SQL: |editor somente leitura sobre todas as suas tabelas.
 Modelo semántico: |las métricas oficiales (fórmula, filtro, dueño y versión), los términos de negocio («cliente VIP», «pedido grande») y el diccionario de sinónimos.
 Semantic model: |the official metrics (formula, filter, owner and version), the business terms (“VIP customer”, “large order”) and the dictionary of synonyms.
 Modelo semântico: |as métricas oficiais (fórmula, filtro, responsável e versão), os termos de negócio (“cliente VIP”, “pedido grande”) e o dicionário de sinônimos.
-
-💬 Consultas
-💬 Ask your data
-💬 Pergunte aos seus dados
 
 📈 Comparar periodos
 📈 Compare periods
@@ -514,10 +554,6 @@ Confere se o app responde corretamente. Cada pergunta é comparada com um númer
 3 · Compare AI models: |runs the same questions with two AI models and with the local rules, and shows the accuracy and time of each. It needs the AI key.
 3 · Comparar modelos de IA: |executa as mesmas perguntas com dois modelos de IA e com as regras locais, e mostra o acerto e o tempo de cada um. Precisa da chave de IA.
 
-✅ Verificación
-✅ Check figures
-✅ Conferir números
-
 🔒 Seguridad
 🔒 Security
 🔒 Segurança
@@ -534,7 +570,7 @@ Registro de auditoría: |cada pregunta, SQL, verificación y aprobación con su 
 Audit log: |each question, SQL, verification and approval with its time and result. It can be downloaded in CSV or JSON.
 Registro de auditoria: |cada pergunta, SQL, verificação e aprovação com sua hora e resultado. Pode ser baixado em CSV ou JSON.
 
-🔒 Controles de riesgo
+🔒 Seguridad y controles de riesgo
 🔒 Security and risk controls
 🔒 Segurança e controles de risco
 
@@ -930,7 +966,7 @@ Una fecha quedó mal (día y mes al revés)
 A date came out wrong (day and month swapped)
 Uma data ficou errada (dia e mês invertidos)
 
-En Limpieza, cambia la opción «día primero» y vuelve a aplicar.
+En Limpieza, cambia la opción «Fechas en formato día/mes/año» y vuelve a aplicar.
 In Cleaning, change the option “Dates in day/month/year format” and apply again.
 Em Limpeza, mude a opção “Datas no formato dia/mês/ano” e aplique de novo.
 

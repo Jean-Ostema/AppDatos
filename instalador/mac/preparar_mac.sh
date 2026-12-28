@@ -73,8 +73,8 @@ codesign --verify --verbose=1 "$APPB" || echo "Aviso: la verificación de la fir
 # 7. Instalador .dmg: DataCleanboard.app + acceso a Aplicaciones + instrucciones
 CAJA="$TMP/dmg"; mkdir -p "$CAJA"
 cp -R "$APPB" "$CAJA/"
-ln -s /Applications "$CAJA/Aplicaciones"
-cp "$AQUI/Léeme.txt" "$CAJA/"
+ln -s /Applications "$CAJA/Applications"
+cp "$AQUI/Léeme.txt" "$AQUI/Read me.txt" "$AQUI/Leia-me.txt" "$CAJA/"
 for i in 1 2 3 4 5; do   # hdiutil a veces falla con «Resource busy» en GitHub Actions: se reintenta
   hdiutil create -volname "DataCleanboard" -srcfolder "$CAJA" -ov -format UDZO "$DIST/DataCleanboard_Mac_$TIPO.dmg" && break
   [ $i -eq 5 ] && exit 1; sleep 5

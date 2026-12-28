@@ -66,13 +66,21 @@ def leer_archivo(nombre: str, datos: bytes) -> str:
 _VINETA = re.compile(r"^\s*(?:[-*•·▪●◦►>✓✔]+|\(?\d{1,2}[.)\-:]|\(?[a-zA-Z][.)])\s+")
 _CORTESIA = re.compile(
     r"^(?:(?:hola|buen(?:os|as)? (?:dias|tardes|noches)|estimad[oa]s?|equipo|saludos(?: cordiales)?|atentamente|atte\.?|"
-    r"gracias|muchas gracias|quedo atent[oa]|cordialmente|un abrazo|espero que (?:esten|estes|este) bien)\b[\s,.!:;]*)+",
+    r"gracias|muchas gracias|quedo atent[oa]|cordialmente|un abrazo|espero que (?:esten|estes|este) bien|"
+    r"hello|hi|hey|dear(?: (?:team|all))?|team|good (?:morning|afternoon|evening)|thanks(?: in advance)?|thank you|(?:best |kind )?regards|"
+    r"ola|oi|prezad[oa]s?|equipe|bom dia|boa (?:tarde|noite)|(?:muito )?obrigad[oa]|atenciosamente|abracos?)\b[\s,.!:;]*)+",
     re.I)
 _PREFIJOS = re.compile(
     r"^(?:(?:por favor|porfa|favor(?: de)?|necesito(?: que)?(?: me)?|necesitamos|requiero|requerimos|se requiere|se necesita|"
     r"quiero|queremos|me gustaria|nos gustaria|podrias|podrian|puedes|pueden|el informe debe (?:incluir|tener|mostrar)|"
     r"(?:el|la) (?:dashboard|tablero|informe|reporte) debe (?:incluir|tener|mostrar)|incluir|agregar|"
-    r"(?:saber|ver|conocer|tener|revisar|analizar|calcular|obtener|mostrar|muestrame|dame|indicar|indica)(?: cual(?:es)? (?:es|son))?)"
+    r"(?:saber|ver|conocer|tener|revisar|analizar|calcular|obtener|mostrar|muestrame|dame|indicar|indica)(?: cual(?:es)? (?:es|son))?|"
+    # inglés y portugués
+    r"please|(?:i|we) (?:need|want|would like)(?: to)?|(?:can|could) you|(?:the )?(?:report|dashboard) (?:must|should) (?:include|have|show)|"
+    r"include|add|know|see|get|calculate|show(?: me)?|give me|tell me|what (?:is|are)(?: the)?|"
+    r"por gentileza|preciso(?: de| que)?|precisamos(?: de| que)?|quero|gostaria(?: de)?|gostariamos(?: de)?|(?:voce )?pode(?:ria)?|"
+    r"o (?:relatorio|dashboard|painel) deve (?:incluir|ter|mostrar)|adicionar|mostre(?: me)?|me mostre|calcule|conhecer|"
+    r"qua(?:l|is) (?:e|sao)(?: [oa]s?)?)"
     r"[\s,:]+)+")
 _LIMPIEZA = re.compile(r"duplicad|faltante|vaci[oa]s?\b|nulos?\b|en blanco|sin dato|limpi|personales|privacidad|anonim")
 _DASH = re.compile(r"\b(dashboard|tablero|panel)\b")
@@ -83,6 +91,50 @@ _PIDE_DATO = re.compile(
     r"cual(?:es)?|que|quien(?:es)?|lista\w*|comparar|comparacion|participacion|distribucion)\b")
 
 
+# Pedidos en inglés o portugués: las palabras clave se pasan a español antes de buscar qué se pide («remove duplicates and
+# fill missing values with zero» → «eliminar duplicados and rellenar faltantes with cero»). Solo sirve para reconocer el
+# pedido: lo que se muestra y lo que recibe el motor de preguntas es el texto original.
+_OTROS_IDIOMAS = [(re.compile(rf"\b(?:{p})\b"), r) for p, r in [
+    (r"duplicates?|duplicated|repeated rows", "duplicados"),
+    (r"missing(?: values?| data| numbers?| texts?)?|nulls?|valores ausentes|ausentes", "faltantes"),
+    (r"blanks?|empty|vazi[oa]s?|em branco", "vacios"),
+    (r"no data|sem dados?", "sin dato"),
+    (r"do not|don t|nao", "no"),
+    (r"without|sem", "sin"),
+    (r"leave|deixar|deixe", "dejar"),
+    (r"keep|manter|mantenha", "mantener"),
+    (r"remove|delete|drop|eliminate|remov(?:er|a|am)|exclu(?:ir|a|am)|apag(?:ar|ue|uem)|tirar|tire", "eliminar"),
+    (r"replace|substitu(?:ir|a|am)", "reemplazar"),
+    (r"fill(?: in)?|preench(?:er|a|am)", "rellenar"),
+    (r"zeros?", "cero"),
+    (r"average|mean", "promedio"),
+    (r"median", "mediana"),
+    (r"mode|most (?:frequent|common)(?: value)?|mais (?:frequente|comum)", "moda"),
+    (r"(?:line|lines) (?:chart|graph)|grafico de linhas?|lines?|linha", "linea"),
+    (r"rows?|linhas", "filas"),
+    (r"records?", "registros"),
+    (r"personal (?:data|information|columns?)|sensitive data|(?:dados )?pessoais|privacy|privacidade", "personales"),
+    (r"clean(?:ing|up)?|limpar|limpeza|limpe", "limpiar"),
+    (r"painel", "panel"),
+    (r"report|relatorio", "informe"),
+    (r"presentation|slides?|apresentacao", "presentacion"),
+    (r"spreadsheet|planilha", "planilla"),
+    (r"pie|donut|doughnut|pizza|rosca", "torta"),
+    (r"bars?", "barras"),
+    (r"columns? (?:chart|graph)|grafico de colunas?", "columnas"),
+    (r"funnel|funil", "embudo"),
+    (r"table|tabela", "tabla"),
+]]
+
+
+def _clave(item: str) -> str:
+    """Texto normalizado del pedido con las palabras clave en español, para reconocer qué pide en los tres idiomas."""
+    t = nl.norm(item)
+    for rx, rep in _OTROS_IDIOMAS:
+        t = rx.sub(rep, t)
+    return t
+
+
 def partir(texto: str) -> list[str]:
     """Un pedido por línea o por oración. Quita viñetas, números y saludos."""
     salida = []
@@ -90,7 +142,7 @@ def partir(texto: str) -> list[str]:
         linea = _VINETA.sub("", linea).strip()
         if not linea:
             continue
-        for parte in re.split(r"(?<=[?!.;])\s+(?=[¿¡A-ZÁÉÍÓÚÑ0-9])|;\s*|\s+(?:y además|además|y también)\s+", linea):
+        for parte in re.split(r"(?<=[?!.;])\s+(?=[¿¡A-ZÁÉÍÓÚÑ0-9])|;\s*|\s+(?:y además|además|y también|and also|e também)\s+", linea):
             parte = parte.strip(" -–—:,")
             if len(parte) >= 4:
                 salida.append(parte)
@@ -112,7 +164,7 @@ def pedido_limpieza(texto: str) -> tuple[dict, list[str]]:
     """Cambios a las reglas de limpieza que pide el texto: ({campo de Opciones: valor}, [frases que lo explican])."""
     cambios, notas = {}, []
     for item in partir(texto):
-        t = nl.norm(item)
+        t = _clave(item)
         if not _LIMPIEZA.search(t):
             continue
         if "duplicad" in t:
@@ -155,7 +207,7 @@ def pedido_limpieza(texto: str) -> tuple[dict, list[str]]:
 
 def formatos_pedidos(texto: str) -> list[str]:
     """Formatos del informe que se piden en el texto: Word, PDF, PowerPoint, Excel."""
-    t = nl.norm(texto or "")
+    t = _clave(texto or "")
     out = []
     for etq, patron in (("Word", r"\b(word|docx)\b"), ("PDF", r"\bpdf\b"), ("PowerPoint", r"\b(power ?point|pptx?|diapositivas|presentacion)\b"),
                         ("Excel", r"\b(excel|xlsx|planilla)\b")):
@@ -231,19 +283,19 @@ def resolver(texto: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[
     tareas, contexto = [], []
     pide_dash = pide_inf = False
     for item in partir(texto):
-        t = nl.norm(item)
+        t = _clave(item)
         q = _pregunta_limpia(item)
         if _DASH.search(t):
             pide_dash = True
         if _INFORME.search(t):
             pide_inf = True
-        if _LIMPIEZA.search(t) and not re.search(r"\b(cuant[oa]s|cantidad|numero de|total)\b", t):
+        if _LIMPIEZA.search(t) and not re.search(r"\b(cuant[oa]s|cantidad|numero de|total)\b", nl.a_espanol(t, df)):
             continue                                      # va en «Limpieza pedida»
         if q and nl.es_escritura(q):
             tareas.append(dict(texto=item, tipo="sin_resolver", pregunta=q,
                                aviso="⛔ La app es de solo lectura: no borra ni modifica datos. Este pedido no se ejecutó."))
             continue
-        if not q or not _PIDE_DATO.search(q):
+        if not q or not _PIDE_DATO.search(nl.a_espanol(q, df)):
             if not (_DASH.search(t) or _INFORME.search(t)):
                 contexto.append(item)
             continue
@@ -256,7 +308,7 @@ def resolver(texto: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[
             tareas.append(dict(texto=item, tipo="sin_resolver", pregunta=q,
                                aviso=r.get("aviso") or "No encontré en los datos lo que pide esta línea."))
             continue
-        if not _pide_datos(pet, t):
+        if not _pide_datos(pet, nl.a_espanol(t, df)):
             if not (_DASH.search(t) or _INFORME.search(t)):
                 contexto.append(item)
             continue
@@ -266,7 +318,7 @@ def resolver(texto: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[
             tareas.append(dict(texto=item, tipo="sin_resolver", pregunta=q, aviso=f"No se pudo calcular: {res['error']}"))
             continue
         avisos = [r["aviso"]] if r.get("aviso") else []
-        falta = _no_entendido(q, pet)
+        falta = _no_entendido(nl.a_espanol(q, df), pet)
         if falta:
             avisos.append(f"No encontré una columna para «{falta}»: se respondió sin separar por ese grupo. "
                           "Escribe el nombre de la columna tal como aparece en los datos.")

@@ -334,7 +334,7 @@ una franja propia arriba a la derecha y **nunca tapan el título**; los títulos
 
 ## Idiomas: español, inglés y portugués
 
-Arriba del menú lateral está el selector **🌐 Idioma** (🇪🇸 Español, 🇬🇧 English, 🇧🇷 Português). Al cambiarlo, toda la
+Arriba del menú lateral están los botones **🌐 Español · English · Português**. Al cambiarlo, toda la
 app cambia de idioma: menús, botones, ayudas, la explicación de los datos, las Preguntas clave y sus respuestas, las
 alertas, las recomendaciones, el pronóstico, los gráficos, las tablas y los informes Word, PDF, PowerPoint, Excel y el
 dashboard en HTML. En inglés los números se escriben al estilo inglés (1,234.5).

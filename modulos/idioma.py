@@ -13,6 +13,7 @@ solos por `t()`; los valores que devuelven los controles no cambian, así que la
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import threading
@@ -20,7 +21,6 @@ from functools import lru_cache
 from pathlib import Path
 
 IDIOMAS = {"es": "Español", "en": "English", "pt": "Português"}
-BANDERAS = {"es": "🇪🇸", "en": "🇬🇧", "pt": "🇧🇷"}
 COOKIE = "datalab_idioma"
 CARPETA = Path(__file__).parent / "traducciones"
 
@@ -188,8 +188,11 @@ def numero(valor: str, idioma: str | None = None) -> str:
 
 
 def _hueco(valor: str, idioma: str, prot: frozenset) -> str:
-    if not _LETRAS.search(valor):
-        return numero(valor, idioma)
+    if not _LETRAS.search(valor):                            # también dentro de **…**: «**150.608**»
+        return _NUM_SUELTO.sub(lambda m: numero(m.group(0), idioma), valor) if idioma == "en" else valor
+    if "/mes)" in valor:                                     # «Cliente A (2.757/mes), Cliente B (1.324/mes)»
+        mes = {"en": "month", "pt": "mês"}.get(idioma, "mes")
+        valor = re.sub(r"\(([\d.,]+)/mes\)", lambda m: f"({numero(m.group(1), idioma)}/{mes})", valor)
     r = _traducir(valor, idioma, prot)
     if r == valor and idioma in _CONJ:                       # lista de datos «Medium, Small y Large» → «… and Large»
         lista = _partir_lista(valor)
@@ -276,7 +279,8 @@ def _fechas(s: str, idioma: str) -> str | None:
         if w[:1].isupper():
             r = r[:1].upper() + r[1:]
         return r + (m.group(0)[len(w):])
-    return _PALABRA_FECHA.sub(cambio, s)
+    s = _PALABRA_FECHA.sub(cambio, s)
+    return _NUM_SUELTO.sub(lambda m: numero(m.group(0), idioma), s) if idioma == "en" else s     # «abril 2005: 261.633»
 
 
 def _espacios(p: str, idioma: str, prot: frozenset) -> str:
@@ -289,6 +293,7 @@ def _espacios(p: str, idioma: str, prot: frozenset) -> str:
 _EN_LINEA = re.compile(r"</?(?:b|strong)>", re.I)
 _BLOQUE = re.compile(r"(<style\b.*?</style>|<script\b.*?</script>|<(?!/?(?:b|strong)>)[^>]+>)", re.S | re.I)
 _CONJ = {"en": (" and ", " or "), "pt": (" e ", " ou ")}
+_NUM_A = re.compile(r"^(-?\d[\d.,]*) a (-?\d[\d.,]*)$")
 _NUM_DE = re.compile(r"^(\d[\d.,]*) de (\d[\d.,]*)$")
 
 
@@ -381,9 +386,26 @@ def _oraciones(trozos: tuple, idioma: str, prot: frozenset, sep: str = ". ") -> 
     return sep.join(out) if alguna else None
 
 
+_POR = {"en": " by ", "pt": " por "}
+
+
+def _por_columna(s: str, idioma: str, prot: frozenset) -> str | None:
+    """«Venta por city» → «Venta by city»: títulos y preguntas armados con columnas del usuario. Solo si lo que va
+    después de «por» son nombres de columnas, para no tocar otras frases."""
+    a, sep, b = s.rpartition(" por ")
+    if not sep or idioma not in _POR or not a.strip() or not re.search(r"\w$", a) or _ETIQUETA.search(a) or "\n" in a:
+        return None
+    fin = b[len(b.rstrip("?.:")):]
+    cols = b[:len(b) - len(fin)]
+    if cols not in prot and not all(x in prot for x in re.split(r", | y ", cols)):
+        return None
+    y_ = _CONJ[idioma][0]
+    return _hueco(a, idioma, prot) + _POR[idioma] + (cols if cols in prot else cols.replace(" y ", y_)) + fin
+
+
 @lru_cache(maxsize=60000)
 def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
-    if not s or s in prot:
+    if not s or s in prot or s in _hechos:
         return s
     if not _LETRAS.search(s):                           # «2.823» → «2,823» en inglés (también dentro de **…** o (…))
         return _NUM_SUELTO.sub(lambda m: numero(m.group(0), idioma), s) if idioma == "en" else s
@@ -396,6 +418,9 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
     m = _NUM_DE.match(s.strip())
     if m:
         return s.replace(" de ", " of " if idioma == "en" else " de ")
+    m = _NUM_A.match(s.strip())
+    if m:                                               # «482,13 a 14.082,80» (rango de una columna)
+        return f"{numero(m.group(1), idioma)}{' to ' if idioma == 'en' else ' a '}{numero(m.group(2), idioma)}"
     # 1) HTML: se traduce cada trozo de texto entre etiquetas (el CSS y los scripts no). Las negritas <b> quedan
     #    dentro del texto (como **…**) para que la frase completa se reconozca.
     if "<" in s and _ETIQUETA.search(s):
@@ -430,6 +455,9 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
     r = _bordes(s, idioma, prot)
     if r is not None:
         return r
+    r = _por_columna(s, idioma, prot)
+    if r is not None:
+        return r
     # 5) frases separadas por « · », « | », « • », oraciones, «; » o «: »
     for sep in (" · ", " | ", " • ", " — ", " ✔ ", ". ", ": ", "; "):
         if sep in s:
@@ -445,6 +473,8 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
             if punto:
                 nuevos = [n[:-1] if (i < len(trozos) - 1 and n.endswith(".")) else n for i, n in enumerate(nuevos)]
             if sep == ": " and nuevos[0] == trozos[0] and " " in trozos[0].strip():   # «Etiqueta en español: …» sin traducir
+                if len(trozos) == 2 and not _LETRAS.search(trozos[1]) and nuevos != trozos:      # «venta 2004: 4.578.386,04»
+                    return sep.join(nuevos)
                 continue
             if nuevos != trozos:
                 return sep.join(nuevos)
@@ -472,6 +502,19 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
     return s
 
 
+# Textos con cifras que ya salieron traducidos: si vuelven a pasar por t() (p. ej. dentro de una tarjeta HTML) quedan igual.
+# Sin esto, «50,951» (inglés) se leería como decimal en español y saldría «50.951».
+_hechos: set[str] = set()
+
+
+def _anotar_hecho(r: str) -> str:
+    if _LETRAS.search(r) and re.search(r"\d[.,]\d", r):
+        if len(_hechos) > 20000:
+            _hechos.clear()
+        _hechos.update((r, html.escape(r)))
+    return r
+
+
 def t(texto, *args, **kw):
     """Traduce `texto` al idioma actual. Con argumentos, después rellena {0}, {1}… o {nombre}."""
     if texto is None:
@@ -492,7 +535,7 @@ def t(texto, *args, **kw):
                 except (IndexError, KeyError, ValueError):
                     pass
             texto = _formato(texto, args, kw)
-        return _traducir(texto, idioma, _st()["protegidos"])
+        return _anotar_hecho(_traducir(texto, idioma, _st()["protegidos"]))
     return _formato(texto, args, kw) if (args or kw) else texto
 
 
@@ -537,11 +580,20 @@ def etiquetas(df, column_config=None) -> dict:
         return cc
     prot = _st()["protegidos"]
     for c in getattr(df, "columns", []):
-        if isinstance(c, str) and c not in prot and c not in cc:
+        if isinstance(c, str) and c not in prot:
             tc = t(c)
-            if tc != c:
+            if tc != c and c not in cc:
                 cc[c] = tc
+            elif tc != c and isinstance(cc[c], dict) and not cc[c].get("label"):     # configurada, pero sin título propio
+                cc[c] = {**cc[c], "label": tc}
     return cc
+
+
+def _cifras(v):
+    """Cifras ya formateadas por la app («4.053,38 (+14,1%)») a la inglesa; si hay letras, el texto no se toca."""
+    if _st()["idioma"] != "en" or not isinstance(v, str) or _LETRAS.search(v):
+        return v
+    return _NUM_SUELTO.sub(lambda m: numero(m.group(0), "en"), v)
 
 
 def tabla(df, renombrar: bool = True):
@@ -556,6 +608,8 @@ def tabla(df, renombrar: bool = True):
         out = df.copy()
         for c in out.columns:
             if str(c) in prot:
+                if out.attrs.get("cifras_en_texto"):         # respuestas ya formateadas por la app («15.716.156»)
+                    out[c] = out[c].map(_cifras)
                 continue
             if out[c].dtype == object or pd.api.types.is_string_dtype(out[c]):
                 out[c] = out[c].map(lambda v: t(v) if isinstance(v, str) else v)
@@ -580,6 +634,8 @@ def figura(fig):
         return fig
     try:
         lay = fig.layout
+        hecha = lay.meta == "traducida"                           # un mismo gráfico puede dibujarse dos veces
+        lay.meta = "traducida"
         if _st()["idioma"] == "en" and lay.separators == ",.":
             lay.separators = ".,"
         if lay.title and lay.title.text:
@@ -600,6 +656,10 @@ def figura(fig):
                 if a.text:
                     a.text = t(a.text)
         for tr_ in fig.data:
+            tx = getattr(tr_, "text", None)                       # cifras escritas sobre las barras y los puntos
+            if _st()["idioma"] == "en" and not hecha and tx is not None and not isinstance(tx, str) and len(tx) \
+                    and all(x is None or isinstance(x, str) for x in tx) and not any(_LETRAS.search(x or "") for x in tx):
+                tr_.text = [x and _NUM_SUELTO.sub(lambda m: numero(m.group(0), "en"), x) for x in tx]
             n = getattr(tr_, "name", None)
             if isinstance(n, str) and n:
                 tr_.name = t(n)
@@ -748,15 +808,31 @@ def traducir_streamlit(st) -> None:
 
 
 # ───────────────────────── Informes: Word, PDF, PowerPoint y gráficos ─────────────────────────
+def _dentro(fn, *args, **kwargs):
+    """Ejecuta el método original sin volver a traducir lo que él llame por dentro: el texto de una celda pasa por el
+    del párrafo, y una cifra ya escrita a la inglesa (2,823) se tomaría por un decimal en español (2.823)."""
+    d = _yo()._st()
+    antes = d.get("dentro", False)
+    d["dentro"] = True
+    try:
+        return fn(*args, **kwargs)
+    finally:
+        d["dentro"] = antes
+
+
+def _traducir_aqui() -> bool:
+    return _activo() and not _yo()._st().get("dentro", False)
+
+
 def _envolver_texto(f, pos: int, kw: str):
     def envuelta(self, *args, **kwargs):
-        if _activo():
+        if _traducir_aqui():
             if len(args) > pos and isinstance(args[pos], str):
                 args = list(args)
                 args[pos] = _ui(args[pos])
             elif isinstance(kwargs.get(kw), str):
                 kwargs[kw] = _ui(kwargs[kw])
-        return f(self, *args, **kwargs)
+        return _dentro(f, self, *args, **kwargs)
     envuelta.__wrapped__ = f
     envuelta._datalab_idioma = True
     return envuelta
@@ -769,7 +845,7 @@ def _envolver_propiedad(cls, nombre: str) -> None:
     fset = prop.fset
 
     def nuevo(self, valor):
-        fset(self, _ui(valor) if (_activo() and isinstance(valor, str)) else valor)
+        _dentro(fset, self, _ui(valor) if (_traducir_aqui() and isinstance(valor, str)) else valor)
     nuevo._datalab_idioma = True
     setattr(cls, nombre, property(prop.fget, nuevo, prop.fdel, prop.__doc__))
 

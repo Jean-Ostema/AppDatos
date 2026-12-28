@@ -264,7 +264,7 @@ def columnas_de_venta(nums: list[str]) -> list[str]:
     return []
 
 
-def _a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
+def a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
     """Pasa a español las palabras de función de una pregunta en inglés o portugués (texto ya normalizado).
     Las palabras que son nombres de columnas de la tabla no se tocan."""
     cols = {norm(c) for c in (df.columns if df is not None else [])}
@@ -280,7 +280,7 @@ def _a_espanol(t_norm: str, df: pd.DataFrame | None = None) -> str:
 def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[dict],
                        diccionario: dict | None = None, terminos: list[dict] | None = None) -> dict:
     t_orig = norm(pregunta)
-    t0 = _numeros(_a_espanol(t_orig, df))
+    t0 = _numeros(a_espanol(t_orig, df))
     t = t0
     # Verbos frecuentes → sustantivo de la métrica ("vendimos" → "venta"), solo si no se nombró otra métrica
     extra = ""

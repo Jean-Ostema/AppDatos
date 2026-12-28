@@ -143,6 +143,12 @@ footer { visibility: hidden; }
 [data-testid="stSidebar"] button { background: #2563eb !important; border: 0 !important; }
 [data-testid="stSidebar"] button:hover { background: #1d4ed8 !important; }
 [data-testid="stSidebar"] button * { color: #fff !important; font-weight: 600; }
+.st-key-idioma [data-testid="stWidgetLabel"] { margin-bottom: 4px; min-height: 0; }
+.st-key-idioma [role="radiogroup"] { flex-wrap: nowrap !important; gap: 4px !important; padding-top: 0 !important; }
+.st-key-idioma [role="radio"] { flex: 1 1 0; min-width: 0; padding: 6px 2px !important; border-radius: 8px !important; }
+.st-key-idioma [role="radio"] p { font-size: .8rem; white-space: nowrap; }
+[data-testid="stSidebar"] .st-key-idioma [role="radio"][aria-checked="false"] { background: rgba(255,255,255,.10) !important; }
+[data-testid="stSidebar"] .st-key-idioma [role="radio"][aria-checked="false"]:hover { background: rgba(255,255,255,.22) !important; }
 
 /* ── Encabezado de página ── */
 .cabecera { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; flex-wrap:wrap; margin: 4px 0 6px 0; }
@@ -411,7 +417,7 @@ def css_menu(paginas: list[str]) -> str:
 # cada ejecución envolvería al envoltorio anterior (cadena cada vez más larga).
 if not hasattr(st, "_datalab_originales"):
     from streamlit.delta_generator import DeltaGenerator as _DG
-    st._datalab_originales = dict(dataframe=st.dataframe, plotly=st.plotly_chart, dg_plotly=_DG.plotly_chart)
+    st._datalab_originales = dict(dataframe=st.dataframe, plotly=st.plotly_chart, dg_plotly=_DG.plotly_chart, dg_dataframe=_DG.dataframe)
 _dataframe_original = st._datalab_originales["dataframe"]
 
 
@@ -430,6 +436,17 @@ def _df_chileno(data, *args, **kwargs):
 
 
 st.dataframe = _df_chileno
+
+
+def _df_dg_traducido(self, data=None, *args, **kwargs):
+    """Tablas dibujadas en columnas o contenedores (col.dataframe): también con encabezados, textos y cifras traducidos."""
+    if isinstance(data, pd.DataFrame) and idioma.actual() != "es":
+        data = idioma.tabla(data, renombrar=False)
+        kwargs["column_config"] = idioma.etiquetas(data, kwargs.get("column_config"))
+    return st._datalab_originales["dg_dataframe"](self, data, *args, **kwargs)
+
+
+type(st._main).dataframe = _df_dg_traducido
 
 _plotly_original = st._datalab_originales["plotly"]
 CONFIG_GRAFICOS = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines"],
@@ -1639,11 +1656,16 @@ def _cambiar_idioma():
         pass
 
 
+def botones_idioma():
+    """Botones Español · English · Português, siempre a la vista: se reconocen aunque la app esté en otro idioma."""
+    st.segmented_control("🌐 Idioma · Language", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma, required=True,
+                         format_func=idioma.IDIOMAS.get, width="stretch")
+
+
 def pantalla_ingreso():
     _, centro, _ = st.columns([1, 1.2, 1])
     with centro:
-        st.selectbox("🌐 Idioma · Language · Idioma", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma,
-                     format_func=lambda c_: f"{idioma.BANDERAS[c_]}  {idioma.IDIOMAS[c_]}", label_visibility="collapsed")
+        botones_idioma()
         st.markdown('<div class="hero" style="text-align:center"><div class="eti">DATACLEANBOARD · DATOS CONFIABLES</div>'
                     '<h1>Ingresa a tu cuenta</h1><p>Cada persona ve solo sus propios datos, informes y envíos.</p></div>',
                     unsafe_allow_html=True)
@@ -1714,8 +1736,7 @@ if not ss.get("_sid_cookie") or not ss.get("_sid_renovada"):   # deja (o renueva
 with st.sidebar:
     st.markdown('<div class="marca"><div class="logo">📊</div><div><div class="nombre">DataCleanboard</div>'
                 '<div class="lema">DATOS CONFIABLES</div></div></div>', unsafe_allow_html=True)
-    st.selectbox("🌐 Idioma · Language · Idioma", list(idioma.IDIOMAS), key="idioma", on_change=_cambiar_idioma,
-                 format_func=lambda c_: f"{idioma.BANDERAS[c_]}  {idioma.IDIOMAS[c_]}", label_visibility="collapsed")
+    botones_idioma()
     if ss.get("usuario"):
         _yo = cuentas.datos_de(ss.usuario) or {}
         u1, u2 = st.columns([3, 2], vertical_alignment="center")
@@ -2116,7 +2137,9 @@ elif pagina == P_REQ:
         aplicar_modo(n_)
 
     def _req_ejemplo(n_, k_):
-        ss[k_] = rq.ejemplo(ss.tablas[n_]["limpia"])
+        idioma.fijar(ss["idioma"])                    # los callbacks corren antes que la página: aquí aún no hay idioma
+        _proteger_nombres()
+        ss[k_] = "\n".join(idioma.t(x) for x in rq.ejemplo(ss.tablas[n_]["limpia"]).split("\n"))
         req_de(n_)["archivo"] = None
         _req_escrito(n_, k_)
 
@@ -2314,6 +2337,9 @@ elif pagina == P_DETALLES:
     st.caption("Una fila por columna. Escribe la descripción de cada columna en la tabla; el resto lo calcula la app.")
     desc_cols = info.setdefault("columnas", {})
     dic = detalles.diccionario(t, desc_cols)
+    for c_ in dic.columns:                          # lo que calcula la app va en el idioma elegido; los nombres y descripciones, no
+        if c_ not in ("Columna", "Descripción") and pd.api.types.is_string_dtype(dic[c_]):
+            dic[c_] = dic[c_].map(lambda v_: idioma.t(v_) if isinstance(v_, str) else v_)
     ed = st.data_editor(dic, hide_index=True, width="stretch", key=f"ed_dicdatos_{nombre}",
                         disabled=[c for c in dic.columns if c != "Descripción"],
                         column_config={"Descripción": st.column_config.TextColumn(width="large")},
@@ -2634,7 +2660,7 @@ elif pagina == P_TRANSFORMAR:
                 ed_c = st.data_editor(pd.DataFrame([{"Cálculo": "Suma", "Columna": nums_[0] if nums_ else None, "Nombre": ""},
                                                     {"Cálculo": "Conteo", "Columna": None, "Nombre": "filas"}]),
                                       num_rows="dynamic", hide_index=True, width="stretch", key=f"txn_calc_{nombre}",
-                                      column_config={"Cálculo": st.column_config.SelectboxColumn(options=list(transformacion.AGREGACIONES)),
+                                      column_config={"Cálculo": st.column_config.SelectboxColumn(options=list(transformacion.AGREGACIONES), format_func=idioma.palabra),
                                                      "Columna": st.column_config.SelectboxColumn(options=list(df.columns))})
                 calcs = []
                 for _, r in ed_c.iterrows():
@@ -3982,7 +4008,8 @@ elif pagina == P_INFORME:
                 return [""] * len(col)
             return ["color:#13794a;font-weight:600" if d > 0.05 else ("color:#b42324;font-weight:600" if d < -0.05 else "")
                     for d in dif[col.name]]
-        st.dataframe(pf.style.apply(_color), hide_index=True, width="stretch")
+        pf = idioma.tabla(pf, renombrar=False)          # con estilo (Styler) no se traduce sola
+        st.dataframe(pf.style.apply(_color), hide_index=True, width="stretch", column_config=idioma.etiquetas(pf))
     st.markdown("##### 🧹 Calidad de datos")
     st.markdown(f"Antes de limpiar: **{an.fmt(t['resumen']['antes']['faltantes'])}** celdas faltantes y "
                 f"**{an.fmt(t['resumen']['antes']['duplicados'])}** filas duplicadas. Después: "
@@ -4024,7 +4051,7 @@ elif pagina == P_INFORME:
         empresa = ss.marca.get("empresa", "")
         e2, e3 = st.columns([1, 2])
         autor = e2.text_input("Preparado por", key="autor_inf")
-        titulo_inf = e3.text_input("Título", value=f"Informe ejecutivo · {nombre}", key=f"tit_{nombre}")
+        titulo_inf = e3.text_input("Título", value=idioma.t(f"Informe ejecutivo · {nombre}"), key=f"tit_{nombre}_{IDIOMA}")
         firma = (nombre, seg, comparables, ctx, empresa, autor, titulo_inf, len(df), json.dumps(t["resumen"]["despues"]),
                  gobierno.sello(ss.aprobacion.get(nombre)), tuple(p["id"] for p in pq_inf),
                  json.dumps(ss.pq_graficos.get(nombre, {}), sort_keys=True), json.dumps(ss.marca, sort_keys=True),

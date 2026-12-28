@@ -14,6 +14,7 @@ import plotly.io as pio
 from plotly.offline import get_plotlyjs
 
 from . import alertas as al
+from . import idioma
 
 
 def _e(t) -> str:
@@ -60,7 +61,7 @@ def armar(titulo: str, subtitulo: str, kpis: list[tuple], figuras: list[tuple], 
                   f"<th>Estado</th><th>Código</th></tr>{filas}</table></section>")
     ahora = dt.datetime.now().strftime("%d-%m-%Y %H:%M")
     return f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{idioma.actual()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_e(titulo)}</title>
 <style>
 :root {{ --c:{color}; }}

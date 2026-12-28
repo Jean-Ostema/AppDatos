@@ -1,0 +1,24 @@
+DataCleanboard para Mac
+=======================
+
+1. Arraste o DataCleanboard para a pasta Aplicativos («Applications» nesta janela).
+2. Abra o DataCleanboard em Aplicativos ou no Launchpad.
+
+Na primeira vez, o Mac pode dizer que «não é possível verificar» o DataCleanboard, porque ele ainda não tem a assinatura da Apple:
+   - Clique em «OK» (ou «Cancelar»).
+   - Abra Ajustes do Sistema → Privacidade e Segurança, desça até «Segurança» e clique em «Abrir Mesmo Assim».
+   - Abra o DataCleanboard de novo e confirme com «Abrir». Só é preciso fazer isso uma vez.
+   (No macOS 14 ou anterior, basta clicar com o botão direito no DataCleanboard → Abrir → Abrir.)
+
+O DataCleanboard abre no seu navegador (http://localhost:8501) e funciona sem internet. Também se abre uma janela do
+Terminal: para fechar o DataCleanboard, feche essa janela.
+
+O app abre no idioma do seu navegador. Para mudar, use os botões Español · English · Português no topo do menu.
+
+Requisitos: macOS 12 ou superior. Baixe a versão do seu Mac:
+   - Apple Silicon (M1, M2, M3, M4…): DataCleanboard_Mac_AppleSilicon.dmg
+   - Intel: DataCleanboard_Mac_Intel.dmg
+   (Menu Apple → Sobre Este Mac: «Chip Apple» = Apple Silicon; «Processador Intel» = Intel.)
+
+O nome anterior era DataLab. Se você já o tinha: abra o DataCleanboard uma vez e depois pode apagar o DataLab de
+Aplicativos. Seus dados e sua licença são mantidos.

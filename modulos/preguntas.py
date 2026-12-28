@@ -392,6 +392,7 @@ def tabla_presentable(res: pd.DataFrame) -> pd.DataFrame:
             t[c] = t[c].map(lambda x: fmt(x) if pd.notna(x) else "—")
         elif pd.api.types.is_datetime64_any_dtype(t[c]):
             t[c] = t[c].dt.strftime("%d-%m-%Y")
+    t.attrs["cifras_en_texto"] = True              # para que en inglés las cifras lleven coma de miles
     return t.rename(columns={"participacion": "Participación", "variacion": "Variación", "registros": "Registros",
                              "combinacion": "Combinación", "periodo": "Periodo", "mes": "Mes"})
 

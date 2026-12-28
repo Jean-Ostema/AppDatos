@@ -47,7 +47,7 @@ jobs:
           vol=$(hdiutil attach -nobrowse -readonly "$dmg" | grep -o '/Volumes/.*' | head -1)
           for f in DataCleanboard.app/Contents/MacOS/DataCleanboard DataCleanboard.app/Contents/Info.plist DataCleanboard.app/Contents/Resources/DataCleanboard.icns \
                    DataCleanboard.app/Contents/Resources/python/bin/python3 DataCleanboard.app/Contents/Resources/app/app.py \
-                   DataCleanboard.app/Contents/Resources/app/docs/producto.json Aplicaciones Léeme.txt; do
+                   DataCleanboard.app/Contents/Resources/app/docs/producto.json Applications Léeme.txt "Read me.txt" Leia-me.txt; do
             [ -e "$vol/$f" ] || { echo "Falta $f en el .dmg"; exit 1; }
           done
           ditto "$vol/DataCleanboard.app" /Applications/DataCleanboard.app

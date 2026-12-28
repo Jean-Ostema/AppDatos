@@ -1,7 +1,7 @@
 DataCleanboard para Mac
 ================
 
-1. Arrastra DataCleanboard a la carpeta Aplicaciones (la flecha de esta ventana).
+1. Arrastra DataCleanboard a la carpeta Aplicaciones («Applications» en esta ventana).
 2. Abre DataCleanboard desde Aplicaciones o desde Launchpad.
 
 La primera vez el Mac puede decir que «no puede verificar» DataCleanboard, porque todavía no tiene la firma de Apple:

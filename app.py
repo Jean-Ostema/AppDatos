@@ -1990,7 +1990,7 @@ if pagina == P_INICIO:
         st.selectbox("📐 Plantilla al cargar", ["Automática (si coincide)", "Ninguna"] + nombres_pl, key="plantilla_carga",
                      help="Una plantilla guarda las reglas de limpieza, métricas y contexto de un tipo de archivo. "
                           "En automático se aplica la que tenga al menos 80% de columnas en común. Créalas en «Plantillas y ajustes».")
-        with st.expander("⚙️ Opciones de lectura"):
+        with st.expander("⚙️ Opciones de lectura", key="panel_lectura"):
             st.text_input("Valores que cuentan como dato faltante (separados por coma)", key="faltantes_txt",
                           help='"NA" no está incluido a propósito: en muchos datos significa Norteamérica.')
             st.caption('`""` representa la celda vacía. Las opciones se aplican a los archivos que cargues después.')
@@ -2013,7 +2013,7 @@ if pagina == P_INICIO:
                    "público de Kaggle; al cargarlo, la app aplica sola su plantilla (métricas oficiales y verificaciones).")
 
 
-        with st.expander("🗄️ Conectar una base de datos (se actualiza sola)"):
+        with st.expander("🗄️ Conectar una base de datos (se actualiza sola)", key="panel_bases"):
             st.caption("PostgreSQL, MySQL, SQL Server o SQLite. Ejemplos de dirección:  \n"
                        "`postgresql://usuario:clave@servidor:5432/base`  \n"
                        "`mysql://usuario:clave@servidor:3306/base`  \n"

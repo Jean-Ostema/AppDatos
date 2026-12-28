@@ -613,12 +613,14 @@ def cuentas_web(u: dict) -> None:
         return
     lista = P.clientes()
     nuevas = [c for c in cuentas if not P.cuenta_ya_es_cliente(c, lista)]
-    c1, c2, c3, c4 = st.columns(4)
+    situacion = [P.situacion_cuenta(c) for c in cuentas]
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Cuentas", len(cuentas))
-    c2.metric("En prueba", sum(c.get("plan") in ("", "prueba") for c in cuentas))
-    c3.metric("Quieren contratar", sum(c.get("plan") not in ("", "prueba") for c in cuentas))
-    c4.metric("Sin pasar a clientes", len(nuevas))
-    df = pd.DataFrame([{"Fecha": c["fecha"], "Tipo": c.get("tipo"), "Empresa": c.get("empresa"), "Plan": c.get("plan"),
+    c2.metric("En prueba", situacion.count("En prueba"), help="Confirmaron su correo y están en sus días gratis.")
+    c3.metric("Prueba terminada", situacion.count("Prueba terminada"), help="Se acabaron sus días gratis y no han pagado: escríbeles para ofrecerles el plan.")
+    c4.metric("Sin confirmar correo", situacion.count("Correo sin confirmar"))
+    c5.metric("Sin pasar a clientes", len(nuevas))
+    df = pd.DataFrame([{"Fecha": c["fecha"], "Situación": s, "Tipo": c.get("tipo"), "Empresa": c.get("empresa"), "Plan elegido": c.get("plan"),
                         "Moneda": c.get("moneda"), "Contacto": c.get("nombre"),
                         "Correo": c.get("correo"), "Teléfono": c.get("telefono"), "Rubro": c.get("rubro"),
                         "Personas": c.get("tamano"), "Ciudad": c.get("ciudad"), "País": c.get("pais"),
@@ -626,7 +628,7 @@ def cuentas_web(u: dict) -> None:
                         "Correo confirmado": "✅ Sí" if c.get("confirmado") in (True, "TRUE", "true") else "No",
                         "Medio de pago": "✅ Registrado" if c.get("pago_registrado") in (True, "TRUE", "true") else "—",
                         "Cobro automático": "Sí" if c.get("cobro_automatico") else "No",
-                        "Ya es cliente": "No" if c in nuevas else "Sí"} for c in cuentas])
+                        "Ya es cliente": "No" if c in nuevas else "Sí"} for c, s in zip(cuentas, situacion)])
     st.dataframe(df, hide_index=True, use_container_width=True)
     st.download_button("⬇️ Descargar cuentas (CSV para Excel)", P.exportar_cuentas_csv(cuentas), "cuentas_web_datacleanboard.csv", "text/csv")
     if nuevas:

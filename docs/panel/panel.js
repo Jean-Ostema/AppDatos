@@ -110,10 +110,17 @@
 
   // ───────────── Mostrar ─────────────
   const estado = c => txt(c.estado) || "Sin estado";
+  // Misma regla que situacion_cuenta() en herramientas/panel.py: el plan no dice si alguien está probando o quiere pagar
+  function enPrueba(c, terminada) {
+    if (!si(c.confirmado) || /^(Pagado|Activa|Pausada|Eliminada)/.test(estado(c))) return false;
+    const f = fecha(c.fin_prueba) || (fecha(c.fecha) && new Date(fecha(c.fecha).getTime() + 14 * 864e5));
+    return (!!f && f.setHours(23, 59, 59, 999) < Date.now()) === terminada;
+  }
   const FILTROS = {
     "": ["Todas las cuentas", () => true],
     confirmar: ["Correo sin confirmar", c => !si(c.confirmado) && !/^Eliminada/.test(estado(c))],
-    contratar: ["Quieren contratar un plan", c => !["", "prueba"].includes(txt(c.plan)) && !/^(Pagado|Activa|Eliminada)/.test(estado(c))],
+    prueba: ["En prueba", c => enPrueba(c, false)],
+    terminada: ["Prueba terminada", c => enPrueba(c, true)],
     pagadas: ["Pagadas o activas", c => /^(Pagado|Activa)/.test(estado(c))],
     bajas: ["Pausadas o eliminadas", c => /^(Pausada|Eliminada)/.test(estado(c))]
   };

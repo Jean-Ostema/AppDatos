@@ -50,6 +50,19 @@ const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
       assert.equal(await p.locator(".fila").count(), 2); assert.equal(await p.evaluate(() => window.MAL), undefined);
       assert.equal(await p.locator("#lista img, #lista summary b b").count(), 0);
       assert(/119\.000/.test(await p.textContent("#cifras")));
+      // «En prueba» depende del correo confirmado y de los días, no del plan elegido
+      const con = async (f, cambios) => {
+        const [cab, f1] = g.hojas.Cuentas.f, antes = f1.slice(); Object.keys(cambios).forEach(k => { f1[cab.indexOf(k)] = cambios[k]; });
+        await p.selectOption("#filtro", f); await p.click("#actualizar"); await p.waitForFunction(() => document.getElementById("actualizar").textContent === "Actualizar");
+        const n = await p.locator(".fila").count(); g.hojas.Cuentas.f[1] = antes; return n;
+      };
+      const dias = n => new Date(Date.now() + n * 864e5);
+      assert.equal(await con("prueba", {}), 0);
+      assert.equal(await con("prueba", { confirmado: true, estado: "En prueba", fin_prueba: dias(3) }), 1);
+      assert.equal(await con("prueba", { confirmado: true, estado: "Sin medio de pago" }), 1);
+      assert.equal(await con("terminada", { confirmado: true, estado: "En prueba", fin_prueba: dias(-2) }), 1);
+      assert.equal(await con("prueba", { confirmado: true, estado: "Pagado" }), 0);
+      await con("", {});
       await p.fill("#buscar", "ferreteria"); assert.equal(await p.locator(".fila").count(), 1);
       await p.click(".fila summary"); await ancho();
       assert((await p.getAttribute(".contactar a >> nth=0", "href")).startsWith("https://wa.me/56911112222?"));

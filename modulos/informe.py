@@ -7,6 +7,7 @@ import re
 
 import pandas as pd
 
+from . import idioma
 from .analisis import fmt, pct
 
 
@@ -44,6 +45,7 @@ def perfil_fmt(perfil):
         return None
     base, dif, _ = perfil
     t = base.copy()
+    t.attrs["cifras_en_texto"] = True              # para que en inglés las cifras lleven coma de miles
     t["% del total"] = t["% del total"].map(pct)
     for m in base.columns[3:]:
         t[m] = [f"{fmt(v)} ({'+' if d >= 0 else ''}{fmt(d * 100, 1)}%)" for v, d in zip(base[m], dif[m])]
@@ -126,7 +128,7 @@ def generar_html(nombre, fuente, a, bitacora, resumen, contexto=""):
             ("Segmentos", str(len(a["composicion"])) if a["segmento"] else "—"),
             ("Pares |r| ≥ 0,7", str(len(a["fuertes"]))), ("Atípicos", pct(q["p_atipicos"]))]
     colores = {"Contexto": "#5b6b84", "Fortaleza": "#1a8f5a", "Oportunidad": "#b7791f", "Riesgo": "#c53030"}
-    h = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe · {html.escape(nombre)}</title>
+    h = f"""<!DOCTYPE html><html lang="{idioma.actual()}"><head><meta charset="utf-8"><title>Informe · {html.escape(nombre)}</title>
 <style>
 body{{font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#1f2937;max-width:980px;margin:32px auto;padding:0 24px}}
 h1{{color:#0f3d91;margin-bottom:4px}} h2{{color:#0f3d91;border-bottom:2px solid #e5e7eb;padding-bottom:4px;margin-top:32px}}

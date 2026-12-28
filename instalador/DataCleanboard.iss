@@ -2,7 +2,7 @@
 ; y no necesita Python (viene incluido). Compilar:  iscc DataCleanboard.iss  (después de preparar.ps1)
 #define AppName "DataCleanboard"
 #ifndef AppVersion
-  #define AppVersion "2.2.3"
+  #define AppVersion "2.2.4"
 #endif
 
 [Setup]

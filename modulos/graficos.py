@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from . import idioma
+
 # Paleta categórica en orden fijo (validada para daltonismo en pares adyacentes)
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 AZUL = "#257de0"
@@ -43,6 +45,7 @@ def _partir_titulo(titulo: str, ancho: int = 52) -> str:
     """Parte en varias líneas un título largo para que no quede cortado en gráficos angostos."""
     if not titulo:
         return titulo
+    titulo = idioma.t(titulo)            # antes de partirlo: por trozos ya no se reconocería la frase
     principal, sep, resto = titulo.partition("<br>")
     if len(principal) > ancho and "<" not in principal:
         lineas, actual = [], ""

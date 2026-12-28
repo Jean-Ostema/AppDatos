@@ -154,13 +154,14 @@ def anotar(envio: dict, ok: bool, detalle: str, cuando: dt.datetime | None = Non
 # ─────────────────────────── armar y enviar ───────────────────────────
 def armar(smtp: dict, envio: dict, adjuntos: list[tuple[str, bytes, str]], fecha: dt.datetime | None = None) -> EmailMessage:
     """adjuntos: [(nombre_archivo, bytes, tipo_mime)]."""
+    from .idioma import t
     fecha = fecha or dt.datetime.now()
     msg = EmailMessage()
-    msg["Subject"] = envio.get("asunto") or f"Informe {envio['tabla']} · {fecha:%d-%m-%Y}"
+    msg["Subject"] = envio.get("asunto") or f"{t('Informe')} {envio['tabla']} · {fecha:%d-%m-%Y}"
     msg["From"] = formataddr((smtp.get("nombre") or "DataCleanboard", smtp.get("remitente") or smtp["usuario"]))
     msg["To"] = ", ".join(envio["para"])
     msg["Message-ID"] = make_msgid(domain="datalab.local")
-    cuerpo = envio.get("mensaje") or ("Hola:\n\nTe enviamos el informe actualizado de «{tabla}» al {fecha}.\n\n"
+    cuerpo = envio.get("mensaje") or t("Hola:\n\nTe enviamos el informe actualizado de «{tabla}» al {fecha}.\n\n"
                                       "Este correo se envió automáticamente desde DataCleanboard.")
     msg.set_content(cuerpo.replace("{tabla}", envio["tabla"]).replace("{fecha}", f"{fecha:%d-%m-%Y %H:%M}"))
     for nombre, datos, mime in adjuntos:

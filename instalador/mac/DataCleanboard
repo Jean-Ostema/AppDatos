@@ -24,6 +24,8 @@ preparar() {   # primera vez o versión nueva: copia la app, conservando lo que 
   rm -rf "$APP" && mv "$nuevo" "$APP"
 }
 
+idioma_mac() { defaults read -g AppleLanguages 2>/dev/null | grep -oE '[a-z]{2}' | head -1; }   # es, en, pt…
+
 abierto() { /usr/bin/nc -z -G 1 127.0.0.1 "$PUERTO" >/dev/null 2>&1; }
 
 preparar
@@ -33,10 +35,20 @@ if [ ! -f "$HOME/.streamlit/credentials.toml" ]; then
 fi
 if [ "${1:-}" = "--servidor" ]; then
   cd "$APP" || exit 1
-  printf '\033]0;DataCleanboard - cierra esta ventana para salir\007'
-  echo "Abriendo DataCleanboard en tu navegador (http://127.0.0.1:$PUERTO)..."
-  echo "La primera vez puede tardar un minuto."
-  echo "Para cerrar DataCleanboard, cierra esta ventana."
+  case "$(idioma_mac)" in      # mensajes de esta ventana en el idioma del Mac (la app elige el suyo según el navegador)
+    en) printf '\033]0;DataCleanboard - close this window to exit\007'
+        echo "Opening DataCleanboard in your browser (http://127.0.0.1:$PUERTO)..."
+        echo "The first time it can take a minute."
+        echo "To close DataCleanboard, close this window." ;;
+    pt) printf '\033]0;DataCleanboard - feche esta janela para sair\007'
+        echo "Abrindo o DataCleanboard no seu navegador (http://127.0.0.1:$PUERTO)..."
+        echo "Na primeira vez pode demorar um minuto."
+        echo "Para fechar o DataCleanboard, feche esta janela." ;;
+    *)  printf '\033]0;DataCleanboard - cierra esta ventana para salir\007'
+        echo "Abriendo DataCleanboard en tu navegador (http://127.0.0.1:$PUERTO)..."
+        echo "La primera vez puede tardar un minuto."
+        echo "Para cerrar DataCleanboard, cierra esta ventana." ;;
+  esac
   sin_nav=false; [ -n "${DATALAB_SIN_NAVEGADOR:-}" ] && sin_nav=true
   exec "$PY" -m streamlit run app.py --server.headless "$sin_nav" --browser.gatherUsageStats false \
     --server.port "$PUERTO" --server.address 127.0.0.1

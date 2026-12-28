@@ -420,11 +420,10 @@ semántico, bloqueo de escrituras e inyección, transformaciones, detalles del d
 En **Inicio → Conectar una base de datos** pega la dirección de conexión, elige tablas o escribe una consulta SELECT y
 cada cuánto actualizar. La conexión se recuerda: al volver a abrir DataCleanboard, la tabla se refresca sola cuando toca.
 
-Para PostgreSQL o MySQL instala además los drivers (con el entorno activo):
-
-```
-pip install -r requirements-bases.txt
-```
+Los conectores de PostgreSQL, MySQL/MariaDB y SQL Server vienen incluidos (también en los instaladores). Direcciones:
+`postgresql://usuario:clave@servidor:5432/base`, `mysql://usuario:clave@servidor:3306/base` y
+`sqlserver://usuario:clave@servidor:1433/base`. Si la clave tiene símbolos, van codificados (@ es `%40`, # es `%23`).
+En Mac, SQL Server necesita macOS 14 o superior (macOS 13 si es Intel).
 
 ## Estructura
 

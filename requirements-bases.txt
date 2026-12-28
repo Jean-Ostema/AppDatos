@@ -1,3 +1,0 @@
-# Opcional: drivers para conectar a bases de datos externas
-psycopg2-binary   # PostgreSQL
-pymysql           # MySQL / MariaDB

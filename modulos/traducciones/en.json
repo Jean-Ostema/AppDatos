@@ -770,7 +770,7 @@
 "Errores": "Errors",
 "Escribe al menos un destinatario.": "Write at least one recipient.",
 "Escribe al menos una pregunta con su SQL de control.": "Write at least one question with its control SQL.",
-"Escribe cada pregunta como la haría un gerente y, al lado, el SQL que la responde, escrito a mano (es la «verdad»). Usa el nombre de la tabla entre comillas: \"{0}\". Solo se permiten consultas de lectura. Si la app debe NEGARSE a responder (por ejemplo «margen bruto», que no está en el modelo), escribe «SIN RESPUESTA» como control.": "Write each question as a manager would ask it and, next to it, the SQL that answers it, written by hand (it's the «truth»). Use the table name in quotes: \"{0}\". Only read queries are allowed. If the app must REFUSE to answer (for example «gross margin», which isn't in the model), write «SIN RESPUESTA» as the control.",
+"Escribe cada pregunta como la haría un gerente y, al lado, el SQL que la responde, escrito a mano (es la «verdad»). Usa el nombre de la tabla entre comillas: \"{0}\". Solo se permiten consultas de lectura. Si la app debe NEGARSE a responder (por ejemplo «margen bruto», que no está en el modelo), escribe «SIN RESPUESTA» como control.": "Write each question as a manager would ask it and, next to it, the SQL that answers it, written by hand (it's the «truth»). Use the table name in quotes: \"{0}\". Only read queries are allowed. If the app must REFUSE to answer (for example «gross margin», which isn't in the model), write «NO ANSWER» as the control.",
 "Escribe el nuevo valor solo donde quieras cambiarlo. Ej.: «Classic Cars» y «Vintage Cars» → «Autos».": "Write the new value only where you want to change it. E.g.: «Classic Cars» and «Vintage Cars» → «Cars».",
 "Escribe la fórmula.": "Write the formula.",
 "Escribe o pega aquí tu pregunta. Ej.: Total de venta por región": "Write or paste your question here. E.g.: Total sales by region",
@@ -2453,5 +2453,8 @@
 "conteo": "count",
 "promedio": "average",
 "frecuencia": "frequency",
-"Word, PDF o texto": "Word, PDF or text"
+"Word, PDF o texto": "Word, PDF or text",
+"tendencia": "trend",
+"<b>{0}</b><br>registros": "<b>{0}</b><br>records",
+"métrica oficial «{0}» = {1} donde {2}": "official metric «{0}» = {1} where {2}"
 }

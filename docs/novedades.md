@@ -1,6 +1,11 @@
-## DataCleanboard 2.2.4
+## DataCleanboard 2.2.5
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
+
+**Novedades de la versión 2.2.5**
+- El manual de usuario está en español, inglés y portugués, con las imágenes de la aplicación en cada idioma. Se descarga el del idioma que estés usando.
+- La aplicación entiende mejor las preguntas en inglés y portugués, como «Sales by product line in 2004» o «Vendas por linha de produto em 2004».
+- En «Inicio», el panel para conectar una base de datos ya no se cierra al pulsar Enter.
 
 **Novedades de la versión 2.2.4**
 - La aplicación se abre en el idioma de tu navegador (español, inglés o portugués) y tiene botones siempre a la vista, arriba del menú, para cambiarlo.

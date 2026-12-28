@@ -56,6 +56,12 @@ def resumen_valor(df: pd.DataFrame | None, max_filas=3) -> str:
 
 
 SIN_RESPUESTA = "SIN RESPUESTA"   # control para preguntas que la app debe rechazar (p. ej. «margen bruto»)
+_SIN_RESPUESTA = {SIN_RESPUESTA, "NO ANSWER", "SEM RESPOSTA"}   # como lo indica la página en cada idioma
+
+
+def es_sin_respuesta(sql_control: str) -> bool:
+    """¿El control dice que la app debe negarse? Se acepta en los tres idiomas."""
+    return sql_control.strip().upper() in _SIN_RESPUESTA
 
 
 def _agregados(sql: str) -> list[str]:
@@ -80,7 +86,7 @@ def tipo_error(sql_app: str | None, sql_control: str) -> str:
     """Clasifica un fallo como en la tabla de resultados del Lab 2: métrica, filtro o cálculo."""
     if not sql_app:
         return "no respondió"
-    if sql_control.strip().upper() == SIN_RESPUESTA:
+    if es_sin_respuesta(sql_control):
         return "inventó una respuesta"
     if _agregados(sql_app) != _agregados(sql_control):
         return "métrica"
@@ -111,7 +117,7 @@ def ejecutar(v: dict, tablas: dict, tabla: str, metricas: list, diccionario: dic
 
     Si sql_control es «SIN RESPUESTA», lo correcto es que la app se niegue (no hay métrica definida)."""
     df = tablas[tabla]
-    sin_resp = v["sql_control"].strip().upper() == SIN_RESPUESTA
+    sin_resp = es_sin_respuesta(v["sql_control"])
     out = dict(pregunta=v["pregunta"], sql_control=v["sql_control"], fecha=dt.datetime.now().isoformat(timespec="seconds"),
                sin_respuesta=sin_resp)
     control = None

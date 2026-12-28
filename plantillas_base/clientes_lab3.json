@@ -85,7 +85,7 @@
       "condicion": "\"segmento\" IN ('Premium', 'Corporativo')",
       "descripcion": "Clientes Premium o Corporativos",
       "dueno": "Gerencia Comercial",
-      "sinonimos": "vip",
+      "sinonimos": "vip, vip customers",
       "version": 1,
       "fecha": "2026-12-16"
     },
@@ -135,7 +135,7 @@
       "condicion": "\"ciudad\" IN ('Valparaíso', 'Viña del Mar')",
       "descripcion": "Valparaíso y Viña del Mar",
       "dueno": "Gerencia Comercial",
-      "sinonimos": "la costa, costa",
+      "sinonimos": "la costa, costa, coast, coast zone, coastal area",
       "version": 1,
       "fecha": "2026-12-16"
     },

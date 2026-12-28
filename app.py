@@ -1276,9 +1276,10 @@ def editor_marca(compacto=False):
 
 
 def botones_manual(clave, horizontal=True):
-    """Descarga del manual de usuario (PDF y Word) para entender y usar la app."""
-    archivos = [("📕 Manual en PDF", "Manual_de_usuario_DataCleanboard.pdf", "application/pdf"),
-                ("📘 Manual en Word", "Manual_de_usuario_DataCleanboard.docx",
+    """Descarga del manual de usuario (PDF y Word), en el idioma en que se está usando la app."""
+    base = "Manual_de_usuario_DataCleanboard" + ("" if IDIOMA == "es" else f"_{IDIOMA}")
+    archivos = [("📕 Manual en PDF", f"{base}.pdf", "application/pdf"),
+                ("📘 Manual en Word", f"{base}.docx",
                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document")]
     cols = st.columns(len(archivos)) if horizontal else [st.container() for _ in archivos]
     for col, (etq, arch, tipo) in zip(cols, archivos):
@@ -3594,7 +3595,7 @@ elif pagina == P_VERIF:
         preguntas = [dict(pregunta=str(r["Pregunta en español"]).strip(), sql_control=str(r["SQL de control (sin IA)"]).strip())
                      for _, r in ed.iterrows() if str(r["Pregunta en español"] or "").strip() and str(r["SQL de control (sin IA)"] or "").strip()]
         errores = [f"«{p['pregunta']}»: {consultas.validar_sql(p['sql_control'])[1]}" for p in preguntas
-                   if p["sql_control"].upper() != verificacion.SIN_RESPUESTA and not consultas.validar_sql(p["sql_control"])[0]]
+                   if not verificacion.es_sin_respuesta(p["sql_control"]) and not consultas.validar_sql(p["sql_control"])[0]]
         if not preguntas:
             st.error("Escribe al menos una pregunta con su SQL de control.")
         elif errores:

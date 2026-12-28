@@ -150,3 +150,36 @@ def test_avisa_si_no_hay_monto_o_hay_dos():
     dos = pd.DataFrame({"ciudad": ["Arica", "Talca"], "Monto Neto": [100.0, 200.0], "Monto total": [119.0, 238.0]})
     r = nl.responder("¿Cuánto vendimos por ciudad?", dos, "v", [], False)
     assert r["descripcion"] == "suma de Monto total" and "Monto Neto" in r["aviso"]
+
+
+@pytest.mark.parametrize("es, otras", [
+    ("Venta por línea de producto en 2004", ["Sales by product line in 2004", "Vendas por linha de produto em 2004"]),
+    ("¿Cuánto vendimos por línea de producto en 2004?", ["How much did we sell by product line in 2004?",
+                                                         "Quanto vendemos por linha de produto em 2004?"]),
+    ("¿Cuánto vendimos de motocicletas en Japón?", ["How much did we sell in motorcycles in Japan?",
+                                                    "Quanto vendemos de motocicletas no Japão?"]),
+    ("Top 3 países por venta en EMEA", ["Top 3 countries by sales in EMEA", "Top 3 países por vendas em EMEA"]),
+    ("¿Cuántos pedidos cancelados hubo?", ["How many cancelled orders were there?", "Quantos pedidos cancelados houve?"]),
+    ("Venta por mes en 2004", ["Sales by month in 2004", "Vendas por mês em 2004"]),
+    ("¿Cuántos clientes VIP hay en la zona costa?", ["How many VIP customers are there in the coast zone?",
+                                                     "Quantos clientes VIP há na zona costa?"]),
+])
+def test_ejemplos_del_manual_en_tres_idiomas(es, otras):
+    """Las preguntas que el manual pone de ejemplo dan la misma cifra en español, inglés y portugués."""
+    import json
+    from pathlib import Path
+
+    from modulos import carga, consultas, limpieza
+    raiz = Path(nl.__file__).resolve().parent.parent
+    csv, plantilla = ("clientes_lab3.csv", "clientes_lab3") if "VIP" in es else ("sales_data_sample.csv", "sample_sales_kaggle")
+    ruta = next(p for p in raiz.glob(f"*/{csv}"))
+    df = limpieza.limpiar(carga.leer_archivo(csv, ruta.read_bytes())[0]["df"], limpieza.Opciones())[0]
+    p = json.loads((raiz / "plantillas_base" / f"{plantilla}.json").read_text(encoding="utf-8").replace("{tabla}", "t"))
+
+    def filas(q):
+        r = nl.responder(q, df, "t", p["metricas"], False, p["diccionario"], p["terminos"])
+        return [tuple(f) for f in consultas.ejecutar(r["sql"], {"t": df}).values.tolist()]
+    esperado = filas(es)
+    assert esperado
+    for q in otras:
+        assert filas(q) == esperado, q

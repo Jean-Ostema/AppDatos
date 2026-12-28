@@ -327,3 +327,8 @@ def test_mis_graficos_todos_los_tipos():
     conteo = vs.calcular(df, vs.nuevo("📊 Columnas", eje="DEALSIZE", calculo="Conteo de filas"))
     assert conteo["valor"].sum() == len(df)
     assert vs.valido(df, vs.nuevo("🧱 Columnas apiladas", eje="PRODUCTLINE", valor="SALES")) is not None   # falta la leyenda
+
+
+def test_control_sin_respuesta_en_tres_idiomas():
+    for control in ("SIN RESPUESTA", "no answer", "Sem resposta"):
+        assert verificacion.tipo_error('SELECT COUNT(*) FROM "s"', control) == "inventó una respuesta"

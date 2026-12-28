@@ -2,9 +2,9 @@
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
+from streamlit.testing.v1 import AppTest, element_tree
 
-from modulos import consultas, idioma, nl, requerimiento
+from modulos import carga, consultas, idioma, nl, plantillas, requerimiento
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -166,3 +166,102 @@ def test_un_texto_visto_en_portugues_se_traduce_igual_al_ingles():
         assert idioma.t(texto) == "<b>7,823</b><br>records"
     finally:
         idioma.fijar(anterior)
+
+
+# ───────── textos que trae la app (plantillas) frente a los que escribe el usuario ─────────
+@pytest.mark.parametrize("lang, periodo, anio, cantidad, mas", [
+    ("en", "06-01-2003 to 31-05-2005", "sales 2004", "1,200 records", "… and 7 more"),
+    ("pt", "06-01-2003 a 31-05-2005", "venda 2004", "1.200 registros", "… e 7 mais")])
+def test_periodo_anio_y_cantidades(lang, periodo, anio, cantidad, mas):
+    idioma.fijar(lang)
+    assert [idioma.t(x) for x in ("06-01-2003 a 31-05-2005", "venta 2004", "1.200 registros", "… y 7 más")] == [
+        periodo, anio, cantidad, mas]
+
+
+@pytest.mark.parametrize("lang", ["en", "pt"])
+def test_todas_las_plantillas_incluidas_estan_traducidas(lang):
+    # iguales en los dos idiomas: una fuente con su enlace o «Comercial» en portugués
+    exactos, _ = idioma._diccionario(lang)
+    faltan = [x for x in plantillas.textos_incluidos() if x not in exactos and idioma.en_idioma(x, lang) == x and "http" not in x]
+    nombres = {x["nombre"].replace("_", " ") for p in plantillas._incluidas() for x in p["metricas"] + p["terminos"]}
+    assert not faltan and not [n for n in nombres if n not in exactos]
+
+
+def test_lo_que_escribe_el_usuario_no_se_traduce():
+    incluida = plantillas._incluidas()[1]["metricas"][0]
+    suya = {**incluida, "sql": 'SUM("Monto")', "descripcion": "Venta con IVA"}
+    assert incluida["nombre"] == "venta"
+    assert "venta" not in plantillas.nombres_del_usuario([incluida], [])
+    assert "venta" in plantillas.nombres_del_usuario([suya], []) and "venta" in plantillas.nombres_del_usuario([], [])
+    idioma.fijar("en")
+    idioma.proteger(plantillas.nombres_del_usuario([suya], []))
+    try:
+        assert idioma.t("venta") == "venta" and idioma.t("Línea base · venta 2003") == "Baseline · venta 2003"
+    finally:
+        idioma.proteger([])
+    texto = "Una línea de pedido (ORDERNUMBER + ORDERLINENUMBER)"
+    assert idioma.original(idioma.t(texto), texto) == idioma.original(idioma.en_idioma(texto, "pt"), texto) == texto
+    assert idioma.original("One row per order", texto) == "One row per order"
+
+
+@pytest.fixture
+def opciones_traducidas(monkeypatch):
+    """AppTest busca el valor interno (en español) entre las opciones ya traducidas: aquí también lo busca traducido."""
+    class Opciones(list):
+        def index(self, valor, *a):
+            for v in (valor, idioma.en_idioma(valor, "en"), idioma.en_idioma(valor, "pt")):
+                if v in self:
+                    return super().index(v)
+            return 0
+    for nombre in ("Radio", "Selectbox"):
+        clase = getattr(element_tree, nombre)
+
+        def nuevo(self, *a, _init=clase.__init__, **k):
+            _init(self, *a, **k)
+            self.options = Opciones(self.options)
+        monkeypatch.setattr(clase, "__init__", nuevo)
+
+
+def _html(at):
+    return "\n".join(str(m.value) for m in at.markdown)
+
+
+def test_ficha_en_el_idioma_elegido_y_lo_escrito_se_respeta(opciones_traducidas):
+    tabla = "sales_data_sample"
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=240)
+    at.query_params["lang"] = "en"
+    at.run()
+    at.button(key=f"ej_{tabla}.csv").click().run()
+    at.session_state["menu_completo"] = True
+    at.run()
+    at.session_state["pagina"] = "📋  Ficha de los datos"
+    at.run()
+    assert not at.exception
+    original = at.session_state["detalles"][tabla]["decision"]
+    assert original.startswith("Qué territorio")                     # por dentro sigue el texto de la plantilla
+    assert at.text_input(key=f"dec_{tabla}_en").value == idioma.en_idioma(original, "en") != original
+    html = _html(at)
+    assert "sales 2004" in html and "Baseline · sales 2003" in html and "06-01-2003 to 31-05-2005" in html
+    assert "venta 2004" not in html
+    # cambia de idioma sin haber editado: la decisión también cambia
+    at.session_state["idioma"] = "pt"
+    at.run()
+    assert at.text_input(key=f"dec_{tabla}_pt").value == idioma.en_idioma(original, "pt")
+    # lo que escribe la persona queda igual en los otros idiomas
+    at.text_input(key=f"dec_{tabla}_pt").input("Minha decisão: revisar venta").run()
+    at.session_state["idioma"] = "en"
+    at.run()
+    assert at.text_input(key=f"dec_{tabla}_en").value == at.session_state["detalles"][tabla]["decision"] == "Minha decisão: revisar venta"
+
+
+@pytest.mark.parametrize("lang", ["en", "pt"])
+def test_los_nombres_que_se_ven_se_entienden_al_preguntar(lang):
+    p = plantillas._incluidas()[1]
+    df = carga.leer_archivo("sales_data_sample.csv", (RAIZ / "datos_ejemplo" / "sales_data_sample.csv").read_bytes())[0]["df"]
+    mets, terms = ([{**x, "tabla": "t"} for x in p[k]] for k in ("metricas", "terminos"))
+    for x in mets:
+        q = idioma.en_idioma(x["nombre"].replace("_", " "), lang)
+        assert nl.interpretar_reglas(q, df, "t", mets, p["diccionario"], terms)["metrica_oficial"] == x["nombre"], q
+    for x in terms:
+        q = idioma.en_idioma(x["nombre"], lang)
+        assert nl.interpretar_reglas(q, df, "t", mets, p["diccionario"], terms)["terminos"] == [x["nombre"]], q

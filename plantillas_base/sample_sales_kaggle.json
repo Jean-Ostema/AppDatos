@@ -182,7 +182,14 @@
       "Europa": "EMEA",
       "Asia Pacífico": "APAC",
       "mercado Japón": "Japan",
-      "mercado japonés": "Japan"
+      "mercado japonés": "Japan",
+      "North America": "NA",
+      "América do Norte": "NA",
+      "Europe": "EMEA",
+      "Asia Pacific": "APAC",
+      "Ásia-Pacífico": "APAC",
+      "Japan market": "Japan",
+      "mercado Japão": "Japan"
     },
     "__columnas__": {
       "línea": "PRODUCTLINE",

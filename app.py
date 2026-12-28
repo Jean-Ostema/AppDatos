@@ -1306,6 +1306,16 @@ def excel_bytes(hojas: dict):
     return buf.getvalue()
 
 
+def en_cuadro(texto):
+    """Texto para un cuadro editable: el que trae la app se muestra en el idioma elegido; el del usuario, tal cual."""
+    return idioma.t(texto) if texto in plantillas.textos_incluidos() else (texto or "")
+
+
+def del_cuadro(mostrado, texto):
+    """Lo que se guarda de un cuadro llenado con en_cuadro(): el original si nadie lo cambió, o lo que se escribió."""
+    return idioma.original(mostrado, texto) if texto in plantillas.textos_incluidos() else mostrado
+
+
 def selector_tabla(clave, etiqueta="Archivo / tabla"):
     nombres = list(ss.tablas)
     idx = nombres.index(ss.activa) if ss.activa in nombres else 0
@@ -1708,8 +1718,8 @@ guardar_sesion()
 
 
 def _proteger_nombres():
-    """Los nombres de tablas y columnas del usuario se muestran tal cual, en cualquier idioma."""
-    nombres = set(ss.tablas)
+    """Los nombres de tablas, columnas, métricas y términos del usuario se muestran tal cual, en cualquier idioma."""
+    nombres = set(ss.tablas) | plantillas.nombres_del_usuario(ss.metricas, ss.terminos)
     for t_ in ss.tablas.values():
         for k_ in ("original", "base", "limpia"):
             d_ = t_.get(k_)
@@ -2289,12 +2299,12 @@ elif pagina == P_DETALLES:
         st.markdown("#### 🎯 Decisión que apoya y métrica principal")
         mets_t = [m["nombre"] for m in ss.metricas if m["tabla"] == nombre]
         d1, d2 = st.columns([2.2, 1])
-        dec = d1.text_input("Decisión de negocio", value=info.get("decision", ""), key=f"dec_{nombre}",
+        dec = d1.text_input("Decisión de negocio", value=en_cuadro(info.get("decision")), key=f"dec_{nombre}_{IDIOMA}",
                             placeholder="Ej.: qué territorio y línea de producto revisar cada trimestre")
         mp_ops = ["(ninguna)"] + mets_t
         mp = d2.selectbox("Métrica principal", mp_ops, key=f"mp_{nombre}",
                           index=mp_ops.index(info.get("metrica_principal")) if info.get("metrica_principal") in mp_ops else 0)
-        info["decision"] = dec.strip()
+        info["decision"] = del_cuadro(dec.strip(), info.get("decision"))
         info["metrica_principal"] = None if mp == "(ninguna)" else mp
         kp = kpi_principal(nombre) if info["metrica_principal"] else None
         if kp:
@@ -2318,11 +2328,11 @@ elif pagina == P_DETALLES:
                 vals = {}
                 for clave, etiqueta, ayuda in detalles.CAMPOS:
                     if clave in ("descripcion", "notas"):
-                        vals[clave] = st.text_area(etiqueta, value=info.get(clave, ""), placeholder=ayuda, height=90)
+                        vals[clave] = st.text_area(etiqueta, value=en_cuadro(info.get(clave)), placeholder=ayuda, height=90)
                     else:
-                        vals[clave] = st.text_input(etiqueta, value=info.get(clave, ""), placeholder=ayuda)
+                        vals[clave] = st.text_input(etiqueta, value=en_cuadro(info.get(clave)), placeholder=ayuda)
                 if st.form_submit_button("💾 Guardar detalles", type="primary"):
-                    info.update({k: v.strip() for k, v in vals.items()})
+                    info.update({k: del_cuadro(v.strip(), info.get(k)) for k, v in vals.items()})
                     st.rerun()
     with der:
         st.markdown("#### 🧾 Ficha técnica")
@@ -2343,13 +2353,14 @@ elif pagina == P_DETALLES:
     for c_ in dic.columns:                          # lo que calcula la app va en el idioma elegido; los nombres y descripciones, no
         if c_ not in ("Columna", "Descripción") and pd.api.types.is_string_dtype(dic[c_]):
             dic[c_] = dic[c_].map(lambda v_: idioma.t(v_) if isinstance(v_, str) else v_)
-    ed = st.data_editor(dic, hide_index=True, width="stretch", key=f"ed_dicdatos_{nombre}",
+    dic["Descripción"] = dic["Descripción"].map(en_cuadro)
+    ed = st.data_editor(dic, hide_index=True, width="stretch", key=f"ed_dicdatos_{nombre}_{IDIOMA}",
                         disabled=[c for c in dic.columns if c != "Descripción"],
                         column_config={"Descripción": st.column_config.TextColumn(width="large")},
                         height=min(600, 36 * (len(dic) + 1) + 4))
     c1, c2, c3, _ = st.columns([1.2, 1.2, 1.2, 2])
     if c1.button("💾 Guardar descripciones", key=f"det_guardar_{nombre}"):
-        info["columnas"] = {r["Columna"]: str(r["Descripción"]).strip() for _, r in ed.iterrows()
+        info["columnas"] = {r["Columna"]: del_cuadro(str(r["Descripción"]).strip(), desc_cols.get(r["Columna"])) for _, r in ed.iterrows()
                             if isinstance(r["Descripción"], str) and r["Descripción"].strip()}
         st.success(f"{len(info['columnas'])} descripciones guardadas. Guárdalas en una plantilla para que vuelvan el próximo mes.")
     dic_dl = detalles.diccionario(t, info.get("columnas"))
@@ -3099,7 +3110,7 @@ elif pagina == P_CONSULTAS:
         cols_ej = st.columns(len(ejemplos))
         for i, ej in enumerate(ejemplos):
             if cols_ej[i].button(ej, key=f"ej_preg_{nombre}_{i}", width="stretch"):
-                ss[f"preg_{nombre}"] = ej
+                ss[f"preg_{nombre}"] = idioma.t(ej)
         pregunta = st.text_input("Tu pregunta", key=f"preg_{nombre}", placeholder="Ej.: ¿Cuánto vendimos por categoría en 2025?")
         usar_ia = st.toggle("Usar IA si está configurada", value=True, key="usar_ia")
         if pregunta.strip():
@@ -3328,7 +3339,7 @@ elif pagina == P_CONSULTAS:
             sel = st.selectbox("Métrica", existentes)
             base = next((m for m in ss.metricas if m["nombre"] == sel), None)
             with st.form("form_metrica", clear_on_submit=False):
-                mn = st.text_input("Nombre (sin espacios)", value=base["nombre"] if base else "", disabled=base is not None)
+                mn = st.text_input("Nombre (sin espacios)", value=idioma.t(base["nombre"]) if base else "", disabled=base is not None)
                 tabla_opts = list(ss.tablas)
                 mt = st.selectbox("Tabla", tabla_opts, index=tabla_opts.index(base["tabla"]) if base and base["tabla"] in tabla_opts else 0)
                 cols_t = ", ".join(f'"{c}"' for c in ss.tablas[mt]["limpia"].columns)
@@ -3336,11 +3347,13 @@ elif pagina == P_CONSULTAS:
                                    placeholder='SUM("Venta")', help=f"Columnas de la tabla: {cols_t}")
                 mf = st.text_input("Regla / filtro (opcional)", value=base["filtro"] if base else "",
                                    placeholder="\"estado\" <> 'Cancelado'")
-                md = st.text_input("Descripción", value=base["descripcion"] if base else "")
-                mdu = st.text_input("Dueño (quién aprueba cambios)", value=base["dueno"] if base else "")
-                msi = st.text_input("Sinónimos", value=base["sinonimos"] if base else "", placeholder="ventas, facturación, ingresos")
+                md = st.text_input("Descripción", value=en_cuadro(base["descripcion"]) if base else "")
+                mdu = st.text_input("Dueño (quién aprueba cambios)", value=en_cuadro(base["dueno"]) if base else "")
+                msi = st.text_input("Sinónimos", value=en_cuadro(base["sinonimos"]) if base else "", placeholder="ventas, facturación, ingresos")
                 if st.form_submit_button("Guardar métrica", type="primary"):
                     nombre_m = base["nombre"] if base else mn.strip().replace(" ", "_")
+                    if base:
+                        md, mdu, msi = (del_cuadro(x, base[k]) for x, k in ((md, "descripcion"), (mdu, "dueno"), (msi, "sinonimos")))
                     if not nombre_m or not ms.strip() or not mdu.strip():
                         st.error("La métrica necesita nombre, fórmula y dueño.")
                     else:
@@ -3443,15 +3456,17 @@ elif pagina == P_CONSULTAS:
         sel_t = st.selectbox("Término", ["(nuevo)"] + [x["nombre"] for x in ter_t], key=f"sel_term_{td}")
         bt = next((x for x in ter_t if x["nombre"] == sel_t), None)
         with st.form(f"form_termino_{td}"):
-            tn = st.text_input("Nombre del término", value=bt["nombre"] if bt else "", disabled=bt is not None,
-                               placeholder="pedidos grandes")
+            tn = st.text_input("Nombre del término", value=idioma.t(bt["nombre"]) if bt else "", disabled=bt is not None,
+                               placeholder=idioma.palabra("pedidos grandes"))
             tc = st.text_input("Condición (SQL)", value=bt["condicion"] if bt else "", placeholder="\"DEALSIZE\" = 'Large'",
                                help="Columnas: " + ", ".join(f'"{c}"' for c in ss.tablas[td]["limpia"].columns))
-            tdsc = st.text_input("Descripción", value=bt["descripcion"] if bt else "")
-            tdu = st.text_input("Dueño (quién aprueba cambios)", value=bt["dueno"] if bt else "")
-            tsi = st.text_input("Sinónimos", value=bt.get("sinonimos", "") if bt else "", placeholder="negocios grandes")
+            tdsc = st.text_input("Descripción", value=en_cuadro(bt["descripcion"]) if bt else "")
+            tdu = st.text_input("Dueño (quién aprueba cambios)", value=en_cuadro(bt["dueno"]) if bt else "")
+            tsi = st.text_input("Sinónimos", value=en_cuadro(bt.get("sinonimos")) if bt else "", placeholder="negocios grandes")
             if st.form_submit_button("Guardar término", type="primary"):
                 nombre_t = bt["nombre"] if bt else tn.strip().lower()
+                if bt:
+                    tdsc, tdu, tsi = (del_cuadro(x, bt.get(k)) for x, k in ((tdsc, "descripcion"), (tdu, "dueno"), (tsi, "sinonimos")))
                 if not nombre_t or not tc.strip() or not tdu.strip():
                     st.error("El término necesita nombre, condición y dueño.")
                 else:
@@ -3584,17 +3599,19 @@ elif pagina == P_VERIF:
         if b2_.button("Cargar batería", width="stretch", key=f"bat_cargar_{nombre}"):
             ss.verificaciones[nombre] = [dict(x) for x in bats[bat_sel]]
             ss.verif_res.pop(nombre, None)
-            ss.pop(f"ed_verif_{nombre}", None)
+            ss.pop(f"ed_verif_{nombre}_{IDIOMA}", None)
             st.rerun()
     base_ed = pd.DataFrame(actuales or [{"pregunta": "", "sql_control": f'SELECT COUNT(*) AS control\nFROM "{nombre}"'}])
+    base_ed["pregunta"] = base_ed["pregunta"].map(en_cuadro)
     ed = st.data_editor(base_ed.rename(columns={"pregunta": "Pregunta en español", "sql_control": "SQL de control (sin IA)"}),
-                        num_rows="dynamic", hide_index=True, width="stretch", key=f"ed_verif_{nombre}",
+                        num_rows="dynamic", hide_index=True, width="stretch", key=f"ed_verif_{nombre}_{IDIOMA}",
                         column_config={"Pregunta en español": st.column_config.TextColumn(width="medium"),
                                        "SQL de control (sin IA)": st.column_config.TextColumn(width="large")})
     c1, c2, c3 = st.columns([1.3, 1.3, 2])
     usar_ia_v = c3.toggle("Usar IA si está configurada", value=True, key="usar_ia_verif")
     if c1.button("▶ Ejecutar verificación", type="primary", width="stretch"):
-        preguntas = [dict(pregunta=str(r["Pregunta en español"]).strip(), sql_control=str(r["SQL de control (sin IA)"]).strip())
+        incluidas_ = {en_cuadro(q): q for q in (x["pregunta"] for x in actuales)}      # sin cambios: se ejecuta la original
+        preguntas = [dict(pregunta=incluidas_.get(str(r["Pregunta en español"]).strip(), str(r["Pregunta en español"]).strip()), sql_control=str(r["SQL de control (sin IA)"]).strip())
                      for _, r in ed.iterrows() if str(r["Pregunta en español"] or "").strip() and str(r["SQL de control (sin IA)"] or "").strip()]
         errores = [f"«{p['pregunta']}»: {consultas.validar_sql(p['sql_control'])[1]}" for p in preguntas
                    if not verificacion.es_sin_respuesta(p["sql_control"]) and not consultas.validar_sql(p["sql_control"])[0]]
@@ -3616,7 +3633,7 @@ elif pagina == P_VERIF:
             st.rerun()
     if c2.button("💡 Usar preguntas sugeridas", width="stretch"):
         ss.verificaciones[nombre] = verificacion.sugeridas(df, nombre, [m for m in ss.metricas if m["tabla"] == nombre])
-        ss.pop(f"ed_verif_{nombre}", None)
+        ss.pop(f"ed_verif_{nombre}_{IDIOMA}", None)
         st.rerun()
 
     res_v = ss.verif_res.get(nombre)
@@ -3808,18 +3825,19 @@ elif pagina == P_AJUSTES:
             nombre = selector_tabla("sel_plantilla")
             t = ss.tablas[nombre]
             with st.form("form_plantilla"):
-                pn = st.text_input("Nombre de la plantilla", value=t.get("plantilla") or f"Reporte {nombre}")
+                pn = st.text_input("Nombre de la plantilla", value=t.get("plantilla") or idioma.t(f"Reporte {nombre}"))
                 req = st.multiselect("Columnas obligatorias", list(t["limpia"].columns),
                                      default=[c for c in (t.get("requeridas") or list(t["limpia"].columns)) if c in t["limpia"].columns])
                 cands = ["(automático)"] + an.candidatas_segmento(t["limpia"])
                 pref = ss.segmento_pref.get(nombre)
                 seg = st.selectbox("Segmento para el informe", cands, index=cands.index(pref) if pref in cands else 0)
-                ctx = st.text_area("Contexto de negocio", value=ss.contexto.get(nombre, ""))
+                ctx = st.text_area("Contexto de negocio", value=en_cuadro(ss.contexto.get(nombre)))
                 comp = st.checkbox("Los segmentos se pueden comparar como mejores o peores", value=ss.comparables.get(nombre, False))
                 st.caption(f"Incluye las reglas de limpieza, {len(t.get('pasos') or [])} pasos de transformación, {sum(m['tabla'] == nombre for m in ss.metricas)} métricas oficiales, "
                            f"{sum(len(m) for m in ss.diccionario.get(nombre, {}).values())} equivalencias del diccionario y "
                            f"{len(ss.verificaciones.get(nombre, []))} preguntas de verificación de esta tabla.")
                 if st.form_submit_button("💾 Guardar plantilla", type="primary"):
+                    ctx = del_cuadro(ctx, ss.contexto.get(nombre))
                     pl = plantillas.crear(pn.strip() or nombre, t["original"].columns.map(lambda c: str(c).strip()), req, t["opciones"],
                                           None if seg == "(automático)" else seg, comp, ctx, ss.metricas, nombre,
                                           ss.diccionario.get(nombre), ss.verificaciones.get(nombre), t.get("conocidas"),
@@ -3905,9 +3923,10 @@ elif pagina == P_INFORME:
                            key=f"seg_inf_{nombre}")
         seg = None if seg == "(sin segmentar)" else seg
     with c3:
-        ctx = st.text_area("Contexto de negocio (qué son los datos y para qué se usan)", value=ss.contexto.get(nombre, ""),
+        ctx = st.text_area("Contexto de negocio (qué son los datos y para qué se usan)", value=en_cuadro(ss.contexto.get(nombre)),
                            height=80, placeholder="Ej.: análisis químicos de vinos de tres variedades; no hay variedades mejores ni peores.",
-                           key=f"ctx_{nombre}")
+                           key=f"ctx_{nombre}_{IDIOMA}")
+        ctx = del_cuadro(ctx, ss.contexto.get(nombre))
         ss.contexto[nombre] = ctx
     comparables = st.checkbox("Los segmentos se pueden comparar como mejores o peores (por ejemplo, sucursales o vendedores)",
                               value=ss.comparables.get(nombre, False), key=f"comp_{nombre}",

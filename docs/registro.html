@@ -10,6 +10,7 @@
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="idiomas.js"></script>
 <script src="iconos.js"></script>
 <style>
 main > .cont, .portada .cont { max-width:920px; }
@@ -394,7 +395,7 @@ function dibujarPlanes() {
   const anual = document.querySelector('input[name="ciclo"]:checked').value === "anio";
   planes.forEach(pl => {
     const v = DLMoneda.precio(P, pl, anual ? "anio" : "mes", monedaDe());
-    items.push({ id: pl.id, nombre: pl.nombre, det: t("p_dias").replace("{d}", dias) + " · " +
+    items.push({ id: pl.id, nombre: DLIdioma.tr(pl.nombre), det: t("p_dias").replace("{d}", dias) + " · " +
                  (v ? t("p_luego").replace("{p}", precio(v) + (anual ? t("al_anio") : t("al_mes"))) : t("a_convenir")) });
   });
   if (P && !items.some(x => x.id === planElegido)) planElegido = (planes.find(p => p.destacado) || planes[0] || {}).id || "";
@@ -415,7 +416,7 @@ function ivaTxt(mon) { const iv = DLMoneda.iva(P, mon); return iv ? ", " + t("iv
 function textoCobro(idPlan, ciclo, mon, desde) {
   const pl = ((P && P.planes) || []).find(p => p.id === idPlan); if (!pl) return "";
   const v = DLMoneda.precio(P, pl, ciclo, mon), dias = (P && P.prueba_dias) || 14;
-  return t("aviso_cobro").replace("{d}", dias).replace("{f}", finPrueba(desde)).replace("{p}", pl.nombre)
+  return t("aviso_cobro").replace("{d}", dias).replace("{f}", finPrueba(desde)).replace("{p}", DLIdioma.tr(pl.nombre))
     .replace("{m}", v ? precio(v, mon) + (ciclo === "anio" ? t("al_anio") : t("al_mes")) + ivaTxt(mon) : t("a_convenir"));
 }
 // El paso «Registra tu medio de pago» se muestra solo cuando algún plan tiene su enlace de pago
@@ -687,7 +688,7 @@ function mostrarPago(c) {
   const pl = ((P && P.planes) || []).find(p => p.id === c.plan) || {}, mon = c.moneda || monedaDe(c.pais_codigo);
   const ciclo = c.ciclo === "anual" ? "anio" : "mes";
   $("pp-titulo").textContent = t("pp_titulo").replace("{n}", String(c.nombre || "").split(" ")[0] || c.empresa);
-  $("pp-texto").textContent = t("pp_texto").replace("{p}", pl.nombre || "").replace("{d}", (P && P.prueba_dias) || 14);
+  $("pp-texto").textContent = t("pp_texto").replace("{p}", DLIdioma.tr(pl.nombre || "")).replace("{d}", (P && P.prueba_dias) || 14);
   $("pp-aviso").replaceChildren(el("b", t("aviso_t") + " "), document.createTextNode(textoCobro(c.plan, ciclo, mon, c.fecha)));
   const b = $("pp-boton"); b.href = enlacePago(c);
   // Al volver de la página de pago, el proveedor agrega datos a la dirección (Mercado Pago: preapproval_id)
@@ -719,11 +720,11 @@ function mostrarListo(c) {
   const caja = $("pago"), boton = $("p-boton"), s = (P && P.soporte) || {}, wa = String(s.whatsapp || "").replace(/\D/g, "");
   caja.hidden = !pl || !!c.pago_registrado || !!enlacePago(c);
   if (!caja.hidden) {
-    const msj = t("msj_pago").replace("{e}", c.empresa).replace("{p}", pl.nombre).replace("{c}", c.ciclo === "anual" ? t("anio") : t("mes"));
-    $("p-titulo").textContent = t("p_pagar_t").replace("{p}", pl.nombre); $("p-texto").textContent = t("p_contacto");
+    const msj = t("msj_pago").replace("{e}", c.empresa).replace("{p}", DLIdioma.tr(pl.nombre)).replace("{c}", c.ciclo === "anual" ? t("anio") : t("mes"));
+    $("p-titulo").textContent = t("p_pagar_t").replace("{p}", DLIdioma.tr(pl.nombre)); $("p-texto").textContent = t("p_contacto");
     boton.target = "_blank";
     if (wa) { boton.textContent = t("p_wa"); boton.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(msj); }
-    else if (s.correo) { boton.textContent = t("p_correo"); boton.target = ""; boton.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataCleanboard: " + pl.nombre) + "&body=" + encodeURIComponent(msj); }
+    else if (s.correo) { boton.textContent = t("p_correo"); boton.target = ""; boton.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataCleanboard: " + DLIdioma.tr(pl.nombre)) + "&body=" + encodeURIComponent(msj); }
     else { boton.textContent = t("p_form"); boton.target = ""; boton.href = "./#contacto"; }
   }
   dibujarMiCuenta(c);
@@ -774,6 +775,7 @@ try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[n
 $("anio").textContent = new Date().getFullYear();
 if (enlaceCorreo.length) $("form-registro").hidden = true;
 dibujar();
+DLIdioma.listo.then(() => { if (P) dibujar(); });
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   P = p; dibujar(); consultarPlanilla();
   // Vuelta desde la página de pago: Mercado Pago agrega «preapproval_id»; otros proveedores, «pago=ok»

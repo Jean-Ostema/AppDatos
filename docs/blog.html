@@ -17,6 +17,7 @@
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="idiomas.js"></script>
 <script src="iconos.js"></script>
 <script src="cuenta.js"></script>
 <style>
@@ -230,7 +231,7 @@ function texto(a) { const x = a[idioma] || {}; return x.titulo ? { ...x, traduci
 function fecha(f) { try { return new Date(f + "T12:00:00").toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return f; } }
 function minutos(s) { return Math.max(1, Math.ceil(String(s || "").split(/\s+/).length / 200)); }
 function nombreCat(k) { const c = (D.categorias || {})[k]; return c ? (c[idioma] || c.es || k) : k; }
-function imagenSegura(u) { u = String(u || "").trim(); return /^https:\/\/[^\s"'()]+$/i.test(u) || /^img\/[\w./-]+$/.test(u) ? u : ""; }
+function imagenSegura(u) { u = String(u || "").trim(); return /^https:\/\/[^\s"'()]+$/i.test(u) || /^img\/[\w./-]+$/.test(u) ? DLIdioma.imagen(u) : ""; }
 function publicados() {
   return (D.articulos || []).filter(a => a.publicado !== false && a.id && (a.es || {}).titulo)
     .sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));

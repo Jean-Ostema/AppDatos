@@ -1,7 +1,7 @@
 // DataCleanboard como app del teléfono: guarda la "cáscara" (pantalla de inicio, íconos y estilos) para que el ícono abra
 // rápido y muestre un aviso claro si no hay internet. Primero intenta la red, así cada cambio de la web se ve al tiro.
-const CACHE = "datalab-movil-v2";
-const BASE = ["./", "./index.html", "./app/", "./app/index.html", "./manifest.webmanifest", "./tema.css", "./tema.js", "./iconos.js", "./fuentes/archivo.woff2",
+const CACHE = "datalab-movil-v3";
+const BASE = ["./", "./index.html", "./app/", "./app/index.html", "./manifest.webmanifest", "./tema.css", "./tema.js", "./iconos.js", "./idiomas.js", "./traducciones.json", "./fuentes/archivo.woff2",
   "./producto.json", "./favicon.ico", "./img/logo.png", "./img/icono-192.png", "./img/icono-512.png", "./img/apple-touch-icon.png"];
 
 self.addEventListener("install", ev => {

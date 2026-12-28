@@ -482,6 +482,14 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   después», los 3 artículos más recientes y un llamado final a descargar o contratar; en el celular el menú se abre con ☰. Todas las páginas tienen
   un botón 🌙/☀️ para el **modo noche** (`docs/tema.css` y `docs/tema.js`): se recuerda en el navegador y, la primera vez,
   sigue la preferencia del sistema.
+- **Toda la web en tres idiomas:** el idioma elegido (ES · EN · PT) vale para todas las páginas, los títulos, las capturas y
+  el demo. `docs/idiomas.js` traduce lo que viene de `producto.json` (planes, pasos, preguntas frecuentes, contacto) buscando
+  el texto en español en `docs/traducciones.json`. **Si cambias uno de esos textos, agrega también su traducción ahí**; si
+  falta, se ve en español (`tests/test_web_idiomas.py` lo avisa). Para compartir la página en un idioma:
+  `https://datacleanboard.com/?lang=en` (o `pt`, `es`).
+- **Demo con voz:** `docs/img/demo_es.mp4`, `demo_en.mp4` y `demo_pt.mp4`, con su portada (`.jpg`) y subtítulos (`.vtt`).
+  `docs/img/demo.json` tiene lo que dice la voz y en qué segundo; si la persona cambia de idioma a mitad del video, sigue en
+  el mismo paso.
 - **Cuenta obligatoria antes de descargar o contratar:** «Pruébalo gratis», «Contratar Pyme/Empresa…», «Descargar» y
   la versión para teléfono llevan primero a `docs/registro.html`. Ahí la persona crea su cuenta con los datos de su empresa
   o negocio (nombre, RUT, rubro, tamaño, ciudad, contacto, correo, teléfono y contraseña), acepta términos y privacidad y

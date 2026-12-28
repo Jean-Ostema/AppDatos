@@ -39,7 +39,7 @@
     }
     if (a.closest && a.closest("#planes") && !/^#/.test(h) && !a.classList.contains("borde")) {
       var tarjeta = a.parentElement, h3 = tarjeta && tarjeta.querySelector("h3");
-      return "contratar" + (h3 ? "-" + slug(h3.textContent) : "");
+      return "contratar" + (h3 ? "-" + (tarjeta.dataset.plan || slug(h3.textContent)) : "");
     }
     if (/wa\.me|whatsapp/.test(l)) return "contacto-whatsapp";
     if (/^mailto:/.test(l)) return "contacto-correo";

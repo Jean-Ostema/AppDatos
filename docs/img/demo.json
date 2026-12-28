@@ -1,0 +1,323 @@
+{
+ "es": [
+  {
+   "t": 0.5,
+   "paso": 0,
+   "texto": "Este es el archivo de ventas de una tienda."
+  },
+  {
+   "t": 3.11,
+   "paso": 0,
+   "texto": "Tiene filas repetidas, celdas vacías y espacios de más."
+  },
+  {
+   "t": 6.69,
+   "paso": 0,
+   "texto": "Arreglarlo a mano puede tomar horas."
+  },
+  {
+   "t": 9.58,
+   "paso": 1,
+   "texto": "Con DataCleanboard, solo lo arrastras a la ventana."
+  },
+  {
+   "t": 12.6,
+   "paso": 1,
+   "texto": "No necesitas fórmulas ni saber programar."
+  },
+  {
+   "t": 15.9,
+   "paso": 2,
+   "texto": "La aplicación lo limpia sola."
+  },
+  {
+   "t": 17.92,
+   "paso": 2,
+   "texto": "Quitó 18 filas repetidas y completó 41 celdas vacías."
+  },
+  {
+   "t": 22.62,
+   "paso": 2,
+   "texto": "Cada cambio queda anotado, para que puedas revisarlo."
+  },
+  {
+   "t": 26.43,
+   "paso": 3,
+   "texto": "Con los datos limpios, el dashboard se arma solo, con tus cifras y tus gráficos."
+  },
+  {
+   "t": 31.24,
+   "paso": 3,
+   "texto": "Y te avisa lo importante: 5 clientes que compraban seguido no compraron en diciembre."
+  },
+  {
+   "t": 37.1,
+   "paso": 4,
+   "texto": "También puedes preguntarle con tus palabras."
+  },
+  {
+   "t": 39.88,
+   "paso": 4,
+   "texto": "Por ejemplo: ¿cuánto vendimos por ciudad?"
+  },
+  {
+   "t": 42.37,
+   "paso": 4,
+   "texto": "Puerto Montt es la que más vende, con 159 mil. Después viene Miami, con 132 mil."
+  },
+  {
+   "t": 49.71,
+   "paso": 5,
+   "texto": "Además, calcula lo que viene."
+  },
+  {
+   "t": 51.69,
+   "paso": 5,
+   "texto": "Para enero espera ventas cercanas a 51 mil."
+  },
+  {
+   "t": 55.17,
+   "paso": 5,
+   "texto": "Y te muestra el rango probable y qué tan confiable es el cálculo."
+  },
+  {
+   "t": 59.64,
+   "paso": 6,
+   "texto": "También te dice qué hacer para vender más."
+  },
+  {
+   "t": 62.36,
+   "paso": 6,
+   "texto": "El primer consejo: llamar esta semana a esos 5 clientes. Hay más de 5 mil al mes en juego."
+  },
+  {
+   "t": 68.8,
+   "paso": 7,
+   "texto": "Al final, descargas el informe en Word, PowerPoint o PDF, con el logo de tu empresa."
+  },
+  {
+   "t": 74.57,
+   "paso": 8,
+   "texto": "Todo funciona en tu computador, incluso sin internet, y tus datos no salen de ahí."
+  },
+  {
+   "t": 79.48,
+   "paso": 8,
+   "texto": "Pruébalo gratis por 14 días en datacleanboard.com."
+  }
+ ],
+ "en": [
+  {
+   "t": 0.5,
+   "paso": 0,
+   "texto": "This is the sales file of a store."
+  },
+  {
+   "t": 2.54,
+   "paso": 0,
+   "texto": "It has repeated rows, empty cells and stray spaces."
+  },
+  {
+   "t": 6.08,
+   "paso": 0,
+   "texto": "Fixing it by hand can take hours."
+  },
+  {
+   "t": 8.77,
+   "paso": 1,
+   "texto": "With DataCleanboard, you just drag it into the window."
+  },
+  {
+   "t": 11.95,
+   "paso": 1,
+   "texto": "No formulas and no coding needed."
+  },
+  {
+   "t": 14.87,
+   "paso": 2,
+   "texto": "The app cleans it for you."
+  },
+  {
+   "t": 16.41,
+   "paso": 2,
+   "texto": "It removed 18 repeated rows and filled in 41 empty cells."
+  },
+  {
+   "t": 20.95,
+   "paso": 2,
+   "texto": "Every change is written down, so you can review it."
+  },
+  {
+   "t": 24.32,
+   "paso": 3,
+   "texto": "With clean data, the dashboard builds itself, with your figures and your charts."
+  },
+  {
+   "t": 28.88,
+   "paso": 3,
+   "texto": "And it tells you what matters: 5 regular customers did not buy in December."
+  },
+  {
+   "t": 34.19,
+   "paso": 4,
+   "texto": "You can also ask in your own words."
+  },
+  {
+   "t": 36.17,
+   "paso": 4,
+   "texto": "For example: how much did we sell by city?"
+  },
+  {
+   "t": 38.97,
+   "paso": 4,
+   "texto": "Puerto Montt sells the most, with 159 thousand. Miami comes next, with 132 thousand."
+  },
+  {
+   "t": 47.4,
+   "paso": 5,
+   "texto": "It also works out what is coming."
+  },
+  {
+   "t": 49.39,
+   "paso": 5,
+   "texto": "For January, it expects sales of about 51 thousand."
+  },
+  {
+   "t": 53.39,
+   "paso": 5,
+   "texto": "And it shows you the likely range, and how reliable the estimate is."
+  },
+  {
+   "t": 57.92,
+   "paso": 6,
+   "texto": "It even tells you what to do to sell more."
+  },
+  {
+   "t": 60.32,
+   "paso": 6,
+   "texto": "The first tip: call those 5 customers this week. More than 5 thousand a month is at stake."
+  },
+  {
+   "t": 66.55,
+   "paso": 7,
+   "texto": "At the end, you download the report in Word, PowerPoint or PDF, with your company logo."
+  },
+  {
+   "t": 72.75,
+   "paso": 8,
+   "texto": "Everything runs on your computer, even offline, and your data never leaves it."
+  },
+  {
+   "t": 77.71,
+   "paso": 8,
+   "texto": "Try it free for 14 days at datacleanboard.com."
+  }
+ ],
+ "pt": [
+  {
+   "t": 0.5,
+   "paso": 0,
+   "texto": "Este é o arquivo de vendas de uma loja."
+  },
+  {
+   "t": 3.08,
+   "paso": 0,
+   "texto": "Ele tem linhas repetidas, células vazias e espaços sobrando."
+  },
+  {
+   "t": 7.12,
+   "paso": 0,
+   "texto": "Arrumar tudo à mão pode levar horas."
+  },
+  {
+   "t": 10.14,
+   "paso": 1,
+   "texto": "Com o DataCleanboard, você só arrasta o arquivo para a janela."
+  },
+  {
+   "t": 13.81,
+   "paso": 1,
+   "texto": "Não precisa de fórmulas nem saber programar."
+  },
+  {
+   "t": 17.32,
+   "paso": 2,
+   "texto": "O aplicativo limpa tudo sozinho."
+  },
+  {
+   "t": 19.63,
+   "paso": 2,
+   "texto": "Removeu 18 linhas repetidas e preencheu 41 células vazias."
+  },
+  {
+   "t": 24.69,
+   "paso": 2,
+   "texto": "Cada mudança fica anotada, para você poder revisar."
+  },
+  {
+   "t": 28.65,
+   "paso": 3,
+   "texto": "Com os dados limpos, o dashboard se monta sozinho, com seus números e seus gráficos."
+  },
+  {
+   "t": 33.84,
+   "paso": 3,
+   "texto": "E avisa o que importa: 5 clientes que compravam sempre não compraram em dezembro."
+  },
+  {
+   "t": 39.53,
+   "paso": 4,
+   "texto": "Você também pode perguntar com suas palavras."
+  },
+  {
+   "t": 42.74,
+   "paso": 4,
+   "texto": "Por exemplo: quanto vendemos por cidade?"
+  },
+  {
+   "t": 45.34,
+   "paso": 4,
+   "texto": "Puerto Montt é a que mais vende, com 159 mil. Depois vem Miami, com 132 mil."
+  },
+  {
+   "t": 52.64,
+   "paso": 5,
+   "texto": "Além disso, calcula o que vem pela frente."
+  },
+  {
+   "t": 55.53,
+   "paso": 5,
+   "texto": "Para janeiro, espera vendas de cerca de 51 mil."
+  },
+  {
+   "t": 59.17,
+   "paso": 5,
+   "texto": "E mostra a faixa provável e o quanto o cálculo é confiável."
+  },
+  {
+   "t": 63.16,
+   "paso": 6,
+   "texto": "Também diz o que fazer para vender mais."
+  },
+  {
+   "t": 66.07,
+   "paso": 6,
+   "texto": "O primeiro conselho: ligar esta semana para esses 5 clientes. Há mais de 5 mil por mês em jogo."
+  },
+  {
+   "t": 72.75,
+   "paso": 7,
+   "texto": "No final, você baixa o relatório em Word, PowerPoint ou PDF, com o logo da sua empresa."
+  },
+  {
+   "t": 78.86,
+   "paso": 8,
+   "texto": "Tudo funciona no seu computador, mesmo sem internet, e seus dados não saem dele."
+  },
+  {
+   "t": 83.92,
+   "paso": 8,
+   "texto": "Teste grátis por 14 dias em datacleanboard.com."
+  }
+ ]
+}

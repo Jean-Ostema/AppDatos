@@ -4,7 +4,8 @@ Lo ejecuta GitHub (.github/workflows/traducir_web.yml) cada vez que el Panel pub
 el modelo de traducción corre en la máquina de GitHub (motor.mjs).
 
 Qué traduce: los textos de producto.json, y en portada.json, nosotros.json y articulos.json lo que no tiene traducción o
-la tiene vieja (cambió el español y nadie cambió el inglés o el portugués). También privacidad.md y terminos.md.
+la tiene vieja (cambió el español y nadie cambió el inglés o el portugués). privacidad.md y terminos.md, solo si
+TRADUCIR_LEGALES está activo.
 Lo que una persona escribió en inglés o portugués no se toca.
 
 Dónde lo deja: docs/traducciones.json (lo lee docs/idiomas.js) y privacidad/terminos .en.md y .pt.md. No cambia los
@@ -32,6 +33,7 @@ MOTOR = Path(__file__).with_name("motor.mjs")
 IDIOMAS = ("en", "pt")
 CON_IDIOMAS = ("portada.json", "nosotros.json", "articulos.json")     # traen {"es": …, "en": …, "pt": …}
 LEGALES = ("privacidad", "terminos")
+TRADUCIR_LEGALES = False         # son textos legales: su inglés y portugués los revisa una persona antes de publicarlos
 NO_SE_TRADUCE = {"icono", "imagen", "demo_archivo"}
 INTENTOS = 3
 
@@ -203,6 +205,8 @@ def revisar(docs: Path, mem: Memoria) -> tuple[dict, dict]:
 
 
 def legales(docs: Path) -> list[str]:
+    if not TRADUCIR_LEGALES:
+        return []
     return [(docs / f"{n}.md").read_text(encoding="utf-8") for n in LEGALES if (docs / f"{n}.md").exists()]
 
 
@@ -228,7 +232,7 @@ def guardar(docs: Path, ruta_memoria: Path, mem: Memoria, necesita: dict, actual
         mem.auto[i] = sorted(set(web[i]) - propias)
     cambiados = []
     texto = lambda d: json.dumps(d, ensure_ascii=False, indent=1) + "\n"  # noqa: E731
-    for n in LEGALES:
+    for n in LEGALES if TRADUCIR_LEGALES else ():
         for i in IDIOMAS:
             es = docs / f"{n}.md"
             x = mem.traduccion(i, es.read_text(encoding="utf-8")) if es.exists() else None

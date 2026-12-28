@@ -489,7 +489,8 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
 - **Traducción automática al publicar:** en el Panel basta con escribir en español. Al publicar, GitHub traduce al inglés y al
   portugués lo nuevo o lo que cambió y lo sube solo unos minutos después (`.github/workflows/traducir_web.yml`, con
   `herramientas/traductor/`). Es gratis y sin claves: el modelo abierto Gemma 4 corre en la máquina de GitHub. Lo que una
-  persona escribe en inglés o portugués no se toca; para corregir una traducción automática, escribe ese idioma en el Panel
+  persona escribe en inglés o portugués no se toca, y `privacidad.md` y `terminos.md` no se traducen solos (son textos
+  legales; se activa con `TRADUCIR_LEGALES` en `traducir_web.py`); para corregir una traducción automática, escribe ese idioma en el Panel
   o edita `docs/traducciones.json`. Si algo no se pudo traducir, la tarea queda en rojo en la pestaña Actions y la web
   muestra el español (o la traducción anterior) hasta la próxima publicación.
 - **Demo con voz:** `docs/img/demo_es.mp4`, `demo_en.mp4` y `demo_pt.mp4`, con su portada (`.jpg`) y subtítulos (`.vtt`).

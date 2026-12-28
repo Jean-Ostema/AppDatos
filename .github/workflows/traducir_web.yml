@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["docs/producto.json", "docs/portada.json", "docs/nosotros.json", "docs/articulos.json", "docs/privacidad.md",
-            "docs/terminos.md", "docs/traducciones.json", "herramientas/traductor/**", ".github/workflows/traducir_web.yml"]
+    paths: ["docs/producto.json", "docs/portada.json", "docs/nosotros.json", "docs/articulos.json",
+            "docs/traducciones.json", "herramientas/traductor/**", ".github/workflows/traducir_web.yml"]
   pull_request:                                            # en un cambio del traductor, lo prueba sin publicar nada
     paths: ["herramientas/traductor/**", ".github/workflows/traducir_web.yml"]
 

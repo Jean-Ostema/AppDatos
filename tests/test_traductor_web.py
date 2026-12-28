@@ -84,15 +84,18 @@ def test_agregar_una_fila_arriba_no_mezcla_las_traducciones(web):
     assert T.leer(docs / "traducciones.json")["en"][primera] == segunda["en"]["preguntas"][0]["pregunta"]
 
 
-def test_en_los_textos_legales_solo_cambia_el_punto_editado(web):
+@pytest.mark.parametrize("activo", [False, True])
+def test_textos_legales(web, monkeypatch, activo):
+    """Apagado no se tocan; encendido, solo cambia el punto editado."""
+    monkeypatch.setattr(T, "TRADUCIR_LEGALES", activo)
     docs, memoria = web
     antes = T.trozos((docs / "terminos.en.md").read_text(encoding="utf-8"))
     md = (docs / "terminos.md").read_text(encoding="utf-8")
     (docs / "terminos.md").write_text(md.replace("No se puede revender", "No se puede vender"), encoding="utf-8")
     faltan, cambiados, _ = pasar(docs, memoria)
     despues = T.trozos((docs / "terminos.en.md").read_text(encoding="utf-8"))
-    assert len(faltan) == 1 and "terminos.en.md" in cambiados
-    assert [i for i, (a, b) in enumerate(zip(antes, despues)) if a[2] != b[2]] == [1]
+    assert len(faltan) == activo and ("terminos.en.md" in cambiados) == activo
+    assert [i for i, (a, b) in enumerate(zip(antes, despues)) if a[2] != b[2]] == ([1] if activo else [])
 
 
 @pytest.mark.parametrize("es, x", [

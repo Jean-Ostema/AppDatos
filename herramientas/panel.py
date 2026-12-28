@@ -1073,6 +1073,28 @@ def tipo_cambio_dolar(abrir=None) -> float:
         raise ValueError("No se pudo obtener el dólar de hoy. Escríbelo a mano.") from e
 
 
+def situacion_cuenta(c: dict, hoy: dt.date | None = None) -> str:
+    """En qué va una cuenta de la web: «Correo sin confirmar», «En prueba», «Prueba terminada», «Pagada» o «Baja».
+
+    El plan no sirve para saberlo: el registro siempre anota uno, aunque la persona solo esté probando gratis.
+    El teléfono usa la misma regla (docs/panel/panel.js).
+    """
+    estado = str(c.get("estado") or "")
+    if estado.startswith(("Pausada", "Eliminada")):
+        return "Baja"
+    if estado.startswith(("Pagado", "Activa")):
+        return "Pagada"
+    if c.get("confirmado") not in (True, "TRUE", "true"):
+        return "Correo sin confirmar"
+    for campo, dias in (("fin_prueba", 0), ("fecha", 14)):      # las cuentas antiguas no tienen fin de prueba anotado
+        try:
+            fin = dt.date.fromisoformat(str(c.get(campo) or "")[:10]) + dt.timedelta(days=dias)
+        except ValueError:
+            continue
+        return "En prueba" if (hoy or dt.date.today()) <= fin else "Prueba terminada"
+    return "En prueba"
+
+
 def cuenta_ya_es_cliente(c: dict, lista: list[dict] | None = None) -> bool:
     lista = clientes() if lista is None else lista
     correo, empresa = str(c.get("correo", "")).lower(), str(c.get("empresa", "")).lower()

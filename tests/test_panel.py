@@ -1,5 +1,6 @@
 """Panel de administración: usuarios con contraseña, bloqueo, publicar en GitHub (simulado) y licencias."""
 import base64
+import datetime as dt
 import json
 import shutil
 import subprocess
@@ -547,6 +548,33 @@ def test_cuentas_de_la_web(priv):
     sin_plan = P.cuenta_a_cliente("jean", cuentas[0], prod)
     assert sin_plan["plan"] == "" and sin_plan["precio"] == 0
     assert b"Ferreter" in P.exportar_cuentas_csv(cuentas) and b"sal$hash" not in P.exportar_cuentas_csv(cuentas)
+
+
+def test_situacion_de_las_cuentas_web(priv, docs, monkeypatch):
+    """Una cuenta con plan elegido sigue en prueba: el registro siempre anota un plan."""
+    hoy = dt.date.today()
+    hace = lambda n: (hoy - dt.timedelta(days=n)).isoformat()  # noqa: E731
+    base = {"plan": "pyme", "confirmado": True, "fecha": hace(1), "estado": "En prueba"}
+    casos = [({}, "En prueba"), ({"estado": "Sin medio de pago"}, "En prueba"), ({"fecha": hace(14)}, "En prueba"),
+             ({"fecha": hace(15)}, "Prueba terminada"), ({"fin_prueba": hace(1) + "T12:00:00.000Z"}, "Prueba terminada"),
+             ({"confirmado": False, "estado": "Correo sin confirmar"}, "Correo sin confirmar"),
+             ({"estado": "Pagado"}, "Pagada"), ({"estado": "Eliminada", "confirmado": ""}, "Baja")]
+    for cambios, esperado in casos:
+        assert P.situacion_cuenta({**base, **cambios}) == esperado, cambios
+    prod = P.producto()
+    prod["registro"] = {"destino": "https://script.google.com/macros/s/abc/exec"}
+    P.guardar_producto(prod)
+    monkeypatch.setattr(P, "leer_planilla", lambda *a, **k: {"pagos": [], "cuentas": [
+        {**base, **c, "id": f"DL-{i}", "empresa": f"E{i}", "correo": f"e{i}@sur.cl"} for i, (c, _) in enumerate(casos)]})
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    at = AppTest.from_file(PANEL, default_timeout=60).run()
+    at.text_input(key="in_usuario").input("jean")
+    at.text_input(key="in_clave").input("Clave2026!")
+    at.button[0].click().run()
+    abrir(at, "Clientes y pagos")
+    assert not at.exception
+    m = {x.label: x.value for x in at.metric}
+    assert (m["En prueba"], m["Prueba terminada"], m["Sin confirmar correo"]) == ("3", "2", "1") and "Quieren contratar" not in m
 
 
 def test_pantalla_cuentas_web(priv, docs):

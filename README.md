@@ -563,14 +563,16 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
 
 - **📈 Dashboard de la web:** cuántas personas visitan la página y cómo cambia frente al período anterior, visitas por
   día, día y hora con más visitas, páginas y artículos más vistos, de dónde llegan (buscadores, redes, directo, sitios y
-  campañas `?utm_campaign=`), mapa de países, equipo, sistema, navegador e idioma, **descargas reales del instalador**
-  por versión y por sistema (GitHub Releases, con una foto diaria para ver las descargas de cada día), clics en
-  Descargar, Contratar, WhatsApp, correo y redes, y el **embudo** visita → planes → descarga → contacto. Período de 7, 30,
+  campañas `?utm_campaign=`), mapa de países, equipo, sistema, navegador e idioma, **cuentas creadas** y **descargas
+  desde la web**, clics en Contratar, WhatsApp, correo y redes, y el **embudo** visita → planes → cuenta → descarga →
+  contacto. La pestaña **Descargas** muestra lo que cuenta GitHub por versión y sistema desde un punto de partida
+  (`licencias_privado/analitica_inicio.json`; se renueva con «Contar desde hoy») y, aparte, todo el historial: GitHub no
+  dice quién bajó cada archivo, así que ahí también están las pruebas del equipo y las automáticas. Período de 7, 30,
   90 días o 12 meses, exportar todo a Excel y «datos de ejemplo» para verlo antes de conectar el contador.
   - Las visitas se cuentan con **GoatCounter** (gratis, sin cookies, sin datos personales) desde `docs/analitica.js`,
     que todas las páginas cargan. Se conecta en la pestaña **⚙️ Configurar**: código del contador (va en
     `producto.json` → `analitica`, hay que publicarlo) y clave de la API (queda solo en `licencias_privado/`). Respeta
-    «No rastrear» y no cuenta en `localhost`.
+    «No rastrear» y no cuenta en `localhost`, a los navegadores automáticos ni a quien abrió la web con `?contar=no`.
 - **📊 Dashboard de clientes:** clientes activos, ingreso mensual recurrente, cobrado del mes y del año, quién está al
   día, quién vence en 7 días y quién está atrasado (y cuánto debe), ingresos de los últimos 12 meses, por plan y por país.
 - **🤝 Clientes y pagos:** la lista de clientes (empresa, contacto, plan, precio, cada cuánto paga, estado), registrar

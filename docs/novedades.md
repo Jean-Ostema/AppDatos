@@ -1,6 +1,11 @@
-## DataCleanboard 2.2.2
+## DataCleanboard 2.2.3
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
+
+**Novedades de la versión 2.2.3**
+- La conexión a PostgreSQL, MySQL, MariaDB y SQL Server funciona en la aplicación instalada, sin instalar nada más. Antes daba error.
+- La dirección es más simple: `postgresql://…`, `mysql://…` o `sqlserver://…`. Las direcciones anteriores siguen funcionando.
+- En Mac, SQL Server necesita macOS 14 o superior (macOS 13 si es Intel).
 
 **Novedades de la versión 2.2.2**
 - «¿Cuánto vendimos por ciudad?» y preguntas parecidas responden con el monto vendido. Antes respondían con la cantidad de filas.

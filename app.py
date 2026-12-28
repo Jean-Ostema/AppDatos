@@ -1994,10 +1994,12 @@ if pagina == P_INICIO:
 
         with st.expander("🗄️ Conectar una base de datos (se actualiza sola)"):
             st.caption("PostgreSQL, MySQL, SQL Server o SQLite. Ejemplos de dirección:  \n"
-                       "`postgresql+psycopg2://usuario:clave@servidor:5432/base`  \n"
-                       "`mysql+pymysql://usuario:clave@servidor:3306/base`  \n"
-                       "`sqlite:///C:/ruta/mi_base.db`")
-            url = st.text_input("Dirección de conexión", type="password", placeholder="postgresql+psycopg2://…")
+                       "`postgresql://usuario:clave@servidor:5432/base`  \n"
+                       "`mysql://usuario:clave@servidor:3306/base`  \n"
+                       "`sqlserver://usuario:clave@servidor:1433/base`  \n"
+                       "`sqlite:///C:/ruta/mi_base.db`  \n"
+                       "Si la clave tiene símbolos, escríbelos así: @ es `%40`, # es `%23`, / es `%2F` y : es `%3A`.")
+            url = st.text_input("Dirección de conexión", type="password", placeholder="postgresql://…")
             c1, c2 = st.columns(2)
             if c1.button("Ver tablas", width="stretch", disabled=not url):
                 try:

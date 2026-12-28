@@ -12,4 +12,10 @@ fpdf2==2.9.0
 python-pptx==1.0.2
 pypdf==6.17.0
 matplotlib==3.11.2
+# Conectores de bases de datos: PostgreSQL, MySQL/MariaDB (con cryptography para las claves de MySQL 8) y SQL Server
+psycopg2-binary==2.9.13
+pymysql==1.2.4
+cryptography==51.0.1; sys_platform != "darwin" or platform_machine != "x86_64"
+cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"   # la última con paquete para Mac Intel
+pymssql==2.3.10; sys_platform != "darwin" or platform_release >= "23"   # la última con paquete para macOS 13 (Intel) y 14 (Apple)
 pytest>=8

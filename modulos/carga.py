@@ -169,14 +169,37 @@ def leer_archivo(nombre: str, datos: bytes, faltantes=FALTANTES_DEFECTO) -> list
     return tablas
 
 
+# Conector que trae la app para cada motor (requirements.txt). Permite escribir la dirección sin nombrarlo: «mysql://…»
+_CONECTORES = {"postgresql": "postgresql+psycopg2", "postgres": "postgresql+psycopg2", "mysql": "mysql+pymysql",
+               "mariadb": "mariadb+pymysql", "mssql": "mssql+pymssql", "sqlserver": "mssql+pymssql"}
+
+
+def _motor(url: str):
+    """Motor de SQLAlchemy para la dirección escrita por la persona, con un mensaje claro si no se puede usar."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.exc import ArgumentError, NoSuchModuleError
+
+    esquema, sep, resto = url.strip().partition("://")
+    try:
+        return create_engine(_CONECTORES.get(esquema.lower(), esquema) + sep + resto)
+    except NoSuchModuleError:
+        raise ValueError("ese tipo de base no está disponible. Usa PostgreSQL, MySQL, SQL Server o SQLite.") from None
+    except ImportError:
+        raise ValueError(f"falta el conector de {motor_legible(url)} en este computador. Instala la última versión de "
+                         "DataCleanboard. En Mac, SQL Server necesita macOS 14 o superior (macOS 13 si es Intel).") from None
+    except (ArgumentError, ValueError):   # sin repetir la dirección: lleva la clave
+        raise ValueError("la dirección no es válida. Si la clave tiene símbolos, escríbelos así: @ es %40, # es %23, "
+                         "/ es %2F y : es %3A.") from None
+
+
 def leer_base_externa(url: str, consulta_o_tablas) -> list[dict]:
     """Lee de una base de datos externa con SQLAlchemy (PostgreSQL, MySQL, SQL Server, SQLite...).
 
     consulta_o_tablas: una consulta SELECT (texto) o una lista de nombres de tabla.
     """
-    from sqlalchemy import create_engine, text
+    from sqlalchemy import text
 
-    motor = create_engine(url)
+    motor = _motor(url)
     tablas = []
     with motor.connect() as con:
         if isinstance(consulta_o_tablas, str):
@@ -193,9 +216,9 @@ def leer_base_externa(url: str, consulta_o_tablas) -> list[dict]:
 
 
 def listar_tablas_externas(url: str) -> list[str]:
-    from sqlalchemy import create_engine, inspect
+    from sqlalchemy import inspect
 
-    motor = create_engine(url)
+    motor = _motor(url)
     try:
         return inspect(motor).get_table_names()
     finally:
@@ -211,16 +234,16 @@ def huella_df(df: pd.DataFrame) -> str:
 
 def motor_legible(url: str) -> str:
     """«postgresql+psycopg2://…» -> «PostgreSQL» (para mostrar sin la contraseña)."""
-    d = url.split(":", 1)[0].split("+", 1)[0].lower()
-    return {"postgresql": "PostgreSQL", "postgres": "PostgreSQL", "mysql": "MySQL", "mariadb": "MariaDB", "mssql": "SQL Server",
+    d = url.strip().split(":", 1)[0].split("+", 1)[0].lower()
+    return {"postgresql": "PostgreSQL", "postgres": "PostgreSQL", "mysql": "MySQL", "mariadb": "MariaDB", "mssql": "SQL Server", "sqlserver": "SQL Server",
             "sqlite": "SQLite", "oracle": "Oracle"}.get(d, d or "base de datos")
 
 
 def leer_base_conexion(url: str, consulta: str | None = None, tabla: str | None = None) -> tuple[pd.DataFrame, str]:
     """Vuelve a leer una tabla o una consulta de una base conectada. Devuelve (datos como texto, huella)."""
-    from sqlalchemy import create_engine, text
+    from sqlalchemy import text
 
-    motor = create_engine(url)
+    motor = _motor(url)
     try:
         with motor.connect() as con:
             df = pd.read_sql_query(text(consulta), con) if consulta else pd.read_sql_table(tabla, con)

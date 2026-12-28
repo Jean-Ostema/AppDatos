@@ -1262,37 +1262,55 @@ def pagina_publicar(u: dict) -> None:
     if not tok:
         return
     try:
-        cambios = P.pendientes()
+        elegidos = {k[len("choque_"):]: v for k, v in st.session_state.items() if str(k).startswith("choque_") and v}
+        cambios = P.pendientes(prefiero=elegidos)
     except ValueError as e:
         st.error(str(e))
         return
-    if not cambios:
-        st.success(f"Todo está publicado. La página web está al día: [{WEB}]({WEB})")
-    else:
-        st.write(f"Hay **{len(cambios)}** archivo(s) con cambios sin publicar:")
-        for c in cambios:
-            with st.expander(c["archivo"]):
-                dif = difflib.unified_diff(c["publicado"].splitlines(), c["local"].splitlines(),
-                                           "publicado", "este computador", lineterm="", n=1)
-                st.code("\n".join(dif) or "(archivo nuevo)", language="diff")
-        if st.button("🚀 Publicar ahora", type="primary"):
-            try:
-                hechos = P.publicar(u["usuario"])
-                aviso(f"Publicado: {', '.join(hechos)}. La página web se actualiza en 1 o 2 minutos. "
-                      "El inglés y el portugués se traducen solos y aparecen unos minutos después.")
-                st.rerun()
-            except ValueError as e:
-                st.error(str(e))
-    st.divider()
-    st.caption("¿Editaste la web desde otro computador o directamente en GitHub? Trae esa versión aquí "
-               "(reemplaza lo que no hayas publicado).")
-    if st.button("⬇️ Traer lo publicado a este computador"):
+    def hacer(accion, listo) -> None:
         try:
-            hechos = P.traer_publicado(u["usuario"])
-            aviso(("Actualizado: " + ", ".join(hechos)) if hechos else "Ya estaba igual a lo publicado.", "info")
+            aviso(listo(accion()))
             st.rerun()
         except ValueError as e:
             st.error(str(e))
+
+    def diferencias(titulo: str, antes: str, despues: str) -> None:
+        with st.expander(titulo):
+            dif = difflib.unified_diff(antes.splitlines(), despues.splitlines(), "publicado", "tu cambio", lineterm="", n=1)
+            st.code("\n".join(dif) or "(archivo nuevo)", language="diff")
+
+    atrasados = [c for c in cambios if c["estado"] == P.ATRASADO]
+    propios = [c for c in cambios if c["estado"] != P.ATRASADO]
+    if not cambios:
+        st.success(f"Todo está publicado. La página web está al día: [{WEB}]({WEB})")
+    if atrasados:
+        st.warning(f"**Tu copia está atrasada.** La web tiene {len(atrasados)} archivo(s) más nuevos que este computador: "
+                   + ", ".join(c["archivo"] for c in atrasados) + ". No son cambios tuyos y no se publicarán.",
+                   icon=":material/update:")
+        if st.button("⬇️ Actualizar mi copia", type="secondary" if propios else "primary"):
+            hacer(lambda: P.actualizar_copia(u["usuario"]), lambda h: "Tu copia está al día: " + ", ".join(h) + ".")
+    if propios:
+        st.write(f"Hay **{len(propios)}** archivo(s) con cambios tuyos sin publicar:")
+        for c in propios:
+            if c["choques"]:
+                st.warning(f"**{c['archivo']}** cambió aquí y también en la web, en: {', '.join(c['choques'][:8])}. "
+                           "Elige qué queda en esos puntos; el resto de los cambios se conserva.", icon=":material/call_split:")
+                st.radio("¿Qué versión queda?", ["mio", "web"], index=None, horizontal=True, key=f"choque_{c['archivo']}",
+                         format_func={"mio": "La mía", "web": "La publicada"}.get)
+            diferencias(c["archivo"] + (" (también cambió en la web: se unen los dos)" if c["estado"] in (P.UNIDO, P.CHOQUE) else ""),
+                        c["publicado"], c["nuevo"])
+        falta = any(c["estado"] == P.CHOQUE for c in propios)
+        if st.button("🚀 Publicar ahora", type="primary", disabled=falta):
+            hacer(lambda: P.publicar(u["usuario"], prefiero=elegidos),
+                  lambda h: f"Publicado: {', '.join(h)}. La página web se actualiza en 1 o 2 minutos. "
+                            "El inglés y el portugués se traducen solos y aparecen unos minutos después." if h
+                  else "Quedó lo que ya estaba publicado.")
+        st.divider()
+        with st.expander("Descartar mis cambios"):
+            st.caption("Borra lo que editaste aquí y no publicaste, y deja este computador igual a la web.")
+            seguro = st.checkbox("Sí, quiero perder mis cambios sin publicar")
+            if st.button("Descartar y traer lo publicado", disabled=not seguro):
+                hacer(lambda: P.traer_publicado(u["usuario"]), lambda h: "Este computador quedó igual a la web.")
 
 
 # ─────────────────────────── Dashboard de la página web ───────────────────────────

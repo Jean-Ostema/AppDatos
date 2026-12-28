@@ -588,7 +588,10 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
   nueva del instalador (GitHub lo arma y lo prueba solo).
 - **🔑 Licencias:** emitir claves, ver las emitidas (vigentes, por vencer, vencidas) y revisar una clave.
 - **🚀 Publicar:** muestra qué cambió y lo sube a GitHub; la página web se actualiza en 1 o 2 minutos. Se conecta una
-  sola vez con una clave de acceso de GitHub (permiso *Contents: Read and write* solo para `appdatos`).
+  sola vez con una clave de acceso de GitHub (permiso *Contents: Read and write* solo para `appdatos`). Distingue tus
+  cambios de los que llegaron a la web por otro lado (por ejemplo, una versión nueva): si tu copia está atrasada lo avisa,
+  la actualiza con un botón y nunca publica esos datos viejos. Si cambiaron los dos, los une; si cambiaron el mismo dato,
+  pregunta cuál queda (`herramientas/unir_cambios.py`).
 - **🙍 Mi perfil:** se abre con el botón «Editar mi perfil» (bajo tu nombre en el menú, o arriba a la derecha). Tiene tu foto (se recorta cuadrada, con vista previa), nombre, cargo, área, ciudad, correo, teléfono, LinkedIn, sitio web, cumpleaños y «Sobre mí»; una barra que dice cuánto te falta para completarlo; tus preferencias (modo día o noche al entrar, página que se abre al entrar, idioma); tu contraseña y tu actividad reciente. Tu foto
   aparece en el menú lateral. Las fotos quedan en `licencias_privado/fotos/` y nunca se publican.
 - **🌙 Modo día / modo noche:** interruptor «☀️ Día | 🌙 Noche» en el menú lateral, arriba de cada página y en la pantalla de ingreso. Descansa la vista y queda guardado en tu perfil para la próxima vez que entres.

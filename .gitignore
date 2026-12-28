@@ -8,3 +8,4 @@ registros/
 licencias_privado/
 dist/
 node_modules/
+.panel_bases.json

@@ -1,5 +1,6 @@
 """Panel de administración: usuarios con contraseña, bloqueo, publicar en GitHub (simulado) y licencias."""
 import base64
+import hashlib
 import datetime as dt
 import json
 import shutil
@@ -13,6 +14,7 @@ from streamlit.testing.v1 import AppTest
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "herramientas"))
 import panel as P  # noqa: E402
+from unir_cambios import unir  # noqa: E402
 
 PANEL = str(RAIZ / "herramientas" / "panel_admin.py")
 LLAVE = bytes(range(32))
@@ -89,9 +91,20 @@ def test_roles_y_ultimo_admin(priv):
 class GitHubFalso:
     def __init__(self, archivos):
         self.archivos = {k: (v, f"sha{i}") for i, (k, v) in enumerate(archivos.items())}
+        self.historia = list(archivos.values())
         self.puts = []
 
+    def subir(self, rel, texto):
+        """Cambia lo publicado por fuera del Panel, por ejemplo al salir una versión nueva."""
+        self.historia.append(texto)
+        self.archivos[rel] = (texto, f"sha-{len(self.historia)}")
+
     def __call__(self, metodo, ruta, datos=None, tok=None):
+        if "/git/blobs/" in ruta:
+            huellas = [hashlib.sha1(b"blob %d\0" % len(t.encode()) + t.encode()).hexdigest() for t in self.historia]
+            if ruta.split("/")[-1] not in huellas:
+                raise FileNotFoundError(ruta)
+            return {}
         if metodo == "GET" and "/contents/" in ruta:
             rel = ruta.split("/contents/")[1].split("?")[0]
             if rel not in self.archivos:
@@ -101,7 +114,7 @@ class GitHubFalso:
         if metodo == "PUT":
             rel = ruta.split("/contents/")[1]
             assert datos["branch"] == "main" and datos.get("sha") == self.archivos[rel][1]
-            self.archivos[rel] = (base64.b64decode(datos["content"]).decode(), "nuevo")
+            self.subir(rel, base64.b64decode(datos["content"]).decode())
             self.puts.append(rel)
             return {}
         raise AssertionError(ruta)
@@ -121,6 +134,98 @@ def test_publicar_solo_lo_cambiado(priv, docs, monkeypatch):
     assert gh.puts == ["docs/producto.json"] and "ventas@ejemplo.cl" in gh.archivos["docs/producto.json"][0]
     assert P.pendientes() == []
     assert "Publicó en la web" in P.bitacora()[0]["accion"]
+
+
+@pytest.fixture
+def gh(priv, docs, monkeypatch):
+    g = GitHubFalso({rel: (docs / rel).read_text(encoding="utf-8") for rel in P.archivos_web()})
+    monkeypatch.setattr(P, "_api", g)
+    return g
+
+
+def _sale_version(gh, docs, **cambios):
+    """Sale una versión nueva: cambia producto.json en la web y no en este computador."""
+    d = {**json.loads(gh.archivos["docs/producto.json"][0]), "version": "9.9.9", **cambios}
+    gh.subir("docs/producto.json", json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+
+
+def _editar_correo(correo="ventas@ejemplo.cl"):
+    prod = P.producto()
+    prod["soporte"]["correo"] = correo
+    P.guardar_producto(prod)
+
+
+def test_copia_atrasada_no_se_publica(gh, docs):
+    _sale_version(gh, docs)
+    assert [(p["archivo"], p["estado"]) for p in P.pendientes()] == [("docs/producto.json", P.ATRASADO)]
+    assert P.publicar("jean") == [] and not gh.puts
+    assert P.actualizar_copia("jean") == ["docs/producto.json"]
+    assert P.producto()["version"] == "9.9.9" and P.pendientes() == []
+
+
+def test_se_unen_mi_cambio_y_el_de_la_web(gh, docs):
+    _editar_correo()
+    _sale_version(gh, docs)
+    assert [p["estado"] for p in P.pendientes()] == [P.UNIDO]
+    assert P.actualizar_copia("jean") == [] and P.producto()["soporte"]["correo"] == "ventas@ejemplo.cl"
+    assert P.publicar("jean") == ["docs/producto.json"]
+    for d in (json.loads(gh.archivos["docs/producto.json"][0]), P.producto()):
+        assert d["version"] == "9.9.9" and d["soporte"]["correo"] == "ventas@ejemplo.cl"
+    assert P.pendientes() == []
+    _sale_version(gh, docs, lema="Otro lema")                  # la edición ya publicada no cuenta como cambio pendiente
+    assert [p["estado"] for p in P.pendientes()] == [P.ATRASADO]
+
+
+@pytest.mark.parametrize("queda, correo", [("mio", "ventas@ejemplo.cl"), ("web", "web@ejemplo.cl")])
+def test_choque_lo_decide_la_persona(gh, docs, queda, correo):
+    _editar_correo()
+    _sale_version(gh, docs, soporte={**P.producto()["soporte"], "correo": "web@ejemplo.cl"})
+    p, = P.pendientes()
+    assert p["estado"] == P.CHOQUE and p["choques"] == ["soporte › correo"]
+    with pytest.raises(ValueError, match="Cambió también en la web"):
+        P.publicar("jean")
+    assert not gh.puts
+    P.publicar("jean", prefiero={"docs/producto.json": queda})
+    d = json.loads(gh.archivos["docs/producto.json"][0])
+    assert d["soporte"]["correo"] == correo and d["version"] == "9.9.9" and P.pendientes() == []
+
+
+def test_editado_fuera_del_panel_pregunta(gh, docs):
+    """Un archivo cambiado a mano y que nunca estuvo publicado no se toma por copia vieja: no se borra ni se sube solo."""
+    f = docs / "docs/novedades.md"
+    f.write_text("## Escrito a mano\n", encoding="utf-8")
+    assert [p["estado"] for p in P.pendientes()] == [P.CHOQUE]
+    assert P.actualizar_copia("jean") == [] and f.read_text(encoding="utf-8") == "## Escrito a mano\n"
+
+
+def test_unir_articulos_de_los_dos_lados():
+    base = [{"id": "a", "t": 1}, {"id": "b", "t": 1}, {"id": "c", "t": 1}]
+    mio = [{"id": "nuevo", "t": 1}, {"id": "a", "t": 2}, {"id": "b", "t": 1}, {"id": "c", "t": 1}]
+    web = [{"id": "a", "t": 1}, {"id": "c", "t": 1}, {"id": "de-la-web", "t": 1}]
+    r, choques = unir(base, mio, web)
+    assert not choques and [(i["id"], i["t"]) for i in r] == [("nuevo", 1), ("a", 2), ("c", 1), ("de-la-web", 1)]
+
+
+def test_pantalla_publicar(gh, docs, monkeypatch):
+    monkeypatch.setattr(P, "token", lambda: "x")
+    P.crear_usuario("jean", "Clave2026!", "Jean")
+    _editar_correo()
+    _sale_version(gh, docs, soporte={**P.producto()["soporte"], "correo": "web@ejemplo.cl"})
+    gh.subir("docs/novedades.md", "## DataCleanboard 9.9.9\n")
+    at = AppTest.from_file(PANEL, default_timeout=60).run()
+    at.text_input[0].input("jean")
+    at.text_input[1].input("Clave2026!")
+    next(b for b in at.button if "Entrar" in b.label or "Ingresar" in b.label).click().run()
+    abrir(at, "Publicar")
+    assert not at.exception and any("Tu copia está atrasada" in w.value for w in at.warning)
+    boton = lambda t: next(b for b in at.button if t in b.label)  # noqa: E731
+    assert boton("Publicar ahora").disabled
+    at.radio(key="choque_docs/producto.json").set_value("mio").run()
+    assert not boton("Publicar ahora").disabled
+    boton("Publicar ahora").click().run()
+    assert not at.exception and gh.puts == ["docs/producto.json"]
+    boton("Actualizar mi copia").click().run()
+    assert not at.exception and any("Todo está publicado" in s.value for s in at.success)
 
 
 def test_traer_publicado(priv, docs, monkeypatch):

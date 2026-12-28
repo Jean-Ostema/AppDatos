@@ -33,6 +33,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 from modulos import licencia as L  # noqa: E402
+from unir_cambios import unir_archivo  # noqa: E402
 
 REPO = "jean-ostema/appdatos"
 RAMA = "main"
@@ -59,6 +60,7 @@ def _leer_json(ruta: Path, defecto):
 
 
 def _escribir_json(ruta: Path, datos) -> None:
+    _recordar_base(ruta)
     tmp = ruta.with_suffix(".tmp")
     tmp.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(ruta)
@@ -331,6 +333,7 @@ def leer_texto(rel: str) -> str:
 
 
 def guardar_texto(rel: str, texto: str) -> None:
+    _recordar_base(ruta_doc(rel))
     ruta_doc(rel).write_text(texto.replace("\r\n", "\n").rstrip("\n") + "\n", encoding="utf-8")
 
 
@@ -574,6 +577,8 @@ def _api(metodo: str, ruta: str, datos: dict | None = None, tok: str | None = No
             raise ValueError("La clave de acceso no tiene permiso para escribir en el repositorio.") from e
         if e.code == 404:
             raise FileNotFoundError(ruta) from e
+        if e.code == 409:
+            raise ValueError("La web cambió justo mientras publicabas. Pulsa «Publicar ahora» otra vez.") from e
         raise ValueError(f"GitHub respondió con un error ({e.code}).") from e
     except urllib.error.URLError as e:
         raise ValueError("No hay conexión con GitHub. Revisa tu internet.") from e
@@ -599,42 +604,128 @@ def remoto(rel: str) -> tuple[str, str | None]:
     return base64.b64decode(d.get("content", "")).decode("utf-8"), d.get("sha")
 
 
-def pendientes(archivos=None) -> list[dict]:
-    """Archivos cuyo contenido en este computador es distinto del publicado."""
+# Qué cambió Jean y qué cambió en la web. Antes de la primera edición de un archivo se guarda cómo estaba («base»): así se
+# sabe si la diferencia con lo publicado es suya, de la web o de los dos. El registro va en la carpeta del Panel, no en la
+# privada, porque vale solo para esta copia. Al publicar o actualizar un archivo, su base se borra.
+MIO, ATRASADO, UNIDO, CHOQUE = "mio", "atrasado", "unido", "choque"
+
+
+def _archivo_bases() -> Path:
+    return RAIZ / ".panel_bases.json"
+
+
+def _recordar_base(ruta: Path) -> None:
+    """Se llama antes de guardar un archivo: si es de la web y es su primera edición, recuerda cómo estaba."""
+    try:
+        rel = ruta.relative_to(RAIZ).as_posix()
+    except ValueError:
+        return
+    if rel in ARCHIVOS_WEB:
+        bases = _leer_json(_archivo_bases(), {})
+        if rel not in bases:
+            bases[rel] = leer_texto(rel)
+            _escribir_json(_archivo_bases(), bases)
+
+
+def _olvidar_base(rel: str) -> None:
+    bases = _leer_json(_archivo_bases(), {})
+    if bases.pop(rel, None) is not None:
+        _escribir_json(_archivo_bases(), bases)
+
+
+def _estuvo_publicado(texto: str) -> bool:
+    """¿Este contenido exacto estuvo alguna vez en GitHub? Entonces es una copia vieja y no una edición."""
+    datos = texto.encode("utf-8")
+    sha = hashlib.sha1(b"blob %d\0" % len(datos) + datos).hexdigest()  # noqa: S324  (así identifica git cada archivo)
+    try:
+        _api("GET", f"repos/{REPO}/git/blobs/{sha}")
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def pendientes(archivos=None, prefiero: dict | None = None) -> list[dict]:
+    """Archivos de este computador distintos de lo publicado. «estado» dice de quién es el cambio:
+    mio (solo aquí), atrasado (solo en la web), unido (los dos, y se pueden juntar) o choque (los dos cambiaron lo mismo).
+    «nuevo» es lo que corresponde publicar. prefiero: {archivo: "mio" o "web"} para resolver un choque."""
     archivos = archivos_web() if archivos is None else archivos
+    bases = _leer_json(_archivo_bases(), {})
     salida = []
     for rel in archivos:
         texto, sha = remoto(rel)
-        local = leer_texto(rel)
-        if local.strip() != texto.strip():
-            salida.append({"archivo": rel, "sha": sha, "local": local, "publicado": texto})
+        local, base = leer_texto(rel), bases.get(rel)
+        if local.strip() == texto.strip():
+            continue
+        p = {"archivo": rel, "sha": sha, "local": local, "publicado": texto, "nuevo": local, "choques": [], "estado": MIO}
+        if sha is None or (base is not None and base.strip() == texto.strip()):
+            pass
+        elif base is not None and base.strip() == local.strip() or base is None and _estuvo_publicado(local):
+            p.update(estado=ATRASADO, nuevo=texto)
+        elif rel not in ARCHIVOS_WEB:                           # docs/a/: el Panel las arma a partir de los artículos
+            pass
+        else:
+            elegido = (prefiero or {}).get(rel)
+            p["nuevo"], p["choques"] = unir_archivo(rel, base, local, texto, elegido or "mio")
+            p["estado"] = CHOQUE if p["choques"] and not elegido else UNIDO
+        salida.append(p)
     return salida
 
 
-def publicar(usuario: str, archivos=None) -> list[str]:
-    """Sube a GitHub (rama main) los archivos que cambiaron. Devuelve la lista de los publicados."""
+def publicar(usuario: str, archivos=None, prefiero: dict | None = None) -> list[str]:
+    """Sube a GitHub (rama main) lo que cambió aquí. Nunca sube un archivo atrasado, y si hay un choque sin resolver no sube
+    nada. Devuelve la lista de los publicados."""
+    lista = pendientes(archivos, prefiero)
+    if choques := [p["archivo"] for p in lista if p["estado"] == CHOQUE]:
+        raise ValueError("Cambió también en la web: " + ", ".join(choques) + ". Elige qué versión queda y publica de nuevo.")
     hechos = []
-    for p in pendientes(archivos):
-        cuerpo = {"message": f"Panel: actualiza {p['archivo']} (por {usuario})",
-                  "content": base64.b64encode(p["local"].encode("utf-8")).decode("ascii"), "branch": RAMA}
-        if p["sha"]:
-            cuerpo["sha"] = p["sha"]
-        _api("PUT", f"repos/{REPO}/contents/{p['archivo']}", cuerpo)
-        hechos.append(p["archivo"])
+    for p in lista:
+        rel = p["archivo"]
+        if p["estado"] == ATRASADO:
+            continue
+        if p["nuevo"].strip() != p["publicado"].strip():
+            cuerpo = {"message": f"Panel: actualiza {rel} (por {usuario})",
+                      "content": base64.b64encode(p["nuevo"].encode("utf-8")).decode("ascii"), "branch": RAMA}
+            if p["sha"]:
+                cuerpo["sha"] = p["sha"]
+            _api("PUT", f"repos/{REPO}/contents/{rel}", cuerpo)
+            hechos.append(rel)
+        _poner(rel, p["nuevo"])
     if hechos:
         anotar(usuario, "Publicó en la web: " + ", ".join(hechos))
     return hechos
 
 
+def _poner(rel: str, texto: str) -> None:
+    """Deja el archivo de este computador igual a lo publicado."""
+    if leer_texto(rel).strip() != texto.strip():
+        ruta_doc(rel).write_text(texto, encoding="utf-8")
+    _olvidar_base(rel)
+
+
+def actualizar_copia(usuario: str) -> list[str]:
+    """Trae de la web solo los archivos atrasados. Lo que se editó aquí no se toca."""
+    hechos = []
+    for p in pendientes():
+        if p["estado"] == ATRASADO:
+            _poner(p["archivo"], p["publicado"])
+            hechos.append(p["archivo"])
+    if "docs/articulos.json" in hechos:
+        paginas_para_compartir()
+    if hechos:
+        anotar(usuario, "Actualizó su copia: " + ", ".join(hechos))
+    return hechos
+
+
 def traer_publicado(usuario: str, archivos=None) -> list[str]:
-    """Reemplaza las copias de este computador por lo publicado en GitHub (para empezar desde lo que está en línea)."""
+    """Reemplaza las copias de este computador por lo publicado en GitHub, también lo editado sin publicar."""
     archivos = ARCHIVOS_WEB if archivos is None else archivos
     hechos = []
     for rel in archivos:
         texto, sha = remoto(rel)
         if sha and texto.strip() != leer_texto(rel).strip():
-            guardar_texto(rel, texto)
             hechos.append(rel)
+        if sha:
+            _poner(rel, texto)
     if "docs/articulos.json" in hechos:
         paginas_para_compartir()
     if hechos:
@@ -657,7 +748,8 @@ def publicar_version(usuario: str, version: str, notas: str) -> str:
     if len(partes) != 3 or not all(x.isdigit() for x in partes):
         raise ValueError("La versión debe tener la forma 2.1.0 (tres números separados por puntos).")
     if pendientes(["docs/producto.json"]):
-        raise ValueError("Primero publica los cambios de la página «Publicar», para que el instalador los incluya.")
+        raise ValueError("Primero deja al día la página «Publicar» (publica tus cambios o actualiza tu copia), para que el "
+                         "instalador los incluya.")
     r = _api("POST", f"repos/{REPO}/releases", {"tag_name": f"v{version}", "target_commitish": RAMA,
                                                 "name": f"DataCleanboard {version}", "body": notas})
     anotar(usuario, f"Publicó la versión {version} del instalador")

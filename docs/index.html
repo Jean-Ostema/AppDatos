@@ -21,6 +21,7 @@
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="idiomas.js"></script>
 <script src="iconos.js"></script>
 <style>
 /* Portada: la planilla que se corrige sola */
@@ -95,6 +96,7 @@
 .visor-tabs button[aria-pressed="true"] { background:var(--texto); border-color:var(--texto); color:var(--papel); }
 .visor { border:1px solid var(--borde); border-radius:var(--r2); overflow:hidden; background:var(--noche); aspect-ratio:16/9; }
 .visor > * { display:block; width:100%; height:100%; object-fit:cover; object-position:left top; } .visor video { object-fit:contain; }
+.guion { margin-top:16px; color:var(--suave); max-width:75ch; } .guion p { margin:0; } .guion summary { cursor:pointer; color:var(--azul); font-weight:600; padding:10px 0; min-height:44px; } .guion .dentro { display:grid; gap:10px; padding:4px 0 8px; }
 
 /* Cómo funciona */
 .pasos-largos summary .n { color:var(--azul); font-variant-numeric:tabular-nums; min-width:1.1em; font-weight:680; }
@@ -190,7 +192,7 @@ footer { padding:64px 0 32px; }
   .func > div { grid-template-columns:26px minmax(0,1fr); gap:4px 12px; } .func p { grid-column:2; }
   .perfiles, .equipos, .blog, .comprar, .fila2 { grid-template-columns:minmax(0,1fr); } .comprar { gap:26px; } .perfiles > div { padding-bottom:24px; }
   .razones { gap:30px 22px; } .hechos { gap:18px 20px; }
-  .visor-tabs { flex-wrap:nowrap; overflow-x:auto; margin-right:-20px; padding:4px 20px 8px 4px; } .visor-tabs button { flex:none; max-width:230px; } .visor { aspect-ratio:4/3; }
+  .visor-tabs { flex-wrap:nowrap; overflow-x:auto; margin-right:-20px; padding:4px 20px 8px 4px; } .visor-tabs button { flex:none; max-width:230px; } .visor { aspect-ratio:4/3; } .visor:has(video:not([hidden])) { aspect-ratio:16/9; }
   .pasos-largos .dentro { padding-right:4px; }
   .plan { padding:28px 22px; border-right:0; margin:0; border-bottom:1px solid var(--borde); }
   .cs-fila, .cs-cab, .cs-nota { padding-left:18px; padding-right:18px; }
@@ -304,25 +306,29 @@ footer { padding:64px 0 32px; }
   </div>
   <div class="jefe">
     <div><h3><span data-t="f7">Lo que pidió tu jefe, resuelto solo</span><span class="nuevo" data-t="nuevo">NUEVO</span></h3><p data-t="f7d">Sube el requerimiento en Word, PDF o texto, o escríbelo. Elige «Automático» o «Automático según el requerimiento»: DataCleanboard lee el pedido y arma solo la limpieza, las preguntas, los indicadores, los gráficos, el dashboard y el informe que se piden.</p></div>
-    <figure><img src="img/requerimiento.jpg" alt="El requerimiento del jefe convertido en tareas resueltas con los datos" data-alt="c5" loading="lazy"></figure>
+    <figure><img src="img/requerimiento.jpg" data-idioma-img="img/requerimiento.jpg" alt="El requerimiento del jefe convertido en tareas resueltas con los datos" data-alt="c5" loading="lazy"></figure>
   </div>
 </div></section>
 
 <section id="asi-se-ve"><div class="cont">
   <h2 data-t="c_titulo">Así se ve</h2>
   <div class="visor-tabs" id="visor-tabs" role="group">
-    <button type="button" data-ver="demo" aria-pressed="true" data-t="btn_demo">▶ Ver demo</button>
+    <button type="button" data-ver="demo" aria-pressed="true" data-t="btn_demo">▶ Ver demo con voz</button>
     <button type="button" data-ver="v1" aria-pressed="false" data-t="c1">Dashboard segmentado por país</button>
     <button type="button" data-ver="v2" aria-pressed="false" data-t="c2">Preguntas en lenguaje natural</button>
     <button type="button" data-ver="v3" aria-pressed="false" data-t="c3">Preguntas clave del negocio, listas para el informe</button>
     <button type="button" data-ver="v4" aria-pressed="false" data-t="c4">Modo noche</button>
   </div>
   <div class="visor" id="visor">
-    <video id="demo" src="img/demo.mp4" poster="img/demo.jpg" controls muted playsinline preload="none"></video>
-    <img id="v1" src="img/dashboard_por_pais.jpg" alt="Dashboard segmentado por país" data-alt="c1" loading="lazy" hidden>
-    <img id="v2" src="img/preguntale_a_tus_datos.jpg" alt="Preguntas en lenguaje natural" data-alt="c2" loading="lazy" hidden>
-    <img id="v3" src="img/preguntas_clave.jpg" alt="Preguntas clave del negocio, listas para el informe" data-alt="c3" loading="lazy" hidden>
-    <img id="v4" src="img/modo_noche_dashboard.jpg" alt="Modo noche" data-alt="c4" loading="lazy" hidden>
+    <video id="demo" src="img/demo_es.mp4" poster="img/demo_es.jpg" controls playsinline preload="none"><track kind="subtitles" src="img/demo_es.vtt" srclang="es" label="Español" default></video>
+    <img id="v1" src="img/dashboard_por_pais.jpg" data-idioma-img="img/dashboard_por_pais.jpg" alt="Dashboard segmentado por país" data-alt="c1" loading="lazy" hidden>
+    <img id="v2" src="img/preguntale_a_tus_datos.jpg" data-idioma-img="img/preguntale_a_tus_datos.jpg" alt="Preguntas en lenguaje natural" data-alt="c2" loading="lazy" hidden>
+    <img id="v3" src="img/preguntas_clave.jpg" data-idioma-img="img/preguntas_clave.jpg" alt="Preguntas clave del negocio, listas para el informe" data-alt="c3" loading="lazy" hidden>
+    <img id="v4" src="img/modo_noche_dashboard.jpg" data-idioma-img="img/modo_noche_dashboard.jpg" alt="Modo noche" data-alt="c4" loading="lazy" hidden>
+  </div>
+  <div class="guion" id="guion">
+    <p data-t="demo_voz">🔊 El demo se explica con voz: puedes seguirlo solo escuchando. Dura un minuto y medio y tiene subtítulos.</p>
+    <details><summary data-t="demo_texto">Leer lo que dice la voz</summary><div class="dentro" id="guion-texto"></div></details>
   </div>
 </div></section>
 
@@ -501,7 +507,7 @@ footer { padding:64px 0 32px; }
   <div class="cols">
     <div><a class="marca" href="#"><img src="img/logo.png" alt="">DataCleanboard</a><p data-t="pie_lema">Datos confiables, decisiones rápidas.</p><div class="redes" id="redes-pie"></div></div>
     <div><h3 data-t="pie_producto">Producto</h3><a href="#funciones" data-t="nav_func">Funciones</a><a href="#como-funciona" data-t="nav_como">Cómo funciona</a><a href="#planes" data-t="nav_planes">Planes</a><a href="#descargar" data-t="nav_desc">Descargar</a></div>
-    <div><h3 data-t="pie_recursos">Recursos</h3><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo</a></div>
+    <div><h3 data-t="pie_recursos">Recursos</h3><a href="blog.html" data-t="pie_articulos">Artículos y noticias</a><a href="#preguntas" data-t="fq_titulo">Preguntas frecuentes</a><a href="#demo" data-t="btn_demo">▶ Ver demo con voz</a></div>
     <div><h3 data-t="pie_empresa">Empresa</h3><a href="nosotros.html" data-t="pie_nos">Quiénes somos</a><a href="nosotros.html#diferencias" data-t="pie_dif">Por qué DataCleanboard</a><a href="nosotros.html#servicios" data-t="pie_srv">Servicios</a><a href="#contacto" data-t="nav_cont">Contacto</a><a href="privacidad.html" data-t="nav_priv">Privacidad</a><a href="terminos.html" data-t="terminos">Términos de uso</a></div>
   </div>
   <div class="base"><div>© <span id="anio"></span> DataCleanboard · <span class="version"></span></div></div>
@@ -540,7 +546,7 @@ const T = {
     m1:"Download and open the .dmg", m1d:"“Apple chip” (M1, M2, M3, M4…) = Apple Silicon. “Intel processor” = Intel.",
     m2:"Drag DataCleanboard to Applications", m2d:"The first time, if your Mac says it can’t verify DataCleanboard, go to System Settings → Privacy & Security and click “Open Anyway”.",
     m3d:"From Applications or Launchpad. It opens in your browser and works offline.", btn_mac_as:"⬇ Mac with Apple chip", btn_mac_in:"⬇ Mac with Intel",
-    req_mac:"Requirements: macOS 12 or later, 2 GB free.", btn_demo:"▶ Watch demo", nota_prueba:"Free trial",
+    req_mac:"Requirements: macOS 12 or later, 2 GB free.", btn_demo:"▶ Watch demo with voice", demo_voz:"🔊 The demo is explained with voice, so you can follow it just by listening. It lasts a minute and a half and has subtitles.", demo_texto:"Read what the voice says", fm_nombre:"Name", fm_empresa:"Company", fm_correo:"Email", fm_telefono:"Phone", fm_motivo:"Reason", fm_asunto:"DataCleanboard contact", nota_prueba:"Free trial",
     f_titulo:"Everything you need, in one app", f_sub:"Built for small businesses and teams that work with Excel and need reliable answers without waiting for an analyst.",
     f1:"Automatic cleaning", f1d:"Fills missing values, removes duplicates and fixes dates and numbers, with a log of every change.",
     f2:"Instant dashboard", f2d:"KPIs, charts and filters by country, product or period, ready to present.",
@@ -549,7 +555,7 @@ const T = {
     f5:"Branded report", f5d:"Word, PDF and PowerPoint with your logo and colors, in one click.",
     f6:"Files and databases", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive and Dropbox. Refreshes on its own.",
     f7:"What your boss asked for, done automatically", nuevo:"NEW", f7d:"Upload the requirement as Word, PDF or text, or type it. Choose “Automatic” or “Automatic from the requirement”: DataCleanboard reads the request and builds the cleaning, questions, KPIs, charts, dashboard and report it asks for.",
-    c5:"Your boss’s requirement turned into tasks answered with your data",
+    c5:"Executive report built from your data",
     c_titulo:"See it in action", c1:"Dashboard by country", c2:"Questions in plain language", c3:"Key business questions, ready for the report", c4:"Dark mode",
     d_titulo:"Install DataCleanboard on Windows in one click", d_sub:"No need to install Python or anything else. No administrator rights required.",
     p1:"Download the installer", p1d:"DataCleanboard_Instalador.exe", p2:"Open it and click “Next”",
@@ -560,12 +566,12 @@ const T = {
     pr_titulo:"Your data never leaves your computer", pr_sub:"DataCleanboard processes everything on your machine. We have no servers that receive your files and we never use them to train AI.",
     pr1:"🔒 Personal data protected", pr1d:"The app detects names, emails, phone numbers and IDs, and never sends them to an external AI.",
     pr2:"🧾 Everything is logged", pr2d:"Every query is kept in an audit log on your computer.",
-    pr_link:"Read the full privacy policy (Spanish)", co_titulo:"Let’s talk", co_sub:"Write to us to buy, request a demo or ask a question.",
+    pr_link:"Read the full privacy policy", co_titulo:"Let’s talk", co_sub:"Write to us to buy, request a demo or ask a question.",
     nav_como:"How it works", nav_cont:"Contact", cf_titulo:"How it works, step by step", cf_sub:"From opening your file to delivering the report, with no formulas and no code.",
     fq_titulo:"Frequently asked questions", co_canales:"Other ways to reach us", fc_nombre:"Name", fc_empresa:"Company", fc_correo:"Email",
     fc_tel:"Phone or WhatsApp", fc_motivo:"Reason", fc_mensaje:"Message", fc_enviar:"Send message", fc_ok:"Thank you! We received your message and will reply soon.",
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
-    fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours", nota_es:"Content in Spanish",
+    fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
   pt: { hoja_nota:"Exemplo com dados fictícios.", hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.", hero_formatos:"Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows, Mac e telefone", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataCleanboard e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataCleanboard é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataCleanboard", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
     q_titulo:"Para quem é o DataCleanboard", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
@@ -597,7 +603,7 @@ const T = {
     m1:"Baixe e abra o .dmg", m1d:"“Chip Apple” (M1, M2, M3, M4…) = Apple Silicon. “Processador Intel” = Intel.",
     m2:"Arraste o DataCleanboard para Aplicativos", m2d:"Na primeira vez, se o Mac disser que não pode verificar o DataCleanboard, vá em Ajustes do Sistema → Privacidade e Segurança e clique em “Abrir Mesmo Assim”.",
     m3d:"Pelo Aplicativos ou Launchpad. Abre no seu navegador e funciona sem internet.", btn_mac_as:"⬇ Mac com chip Apple", btn_mac_in:"⬇ Mac com Intel",
-    req_mac:"Requisitos: macOS 12 ou superior, 2 GB livres.", btn_demo:"▶ Ver demonstração", nota_prueba:"Teste grátis",
+    req_mac:"Requisitos: macOS 12 ou superior, 2 GB livres.", btn_demo:"▶ Ver demonstração com voz", demo_voz:"🔊 A demonstração é explicada com voz: você pode acompanhar só ouvindo. Dura um minuto e meio e tem legendas.", demo_texto:"Ler o que a voz diz", fm_nombre:"Nome", fm_empresa:"Empresa", fm_correo:"E-mail", fm_telefono:"Telefone", fm_motivo:"Motivo", fm_asunto:"Contato DataCleanboard", nota_prueba:"Teste grátis",
     f_titulo:"Tudo o que você precisa, em um só app", f_sub:"Feito para pequenas empresas e equipes que trabalham com Excel e precisam de respostas confiáveis sem depender de um analista.",
     f1:"Limpeza automática", f1d:"Preenche faltantes, remove duplicados e corrige datas e números, com um registro de cada mudança.",
     f2:"Dashboard na hora", f2d:"Indicadores, gráficos e filtros por país, produto ou período, prontos para apresentar.",
@@ -606,7 +612,7 @@ const T = {
     f5:"Relatório com sua marca", f5d:"Word, PDF e PowerPoint com seu logo e cores, em um clique.",
     f6:"Arquivos e bancos de dados", f6d:"Excel, CSV, JSON, SQLite, Google Sheets, OneDrive e Dropbox. Atualiza sozinho.",
     f7:"O que seu chefe pediu, resolvido sozinho", nuevo:"NOVO", f7d:"Envie o requisito em Word, PDF ou texto, ou escreva-o. Escolha “Automático” ou “Automático conforme o requisito”: o DataCleanboard lê o pedido e monta sozinho a limpeza, as perguntas, os indicadores, os gráficos, o dashboard e o relatório pedidos.",
-    c5:"O requisito do chefe transformado em tarefas respondidas com seus dados",
+    c5:"Relatório executivo montado com seus dados",
     c_titulo:"Veja como fica", c1:"Dashboard por país", c2:"Perguntas em linguagem natural", c3:"Perguntas-chave do negócio, prontas para o relatório", c4:"Modo noturno",
     d_titulo:"Instale o DataCleanboard no Windows com um clique", d_sub:"Não precisa instalar Python nem nada mais. Não pede permissão de administrador.",
     p1:"Baixe o instalador", p1d:"DataCleanboard_Instalador.exe", p2:"Abra e clique em “Avançar”",
@@ -617,23 +623,24 @@ const T = {
     pr_titulo:"Seus dados não saem do seu computador", pr_sub:"O DataCleanboard processa tudo no seu computador. Não temos servidores que recebem seus arquivos e não os usamos para treinar inteligência artificial.",
     pr1:"🔒 Dados pessoais protegidos", pr1d:"O app detecta nomes, e-mails, telefones e documentos, e nunca os envia a uma IA externa.",
     pr2:"🧾 Tudo fica registrado", pr2d:"Cada consulta fica em um registro de auditoria no seu computador.",
-    pr_link:"Leia a política de privacidade completa (em espanhol)", co_titulo:"Vamos conversar?", co_sub:"Escreva para comprar, pedir uma demonstração ou tirar dúvidas.",
+    pr_link:"Leia a política de privacidade completa", co_titulo:"Vamos conversar?", co_sub:"Escreva para comprar, pedir uma demonstração ou tirar dúvidas.",
     nav_como:"Como funciona", nav_cont:"Contato", cf_titulo:"Como funciona, passo a passo", cf_sub:"Do arquivo aberto ao relatório entregue, sem fórmulas e sem programar.",
     fq_titulo:"Perguntas frequentes", co_canales:"Outras formas de falar conosco", fc_nombre:"Nome", fc_empresa:"Empresa", fc_correo:"E-mail",
     fc_tel:"Telefone ou WhatsApp", fc_motivo:"Motivo", fc_mensaje:"Mensagem", fc_enviar:"Enviar mensagem", fc_ok:"Obrigado! Recebemos sua mensagem e responderemos em breve.",
     fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
-    fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário", nota_es:"Conteúdo em espanhol",
+    fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataCleanboard.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
+  es: { fm_nombre:"Nombre", fm_empresa:"Empresa", fm_correo:"Correo", fm_telefono:"Teléfono", fm_motivo:"Motivo", fm_asunto:"Contacto DataCleanboard", articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataCleanboard.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
     equivale:"Equivale a {p} al mes", a_convenir:"A convenir", cotizar:"Pedir cotización", msj_contratar:"Hola, quiero contratar el plan {n} de DataCleanboard ({c}).",
     mensual:"mensual", anual:"anual", fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
     fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
-    correo:"Correo", telefono:"Teléfono", direccion:"Dirección", horario:"Horario", nota_es:"", mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
+    correo:"Correo", telefono:"Teléfono", direccion:"Dirección", horario:"Horario", mes:"al mes", anio:"o {p} al año", pronto:"Precio próximamente", version:"Versión" }
 };
 const ES = {};
 document.querySelectorAll("[data-t]").forEach(e => { ES[e.dataset.t] = ES[e.dataset.t] || e.textContent; });
 let P = null, idioma = "es";
 const t = k => (T[idioma] && T[idioma][k]) || ES[k] || T.es[k] || k;
+const tr = DLIdioma.tr;                              // textos de producto.json (planes, pasos, preguntas, contacto) → traducciones.json
 
 let moneda = null;                                   // CLP en Chile, USD en cualquier otro país (cuenta.js → DLMoneda)
 function precio(v) {
@@ -648,7 +655,7 @@ function dibujar() {
   document.querySelectorAll("[data-alt]").forEach(e => { e.alt = t(e.dataset.alt); });
   document.querySelectorAll(".comparar tbody tr").forEach(f => { f.children[1].dataset.col = t("v_antes"); f.children[2].dataset.col = t("v_con"); });
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
-  if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); dibujarPortada(); }
+  if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); dibujarPortada(); dibujarVideo(); }
   if (!P) return;
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
@@ -673,9 +680,9 @@ function enlaceContratar(pl, cic) {
   const pago = enlaceSeguro(DLMoneda.pago(P, pl, cic, moneda));
   if (/^https:\/\//i.test(pago)) return { href: pago, externo: true };
   const s = P.soporte || {}, wa = String(s.whatsapp || "").replace(/\D/g, "");
-  const msj = t("msj_contratar").replace("{n}", pl.nombre).replace("{c}", t(cic === "anio" ? "anual" : "mensual"));
+  const msj = t("msj_contratar").replace("{n}", tr(pl.nombre)).replace("{c}", t(cic === "anio" ? "anual" : "mensual"));
   if (wa) return { href: "https://wa.me/" + wa + "?text=" + encodeURIComponent(msj), externo: true };
-  if (s.correo) return { href: "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataCleanboard: " + pl.nombre) + "&body=" + encodeURIComponent(msj) };
+  if (s.correo) return { href: "mailto:" + s.correo + "?subject=" + encodeURIComponent("DataCleanboard: " + tr(pl.nombre)) + "&body=" + encodeURIComponent(msj) };
   const p = P.contacto || {};
   if (enlaceSeguro(p.formulario)) return { href: "#contacto", motivo: msj };
   return { href: "#descargar" };                     // sin canales de contacto todavía: que al menos empiece la prueba
@@ -696,7 +703,7 @@ function dibujarPlanes() {
   document.getElementById("ahorro").textContent = ah > 0 ? " · " + t("ahorra").replace("{p}", ah) : "";
   lista.replaceChildren();
   planes.forEach(pl => {
-    const c = el("div", null, "plan" + (pl.destacado ? " destacado" : "")), nom = el("h3", pl.nombre);
+    const c = el("div", null, "plan" + (pl.destacado ? " destacado" : "")), nom = el("h3", tr(pl.nombre)); c.dataset.plan = pl.id;
     if (pl.destacado) nom.append(el("span", t("destacado"), "insignia"));
     c.append(nom);
     const v = DLMoneda.precio(P, pl, ciclo, moneda), pv = precio(v);
@@ -709,10 +716,10 @@ function dibujarPlanes() {
     const va = DLMoneda.precio(P, pl, "anio", moneda);
     if (ciclo === "anio" && va) c.append(el("div", t("equivale").replace("{p}", precio(va / 12)), "nota"));
     else if (ciclo === "mes" && va && !ambos) c.append(el("div", t("anio").replace("{p}", precio(va)), "nota"));
-    const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", x))); c.append(ul);
+    const ul = el("ul"); (pl.incluye || []).forEach(x => ul.append(el("li", tr(x)))); c.append(ul);
     // Sin cuenta, «Contratar» lleva primero a crear la cuenta con los datos de la empresa (y desde ahí, a pagar)
     const e = DLCuenta.registrado() ? enlaceContratar(pl, ciclo) : { href: DLCuenta.enlace(pl.id, ciclo) };
-    const b = el("a", pv ? t("contratar").replace("{n}", pl.nombre) : t("cotizar"), "btn prim");
+    const b = el("a", pv ? t("contratar").replace("{n}", tr(pl.nombre)) : t("cotizar"), "btn prim");
     b.href = e.href; if (e.externo) { b.target = "_blank"; b.rel = "noopener"; }
     if (e.motivo) b.addEventListener("click", () => { const m = document.getElementById("fc-mensaje"); if (m && !m.value) m.value = e.motivo; });
     c.append(b);
@@ -744,23 +751,23 @@ function dibujarRedes(caja) {
   caja.hidden = !caja.children.length;
 }
 function dibujarExtras() {
-  const av = (P.avisos || {}).web || "", caja = document.getElementById("aviso");
+  const av = tr((P.avisos || {}).web || ""), caja = document.getElementById("aviso");
   caja.textContent = av; caja.hidden = !av.trim();
   const ld = document.getElementById("lista-detalle"); ld.replaceChildren();
   (P.detalle || []).forEach(d => {
     // El título trae su número («1. Cargas tus datos»): va aparte, en su propia columna
-    const c = el("details"), num = /^\s*(\d+)\.\s*(.*)$/.exec(d.titulo || ""), s = el("summary"), dentro = el("div", null, "dentro");
-    s.append(el("span", num ? num[1] : "", "n"), el("span", num ? num[2] : d.titulo)); dentro.append(el("p", d.texto));
-    if ((d.puntos || []).length) { const ul = el("ul"); d.puntos.forEach(x => ul.append(el("li", x))); dentro.append(ul); }
+    const c = el("details"), num = /^\s*(\d+)\.\s*(.*)$/.exec(tr(d.titulo || "")), s = el("summary"), dentro = el("div", null, "dentro");
+    s.append(el("span", num ? num[1] : "", "n"), el("span", num ? num[2] : tr(d.titulo))); dentro.append(el("p", tr(d.texto)));
+    if ((d.puntos || []).length) { const ul = el("ul"); d.puntos.forEach(x => ul.append(el("li", tr(x)))); dentro.append(ul); }
     c.name = "pasos"; c.open = !ld.children.length; c.append(s, dentro); ld.append(c);
   });
   document.getElementById("como-funciona").hidden = !(P.detalle || []).length;
   const lp = document.getElementById("lista-preguntas"); lp.replaceChildren();
-  (P.preguntas_frecuentes || []).forEach(q => { const d = el("details"); const r = el("div", null, "dentro"); r.append(el("p", q.respuesta)); d.append(el("summary", q.pregunta), r); lp.append(d); });
+  (P.preguntas_frecuentes || []).forEach(q => { const d = el("details"); const r = el("div", null, "dentro"); r.append(el("p", tr(q.respuesta))); d.append(el("summary", tr(q.pregunta)), r); lp.append(d); });
   document.getElementById("preguntas").hidden = !(P.preguntas_frecuentes || []).length;
   // Contacto
   const s = P.soporte || {}, co = P.contacto || {}, lc = document.getElementById("lista-contacto");
-  if (co.texto && idioma === "es") document.getElementById("contacto-texto").textContent = co.texto;
+  if (co.texto && (idioma === "es" || tr(co.texto) !== co.texto)) document.getElementById("contacto-texto").textContent = tr(co.texto);
   lc.replaceChildren();
   const fila = (etq, txt, href) => { const p = el("p"); p.append(el("b", t(etq) + ": ")); if (href) { const a = el("a", txt); a.href = href; if (/^https/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } p.append(a); } else p.append(document.createTextNode(txt)); lc.append(p); };
   const wa = String(s.whatsapp || "").replace(/\D/g, "");
@@ -779,7 +786,7 @@ function dibujarExtras() {
   document.getElementById("canales").hidden = !(lc.children.length || document.getElementById("redes-contacto").children.length);
   document.getElementById("contacto").hidden = form.hidden && document.getElementById("canales").hidden;
   const sel = document.getElementById("fc-motivo"); const previo = sel.value; sel.replaceChildren();
-  (co.motivos || []).forEach(m => { const o = el("option", m); o.value = m; sel.append(o); });
+  (co.motivos || []).forEach(m => { const o = el("option", tr(m)); o.value = m; sel.append(o); });
   if (previo) sel.value = previo;
   sel.hidden = sel.previousElementSibling.hidden = !(co.motivos || []).length;
 }
@@ -789,15 +796,15 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
   if (datos._gotcha) return;
   delete datos._gotcha;
   const s = P.soporte || {}, destino = enlaceSeguro((P.contacto || {}).formulario), wa = String(s.whatsapp || "").replace(/\D/g, "");
-  const texto = "Nombre: " + datos.nombre + "\nEmpresa: " + (datos.empresa || "-") + "\nCorreo: " + datos.correo +
-    "\nTeléfono: " + (datos.telefono || "-") + "\nMotivo: " + (datos.motivo || "-") + "\n\n" + datos.mensaje;
+  const texto = [["nombre", datos.nombre], ["empresa", datos.empresa], ["correo", datos.correo], ["telefono", datos.telefono], ["motivo", tr(datos.motivo || "")]]
+    .map(([k, v]) => t("fm_" + k) + ": " + (v || "-")).join("\n") + "\n\n" + datos.mensaje;
   const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "var(--error)" : ""; ok.hidden = false; };
   if (destino) {
     fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ ...datos, _subject: "Contacto DataCleanboard: " + (datos.motivo || "") }) })
       .then(r => { if (!r.ok) throw 0; f.reset(); listo("fc_ok"); }).catch(() => listo("fc_error"));
   } else if (s.correo) {
-    location.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent("Contacto DataCleanboard: " + (datos.motivo || "")) + "&body=" + encodeURIComponent(texto);
+    location.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent(t("fm_asunto") + ": " + tr(datos.motivo || "")) + "&body=" + encodeURIComponent(texto);
     listo("fc_ok_correo");
   } else if (wa) {
     window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(texto), "_blank", "noopener"); listo("fc_ok_wa");
@@ -896,11 +903,34 @@ function animarDemo() {
   };
   demoTimer = setTimeout(sig, 1300);
 }
+// Demo: un video por idioma, con su voz, sus subtítulos y el texto de lo que dice. Si se cambia de idioma mientras se
+// ve, el video nuevo sigue desde el mismo paso (img/demo.json: frases con su segundo de inicio y su paso, por idioma).
+let GUION = null;
+function dibujarVideo() {
+  const v = document.getElementById("demo"), src = "img/demo_" + idioma + ".mp4";
+  if (v.getAttribute("src") !== src) {
+    const antes = /demo_(\w+)\.mp4/.exec(v.getAttribute("src"))[1], andaba = !v.paused && !v.ended, seg = v.ended ? 0 : v.currentTime;
+    v.pause(); v.src = src; v.poster = "img/demo_" + idioma + ".jpg";
+    const tk = document.createElement("track"); tk.kind = "subtitles"; tk.src = "img/demo_" + idioma + ".vtt"; tk.srclang = idioma;
+    tk.label = { es: "Español", en: "English", pt: "Português" }[idioma]; tk.default = true; v.replaceChildren(tk);
+    if (seg > 0.5) {
+      const paso = GUION ? (GUION[antes].filter(f => f.t <= seg).pop() || GUION[antes][0]).paso : 0;
+      const desde = GUION ? Math.max(0, GUION[idioma].find(f => f.paso === paso).t - 0.4) : 0;
+      v.addEventListener("loadedmetadata", () => { v.currentTime = desde; }, { once: true });
+      if (andaba) v.play().catch(() => {}); else v.load();
+    }
+  }
+  const caja = document.getElementById("guion-texto"); caja.replaceChildren();
+  if (!GUION) return;
+  const pasos = {}; GUION[idioma].forEach(f => { (pasos[f.paso] = pasos[f.paso] || []).push(f.texto); });
+  Object.values(pasos).forEach(x => caja.append(el("p", x.join(" "))));
+}
 // «Así se ve»: el video y las capturas en un mismo visor
 function verEnVisor(id) {
   document.querySelectorAll("#visor > *").forEach(x => { x.hidden = x.id !== id; });
   document.querySelectorAll("#visor-tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ver === id));
   if (id !== "demo") document.getElementById("demo").pause();
+  document.getElementById("guion").hidden = id !== "demo";
 }
 document.querySelectorAll("#visor-tabs button").forEach(b => b.addEventListener("click", () => verEnVisor(b.dataset.ver)));
 document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener("click", () => verEnVisor("demo")));
@@ -922,7 +952,7 @@ function dibujarBlog() {
   lista.forEach(a => {
     const x = (a[idioma] || {}).titulo ? a[idioma] : a.es, cat = ((ART.categorias || {})[a.categoria] || {});
     const c = el("a", null, a.tipo === "noticia" ? "noticia" : ""); c.href = "blog.html?a=" + encodeURIComponent(a.id);
-    const img = /^(https:\/\/[^\s"'()]+|img\/[\w./-]+)$/i.test(a.imagen || "") ? a.imagen : "", cu = document.createDocumentFragment();
+    const img = /^(https:\/\/[^\s"'()]+|img\/[\w./-]+)$/i.test(a.imagen || "") ? DLIdioma.imagen(a.imagen) : "", cu = document.createDocumentFragment();
     const tapa = el("div", img ? "" : a.icono || (a.tipo === "noticia" ? "📰" : "📘"), "tapa"); if (img) tapa.style.backgroundImage = "url('" + img + "')";
     let f = a.fecha; try { f = new Date(a.fecha + "T12:00:00").toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
     cu.append(el("div", t(a.tipo === "noticia" ? "noticia" : "articulo") + " · " + (cat[idioma] || cat.es || "") + " · " + f, "meta"),
@@ -941,6 +971,8 @@ document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("cl
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
+DLIdioma.listo.then(() => { if (P) dibujar(); });
+fetch("img/demo.json").then(r => r.json()).then(j => { GUION = j; dibujarVideo(); }).catch(() => {});
 fetch("portada.json", { cache: "no-store" }).then(r => r.json()).then(j => { PORT = j; dibujarPortada(); }).catch(() => {});
 fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { NOS = j; dibujarPorQue(); }).catch(() => {});
 fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});

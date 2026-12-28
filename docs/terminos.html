@@ -8,15 +8,16 @@
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tema.css?v=3">
 <script src="tema.js"></script>
+<script src="idiomas.js"></script>
 <script src="iconos.js"></script>
 <style>
-.doc-cab .cont { max-width:860px; } .doc-cab .boton-tema { margin-left:auto; }
+.doc-cab .cont { max-width:860px; } .doc-cab .idiomas { margin-left:auto; }
 main { max-width:860px; margin:0 auto; padding:64px 32px 104px; font-size:1.09rem; line-height:1.7; } main > * { max-width:68ch; } main > :first-child { margin-top:0; } main b { font-weight:660; } main li { margin:6px 0; }
 @media (max-width:860px) { main { padding:40px 20px 72px; } }
 </style>
 </head>
 <body>
-<header class="doc-cab"><div class="cont"><a class="marca" href="./"><img src="img/logo.png" alt="" width="32" height="32">DataCleanboard</a><button class="boton-tema" type="button" aria-label="Modo noche">🌙</button></div></header>
+<header class="doc-cab"><div class="cont"><a class="marca" href="./"><img src="img/logo.png" alt="" width="32" height="32">DataCleanboard</a><span class="idiomas" role="group" aria-label="Idioma"><button data-idioma="es">ES</button><button data-idioma="en">EN</button><button data-idioma="pt">PT</button></span><button class="boton-tema" type="button" aria-label="Modo noche">🌙</button></div></header>
 <main id="doc">Cargando…</main>
 <script>
 // Muestra terminos.md (el mismo texto que aparece dentro de la app)
@@ -35,8 +36,20 @@ function md(txt) {
     return "<p>" + fmt(l.join(" ")) + "</p>";
   }).join("");
 }
-fetch("terminos.md", { cache: "no-store" }).then(r => r.text()).then(t => { document.getElementById("doc").innerHTML = md(t); })
-  .catch(() => { document.getElementById("doc").textContent = "No se pudo cargar el documento."; });
+// terminos.md está en español; terminos.en.md y terminos.pt.md, en los otros idiomas
+let idioma = "es";
+try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
+function dibujar() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
+  const pedido = idioma, doc = document.getElementById("doc");
+  fetch("terminos" + (idioma === "es" ? "" : "." + idioma) + ".md", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { if (pedido === idioma) doc.innerHTML = md(t); }).catch(() => { doc.textContent = DLIdioma.tr("No se pudo cargar el documento."); });
+}
+document.querySelectorAll(".idiomas button").forEach(b => b.addEventListener("click", () => {
+  idioma = b.dataset.idioma; try { localStorage.setItem("datalab_idioma", idioma); } catch (e) {} dibujar();
+}));
+dibujar();
 </script>
 <script src="analitica.js" defer></script>
 </body>

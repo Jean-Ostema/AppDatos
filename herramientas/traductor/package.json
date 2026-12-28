@@ -1,0 +1,9 @@
+{
+  "name": "traductor-web",
+  "private": true,
+  "type": "module",
+  "description": "Motor de traducción de la página web (lo usa .github/workflows/traducir_web.yml)",
+  "dependencies": {
+    "node-llama-cpp": "3.22.5"
+  }
+}

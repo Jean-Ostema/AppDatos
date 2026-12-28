@@ -1,0 +1,82 @@
+# Cada vez que el Panel publica un texto en español, lo traduce al inglés y al portugués y lo sube a la página web.
+# No usa servicios de pago ni claves: el modelo (Gemma 4 E4B, licencia Apache 2.0) corre en la misma máquina de GitHub.
+# Qué se traduce y dónde queda: herramientas/traductor/traducir_web.py
+name: Traducir la página web
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/producto.json", "docs/portada.json", "docs/nosotros.json", "docs/articulos.json",
+            "docs/traducciones.json", "herramientas/traductor/**", ".github/workflows/traducir_web.yml"]
+  pull_request:                                            # en un cambio del traductor, lo prueba sin publicar nada
+    paths: ["herramientas/traductor/**", ".github/workflows/traducir_web.yml"]
+
+permissions:
+  contents: write
+  pages: write
+
+# El Panel sube un archivo por vez: se espera a que termine la traducción en curso y luego se hace una sola con lo último
+concurrency:
+  group: traducir-web-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MODELO_SHA: 85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87
+
+jobs:
+  traducir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+      - name: Ver si hay textos nuevos
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then python3 herramientas/traductor/ejemplo.py; fi
+          n=$(python3 herramientas/traductor/traducir_web.py --revisar)
+          echo "Textos por traducir: $n"
+          echo "faltan=$n" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.ver.outputs.faltan != '0'
+        with:
+          node-version: 22
+      - name: Instalar el motor
+        if: steps.ver.outputs.faltan != '0'
+        working-directory: herramientas/traductor
+        run: npm ci --no-audit --no-fund
+      - name: Buscar el modelo guardado
+        if: steps.ver.outputs.faltan != '0'
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/modelo
+          key: modelo-${{ env.MODELO_SHA }}
+      - name: Bajar el modelo
+        if: steps.ver.outputs.faltan != '0' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/modelo
+          t=$(curl -sSf "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ai/gemma4:pull" | jq -r .token)
+          curl -sSfL --retry 5 -H "Authorization: Bearer $t" -o ~/modelo/modelo.gguf \
+            "https://registry-1.docker.io/v2/ai/gemma4/blobs/sha256:$MODELO_SHA"
+          echo "$MODELO_SHA  $HOME/modelo/modelo.gguf" | sha256sum -c
+      - name: Traducir
+        id: traducir
+        run: python3 herramientas/traductor/traducir_web.py --modelo ~/modelo/modelo.gguf
+      - name: Publicar las traducciones
+        if: ${{ !cancelled() && steps.traducir.conclusion != 'skipped' && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs herramientas/traductor/memoria.json
+          if git diff --cached --quiet; then echo "Nada nuevo que publicar"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Traduce al inglés y portugués lo publicado"
+          # Si mientras tanto se publicó algo más, se pone encima
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ]
+          # GitHub no actualiza la página solo cuando el cambio lo sube una tarea automática: hay que pedirlo
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

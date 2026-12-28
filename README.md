@@ -484,9 +484,15 @@ WhatsApp de soporte). Lo leen la app y la página web, así que basta cambiarlo 
   sigue la preferencia del sistema.
 - **Toda la web en tres idiomas:** el idioma elegido (ES · EN · PT) vale para todas las páginas, los títulos, las capturas y
   el demo. `docs/idiomas.js` traduce lo que viene de `producto.json` (planes, pasos, preguntas frecuentes, contacto) buscando
-  el texto en español en `docs/traducciones.json`. **Si cambias uno de esos textos, agrega también su traducción ahí**; si
-  falta, se ve en español (`tests/test_web_idiomas.py` lo avisa). Para compartir la página en un idioma:
+  el texto en español en `docs/traducciones.json`. Para compartir la página en un idioma:
   `https://datacleanboard.com/?lang=en` (o `pt`, `es`).
+- **Traducción automática al publicar:** en el Panel basta con escribir en español. Al publicar, GitHub traduce al inglés y al
+  portugués lo nuevo o lo que cambió y lo sube solo unos minutos después (`.github/workflows/traducir_web.yml`, con
+  `herramientas/traductor/`). Es gratis y sin claves: el modelo abierto Gemma 4 corre en la máquina de GitHub. Lo que una
+  persona escribe en inglés o portugués no se toca, y `privacidad.md` y `terminos.md` no se traducen solos (son textos
+  legales; se activa con `TRADUCIR_LEGALES` en `traducir_web.py`); para corregir una traducción automática, escribe ese idioma en el Panel
+  o edita `docs/traducciones.json`. Si algo no se pudo traducir, la tarea queda en rojo en la pestaña Actions y la web
+  muestra el español (o la traducción anterior) hasta la próxima publicación.
 - **Demo con voz:** `docs/img/demo_es.mp4`, `demo_en.mp4` y `demo_pt.mp4`, con su portada (`.jpg`) y subtítulos (`.vtt`).
   `docs/img/demo.json` tiene lo que dice la voz y en qué segundo; si la persona cambia de idioma a mitad del video, sigue en
   el mismo paso.

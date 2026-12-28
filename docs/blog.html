@@ -282,7 +282,7 @@ function dibujarArticulo(id) {
   const m = document.getElementById("a-meta"); m.replaceChildren();
   m.append(el("span", t(a.tipo === "noticia" ? "noticia" : "articulo"), "insignia" + (a.tipo === "noticia" ? " noticia" : "")),
            el("span", nombreCat(a.categoria)), el("span", "· " + fecha(a.fecha)), el("span", "· " + t("min").replace("{n}", minutos(x.cuerpo))),
-           el("span", a.autor ? "· " + a.autor : ""));
+           el("span", a.autor ? "· " + DLIdioma.tr(a.autor) : ""));
   document.getElementById("a-titulo").textContent = x.titulo;
   document.getElementById("a-resumen").textContent = x.resumen || "";
   const av = document.getElementById("a-idioma"); av.textContent = t("solo_es"); av.hidden = x.traducido || !t("solo_es");
@@ -339,7 +339,7 @@ document.getElementById("menu-boton").addEventListener("click", ev => {
 try { idioma = localStorage.getItem("datalab_idioma") || ({ en:"en", pt:"pt" }[navigator.language.slice(0, 2)] || "es"); } catch (e) {}
 document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
-fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { D = j; dibujar(); })
+DLIdioma.leer("articulos.json").then(j => { D = j; dibujar(); })
   .catch(() => { document.getElementById("lista").replaceChildren(el("p", "No se pudieron cargar los artículos.", "vacio")); });
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(p => {
   if (p.descarga) document.querySelectorAll(".enlace-descarga").forEach(a => DLCuenta.proteger(a, p.descarga, "prueba"));

@@ -778,7 +778,7 @@ function dibujarExtras() {
   if (wa) { flo.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(t("msj_wa")); if (!flo.firstChild) flo.append(icono(WA_ICONO)); }
   if (s.telefono) fila("telefono", s.telefono, "tel:" + String(s.telefono).replace(/[^\d+]/g, ""));
   if (s.direccion) fila("direccion", s.direccion);
-  if (s.horario) fila("horario", s.horario);
+  if (s.horario) fila("horario", tr(s.horario));
   dibujarRedes(document.getElementById("redes-contacto"));
   dibujarRedes(document.getElementById("redes-pie"));
   const form = document.getElementById("form-contacto"), destino = enlaceSeguro(co.formulario);
@@ -973,9 +973,9 @@ document.getElementById("anio").textContent = new Date().getFullYear();
 dibujar();
 DLIdioma.listo.then(() => { if (P) dibujar(); });
 fetch("img/demo.json").then(r => r.json()).then(j => { GUION = j; dibujarVideo(); }).catch(() => {});
-fetch("portada.json", { cache: "no-store" }).then(r => r.json()).then(j => { PORT = j; dibujarPortada(); }).catch(() => {});
-fetch("nosotros.json", { cache: "no-store" }).then(r => r.json()).then(j => { NOS = j; dibujarPorQue(); }).catch(() => {});
-fetch("articulos.json", { cache: "no-store" }).then(r => r.json()).then(j => { ART = j; dibujarBlog(); }).catch(() => {});
+DLIdioma.leer("portada.json").then(j => { PORT = j; dibujarPortada(); }).catch(() => {});
+DLIdioma.leer("nosotros.json").then(j => { NOS = j; dibujarPorQue(); }).catch(() => {});
+DLIdioma.leer("articulos.json").then(j => { ART = j; dibujarBlog(); }).catch(() => {});
 fetch("producto.json", { cache: "no-store" }).then(r => r.json()).then(j => { P = j; dibujar(); }).catch(() => {});
 </script>
 <script src="telefono.js"></script>

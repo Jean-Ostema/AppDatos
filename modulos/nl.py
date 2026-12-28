@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import consultas
+from . import consultas, idioma
 from .analisis import _ID, columnas_fecha, columnas_numericas, es_id
 from .limpieza import tipo_columna
 from .privacidad import detectar as detectar_personales
@@ -218,6 +218,7 @@ _OTROS_IDIOMAS = [
     (r"which|what|qual|quais|que", "que"),
     (r"fewest|least", "menos"),
     (r"in", "en"),
+    (r"or|ou", "o"),
 ]
 _OTROS_RX = [(re.compile(rf"\b(?:{p})\b"), r) for p, r in _OTROS_IDIOMAS]
 # Nombres de negocio en inglés o portugués → la palabra en español, solo si la tabla tiene una columna así
@@ -282,6 +283,18 @@ def a_espanol(t_norm: str, df: pd.DataFrame | None = None, diccionario: dict | N
     return out
 
 
+def _nombres(x: dict) -> list[str]:
+    """Cómo se puede nombrar una métrica o un término: su nombre, sus sinónimos y, si son de las plantillas de la app, los
+    mismos en inglés y portugués, que es como se ven en pantalla («venta_bruta» → «gross sales»). «sales» o «revenue» solos
+    no se agregan: ya se entienden aparte y podrían ser el nombre de una columna."""
+    nombre, sinonimos = x["nombre"], x.get("sinonimos") or ""
+    otros = [idioma.en_idioma(nombre.replace("_", " "), i) for i in ("en", "pt")]
+    otros += [y for i in ("en", "pt") for y in idioma.en_idioma(sinonimos, i).split(",")]
+    otros = [y for y in otros if not re.fullmatch(f"{_VENTA_OTROS}|{_FACTURA_OTROS}", norm(y).strip())]
+    todos = [nombre, nombre.replace("_", " "), *sinonimos.split(","), *otros]
+    return list(dict.fromkeys(y.strip() for y in todos if y.strip()))
+
+
 def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_oficiales: list[dict],
                        diccionario: dict | None = None, terminos: list[dict] | None = None) -> dict:
     t_orig = norm(pregunta)
@@ -300,7 +313,11 @@ def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_ofi
     for texto in (t0, t0 + extra):
         mejor_len = 0
         for m in [m for m in metricas_oficiales if m["tabla"] == tabla]:
-            for x in [m["nombre"], m["nombre"].replace("_", " ")] + [x for x in (m.get("sinonimos") or "").split(",") if x.strip()]:
+            nombres = _nombres(m)
+            # también como quedan al pasar la pregunta al español; «number of orders» no: «cuántos pedidos» le ganaría a
+            # «cancelados» en «¿Cuántos pedidos fueron cancelados?»
+            pasados = [y for y in (a_espanol(norm(n), df, diccionario) for n in nombres) if not y.startswith("cuanto")]
+            for x in nombres + pasados:
                 if _contiene(texto, x) and len(norm(x)) > mejor_len:
                     pet["metrica_oficial"], mejor_len = m["nombre"], len(norm(x))
         if pet["metrica_oficial"]:
@@ -308,7 +325,7 @@ def interpretar_reglas(pregunta: str, df: pd.DataFrame, tabla: str, metricas_ofi
     # 1b. Términos de negocio y diccionario de valores: gana la frase más larga y se «consume»
     #     («mercado Japón» → TERRITORY = Japan; luego «Japón» ya no se usa como país)
     frases = [(norm(x), "termino", tr["nombre"], None) for tr in (terminos or []) if tr["tabla"] == tabla
-              for x in [tr["nombre"], tr["nombre"].replace("_", " ")] + [y for y in (tr.get("sinonimos") or "").split(",") if y.strip()]]
+              for x in _nombres(tr)]
     # un sinónimo en inglés o portugués («vip customers») se busca también como quedó la pregunta al pasarla a español
     frases += [(a_espanol(f, df, diccionario), *resto) for f, *resto in frases if a_espanol(f, df, diccionario) != f]
     frases += [(norm(sinonimo), "valor", col, valor) for col, mapa in (diccionario or {}).items()

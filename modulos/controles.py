@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from . import consultas, nl
+from .idioma import t as _t
 from .privacidad import detectar
 
 RIESGOS = [
@@ -85,7 +86,7 @@ def evidencia_automatica(tabla: str, df, metricas: list, verif: list | None, cfg
         control="Diseño sin dependencia: catálogo y compilador propios, temperatura 0, y plantillas exportables en JSON.")
     ev["responsable"] = dict(
         evidencia="Cada métrica oficial tiene un dueño que aprueba sus cambios. Dueños: "
-                  + (", ".join(f"{m['nombre']} → {m['dueno']} (v{m['version']})" for m in mets) if mets else "[definir en Modelo semántico]")
+                  + (", ".join(f"{_t(m['nombre'])} → {_t(m['dueno'])} (v{m['version']})" for m in mets) if mets else "[definir en Modelo semántico]")
                   + ". Informe: " + (f"{aprobacion['estado'].lower()} por {aprobacion['revisor']} ({aprobacion['rol']}) el {aprobacion['fecha']}"
                                      if aprobacion and aprobacion.get("estado") != "Borrador" else "en borrador (aún sin aprobar)")
                   + f". Registro de auditoría: {len(auditoria or [])} acciones en esta sesión.",

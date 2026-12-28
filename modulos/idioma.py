@@ -294,6 +294,10 @@ _EN_LINEA = re.compile(r"</?(?:b|strong)>", re.I)
 _BLOQUE = re.compile(r"(<style\b.*?</style>|<script\b.*?</script>|<(?!/?(?:b|strong)>)[^>]+>)", re.S | re.I)
 _CONJ = {"en": (" and ", " or "), "pt": (" e ", " ou ")}
 _NUM_A = re.compile(r"^(-?\d[\d.,]*) a (-?\d[\d.,]*)$")
+_CON_ANIO = re.compile(r"^([^\W\d][^\d]{1,40}) ((?:19|20)\d\d)$")
+_CANTIDAD = re.compile(r"^([\d.,]+|%\{[^}]+\}) registros((?: \(%\{percent\}\))?)$")   # «120 registros»
+_Y_MAS = re.compile(r"^… y ([\d.,]+) más$")
+_FECHA_A = re.compile(r"^(\d{1,4}[-/]\d{1,2}[-/]\d{1,4}) a (\d{1,4}[-/]\d{1,2}[-/]\d{1,4})(?= \(|$)")   # «06-01-2003 a 31-05-2005»
 _NUM_DE = re.compile(r"^(\d[\d.,]*) de (\d[\d.,]*)$")
 
 
@@ -415,6 +419,21 @@ def _traducir(s: str, idioma: str, prot: frozenset = frozenset()) -> str:
     r = _fechas(s, idioma)
     if r is not None:
         return r
+    if idioma == "en" and _FECHA_A.match(s):              # periodo que cubre una tabla
+        inicio, resto = s.split(" a ", 1)
+        fin, _, aclaracion = resto.partition(" ")
+        return f"{inicio} to {fin}" + (" " + _traducir(aclaracion, idioma, prot) if aclaracion else "")
+    m = _CANTIDAD.match(s)
+    if m:
+        return f"{numero(m.group(1), idioma)} {'records' if idioma == 'en' else 'registros'}{m.group(2)}"
+    m = _Y_MAS.match(s)
+    if m:
+        return f"… and {numero(m.group(1), idioma)} more" if idioma == "en" else f"… e {m.group(1)} mais"
+    m = _CON_ANIO.match(s)
+    if m and m.group(1) not in prot:                      # «venta 2004»
+        nombre = _exacto_o_plantilla(m.group(1), idioma, prot)
+        if nombre is not None:
+            return f"{nombre} {m.group(2)}"
     m = _NUM_DE.match(s.strip())
     if m:
         return s.replace(" de ", " of " if idioma == "en" else " de ")
@@ -541,6 +560,20 @@ def t(texto, *args, **kw):
     return _formato(texto, args, kw) if (args or kw) else texto
 
 
+def en_idioma(texto: str, idioma: str) -> str:
+    """Un texto de la app en un idioma concreto, sin cambiar el idioma actual."""
+    return texto if idioma == "es" else _traducir(texto, idioma, frozenset())
+
+
+def original(mostrado: str, propio: str) -> str:
+    """Lo contrario de t() para un cuadro editable que muestra un texto de la app: si nadie lo cambió, devuelve el texto
+    original en español, para que siga cambiando con el idioma; si alguien lo editó, devuelve lo que escribió."""
+    if not isinstance(mostrado, str) or not isinstance(propio, str):
+        return mostrado
+    igual = {propio.strip()} | {en_idioma(propio, i).strip() for i in IDIOMAS}
+    return propio if mostrado.strip() in igual else mostrado
+
+
 def palabra(texto: str) -> str:
     """Traduce una palabra de la app (p. ej. el tipo «fecha») aunque una columna del usuario se llame igual."""
     idioma = _st()["idioma"]
@@ -665,6 +698,10 @@ def figura(fig):
             n = getattr(tr_, "name", None)
             if isinstance(n, str) and n:
                 tr_.name = t(n)
+            for dueno in (tr_, getattr(tr_, "marker", None)):      # título de la barra de colores (mapas y mapas de calor)
+                cb = getattr(dueno, "colorbar", None) if dueno is not None else None
+                if cb is not None and cb.title and cb.title.text:
+                    cb.title.text = t(cb.title.text)
             ht = getattr(tr_, "hovertemplate", None)
             if isinstance(ht, str) and ht:
                 tr_.hovertemplate = t(ht)

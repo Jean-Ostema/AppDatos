@@ -10,6 +10,7 @@ import datetime as dt
 import json
 import re
 from dataclasses import asdict, fields
+from functools import lru_cache
 from pathlib import Path
 
 from .limpieza import Opciones
@@ -73,6 +74,48 @@ def listar() -> list[dict]:
             nombres.add(p.get("nombre"))
             out.append(p)
     return out
+
+
+@lru_cache(maxsize=1)
+def _incluidas() -> tuple[dict, ...]:
+    return tuple(json.loads(f.read_text(encoding="utf-8")) for f in sorted(BASE.glob("*.json")))
+
+
+@lru_cache(maxsize=1)
+def textos_incluidos() -> frozenset[str]:
+    """Textos escritos por la app en sus plantillas (contexto, decisión, descripciones, dueños, preguntas): se muestran en el
+    idioma elegido. Los de las plantillas del usuario no están aquí, porque son suyos."""
+    out = set()
+    for p in _incluidas():
+        d = p.get("detalles") or {}
+        out.add(p.get("contexto"))
+        out.update(v for k, v in d.items() if k != "columnas" and isinstance(v, str))
+        out.update((d.get("columnas") or {}).values())
+        for x in (p.get("metricas") or []) + (p.get("terminos") or []):
+            out.update((x.get("descripcion"), x.get("dueno"), x.get("sinonimos")))
+        for vs in [p.get("verificaciones") or [], *(p.get("baterias") or {}).values()]:
+            out.update(v["pregunta"] for v in vs)
+    return frozenset(x for x in out if x)
+
+
+def _formas(nombre: str) -> set[str]:
+    """«venta_bruta» también se muestra como «venta bruta» y «Venta bruta»."""
+    con_espacios = nombre.replace("_", " ")
+    return {nombre, con_espacios, con_espacios.capitalize()}
+
+
+def nombres_del_usuario(metricas, terminos) -> set[str]:
+    """Nombres de métricas y términos que no se traducen: los que creó el usuario, y los de las plantillas de la app mientras
+    no estén en uso (así un «venta» o «pedidos» que venga en los datos de otra persona se muestra tal cual)."""
+    de_la_app, en_uso, suyos = set(), set(), set()
+    for clave, formula, actuales in (("metricas", "sql", metricas), ("terminos", "condicion", terminos)):
+        incluidos = [x for p in _incluidas() for x in p.get(clave) or []]
+        de_la_app.update(x["nombre"] for x in incluidos)
+        for m in actuales or []:
+            igual = any(m["nombre"] == x["nombre"] and (m.get(formula) == x[formula] or m.get("descripcion") == x["descripcion"])
+                        for x in incluidos)
+            (en_uso if igual else suyos).add(m["nombre"])
+    return {f for n in (de_la_app - en_uso) | suyos for f in _formas(n)}
 
 
 def borrar(nombre: str):

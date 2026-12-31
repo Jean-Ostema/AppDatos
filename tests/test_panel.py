@@ -542,7 +542,7 @@ def test_portada_y_consultor(priv, docs):
                                      "consultor": {"consejos": ["um", " ", "dois"]}})
     pt = P.portada()["pt"]
     assert pt["titulo"] == "Olá" and len(pt["preguntas"]) == 1 and pt["consultor"]["consejos"] == ["um", "dois"]
-    assert P.portada()["es"]["titulo"].startswith("Sube tus datos")
+    assert P.portada()["es"]["titulo"].startswith("Sube tu Excel")
 
 
 def test_pantalla_portada(priv, docs):

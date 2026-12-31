@@ -575,6 +575,11 @@ contacto, formulario, redes, llave de licencias, cobro activo y GitHub), con un 
     «No rastrear» y no cuenta en `localhost`, a los navegadores automáticos ni a quien abrió la web con `?contar=no`.
 - **📊 Dashboard de clientes:** clientes activos, ingreso mensual recurrente, cobrado del mes y del año, quién está al
   día, quién vence en 7 días y quién está atrasado (y cuánto debe), ingresos de los últimos 12 meses, por plan y por país.
+- **📨 Contactos de la web:** quién escribió en el formulario de contacto (nombre, empresa, correo, teléfono, motivo y
+  mensaje), cuántos faltan por responder, buscar, botones para responder por correo o WhatsApp, estado (Nuevo,
+  Respondido, Es cliente, Descartado) y nota, pasar a «Clientes y pagos», descargar a Excel y borrar mensajes de prueba.
+  La web manda cada mensaje a Formspree (el aviso por correo) y a la hoja «Contactos» de la planilla de Google del
+  registro (`herramientas/registro_google.gs`, versión 9): los datos nunca quedan en la web ni en GitHub.
 - **🤝 Clientes y pagos:** la lista de clientes (empresa, contacto, plan, precio, cada cuánto paga, estado), registrar
   pagos, historial, descargar a Excel y botones de recordatorio de pago por WhatsApp o correo, con el mensaje ya escrito.
 - **🌐 Página web: datos y contacto:** nombre, lema, correo, WhatsApp, teléfono, dirección, redes sociales (Facebook,

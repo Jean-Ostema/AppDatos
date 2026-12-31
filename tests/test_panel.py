@@ -531,7 +531,7 @@ def test_portada_y_consultor(priv, docs):
         assert x["titulo"] and x["bajada"] and x["boton"] and len(x["preguntas"]) >= 3 and len(x["demo_pasos"]) == 3, i
         c = x["consultor"]
         assert c["alerta"] and c["causa"] and c["pronostico"] and len(c["consejos"]) >= 2 and c["nota"], i
-    assert d["es"]["titulo"].startswith("Sube tus datos")
+    assert d["es"]["titulo"].startswith("Sube tu Excel")
     assert all("CSV" in d[i]["formatos"] and "Excel" in d[i]["formatos"] for i in ("es", "en", "pt"))
     html = (RAIZ / "docs" / "index.html").read_text(encoding="utf-8")
     assert 'id="consultor"' in html and "portada.json" in html and 'data-p="titulo"' in html and 'id="demo"' in html

@@ -2,7 +2,7 @@
   "_nota": "Textos de la parte de arriba de la portada (frase principal, ejemplo animado de preguntas) y de la sección «Tu consultor de datos». Se editan desde el panel; si falta un idioma o un campo, se usa el español.",
   "es": {
     "eti": "TU CONSULTOR DE DATOS",
-    "titulo": "Sube tus datos. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.",
+    "titulo": "Sube tu Excel. En segundos tienes tu informe listo.",
     "formatos": "Sirve con Excel, CSV, JSON, Parquet o tu base de datos (PostgreSQL, MySQL, SQL Server, SQLite).",
     "bajada": "¿Qué te están diciendo tus ventas? DataCleanboard te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.",
     "boton": "Pruébalo gratis",
@@ -58,7 +58,7 @@
   },
   "en": {
     "eti": "YOUR DATA CONSULTANT",
-    "titulo": "Upload your data. In seconds you get your report and the questions your business needs to answer.",
+    "titulo": "Upload your Excel file. Get your report in seconds.",
     "formatos": "Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).",
     "bajada": "What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.",
     "boton": "Try it free",
@@ -114,7 +114,7 @@
   },
   "pt": {
     "eti": "SEU CONSULTOR DE DADOS",
-    "titulo": "Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.",
+    "titulo": "Envie seu Excel. Em segundos seu relatório está pronto.",
     "formatos": "Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).",
     "bajada": "O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.",
     "boton": "Teste grátis",

@@ -423,7 +423,10 @@
   "**Renovación y término.** Al vencer, la licencia puede renovarse. Si no se renueva, la versión instalada deja de abrir el análisis, pero no borra tus archivos.": "**Renewal and termination.** When it expires, the license can be renewed. If it isn't renewed, the installed version stops opening the analysis, but it doesn't delete your files.",
   "Equipo DataCleanboard": "DataCleanboard team",
   "**Política de privacidad de DataCleanboard** · versión 1.1 · vigente desde el 28 de diciembre de 2026": "**DataCleanboard Privacy Policy** · version 1.1 · effective December 28, 2026",
-  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Support.** If you write to us, we use your email or number only to answer you. Don't send your data files unless we agree on it. If you use the contact form on the website, your message and the details you enter go through Formspree, a form service based in the United States, which stores them and forwards them to our email."
+  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Support.** If you write to us, we use your email or number only to answer you. Don't send your data files unless we agree on it. If you use the contact form on the website, your message and the details you enter go through Formspree, a form service based in the United States, which stores them and forwards them to our email.",
+  "En Windows 10 u 11 de 64 bits y en Mac con macOS 12 o superior (chip Apple o Intel), con 2 GB libres. El instalador trae todo lo necesario.": "On 64-bit Windows 10 or 11 and on Macs with macOS 12 or later (Apple chip or Intel), with 2 GB free. The installer includes everything it needs.",
+  "El precio es por empresa, mensual o anual (el anual trae 2 meses gratis). Primero lo pruebas gratis y sin tarjeta. Cuando quieras contratar, escríbenos: te confirmamos el plan y cómo pagar antes de que pagues. Después recibes por correo una clave de licencia que se pega en la app.": "The price is per company, monthly or yearly (yearly includes 2 months free). First you try it for free, with no card. When you want to buy, write to us: we confirm the plan and how to pay before you pay anything. Then you receive a license key by email and paste it into the app.",
+  "Sube tu Excel. En segundos tienes tu informe listo.": "Upload your Excel file. Get your report in seconds."
  },
  "pt": {
   "Empresa": "Empresa",
@@ -848,7 +851,10 @@
   "**Renovación y término.** Al vencer, la licencia puede renovarse. Si no se renueva, la versión instalada deja de abrir el análisis, pero no borra tus archivos.": "**Renovação e término.** Ao vencer, a licença pode ser renovada. Se não for renovada, a versão instalada deixa de abrir a análise, mas não apaga seus arquivos.",
   "Equipo DataCleanboard": "Equipe DataCleanboard",
   "**Política de privacidad de DataCleanboard** · versión 1.1 · vigente desde el 28 de diciembre de 2026": "**Política de privacidade do DataCleanboard** · versão 1.1 · vigente desde 28 de dezembro de 2026",
-  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Suporte.** Se você nos escrever, usamos seu e-mail ou número apenas para responder. Não envie seus arquivos de dados, a menos que combinemos. Se você usar o formulário de contato do site, sua mensagem e os dados que escrever nele passam pelo Formspree, um serviço de formulários dos Estados Unidos, que os guarda e os encaminha para o nosso e-mail."
+  "**8. Soporte.** Si nos escribes, usamos tu correo o número solo para responderte. No envíes tus archivos de datos salvo que lo acordemos. Si usas el formulario de contacto de la página web, tu mensaje y los datos que escribes en él pasan por Formspree, un servicio de formularios de Estados Unidos, que los guarda y los reenvía a nuestro correo.": "**8. Suporte.** Se você nos escrever, usamos seu e-mail ou número apenas para responder. Não envie seus arquivos de dados, a menos que combinemos. Se você usar o formulário de contato do site, sua mensagem e os dados que escrever nele passam pelo Formspree, um serviço de formulários dos Estados Unidos, que os guarda e os encaminha para o nosso e-mail.",
+  "En Windows 10 u 11 de 64 bits y en Mac con macOS 12 o superior (chip Apple o Intel), con 2 GB libres. El instalador trae todo lo necesario.": "No Windows 10 ou 11 de 64 bits e no Mac com macOS 12 ou superior (chip Apple ou Intel), com 2 GB livres. O instalador traz tudo o que é necessário.",
+  "El precio es por empresa, mensual o anual (el anual trae 2 meses gratis). Primero lo pruebas gratis y sin tarjeta. Cuando quieras contratar, escríbenos: te confirmamos el plan y cómo pagar antes de que pagues. Después recibes por correo una clave de licencia que se pega en la app.": "O preço é por empresa, mensal ou anual (o anual traz 2 meses grátis). Primeiro você testa grátis e sem cartão. Quando quiser contratar, escreva para nós: confirmamos o plano e como pagar antes de você pagar. Depois você recebe por e-mail uma chave de licença para colar no app.",
+  "Sube tu Excel. En segundos tienes tu informe listo.": "Envie seu Excel. Em segundos seu relatório está pronto."
  },
  "pares": {
   "en": {
@@ -1122,7 +1128,10 @@
    "774b96dcf7f4efc9": "d51d14b279e113ea",
    "5cc3e81104f19b72": "8abdacc5844c72c4",
    "a20bede5e8d41831": "0a6d3ff573214496",
-   "0f0b64d507b1bd62": "626c5a5b1693477e"
+   "0f0b64d507b1bd62": "626c5a5b1693477e",
+   "55ab471fea1867d7": "6277620d03d50d02",
+   "b3232ab9ad41084d": "638c84580e88d231",
+   "7a0a635482a4e170": "953ae7fb5e5d452b"
   },
   "pt": {
    "a4b1ff8ed3a3acf3": "a4b1ff8ed3a3acf3",
@@ -1395,7 +1404,10 @@
    "774b96dcf7f4efc9": "783f857ddd5cf258",
    "5cc3e81104f19b72": "7e4c8db3f47f96e8",
    "a20bede5e8d41831": "bf2547157abe2c8a",
-   "0f0b64d507b1bd62": "38c37d03eec54e85"
+   "0f0b64d507b1bd62": "38c37d03eec54e85",
+   "55ab471fea1867d7": "f106bf531a565583",
+   "b3232ab9ad41084d": "e3620b9ae27c9971",
+   "7a0a635482a4e170": "fb9ba24ea296c5d6"
   }
  },
  "auto": {

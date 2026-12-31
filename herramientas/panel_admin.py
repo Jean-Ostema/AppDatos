@@ -27,30 +27,30 @@ LOGO = P.RAIZ / "static" / "marca" / "datalab_256.png"
 WEB = "https://datacleanboard.com/"
 CREAR_TOKEN = "https://github.com/settings/personal-access-tokens/new"
 
-PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
-    "Inicio", "Dashboard de la web", "Dashboard de clientes", "Clientes y pagos", "Datos, precios y contacto",
+PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_CONTACTOS, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_APP, PAG_LIC, PAG_PUB, PAG_USU, PAG_CUENTA = (
+    "Inicio", "Dashboard de la web", "Dashboard de clientes", "Clientes y pagos", "Contactos de la web", "Datos, precios y contacto",
     "Portada y consultor", "Contenido de la web", "Quiénes somos y diferencias", "Artículos y noticias", "Novedades y textos legales", "Ajustes de la app", "Licencias",
     "Publicar", "Usuarios del panel", "Mi perfil")
 # Menú agrupado por área, con íconos de Material (se ven igual en todos los computadores)
 GRUPOS = {
     "General": [PAG_INICIO],
     "Dashboards": [PAG_WEB_DASH, PAG_DASH],
-    "Negocio": [PAG_CLI, PAG_LIC],
+    "Negocio": [PAG_CLI, PAG_CONTACTOS, PAG_LIC],
     "Página web": [PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB],
     "Aplicación": [PAG_APP],
     "Cuenta": [PAG_USU, PAG_CUENTA],
 }
 ICONOS = {
-    PAG_INICIO: ":material/space_dashboard:", PAG_WEB_DASH: ":material/insights:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:",
+    PAG_INICIO: ":material/space_dashboard:", PAG_WEB_DASH: ":material/insights:", PAG_DASH: ":material/monitoring:", PAG_CLI: ":material/groups:", PAG_CONTACTOS: ":material/contact_mail:",
     PAG_LIC: ":material/key:", PAG_WEB: ":material/sell:", PAG_CONT: ":material/article:", PAG_BLOG: ":material/newspaper:", PAG_NOS: ":material/diversity_3:", PAG_PORT: ":material/home:",
     PAG_TEXTOS: ":material/gavel:", PAG_PUB: ":material/rocket_launch:", PAG_APP: ":material/tune:",
     PAG_USU: ":material/manage_accounts:", PAG_CUENTA: ":material/person:",
 }
 DESTINO = {"web": PAG_WEB, "lic": PAG_LIC, "app": PAG_APP, "pub": PAG_PUB}
 PAGINAS = {
-    "admin": [PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
+    "admin": [PAG_INICIO, PAG_WEB_DASH, PAG_DASH, PAG_CLI, PAG_CONTACTOS, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_APP, PAG_LIC, PAG_USU, PAG_CUENTA],
     "editor": [PAG_INICIO, PAG_WEB_DASH, PAG_WEB, PAG_PORT, PAG_CONT, PAG_NOS, PAG_BLOG, PAG_TEXTOS, PAG_PUB, PAG_CUENTA],
-    "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CUENTA],
+    "cobranza": [PAG_INICIO, PAG_DASH, PAG_CLI, PAG_CONTACTOS, PAG_CUENTA],
 }
 AZUL, VERDE, AMBAR, ROJO, GRIS = "#2563eb", "#047857", "#b45309", "#b91c1c", "#64748b"
 COLOR_SITUACION = {"Al día": VERDE, "Por vencer": AMBAR, "Atrasado": ROJO, "En prueba": AZUL, "Pausado": GRIS, "Cancelado": GRIS}
@@ -678,6 +678,137 @@ def borrar_filas_web(cuentas: list, pagos_web: list) -> None:
                         (P.borrar_filas_planilla("pagos", sel_p) if sel_p else 0)
                 st.session_state.pop("cuentas_web", None)
                 aviso(f"Se borraron {total} fila(s) de la planilla.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+
+
+# ─────────────────────────── Contactos del formulario de la web ───────────────────────────
+ICONO_ESTADO_CONTACTO = {"Nuevo": "🆕 Nuevo", "Respondido": "💬 Respondido", "Es cliente": "✅ Es cliente", "Descartado": "✖️ Descartado"}
+FORMSPREE = "https://formspree.io/forms"
+
+
+def pagina_contactos(u: dict) -> None:
+    st.title("Contactos de la web")
+    st.caption("Las personas que escribieron en el formulario de contacto de la página: quiénes son, qué necesitan y en qué va "
+               "cada una. Los datos quedan en tu planilla de Google, nunca en la página web ni en GitHub.")
+    if not P.destino_registro().startswith("https://script.google.com/"):
+        st.info("Primero conecta la planilla de Google en «Datos, precios y contacto» → «Cuentas de la página web». "
+                f"Mientras tanto, los mensajes están en [Formspree → Submissions]({FORMSPREE}).", icon=":material/info:")
+        return
+    arriba = st.columns([1, 3], vertical_alignment="center")
+    if arriba[0].button("Traer mensajes nuevos", icon=":material/refresh:", type="primary", use_container_width=True) \
+            or "contactos_web" not in st.session_state:
+        try:
+            st.session_state["contactos_web"] = P.traer_contactos()
+            st.session_state.pop("contactos_web_error", None)
+        except ValueError as e:
+            st.session_state["contactos_web"], st.session_state["contactos_web_error"] = [], str(e)
+    if st.session_state.get("contactos_web_error"):
+        st.error(st.session_state["contactos_web_error"])
+        return
+    contactos = st.session_state["contactos_web"]
+    if contactos is None:
+        st.warning("**Falta un paso: actualizar el script de tu planilla de Google** (una sola vez, 3 minutos). Tu planilla "
+                   "todavía no guarda los mensajes del formulario.", icon=":material/update:")
+        st.markdown(
+            "1. Abre tu planilla de cuentas → **Extensiones → Apps Script**.\n"
+            "2. Borra todo y pega el archivo **herramientas/registro_google.gs** de tu carpeta (botón de abajo). "
+            "**Antes de pegar, copia tu CLAVE_PANEL** (y MP_ACCESS_TOKEN si lo usas) y vuelve a ponerla en el código nuevo.\n"
+            "3. **Implementar → Gestionar implementaciones → ✏️ editar → Versión: «Nueva versión» → Implementar.** "
+            "La dirección /exec sigue igual: no hay que cambiar nada en la web.\n"
+            "4. Vuelve aquí y pulsa **Traer mensajes nuevos**.\n\n"
+            f"Los mensajes que llegaron antes de este cambio siguen en [Formspree → Submissions]({FORMSPREE}).")
+        if P.SCRIPT_REGISTRO.exists():
+            st.download_button("Descargar registro_google.gs", P.SCRIPT_REGISTRO.read_bytes(), "registro_google.gs",
+                               "text/plain", icon=":material/download:")
+        return
+    arriba[1].caption(f"Los mensajes anteriores al {dt.date(2026, 12, 31):%d-%m-%Y} siguen solo en [Formspree]({FORMSPREE}). "
+                      "El aviso por correo de cada mensaje nuevo te sigue llegando.")
+    if not contactos:
+        st.info("Todavía nadie ha escrito por el formulario. Cuando alguien lo haga, aparecerá aquí con sus datos.", icon=":material/inbox:")
+        return
+    hoy = dt.date.today()
+    estados = [c["estado"] for c in contactos]
+    semana = sum(c["fecha"][:10] >= (hoy - dt.timedelta(days=6)).isoformat() for c in contactos)
+    k = st.columns(4)
+    k[0].metric("📨 Mensajes", len(contactos))
+    k[1].metric("🆕 Por responder", estados.count("Nuevo"), help="Escribieron y todavía no los marcas como respondidos.")
+    k[2].metric("📅 Últimos 7 días", semana)
+    k[3].metric("✅ Ya son clientes", estados.count("Es cliente"))
+
+    f1, f2 = st.columns([1, 2])
+    ver = f1.multiselect("Mostrar", P.ESTADOS_CONTACTO, default=["Nuevo", "Respondido", "Es cliente"], key="ct_ver")
+    buscar = f2.text_input("Buscar", placeholder="Nombre, empresa, correo o palabra del mensaje", key="ct_buscar").strip().lower()
+    vista = [c for c in contactos if c["estado"] in ver and
+             (not buscar or buscar in " ".join(str(c.get(x, "")) for x in ("nombre", "empresa", "correo", "telefono", "mensaje", "motivo")).lower())]
+    st.dataframe(pd.DataFrame([{"Fecha": c["fecha"], "Estado": ICONO_ESTADO_CONTACTO.get(c["estado"], c["estado"]),
+                                "Nombre": c.get("nombre"), "Empresa": c.get("empresa"), "Correo": c.get("correo"),
+                                "Teléfono": c.get("telefono"), "Motivo": c.get("motivo"), "Mensaje": c.get("mensaje"),
+                                "Nota": c.get("nota")} for c in vista],
+                              columns=["Fecha", "Estado", "Nombre", "Empresa", "Correo", "Teléfono", "Motivo", "Mensaje", "Nota"]),
+                 hide_index=True, use_container_width=True,
+                 column_config={"Mensaje": st.column_config.TextColumn(width="large")})
+    st.download_button("Descargar contactos (CSV para Excel)", P.exportar_contactos_csv(vista), "contactos_web_datacleanboard.csv",
+                       "text/csv", icon=":material/download:")
+    if not vista:
+        return
+
+    st.subheader("Responder y hacer seguimiento")
+    ids = {c["id"]: c for c in vista if c.get("id")}
+    cid = st.selectbox("Contacto", list(ids), key="ct_sel",
+                       format_func=lambda i: f"{ids[i]['fecha']} · {ids[i].get('nombre') or '—'} · {ids[i].get('empresa') or ids[i].get('correo')}")
+    c = ids[cid]
+    izq, der = st.columns([1.4, 1])
+    with izq, st.container(border=True):
+        st.markdown(f"**{html.escape(c.get('nombre') or '—')}**" + (f" · {html.escape(c['empresa'])}" if c.get("empresa") else ""))
+        st.caption(" · ".join(x for x in (c.get("correo"), c.get("telefono"), c.get("motivo"), f"idioma {c['idioma']}" if c.get("idioma") else "") if x))
+        st.text(c.get("mensaje") or "")
+        nombre = (c.get("nombre") or "").split(" ")[0]
+        saludo = f"Hola {nombre}, gracias por escribirnos a DataCleanboard. "
+        b = st.columns(2)
+        if c.get("correo"):
+            b[0].link_button("Responder por correo", f"mailto:{c['correo']}?subject={quote('Re: ' + (c.get('motivo') or 'Tu mensaje a DataCleanboard'))}"
+                             f"&body={quote(saludo)}", icon=":material/mail:", use_container_width=True)
+        wa = P.enlace_whatsapp(c.get("telefono"), saludo)
+        if wa:
+            b[1].link_button("Escribir por WhatsApp", wa, icon=":material/chat:", use_container_width=True)
+    with der, st.container(border=True):
+        with st.form(f"ct_form_{cid}"):
+            estado = st.selectbox("Estado", P.ESTADOS_CONTACTO, index=P.ESTADOS_CONTACTO.index(c["estado"]) if c["estado"] in P.ESTADOS_CONTACTO else 0,
+                                  format_func=ICONO_ESTADO_CONTACTO.get)
+            nota = st.text_area("Nota (solo para ti)", value=c.get("nota") or "", placeholder="Ej.: le mandé la demo, llamar el lunes")
+            if st.form_submit_button("Guardar", type="primary", use_container_width=True):
+                try:
+                    P.cambiar_contacto(cid, estado, nota)
+                    P.anotar(u["usuario"], f"Contacto {cid}: {estado}")
+                    st.session_state.pop("contactos_web", None)
+                    aviso("Contacto actualizado.")
+                    st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+        ya = P.cuenta_ya_es_cliente({"correo": c.get("correo"), "empresa": c.get("empresa") or "\0"})
+        if st.button("Pasar a clientes", icon=":material/person_add:", disabled=ya, use_container_width=True,
+                     help="Ya está en «Clientes y pagos»." if ya else "Lo agrega a «Clientes y pagos» en prueba, para seguirlo y cobrarle."):
+            try:
+                P.contacto_a_cliente(u["usuario"], c)
+                P.cambiar_contacto(cid, "Es cliente")
+                st.session_state.pop("contactos_web", None)
+                aviso(f"{c.get('empresa') or c.get('nombre')} quedó en «Clientes y pagos». Completa su plan y precio allí.")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+
+    with st.expander("🗑️ Borrar mensajes de prueba"):
+        st.caption("Borra la fila completa de la planilla de Google. No se puede deshacer.")
+        op = {i: f"{x['fecha']} · {x.get('nombre') or '—'} · {x.get('correo')}" for i, x in ids.items()}
+        sel = st.multiselect("Mensajes", list(op), format_func=op.get, key="ct_borrar")
+        seguro = st.checkbox("Sí, quiero borrar estos mensajes para siempre", key="ct_seguro")
+        if st.button("Borrar de la planilla", icon=":material/delete:", disabled=not (seguro and sel)):
+            try:
+                n = P.borrar_filas_planilla("contactos", sel)
+                st.session_state.pop("contactos_web", None)
+                aviso(f"Se borraron {n} mensaje(s).")
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))
@@ -2143,6 +2274,6 @@ def armar() -> None:
         menu_persona(u, pf)
     mostrar_aviso()
     {PAG_INICIO: pagina_inicio, PAG_WEB_DASH: pagina_dashboard_web, PAG_DASH: pagina_dashboard, PAG_CLI: pagina_clientes, PAG_CONT: pagina_contenido, PAG_BLOG: pagina_blog, PAG_NOS: pagina_nosotros, PAG_PORT: pagina_portada, PAG_WEB: pagina_web, PAG_TEXTOS: pagina_textos, PAG_APP: pagina_app,
-     PAG_LIC: pagina_licencias, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
+     PAG_LIC: pagina_licencias, PAG_CONTACTOS: pagina_contactos, PAG_PUB: pagina_publicar, PAG_USU: pagina_usuarios, PAG_CUENTA: pagina_cuenta}[pagina](u)
 
 main()

@@ -109,5 +109,29 @@ if (require.main === module) {
   assert(post({ accion: "confirmar", id: r.id, codigo: codigoDe(g.correos.at(-1)) }).ok);
   const sol = fila(g.hojas.Cuentas.f.length - 2);
   assert(sol.estado === "En prueba" && sol.cobro_automatico === false && sol.fin_prueba - sol.fecha === 14 * 864e5);
+
+  // Contactos del formulario de la web: se guardan sin correo extra, con límite por día, y solo el Panel los lee o cambia
+  const os = require("os"), copia = path.join(os.tmpdir(), "registro_google_clave.gs");
+  fs.writeFileSync(copia, fs.readFileSync(archivo, "utf8").replace(/const CLAVE_PANEL = "[^"]*"/, 'const CLAVE_PANEL = "frase-secreta-del-panel"'));
+  const k = crear(copia), msj = { accion: "contacto", nombre: "Ana", empresa: "=Sur", correo: "Ana@Example.com", telefono: "911112222",
+                                  motivo: "Quiero comprar", mensaje: "Hola\nquiero una demo", idioma: "es" };
+  assert.equal(k.post({ ...msj, correo: "no-es-correo" }).error, "correo");
+  assert.equal(k.post({ ...msj, mensaje: "  " }).error, "faltan");
+  r = k.post(msj); assert(r.ok && /^C-/.test(r.id)); assert.equal(k.correos.length, 0);
+  assert(k.post(msj).repetido);                                                     // doble clic: no se duplica
+  for (let i = 0; i < 4; i++) assert(k.post({ ...msj, mensaje: "otro " + i }).ok);
+  assert.equal(k.post({ ...msj, mensaje: "sexto" }).error, "limite");
+  const cab = k.hojas.Contactos.f[0], c1 = Object.fromEntries(cab.map((c, j) => [c, k.hojas.Contactos.f[1][j]]));
+  assert(c1.correo === "ana@example.com" && c1.empresa === "'=Sur" && c1.mensaje === "Hola\nquiero una demo" && c1.estado === "Nuevo");
+  assert.equal(JSON.parse(k.doGet({ parameter: { accion: "listar", clave: "otra" } }).t).error, "clave_panel");
+  let lista = JSON.parse(k.doGet({ parameter: { accion: "listar", clave: "frase-secreta-del-panel" } }).t);
+  assert.equal(lista.contactos.length, 5); assert(!("_fila" in lista.contactos[0]));
+  assert.equal(k.post({ accion: "contacto_estado", clave: "otra", id: r.id, estado: "Respondido" }).error, "clave_panel");
+  assert(k.post({ accion: "contacto_estado", clave: "frase-secreta-del-panel", id: r.id, estado: "Respondido", nota: "le escribí" }).ok);
+  lista = JSON.parse(k.doGet({ parameter: { accion: "listar", clave: "frase-secreta-del-panel" } }).t);
+  assert(lista.contactos[0].estado === "Respondido" && lista.contactos[0].nota === "le escribí");
+  assert.equal(k.post({ accion: "borrar", clave: "frase-secreta-del-panel", hoja: "contactos", ids: [r.id] }).borradas, 1);
+  assert.equal(k.hojas.Contactos.f.length, 5);
+  assert.equal(JSON.parse(k.doGet({ parameter: {} }).t).contactos, true);
   console.log("ok");
 }

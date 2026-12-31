@@ -796,15 +796,25 @@ document.getElementById("form-contacto").addEventListener("submit", ev => {
   if (datos._gotcha) return;
   delete datos._gotcha;
   const s = P.soporte || {}, destino = enlaceSeguro((P.contacto || {}).formulario), wa = String(s.whatsapp || "").replace(/\D/g, "");
+  // Copia en la planilla de Google del registro (Panel → «Contactos de la web»). Texto plano: sin «preflight» CORS.
+  const planilla = enlaceSeguro((P.registro || {}).destino), aPlanilla = /^https:\/\/script\.google(usercontent)?\.com\//i.test(planilla);
+  const guardar = () => aPlanilla
+    ? fetch(planilla, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: true,
+                        body: JSON.stringify({ ...datos, idioma, accion: "contacto" }) }).then(r => r.json()).then(r => { if (!r || !r.ok) throw 0; })
+    : Promise.reject(0);
   const texto = [["nombre", datos.nombre], ["empresa", datos.empresa], ["correo", datos.correo], ["telefono", datos.telefono], ["motivo", tr(datos.motivo || "")]]
     .map(([k, v]) => t("fm_" + k) + ": " + (v || "-")).join("\n") + "\n\n" + datos.mensaje;
   const listo = k => { ok.textContent = t(k); ok.style.color = k === "fc_error" ? "var(--error)" : ""; ok.hidden = false; };
-  if (destino) {
+  if (destino || aPlanilla) {
     // «email» y «subject» son los nombres que Formspree usa para que «Responder» le escriba a la persona y para el asunto
     const b = f.querySelector('button[type="submit"]'); b.disabled = true; ok.hidden = true;
-    fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    const correo = destino ? fetch(destino, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ ...datos, idioma, email: datos.correo, subject: "Contacto DataCleanboard: " + (datos.motivo || "") }) })
-      .then(r => { if (!r.ok) throw 0; f.reset(); listo("fc_ok"); }).catch(() => listo("fc_error")).finally(() => { b.disabled = false; });
+      .then(r => { if (!r.ok) throw 0; }) : Promise.reject(0);
+    // Basta con que llegue a uno de los dos (el aviso por correo o la planilla del Panel)
+    Promise.allSettled([correo, guardar()]).then(rs => {
+      if (rs.some(r => r.status === "fulfilled")) { f.reset(); listo("fc_ok"); } else listo("fc_error");
+    }).finally(() => { b.disabled = false; });
   } else if (s.correo) {
     location.href = "mailto:" + s.correo + "?subject=" + encodeURIComponent(t("fm_asunto") + ": " + tr(datos.motivo || "")) + "&body=" + encodeURIComponent(texto);
     listo("fc_ok_correo");

@@ -9,6 +9,9 @@
  *    confirme, la web no le muestra las descargas. Después de confirmar recibe (opcional) el correo de bienvenida y
  *    a ti te llega el aviso de cuenta nueva: así solo te avisa de correos que existen.
  *  - Le entrega al Panel de DataCleanboard la lista de cuentas y pagos, solo si el Panel envía la CLAVE_PANEL de abajo.
+ *  - CONTACTOS: anota en la hoja «Contactos» cada mensaje del formulario de contacto de la web (nombre, empresa, correo,
+ *    teléfono, motivo y mensaje), para verlos y responderlos desde el Panel → «Contactos de la web». El aviso por correo
+ *    lo sigue mandando Formspree.
  *  - COMPROBANTES DE PAGO: cuando un pago queda verificado, envía un comprobante (correo + PDF) al cliente y te
  *    manda copia. Funciona de dos formas:
  *      a) Automático con Mercado Pago: pega tu «Access Token» en MP_ACCESS_TOKEN y, en Mercado Pago →
@@ -42,6 +45,10 @@ const NEGOCIO = "DataCleanboard";        // nombre que aparece en el comprobante
 const WEB = "https://datacleanboard.com/";
 const HOJA = "Cuentas";
 const HOJA_PAGOS = "Pagos";
+const HOJA_CONTACTOS = "Contactos";
+const COLUMNAS_CONTACTOS = ["id", "fecha", "nombre", "empresa", "correo", "telefono", "motivo", "mensaje", "idioma",
+                            "estado", "nota"];
+const CONTACTOS_POR_DIA = 5;      // máximo de mensajes por correo en un día (frena el spam)
 // Si el script NO se creó desde la planilla (Extensiones → Apps Script), pega aquí el ID de la planilla:
 // es la parte de su dirección entre /d/ y /edit.
 const ID_PLANILLA = "";
@@ -75,6 +82,27 @@ function hojaCon_(nombre, columnas) {
 }
 function hoja_() { return hojaCon_(HOJA, COLUMNAS); }
 function hojaPagos_() { return hojaCon_(HOJA_PAGOS, COLUMNAS_PAGOS); }
+function hojaContactos_() { return hojaCon_(HOJA_CONTACTOS, COLUMNAS_CONTACTOS); }
+function fila_(o) { const c = Object.assign({}, o); delete c._fila; return c; }
+
+// Mensaje del formulario de contacto de la web
+function contacto_(d) {
+  const correo = texto_(d.correo, 120).toLowerCase(), mensaje = String(d.mensaje == null ? "" : d.mensaje).trim();
+  if (!esCorreo_(correo)) return { ok: false, error: "correo" };
+  if (!mensaje || !texto_(d.nombre)) return { ok: false, error: "faltan" };
+  const h = hojaContactos_(), hoy = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const deHoy = leer_(h).filter(f => String(f.correo).toLowerCase() === correo && f.fecha &&
+                                     Utilities.formatDate(new Date(f.fecha), Session.getScriptTimeZone(), "yyyy-MM-dd") === hoy);
+  if (deHoy.length >= CONTACTOS_POR_DIA) return { ok: false, error: "limite" };
+  const m = mensaje.replace(/\r/g, "").replace(/[\t ]+/g, " ").slice(0, 3000);    // conserva los saltos de línea
+  const limpio = /^[=+\-@]/.test(m) ? "'" + m : m;
+  if (deHoy.some(f => String(f.mensaje) === limpio)) return { ok: true, repetido: true };   // doble clic en «Enviar»
+  const id = "C-" + Utilities.getUuid().slice(0, 8).toUpperCase();
+  agregar_(h, { id: id, fecha: new Date(), nombre: celda_(d.nombre, 80), empresa: celda_(d.empresa, 120), correo: celda_(correo, 120),
+                telefono: celda_(d.telefono, 30), motivo: celda_(d.motivo, 80), mensaje: limpio, idioma: celda_(d.idioma, 5),
+                estado: "Nuevo", nota: "" });
+  return { ok: true, id: id };
+}
 // Agrega una fila respetando el orden de las columnas que ya tiene la hoja
 function agregar_(h, obj) {
   const cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
@@ -326,6 +354,19 @@ function doPost(e) {
 
     if (d._gotcha) return respuesta_({ ok: true });
 
+    if (d.accion === "contacto") return respuesta_(contacto_(d));
+
+    // El Panel cambia el estado o la nota de un contacto (Nuevo, Respondido, Es cliente, Descartado)
+    if (d.accion === "contacto_estado") {
+      if (!clavePanelOk_(d.clave)) return respuesta_({ ok: false, error: "clave_panel" });
+      const h = hojaContactos_(), f = leer_(h).find(x => String(x.id) === String(d.id || ""));
+      if (!f) return respuesta_({ ok: false, error: "contacto" });
+      const cab = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0];
+      if (d.estado != null) h.getRange(f._fila, cab.indexOf("estado") + 1).setValue(celda_(d.estado, 30));
+      if (d.nota != null) h.getRange(f._fila, cab.indexOf("nota") + 1).setValue(celda_(d.nota, 500));
+      return respuesta_({ ok: true });
+    }
+
     // El Panel pide enviar un comprobante de un pago que registraste a mano (transferencia, PayPal, etc.)
     if (d.accion === "comprobante") {
       if (!clavePanelOk_(d.clave)) return respuesta_({ ok: false, error: "clave_panel" });
@@ -338,10 +379,11 @@ function doPost(e) {
     // El Panel borra filas de la planilla (cuentas o pagos de prueba). Se borra la fila completa: no se puede deshacer.
     if (d.accion === "borrar") {
       if (!clavePanelOk_(d.clave)) return respuesta_({ ok: false, error: "clave_panel" });
-      const esPago = d.hoja === "pagos", h = esPago ? hojaPagos_() : hoja_(), campo = esPago ? "comprobante" : "id";
+      const esPago = d.hoja === "pagos", esContacto = d.hoja === "contactos";
+      const h = esPago ? hojaPagos_() : esContacto ? hojaContactos_() : hoja_(), campo = esPago ? "comprobante" : "id";
       const ids = [].concat(d.ids || []).map(String).filter(Boolean);
       if (!ids.length) return respuesta_({ ok: false, error: "sin_ids" });
-      const filas = (esPago ? leer_(h) : filas_()).filter(f => ids.indexOf(String(f[campo])) >= 0).map(f => f._fila);
+      const filas = (esPago || esContacto ? leer_(h) : filas_()).filter(f => ids.indexOf(String(f[campo])) >= 0).map(f => f._fila);
       filas.sort((a, b) => b - a).forEach(n => h.deleteRow(n));   // de abajo hacia arriba para no correr los números
       return respuesta_({ ok: true, borradas: filas.length });
     }
@@ -449,11 +491,11 @@ function doPost(e) {
   }
 }
 
-// El Panel de DataCleanboard pide la lista de cuentas y pagos: ...?accion=listar&clave=CLAVE_PANEL
+// El Panel de DataCleanboard pide la lista de cuentas, pagos y contactos: ...?accion=listar&clave=CLAVE_PANEL
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 8, cobro_opcional: true });
+  if (p.accion !== "listar") return respuesta_({ ok: true, servicio: "Cuentas DataCleanboard", version: 9, contactos: true, cobro_opcional: true });
   if (!clavePanelOk_(p.clave)) return respuesta_({ ok: false, error: "clave_panel" });
   return respuesta_({ ok: true, cuentas: filas_().map(publico_),
-                      pagos: leer_(hojaPagos_()).map(f => { const c = Object.assign({}, f); delete c._fila; return c; }) });
+                      pagos: leer_(hojaPagos_()).map(fila_), contactos: leer_(hojaContactos_()).map(fila_) });
 }

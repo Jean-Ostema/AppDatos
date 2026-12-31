@@ -1093,7 +1093,9 @@ def _respuesta_planilla(pedido, abrir=None) -> dict:
 
 
 def leer_planilla(url: str | None = None, clave: str | None = None, abrir=None) -> dict:
-    """Cuentas y pagos de la planilla de Google: {'cuentas': [...], 'pagos': [...]}."""
+    """Cuentas, pagos y contactos de la planilla de Google: {'cuentas': [...], 'pagos': [...], 'contactos': [...] | None}.
+
+    'contactos' es None si el script de la planilla es de una versión anterior (todavía no guarda los contactos)."""
     url, clave = _planilla(url, clave)
     from urllib.parse import urlencode
     datos = _respuesta_planilla(url + ("&" if "?" in url else "?") + urlencode({"accion": "listar", "clave": clave}), abrir)
@@ -1106,8 +1108,79 @@ def leer_planilla(url: str | None = None, clave: str | None = None, abrir=None) 
         cuentas.append(c)
     pagos = [{**{k: ("" if v is None else v) for k, v in p.items()}, "fecha": str(p.get("fecha") or "")[:10]}
              for p in datos.get("pagos") or []]
+    contactos = None
+    if "contactos" in datos:
+        contactos = sorted((_contacto(x) for x in datos.get("contactos") or []), key=lambda c: c["fecha"], reverse=True)
     return {"cuentas": sorted(cuentas, key=lambda c: c["fecha"], reverse=True),
-            "pagos": sorted(pagos, key=lambda p: p["fecha"], reverse=True)}
+            "pagos": sorted(pagos, key=lambda p: p["fecha"], reverse=True), "contactos": contactos}
+
+
+# ─────────────────────────── Contactos del formulario de la web ───────────────────────────
+ESTADOS_CONTACTO = ["Nuevo", "Respondido", "Es cliente", "Descartado"]
+
+
+def _contacto(x: dict) -> dict:
+    c = {k: ("" if v is None else str(v)) for k, v in x.items()}
+    f = c.get("fecha", "")
+    try:   # la planilla entrega la fecha en UTC (2026-12-31T15:28:00.000Z): se muestra en la hora de Chile
+        d = dt.datetime.fromisoformat(f.replace("Z", "+00:00"))
+        if d.tzinfo:
+            d = d.astimezone(dt.timezone(dt.timedelta(hours=-3)))
+        c["fecha"] = d.strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        c["fecha"] = f[:16].replace("T", " ")
+    c["estado"] = c.get("estado") or "Nuevo"
+    for k in ("mensaje", "nombre", "empresa", "motivo", "telefono"):   # quita la comilla que evita fórmulas en la planilla
+        if c.get(k, "").startswith("'"):
+            c[k] = c[k][1:]
+    return c
+
+
+def traer_contactos(url: str | None = None, clave: str | None = None, abrir=None) -> list[dict] | None:
+    return leer_planilla(url, clave, abrir)["contactos"]
+
+
+def cambiar_contacto(cid: str, estado: str | None = None, nota: str | None = None, url: str | None = None,
+                     clave: str | None = None, abrir=None) -> None:
+    """Cambia el estado (Nuevo, Respondido, Es cliente, Descartado) o la nota de un contacto en la planilla."""
+    if estado is not None and estado not in ESTADOS_CONTACTO:
+        raise ValueError("Estado desconocido.")
+    url, clave = _planilla(url, clave)
+    datos = {"accion": "contacto_estado", "clave": clave, "id": str(cid),
+             **({"estado": estado} if estado is not None else {}), **({"nota": nota} if nota is not None else {})}
+    pedido = urllib.request.Request(url, data=json.dumps(datos).encode("utf-8"), method="POST",
+                                    headers={"Content-Type": "text/plain;charset=utf-8"})
+    _respuesta_planilla(pedido, abrir)
+
+
+def enlace_whatsapp(telefono: str, texto: str = "") -> str:
+    """wa.me con el número solo en dígitos; un celular chileno de 9 dígitos (9xxxxxxxx) recibe el 56 delante."""
+    n = "".join(ch for ch in str(telefono or "") if ch.isdigit())
+    if len(n) == 9 and n.startswith("9"):
+        n = "56" + n
+    if len(n) < 8:
+        return ""
+    from urllib.parse import quote
+    return f"https://wa.me/{n}" + (f"?text={quote(texto)}" if texto else "")
+
+
+def contacto_a_cliente(usuario: str, c: dict) -> dict:
+    """Pasa un contacto del formulario a «Clientes y pagos» (en prueba, sin plan): para seguirlo y luego cobrarle."""
+    notas = [f"Contacto web {c.get('id', '')}".strip(), c.get("motivo", ""), str(c.get("mensaje", ""))[:300]]
+    return guardar_cliente(usuario, {
+        "empresa": c.get("empresa") or c.get("nombre") or c.get("correo", ""), "contacto": c.get("nombre", ""),
+        "correo": c.get("correo", ""), "telefono": c.get("telefono", ""), "pais": "", "plan": "", "ciclo": "mensual",
+        "precio": 0.0, "inicio": dt.date.today().isoformat(), "estado": "En prueba",
+        "notas": " · ".join(x for x in notas if x)})
+
+
+def exportar_contactos_csv(contactos: list[dict]) -> bytes:
+    campos = ["fecha", "estado", "nombre", "empresa", "correo", "telefono", "motivo", "mensaje", "idioma", "nota", "id"]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=campos, extrasaction="ignore", delimiter=";")
+    w.writeheader()
+    w.writerows(contactos)
+    return ("\ufeff" + buf.getvalue()).encode("utf-8")
 
 
 def traer_cuentas(url: str | None = None, clave: str | None = None, abrir=None) -> list[dict]:
@@ -1144,8 +1217,8 @@ def es_fila_de_prueba(f: dict) -> bool:
 
 
 def borrar_filas_planilla(hoja: str, ids: list, url: str | None = None, clave: str | None = None, abrir=None) -> int:
-    """Borra filas de la planilla de Google: hoja «cuentas» (por id) o «pagos» (por número de comprobante)."""
-    if hoja not in ("cuentas", "pagos"):
+    """Borra filas de la planilla de Google: hoja «cuentas» o «contactos» (por id) o «pagos» (por número de comprobante)."""
+    if hoja not in ("cuentas", "pagos", "contactos"):
         raise ValueError("Hoja desconocida.")
     url, clave = _planilla(url, clave)
     datos = {"accion": "borrar", "clave": clave, "hoja": hoja, "ids": [str(i) for i in ids if str(i).strip()]}

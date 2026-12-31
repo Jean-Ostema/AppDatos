@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jean Roodny Ostema · Proyectos</title>
-<meta name="description" content="Ingeniero en Informática en Santiago de Chile. Analítica de datos, Business Intelligence y automatización. Estos son mis proyectos.">
+<meta name="description" content="Ingeniero en Informática en Santiago de Chile. Analítica de datos, Business Intelligence e inteligencia artificial aplicada. Proyectos, experiencia y CV.">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Jean Roodny Ostema · Proyectos">
-<meta property="og:description" content="Ingeniero en Informática. Analítica de datos, Business Intelligence y automatización.">
+<meta property="og:description" content="Ingeniero en Informática. Analítica de datos, Business Intelligence e IA aplicada.">
 <meta property="og:url" content="https://datacleanboard.com/jean/">
 <meta property="og:image" content="https://datacleanboard.com/img/dashboard_por_pais.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,11 +28,13 @@ header nav { gap:26px; }
 .proy p { margin:14px 0 0; } .proy ul { margin:16px 0 0; padding-left:1.15em; color:var(--suave); } .proy li { margin:6px 0; }
 .proy .tec { color:var(--suave); font-size:.95rem; } .proy .botones { margin-top:24px; }
 .proy figure { margin:0; } .proy img { display:block; width:100%; height:auto; border:1px solid var(--borde); border-radius:var(--r); }
+.proy .otra { margin-top:16px; }
+.ia { display:grid; grid-template-columns:1fr 1fr; gap:36px 72px; margin-top:40px; } .ia p { margin:8px 0 0; color:var(--suave); max-width:52ch; }
 .proy figcaption { color:var(--suave); font-size:.9rem; margin-top:8px; }
 .dos { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px 72px; }
-.dos h3 { margin-top:28px; } .dos .cuando { color:var(--suave); margin:4px 0 0; } .dos ul { padding-left:1.15em; margin:14px 0 0; } .dos li { margin:7px 0; }
+.dos h3 { margin-top:28px; } .dos .form { margin-top:56px; } .dos .cuando { color:var(--suave); margin:4px 0 0; } .dos ul { padding-left:1.15em; margin:14px 0 0; } .dos li { margin:7px 0; }
 dl { margin:22px 0 0; } dt { font-weight:640; margin-top:16px; } dd { margin:2px 0 0; color:var(--suave); }
-@media (max-width:860px) { .presenta { padding:52px 0 44px; } .proy, .dos { grid-template-columns:minmax(0,1fr); } .proy { padding:40px 0; } .proy figure { order:-1; } }
+@media (max-width:860px) { .presenta { padding:52px 0 44px; } .proy, .dos, .ia { grid-template-columns:minmax(0,1fr); } .proy { padding:40px 0; } .proy figure { order:-1; } }
 /* tema.css esconde el menú bajo 1180 px porque la web tiene muchos enlaces; aquí son tres y caben */
 header nav a.menu { display:block; }
 @media (max-width:560px) { header nav { gap:16px; } header nav a.menu { font-size:.92rem; } header .marca { display:none; } header nav { margin-left:0; margin-right:auto; } }
@@ -43,6 +45,7 @@ header nav a.menu { display:block; }
   <a class="marca" href="#inicio">Jean Roodny Ostema</a>
   <nav>
     <a class="menu" href="#proyectos">Proyectos</a>
+    <a class="menu" href="#ia">IA</a>
     <a class="menu" href="#experiencia">Experiencia</a>
     <a class="menu" href="#contacto">Contacto</a>
   </nav>
@@ -52,9 +55,10 @@ header nav a.menu { display:block; }
 <main id="inicio">
 <div class="presenta"><div class="cont">
   <h1>Jean Roodny Ostema, Ingeniero en Informática</h1>
-  <p>Trabajo en analítica de datos, Business Intelligence y automatización en Santiago de Chile. Creo aplicaciones que ordenan los datos y los convierten en reportes que se entienden.</p>
+  <p>Convierto datos desordenados en reportes que ayudan a decidir. Trabajo con Power BI, SQL e inteligencia artificial, y curso un diploma en Business Intelligence e IA en la Universidad de Chile.</p>
   <div class="botones">
     <a class="btn prim" href="#proyectos">Ver proyectos</a>
+    <a class="btn sec" href="cv-jean-roodny-ostema.pdf" download>Descargar CV</a>
     <a class="btn sec" href="https://github.com/Jean-Ostema">GitHub</a>
     <a class="btn sec" href="https://www.linkedin.com/in/jean-roodny-ostema-74a25b1ba/">LinkedIn</a>
   </div>
@@ -72,10 +76,12 @@ header nav a.menu { display:block; }
         <li>Corrige duplicados, faltantes y formatos, y anota cada cambio.</li>
         <li>Responde preguntas escritas en español y entrega el informe en Word, PDF o PowerPoint.</li>
       </ul>
-      <p class="tec">Python, Streamlit, pandas, DuckDB y Plotly. Desarrollada con apoyo de inteligencia artificial.</p>
+      <p><strong>Mi trabajo:</strong> definí las funciones, las probé con distintos conjuntos de datos y dirigí el desarrollo con Claude como asistente de IA.</p>
+      <p class="tec">Python, Streamlit, pandas, DuckDB, SQL y Plotly.</p>
       <div class="botones"><a class="btn prim chico" href="https://datacleanboard.com/">Ver la página</a><a class="btn sec chico" href="https://github.com/Jean-Ostema/AppDatos">Ver el código</a></div>
     </div>
-    <figure><img src="../img/dashboard_por_pais.jpg" width="1400" height="934" alt="Dashboard de DataCleanboard con ventas por país"></figure>
+    <figure><img src="../img/dashboard_por_pais.jpg" width="1400" height="934" alt="Dashboard de DataCleanboard con ventas por país">
+      <img class="otra" src="../img/preguntale_a_tus_datos.jpg" width="1400" height="934" loading="lazy" alt="Pregunta escrita en español y su respuesta en DataCleanboard"><figcaption>Arriba, el dashboard. Abajo, una pregunta escrita en español y su respuesta.</figcaption></figure>
   </article>
 
   <article class="proy">
@@ -109,17 +115,31 @@ header nav a.menu { display:block; }
   </article>
 </div></section>
 
-<section id="experiencia"><div class="cont dos">
+<section id="ia"><div class="cont">
+  <h2>Cómo trabajo con inteligencia artificial</h2>
+  <div class="ia">
+    <div><h3>Pido con claridad</h3><p>Convierto una necesidad en requerimientos concretos y avanzo por etapas: pido, pruebo y corrijo.</p></div>
+    <div><h3>Compruebo las cifras</h3><p>Comparo lo que entrega la IA con cifras de control calculadas con SQL antes de usarlo.</p></div>
+    <div><h3>Le doy contexto</h3><p>En los laboratorios del diploma practico modelos semánticos y Text-to-SQL, para que cada métrica se calcule siempre igual.</p></div>
+    <div><h3>Cuido los datos</h3><p>En DataCleanboard, la IA es opcional y solo recibe nombres de columnas, métricas y categorías. Las filas no se envían.</p></div>
+  </div>
+</div></section>
+
+<section id="experiencia" class="gris"><div class="cont dos">
   <div>
     <h2>Experiencia</h2>
     <h3>Operador de Servicios Digitales, Duoc UC</h3>
     <p class="cuando">Desde noviembre de 2022</p>
     <ul>
       <li>Administración de plataformas digitales y accesos en entornos educativos.</li>
-      <li>Análisis de datos institucionales y reportes en Power BI para apoyar decisiones.</li>
+      <li>Desarrollo y optimización de reportes en Power BI para usuarios internos.</li>
+      <li>Análisis de datos institucionales para mejorar procesos.</li>
       <li>Automatización de tareas operativas.</li>
       <li>Capacitación a usuarios en herramientas tecnológicas y analíticas.</li>
     </ul>
+    <h2 class="form">Formación</h2>
+    <h3>Diploma en Business Intelligence &amp; AI for Decision Making, Universidad de Chile</h3>
+    <p class="cuando">2026, en curso</p>
     <h3>Ingeniería en Informática, Duoc UC</h3>
     <p class="cuando">2019 a 2024, Santiago de Chile</p>
   </div>
@@ -127,7 +147,8 @@ header nav a.menu { display:block; }
     <h2>Conocimientos</h2>
     <dl>
       <dt>Business Intelligence</dt><dd>Power BI, SAP BW</dd>
-      <dt>Datos</dt><dd>SQL, Excel avanzado, Power Query</dd>
+      <dt>Datos</dt><dd>SQL, Excel avanzado, Power Query, limpieza y validación de datos</dd>
+      <dt>Desarrollo</dt><dd>Python y Streamlit con apoyo de IA, JavaScript, HTML, CSS, Google Apps Script, GitHub</dd>
       <dt>Certificaciones</dt><dd>Inteligencia de Negocios, Modelos de Datos, Gestión de Proyectos, Análisis de Requerimientos, Arquitectura, Calidad y Programación de Software, Inglés Intermedio</dd>
       <dt>Idiomas</dt><dd>Criollo haitiano (nativo), español y francés (fluidos), inglés (intermedio)</dd>
     </dl>
@@ -137,7 +158,7 @@ header nav a.menu { display:block; }
 
 <div class="llamado campo" id="contacto"><div class="cont">
   <div><h2>Conversemos</h2><p>Escríbeme por correo o por LinkedIn.</p></div>
-  <div class="botones"><a class="btn blanco" href="mailto:jeanroodnyostema21@gmail.com">Enviar un correo</a><a class="btn sec" href="https://www.linkedin.com/in/jean-roodny-ostema-74a25b1ba/">LinkedIn</a></div>
+  <div class="botones"><a class="btn sec" href="cv-jean-roodny-ostema.pdf" download>Descargar CV</a><a class="btn blanco" href="mailto:jeanroodnyostema21@gmail.com">Enviar un correo</a><a class="btn sec" href="https://www.linkedin.com/in/jean-roodny-ostema-74a25b1ba/">LinkedIn</a></div>
 </div></div>
 </body>
 </html>

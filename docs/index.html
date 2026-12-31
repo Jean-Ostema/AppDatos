@@ -31,14 +31,10 @@
 .hero { overflow:hidden; }
 /* Dashboard de fondo: empieza donde termina el texto, así el título y los botones siempre se leen */
 .hero-texto { position:relative; }
-.fondo { position:absolute; z-index:-1; top:-30px; left:calc(100% + 4px); width:max(760px, 56vw); height:auto; -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,.1) 0, #000 18%); mask-image:linear-gradient(90deg, rgba(0,0,0,.1) 0, #000 18%); }
-.fp { fill:#2a5de6; stroke:#4a78f0; } .fl { stroke:#4a78f0; } .f1 { fill:#8fb3ff; } .f2 { fill:#ff9a56; } .f3 { fill:#4fd6a4; } .f4 { fill:#5583f2; } .f5 { fill:#fff; }
-.fr { fill:none; stroke-width:30; } .fr.f1 { stroke:#8fb3ff; } .fr.f2 { stroke:#ff9a56; } .fr.f3 { stroke:#4fd6a4; } .fr.f4 { stroke:#5583f2; }
-.fs { fill:none; stroke:#fff; stroke-width:4; stroke-linejoin:round; } .fd { stroke-dasharray:9 8; } .fb { fill:#5583f2; }
-.ft { fill:#dde7ff; font-size:17px; font-weight:560; } .fn { fill:#fff; font-size:32px; font-weight:680; font-stretch:108%; letter-spacing:-.02em; } .fv { fill:#8ff0cb; font-size:18px; font-weight:640; text-anchor:end; }
-html[data-tema="noche"] .fp { fill:#1d459f; stroke:#3560bf; } html[data-tema="noche"] .fl { stroke:#3560bf; }
-.hero-texto { display:grid; gap:20px; max-width:560px; }
-.hero h1 { font-size:clamp(2rem, 1.5rem + 1.6vw, 2.85rem); }
+.fondo { position:absolute; z-index:-1; top:-20px; left:calc(100% + 36px); width:max(780px, 54vw); max-width:none; height:auto; border-radius:var(--r2); box-shadow:0 24px 48px -20px rgba(8,20,41,.5); }
+html[data-tema="noche"] .de-dia, html:not([data-tema="noche"]) .de-noche { display:none; }
+.hero-texto { display:grid; gap:20px; max-width:540px; }
+.hero h1 { font-size:clamp(2.2rem, 1.6rem + 2.1vw, 3.35rem); }
 .hero-texto p { margin:0; color:#e4ecff; font-size:1.125rem; }
 .hero .botones { margin:24px 0 0; }
 .hero p.nota { font-size:.92rem; margin-top:16px; color:#dde7ff; }
@@ -190,7 +186,7 @@ footer { padding:64px 0 32px; }
 @media (max-width:1120px) { .hoja-dentro { grid-template-columns:minmax(0,1fr); gap:0; } .hoja-tabla { border-right:0; border-bottom:1px solid var(--borde); } }
 @media (max-width:1000px) {
   /* En celular y tablet el dashboard va debajo de los botones y la planilla se apoya encima */
-  .hero-texto { max-width:none; } .fondo { top:calc(100% + 28px); left:0; width:max(620px, 100%); -webkit-mask-image:none; mask-image:none; } .hero .hoja { margin-top:270px; }
+  .hero-texto { max-width:none; } .fondo { top:calc(100% + 28px); left:0; width:max(580px, 100%); } .hero .hoja { margin-top:330px; }
   .hoja-dentro, .dos, .lado, .contacto { grid-template-columns:minmax(0,1fr); gap:40px; }
   .hoja-dentro { gap:0; } .hoja-tabla { border-right:0; border-bottom:1px solid var(--borde); }
   .lado > :first-child { position:static; }
@@ -241,16 +237,17 @@ footer { padding:64px 0 32px; }
 <main>
 <div class="hero campo"><div class="cont">
   <div class="hero-texto">
-<!-- Fondo: un dashboard dibujado (datos ficticios, solo decorativo) -->
-<svg class="fondo" viewBox="0 0 960 622" aria-hidden="true" focusable="false"><rect class="fp" x="0" y="0" width="228" height="104" rx="10"/><text x="20" y="34" class="ft " data-t="fd_ventas">Ventas</text><text x="20" y="78" class="fn" data-t="fd_n1">486,2 M</text><text x="208" y="78" class="fv">+12%</text><rect class="fp" x="244" y="0" width="228" height="104" rx="10"/><text x="264" y="34" class="ft " data-t="fd_clientes">Clientes</text><text x="264" y="78" class="fn" data-t="fd_n2">1.284</text><text x="452" y="78" class="fv">+5%</text><rect class="fp" x="488" y="0" width="228" height="104" rx="10"/><text x="508" y="34" class="ft " data-t="fd_pedidos">Pedidos</text><text x="508" y="78" class="fn" data-t="fd_n3">3.907</text><text x="696" y="78" class="fv">+9%</text><rect class="fp" x="732" y="0" width="228" height="104" rx="10"/><text x="752" y="34" class="ft " data-t="fd_alertas">Alertas</text><text x="752" y="78" class="fn">3</text><circle class="f2" cx="930" cy="68" r="9"/><rect class="fp" x="0" y="120" width="594" height="256" rx="10"/><text x="20" y="154" class="ft " data-t="fd_mes">Ventas por mes</text><path class="fl" d="M20 200H574"/><path class="fl" d="M20 250H574"/><path class="fl" d="M20 300H574"/><path class="fl" d="M20 350H574"/><rect class="f1" x="28" y="271" width="30" height="79" rx="3"/><rect class="f1" x="74" y="264" width="30" height="86" rx="3"/><rect class="f2" x="120" y="282" width="30" height="68" rx="3"/><rect class="f1" x="166" y="268" width="30" height="82" rx="3"/><rect class="f1" x="212" y="260" width="30" height="90" rx="3"/><rect class="f1" x="258" y="266" width="30" height="84" rx="3"/><rect class="f1" x="304" y="255" width="30" height="95" rx="3"/><rect class="f1" x="350" y="249" width="30" height="101" rx="3"/><rect class="f1" x="396" y="252" width="30" height="98" rx="3"/><rect class="f1" x="442" y="236" width="30" height="114" rx="3"/><rect class="f3" x="488" y="170" width="30" height="180" rx="3"/><rect class="f1" x="534" y="217" width="30" height="133" rx="3"/><rect class="fp" x="610" y="120" width="350" height="256" rx="10"/><text x="630" y="154" class="ft " data-t="fd_prod">Por producto</text><circle class="fr f3" cx="785" cy="272" r="72" stroke-dasharray="140.8 452.4" stroke-dashoffset="-0.0" transform="rotate(-90 785 272)"/><circle class="fr f1" cx="785" cy="272" r="72" stroke-dasharray="118.1 452.4" stroke-dashoffset="-144.8" transform="rotate(-90 785 272)"/><circle class="fr f2" cx="785" cy="272" r="72" stroke-dasharray="72.9 452.4" stroke-dashoffset="-266.9" transform="rotate(-90 785 272)"/><circle class="fr f4" cx="785" cy="272" r="72" stroke-dasharray="104.6 452.4" stroke-dashoffset="-343.8" transform="rotate(-90 785 272)"/><text x="785" y="282" text-anchor="middle" class="fn">32%</text><rect class="fp" x="0" y="392" width="594" height="230" rx="10"/><text x="20" y="426" class="ft " data-t="fd_pron">Pronóstico</text><path class="fb" d="M400 512L460 484L520 462L574 438V516L520 522L460 524Z"/><path class="fs" d="M20 566L70 548L120 572L170 540L220 546L270 520L330 530L400 512"/><path class="fs fd" d="M400 512L460 503L520 490L574 476"/><circle class="f5" cx="400" cy="512" r="6"/><rect class="fp" x="610" y="392" width="350" height="230" rx="10"/><text x="630" y="426" class="ft " data-t="fd_suc">Por sucursal</text><rect class="f3" x="630" y="448" width="300" height="22" rx="3"/><rect class="f1" x="630" y="488" width="236" height="22" rx="3"/><rect class="f1" x="630" y="528" width="178" height="22" rx="3"/><rect class="f1" x="630" y="568" width="120" height="22" rx="3"/></svg>
-    <h1 data-t="hero_titulo" data-p="titulo">Sube tus datos. En segundos tienes tu informe y las preguntas que tu negocio necesita responder.</h1>
+    <!-- Fondo: captura real del dashboard de la app con el archivo de ejemplo «Ventas con errores» -->
+    <img class="fondo de-dia" src="img/portada_dashboard.jpg" data-idioma-img="img/portada_dashboard.jpg" width="1677" height="1058" alt="" loading="lazy">
+    <img class="fondo de-noche" src="img/portada_dashboard_noche.jpg" data-idioma-img="img/portada_dashboard_noche.jpg" width="1677" height="1058" alt="" loading="lazy">
+    <h1 data-t="hero_titulo" data-p="titulo">Sube tu Excel. En segundos tienes tu informe listo.</h1>
     <div>
       <p data-t="hero_bajada" data-p="bajada">¿Qué te están diciendo tus ventas? DataCleanboard te lo cuenta solo: limpia, analiza, pronostica y te aconseja qué hacer para vender más.</p>
       <div class="botones">
         <a class="btn blanco probar" id="hero-boton" href="#descargar" data-t="hero_boton" data-p="boton">Pruébalo gratis</a>
         <a class="btn sec" href="#planes" data-t="btn_planes">Ver planes y precios</a>
       </div>
-      <p class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">cancela cuando quieras</span> · <span data-t="hero_equipos">Windows, Mac y teléfono</span></p>
+      <p class="nota"><span data-t="nota_prueba">Prueba gratis</span> <b class="dias-prueba">14</b> <span data-t="dias">días</span> · <span data-t="sin_tarjeta">cancela cuando quieras</span> · <span data-t="hero_equipos">Windows y Mac</span></p>
     </div>
   </div>
   <!-- Ejemplo: una planilla con errores que se corrige sola y luego responde preguntas (textos: portada.json) -->
@@ -272,7 +269,7 @@ footer { padding:64px 0 32px; }
 </div></div>
 
 <div class="cont"><div class="hechos">
-  <div><b data-t="k1">5 minutos</b><span data-t="k1d">de tu archivo al dashboard</span></div>
+  <div><b data-t="k1">Menos de 1 minuto</b><span data-t="k1d">de tu archivo al dashboard</span></div>
   <div><b data-t="k2">0 filas</b><span data-t="k2d">enviadas a internet o a una IA</span></div>
   <div><b data-t="k3">Word, PDF y PowerPoint</b><span data-t="k3d">informe con tu marca en un clic</span></div>
   <div><b data-t="k4">3 idiomas</b><span data-t="k4d">español, inglés y portugués</span></div>
@@ -355,7 +352,7 @@ footer { padding:64px 0 32px; }
 
 <section id="privacidad" class="privado oscuro"><div class="cont dos">
   <div><h2 data-t="pr_titulo">Tus datos no salen de tu computador</h2>
-  <p class="sub" data-t="pr_sub">DataCleanboard procesa todo en tu equipo. No tenemos servidores que reciban tus archivos y no los usamos para entrenar inteligencia artificial.</p></div>
+  <p class="sub" data-t="pr_sub">En Windows y Mac, DataCleanboard procesa todo en tu equipo. Tus archivos no pasan por nuestros servidores y no los usamos para entrenar inteligencia artificial.</p></div>
   <div class="datos">
     <div><h3 data-t="pr1">🔒 Datos personales protegidos</h3><p data-t="pr1d">La app detecta nombres, correos, teléfonos y RUT, y nunca los envía a una IA externa.</p></div>
     <div><h3 data-t="pr2">🧾 Todo queda registrado</h3><p data-t="pr2d">Cada consulta queda en un registro de auditoría dentro de tu equipo.</p></div>
@@ -410,13 +407,21 @@ footer { padding:64px 0 32px; }
   </div>
   <p class="nota" id="nota-moneda" data-t="nota_usd" hidden>Precios en dólares para clientes fuera de Chile. Pagas con tarjeta internacional y tu banco lo convierte a tu moneda.</p>
   <div class="planes" id="lista-planes"></div>
+  <!-- data-cobro: "si" se ve cuando algún plan tiene enlace de pago (producto.json); "no", mientras no lo tengan -->
   <div class="confianza">
-    <div><b><span class="ico">💳</span><span data-t="cf1">Pago seguro</span></b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></div>
-    <div><b><span class="ico">🧾</span><span data-t="cf2">Factura para tu empresa</span></b><span data-t="cf2d">Pídela al pagar y te la enviamos por correo.</span></div>
+    <div data-cobro="no"><b><span class="ico">🔒</span><span data-t="nc1">Primero pruebas</span></b><span data-t="nc1d">Todas las funciones, sin tarjeta y sin cobros automáticos.</span></div>
+    <div data-cobro="no"><b><span class="ico">💬</span><span data-t="nc2">Compras con una persona</span></b><span data-t="nc2d">Te confirmamos precio y forma de pago antes de que pagues.</span></div>
+    <div data-cobro="si" hidden><b><span class="ico">💳</span><span data-t="cf1">Pago seguro</span></b><span data-t="cf1d">Tarjeta, débito o transferencia, con Mercado Pago, Flow o Stripe.</span></div>
+    <div data-cobro="si" hidden><b><span class="ico">🧾</span><span data-t="cf2">Factura para tu empresa</span></b><span data-t="cf2d">Pídela al pagar y te la enviamos por correo.</span></div>
     <div><b><span class="ico">🤝</span><span data-t="cf3">Te ayudamos a empezar</span></b><span data-t="cf3d">Instalación y primer informe acompañados, en tu idioma.</span></div>
     <div><b><span class="ico">↩️</span><span data-t="cf4">Sin permanencia</span></b><span data-t="cf4d">Mensual sin contrato: dejas de pagar cuando quieras.</span></div>
   </div>
-  <ol class="orden comprar">
+  <ol class="orden comprar" data-cobro="no">
+    <li><h3 data-t="np1">Crea tu cuenta y pruébalo</h3><p data-t="np1d">Con los datos de tu empresa. Tarda dos minutos y no pide tarjeta.</p></li>
+    <li><h3 data-t="np2">Escríbenos cuando quieras seguir</h3><p data-t="np2d">Te confirmamos el plan y cómo pagar, por correo o WhatsApp.</p></li>
+    <li><h3 data-t="np3">Pega tu clave de licencia</h3><p data-t="np3d">Te llega por correo después del pago. Tus datos y ajustes de la prueba se mantienen.</p></li>
+  </ol>
+  <ol class="orden comprar" data-cobro="si" hidden>
     <li><h3 data-t="cp1">Crea tu cuenta y paga</h3><p data-t="cp1d">Con el botón «Contratar»: completas los datos de tu empresa y eliges cómo pagar, también con cobro automático. Tarda dos minutos.</p></li>
     <li><h3 data-t="cp2">Recibe tu clave de licencia</h3><p data-t="cp2d">Te llega por correo, normalmente el mismo día hábil.</p></li>
     <li><h3 data-t="cp3">Pégala en DataCleanboard</h3><p data-t="cp3d">En «Licencia y planes». Tus datos y ajustes de la prueba se mantienen.</p></li>
@@ -531,7 +536,7 @@ footer { padding:64px 0 32px; }
 <script src="cuenta.js"></script>
 <script>
 const T = {
-  en: { fd_n1:"486.2 M", fd_n2:"1,284", fd_n3:"3,907", fd_ventas:"Sales", fd_clientes:"Customers", fd_pedidos:"Orders", fd_alertas:"Alerts", fd_mes:"Sales by month", fd_prod:"By product", fd_pron:"Forecast", fd_suc:"By branch", hoja_nota:"Example with made-up data.", hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your data. In seconds you get your report and the questions your business needs to answer.", hero_formatos:"Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows, Mac and phone", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataCleanboard and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataCleanboard is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataCleanboard", pie_srv:"Services", nav_blog:"Blog", k1:"5 minutes", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
+  en: { nc1:"Try it first", nc1d:"All the features, no card and no automatic charges.", nc2:"Buy with a real person", nc2d:"We confirm the price and how to pay before you pay anything.", np1:"Create your account and try it", np1d:"With your company details. It takes two minutes and asks for no card.", np2:"Write to us when you want to continue", np2d:"We confirm your plan and how to pay, by email or WhatsApp.", np3:"Paste your license key", np3d:"It arrives by email after payment. Your trial data and settings are kept.", hoja_nota:"Example with made-up data.", hero_eti:"YOUR DATA CONSULTANT", hero_titulo:"Upload your Excel file. Get your report in seconds.", hero_formatos:"Works with Excel, CSV, JSON, Parquet or your database (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"What are your sales telling you? DataCleanboard tells you on its own: it cleans, analyzes, forecasts and advises you on how to sell more.", hero_boton:"Try it free", hero_equipos:"Windows and Mac", cs_alerta:"Alert", cs_causa:"Why it happened", cs_pron:"Forecast", cs_hacer:"What to do to sell more", nav_nos:"About us", pq_titulo:"Why DataCleanboard and not another tool", pq_sub:"Power BI and Tableau are for building reports. DataCleanboard is so anyone gets a clean, checked and explained figure, ready to decide.", pq_btn:"Compare with Power BI and Tableau →", pie_nos:"About us", pie_dif:"Why DataCleanboard", pie_srv:"Services", nav_blog:"Blog", k1:"Under 1 minute", k1d:"from your file to the dashboard", k2:"0 rows", k2d:"sent to the internet or to an AI", k3:"Word, PDF and PowerPoint", k3d:"branded report in one click", k4:"3 languages", k4d:"Spanish, English and Portuguese",
     q_titulo:"Who DataCleanboard is for", q_sub:"For any team that loses hours tidying spreadsheets before it can answer a simple question.",
     q1:"Small businesses and retail", q1d:"Sales by month, product and branch without depending on an analyst.",
     q2:"Accounting and finance", q2d:"Month-end close, SII register, UF and verified figures for the board.",
@@ -548,7 +553,7 @@ const T = {
     l_titulo:"Start today with your own data", l_sub:"Install it in minutes and try it free for",
     pie_lema:"Reliable data, fast decisions.", pie_producto:"Product", pie_recursos:"Resources", pie_articulos:"Articles and news", pie_empresa:"Company",
     articulo:"Article", noticia:"News", leer:"Read more →", btn_contratar_nav:"Buy now", btn_planes:"See plans and pricing", sin_tarjeta:"cancel anytime", ciclo_mes:"Monthly", ciclo_anio:"Yearly",
-    msj_wa:"Hi, I would like to know more about DataCleanboard.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Most popular", al_mes:"/month", al_anio:"/year", iva_inc:"VAT ({t}%) included", sin_iva:"No Chilean VAT outside Chile",
+    msj_wa:"Hi, I would like to know more about DataCleanboard.", ahorra:"save {p}%", contratar:"Buy {n}", probar:"Or try it free for {d} days", destacado:"Recommended", al_mes:"/month", al_anio:"/year", iva_inc:"VAT ({t}%) included", sin_iva:"No Chilean VAT outside Chile",
     equivale:"Equals {p} per month", a_convenir:"Let’s talk", cotizar:"Request a quote", msj_contratar:"Hi, I want to buy the DataCleanboard {n} plan ({c}).",
     cf1:"Secure payment", cf1d:"Card, debit or bank transfer, via Mercado Pago, Flow or Stripe.", cf2:"Invoice for your company", cf2d:"Ask for it when you pay and we email it to you.",
     cf3:"We help you get started", cf3d:"Guided installation and first report, in your language.", cf4:"No lock-in", cf4d:"Monthly with no contract: stop paying whenever you want.",
@@ -578,7 +583,7 @@ const T = {
     p3:"Open DataCleanboard", p3d:"From the desktop shortcut. It opens in your browser and works offline.",
     req:"Requirements: 64-bit Windows 10 or 11, 2 GB free.",
     pl_titulo:"Plans per company", pl_sub:"Priced per company, not per person. Start with the free trial of", dias:"days",
-    pr_titulo:"Your data never leaves your computer", pr_sub:"DataCleanboard processes everything on your machine. We have no servers that receive your files and we never use them to train AI.",
+    pr_titulo:"Your data never leaves your computer", pr_sub:"On Windows and Mac, DataCleanboard processes everything on your computer. Your files never go through our servers and we never use them to train AI.",
     pr1:"🔒 Personal data protected", pr1d:"The app detects names, emails, phone numbers and IDs, and never sends them to an external AI.",
     pr2:"🧾 Everything is logged", pr2d:"Every query is kept in an audit log on your computer.",
     pr_link:"Read the full privacy policy", co_titulo:"Let’s talk", co_sub:"Write to us to buy, request a demo or ask a question.",
@@ -588,7 +593,7 @@ const T = {
     fc_ok_correo:"Your email app opened with the message ready. Press Send there.", fc_ok_wa:"WhatsApp opened with the message ready. Press Send there.",
     fc_error:"The message could not be sent. Please try again or write to us by email.", correo:"Email", telefono:"Phone", direccion:"Address", horario:"Hours",
     terminos:"Terms of use", mes:"per month", anio:"or {p} per year", pronto:"Price coming soon", version:"Version" },
-  pt: { fd_n1:"486,2 M", fd_n2:"1.284", fd_n3:"3.907", fd_ventas:"Vendas", fd_clientes:"Clientes", fd_pedidos:"Pedidos", fd_alertas:"Alertas", fd_mes:"Vendas por mês", fd_prod:"Por produto", fd_pron:"Previsão", fd_suc:"Por filial", hoja_nota:"Exemplo com dados fictícios.", hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seus dados. Em segundos você tem seu relatório e as perguntas que seu negócio precisa responder.", hero_formatos:"Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows, Mac e telefone", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataCleanboard e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataCleanboard é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataCleanboard", pie_srv:"Serviços", nav_blog:"Blog", k1:"5 minutos", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
+  pt: { nc1:"Primeiro você testa", nc1d:"Todas as funções, sem cartão e sem cobranças automáticas.", nc2:"Compre com uma pessoa", nc2d:"Confirmamos o preço e a forma de pagamento antes de você pagar.", np1:"Crie sua conta e teste", np1d:"Com os dados da sua empresa. Leva dois minutos e não pede cartão.", np2:"Escreva quando quiser continuar", np2d:"Confirmamos o plano e como pagar, por e-mail ou WhatsApp.", np3:"Cole sua chave de licença", np3d:"Chega por e-mail após o pagamento. Seus dados e ajustes do teste continuam.", hoja_nota:"Exemplo com dados fictícios.", hero_eti:"SEU CONSULTOR DE DADOS", hero_titulo:"Envie seu Excel. Em segundos seu relatório está pronto.", hero_formatos:"Funciona com Excel, CSV, JSON, Parquet ou seu banco de dados (PostgreSQL, MySQL, SQL Server, SQLite).", hero_bajada:"O que suas vendas estão dizendo? O DataCleanboard conta sozinho: limpa, analisa, prevê e aconselha o que fazer para vender mais.", hero_boton:"Teste grátis", hero_equipos:"Windows e Mac", cs_alerta:"Alerta", cs_causa:"Por que aconteceu", cs_pron:"Previsão", cs_hacer:"O que fazer para vender mais", nav_nos:"Quem somos", pq_titulo:"Por que o DataCleanboard e não outra ferramenta", pq_sub:"Power BI e Tableau são para montar relatórios. O DataCleanboard é para que qualquer pessoa tenha um número limpo, comprovado e explicado, pronto para decidir.", pq_btn:"Comparar com Power BI e Tableau →", pie_nos:"Quem somos", pie_dif:"Por que o DataCleanboard", pie_srv:"Serviços", nav_blog:"Blog", k1:"Menos de 1 minuto", k1d:"do seu arquivo ao dashboard", k2:"0 linhas", k2d:"enviadas à internet ou a uma IA", k3:"Word, PDF e PowerPoint", k3d:"relatório com sua marca em um clique", k4:"3 idiomas", k4d:"espanhol, inglês e português",
     q_titulo:"Para quem é o DataCleanboard", q_sub:"Para qualquer equipe que hoje perde horas organizando planilhas antes de responder uma pergunta simples.",
     q1:"Pequenas empresas e comércio", q1d:"Vendas por mês, produto e filial sem depender de um analista.",
     q2:"Contabilidade e finanças", q2d:"Fechamento do mês, registro do SII, UF e números verificados para a diretoria.",
@@ -605,7 +610,7 @@ const T = {
     l_titulo:"Comece hoje com seus próprios dados", l_sub:"Instale em minutos e teste grátis por",
     pie_lema:"Dados confiáveis, decisões rápidas.", pie_producto:"Produto", pie_recursos:"Recursos", pie_articulos:"Artigos e notícias", pie_empresa:"Empresa",
     articulo:"Artigo", noticia:"Notícia", leer:"Ler mais →", btn_contratar_nav:"Contratar", btn_planes:"Ver planos e preços", sin_tarjeta:"cancele quando quiser", ciclo_mes:"Mensal", ciclo_anio:"Anual",
-    msj_wa:"Olá, quero saber mais sobre o DataCleanboard.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Mais escolhido", al_mes:"/mês", al_anio:"/ano", iva_inc:"IVA ({t}%) incluído", sin_iva:"Sem IVA chileno fora do Chile",
+    msj_wa:"Olá, quero saber mais sobre o DataCleanboard.", ahorra:"economize {p}%", contratar:"Contratar {n}", probar:"Ou teste grátis por {d} dias", destacado:"Recomendado", al_mes:"/mês", al_anio:"/ano", iva_inc:"IVA ({t}%) incluído", sin_iva:"Sem IVA chileno fora do Chile",
     equivale:"Equivale a {p} por mês", a_convenir:"Sob consulta", cotizar:"Pedir orçamento", msj_contratar:"Olá, quero contratar o plano {n} do DataCleanboard ({c}).",
     cf1:"Pagamento seguro", cf1d:"Cartão, débito ou transferência, via Mercado Pago, Flow ou Stripe.", cf2:"Nota fiscal para sua empresa", cf2d:"Peça ao pagar e enviamos por e-mail.",
     cf3:"Ajudamos você a começar", cf3d:"Instalação e primeiro relatório acompanhados, no seu idioma.", cf4:"Sem fidelidade", cf4d:"Mensal sem contrato: pare de pagar quando quiser.",
@@ -635,7 +640,7 @@ const T = {
     p3:"Abra o DataCleanboard", p3d:"Pelo atalho da área de trabalho. Abre no navegador e funciona sem internet.",
     req:"Requisitos: Windows 10 ou 11 de 64 bits, 2 GB livres.",
     pl_titulo:"Planos por empresa", pl_sub:"Preço por empresa, não por pessoa. Comece com o teste grátis de", dias:"dias",
-    pr_titulo:"Seus dados não saem do seu computador", pr_sub:"O DataCleanboard processa tudo no seu computador. Não temos servidores que recebem seus arquivos e não os usamos para treinar inteligência artificial.",
+    pr_titulo:"Seus dados não saem do seu computador", pr_sub:"No Windows e no Mac, o DataCleanboard processa tudo no seu computador. Seus arquivos não passam pelos nossos servidores e não os usamos para treinar inteligência artificial.",
     pr1:"🔒 Dados pessoais protegidos", pr1d:"O app detecta nomes, e-mails, telefones e documentos, e nunca os envia a uma IA externa.",
     pr2:"🧾 Tudo fica registrado", pr2d:"Cada consulta fica em um registro de auditoria no seu computador.",
     pr_link:"Leia a política de privacidade completa", co_titulo:"Vamos conversar?", co_sub:"Escreva para comprar, pedir uma demonstração ou tirar dúvidas.",
@@ -645,7 +650,7 @@ const T = {
     fc_ok_correo:"Seu app de e-mail abriu com a mensagem pronta. Clique em Enviar.", fc_ok_wa:"O WhatsApp abriu com a mensagem pronta. Clique em Enviar.",
     fc_error:"Não foi possível enviar. Tente de novo ou escreva por e-mail.", correo:"E-mail", telefono:"Telefone", direccion:"Endereço", horario:"Horário",
     terminos:"Termos de uso", mes:"por mês", anio:"ou {p} por ano", pronto:"Preço em breve", version:"Versão" },
-  es: { fm_nombre:"Nombre", fm_empresa:"Empresa", fm_correo:"Correo", fm_telefono:"Teléfono", fm_motivo:"Motivo", fm_asunto:"Contacto DataCleanboard", articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataCleanboard.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Más elegido", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
+  es: { fm_nombre:"Nombre", fm_empresa:"Empresa", fm_correo:"Correo", fm_telefono:"Teléfono", fm_motivo:"Motivo", fm_asunto:"Contacto DataCleanboard", articulo:"Artículo", noticia:"Noticia", leer:"Leer más →", msj_wa:"Hola, quiero saber más de DataCleanboard.", ahorra:"ahorra {p}%", contratar:"Contratar {n}", probar:"O pruébalo gratis {d} días", destacado:"Recomendado", al_mes:"/mes", al_anio:"/año", iva_inc:"IVA ({t}%) incluido", sin_iva:"Sin IVA chileno fuera de Chile",
     equivale:"Equivale a {p} al mes", a_convenir:"A convenir", cotizar:"Pedir cotización", msj_contratar:"Hola, quiero contratar el plan {n} de DataCleanboard ({c}).",
     mensual:"mensual", anual:"anual", fc_ok:"¡Gracias! Recibimos tu mensaje y te responderemos pronto.", fc_ok_correo:"Se abrió tu correo con el mensaje listo. Pulsa Enviar allí.",
     fc_ok_wa:"Se abrió WhatsApp con el mensaje listo. Pulsa Enviar allí.", fc_error:"No se pudo enviar. Inténtalo de nuevo o escríbenos por correo.",
@@ -672,6 +677,8 @@ function dibujar() {
   document.querySelectorAll(".idiomas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.idioma === idioma));
   if (typeof dibujarBlog === "function") { dibujarBlog(); dibujarPorQue(); dibujarPortada(); dibujarVideo(); }
   if (!P) return;
+  const hayCobro = (P.planes || []).some(p => [p.pago_mes, p.pago_anio, p.pago_mes_usd, p.pago_anio_usd].some(u => /^https:\/\//i.test(String(u || "").trim())));
+  document.querySelectorAll("[data-cobro]").forEach(e => { e.hidden = (e.dataset.cobro === "si") !== hayCobro; });
   document.querySelectorAll(".version").forEach(e => { e.textContent = t("version") + " " + P.version; });
   document.querySelectorAll(".dias-prueba").forEach(e => { e.textContent = P.prueba_dias; });
   // Descargas solo con cuenta: sin cuenta, todos los botones llevan a registro.html (cuenta.js)

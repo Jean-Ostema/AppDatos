@@ -10,7 +10,8 @@
   // Imágenes con texto de la aplicación: en español van sin sufijo; en los otros idiomas, con _en o _pt
   var IMAGENES = { "img/dashboard_por_pais.jpg": "img/dashboard_por_pais", "img/preguntale_a_tus_datos.jpg": "img/preguntale_a_tus_datos",
                    "img/preguntas_clave.jpg": "img/preguntas_clave", "img/modo_noche_dashboard.jpg": "img/modo_noche_dashboard",
-                   "img/requerimiento.jpg": "img/informe" };
+                   "img/requerimiento.jpg": "img/informe",
+                   "img/portada_dashboard.jpg": "img/portada_dashboard", "img/portada_dashboard_noche.jpg": "img/portada_dashboard_noche" };
   try {
     var pedido = new URLSearchParams(location.search).get("lang");
     if (VALIDOS.indexOf(pedido) >= 0) localStorage.setItem(LLAVE, pedido);

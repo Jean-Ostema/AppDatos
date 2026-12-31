@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jean Roodny Ostema · Proyectos</title>
+<meta name="description" content="Ingeniero en Informática en Santiago de Chile. Analítica de datos, Business Intelligence y automatización. Estos son mis proyectos.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Jean Roodny Ostema · Proyectos">
+<meta property="og:description" content="Ingeniero en Informática. Analítica de datos, Business Intelligence y automatización.">
+<meta property="og:url" content="https://datacleanboard.com/jean/">
+<meta property="og:image" content="https://datacleanboard.com/img/dashboard_por_pais.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../tema.css?v=3">
+<script src="../tema.js"></script>
+<style>
+/* Página personal: usa la letra y los colores de tema.css. Para sumar un proyecto, copia un <article class="proy">. */
+header nav { gap:26px; }
+.presenta { padding:88px 0 72px; }
+.presenta h1 { max-width:18ch; }
+.presenta p { font-size:1.2rem; max-width:58ch; margin:22px 0 32px; color:var(--suave); }
+#proyectos { padding-top:72px; }
+.proy { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:28px 64px; align-items:start; padding:56px 0; border-top:1px solid var(--borde); }
+.proy:first-of-type { margin-top:40px; } .proy:last-of-type { padding-bottom:0; }
+.proy h3 { font-size:1.65rem; font-stretch:112%; letter-spacing:-.015em; }
+.proy p { margin:14px 0 0; } .proy ul { margin:16px 0 0; padding-left:1.15em; color:var(--suave); } .proy li { margin:6px 0; }
+.proy .tec { color:var(--suave); font-size:.95rem; } .proy .botones { margin-top:24px; }
+.proy figure { margin:0; } .proy img { display:block; width:100%; height:auto; border:1px solid var(--borde); border-radius:var(--r); }
+.proy figcaption { color:var(--suave); font-size:.9rem; margin-top:8px; }
+.dos { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px 72px; }
+.dos h3 { margin-top:28px; } .dos .cuando { color:var(--suave); margin:4px 0 0; } .dos ul { padding-left:1.15em; margin:14px 0 0; } .dos li { margin:7px 0; }
+dl { margin:22px 0 0; } dt { font-weight:640; margin-top:16px; } dd { margin:2px 0 0; color:var(--suave); }
+@media (max-width:860px) { .presenta { padding:52px 0 44px; } .proy, .dos { grid-template-columns:minmax(0,1fr); } .proy { padding:40px 0; } .proy figure { order:-1; } }
+/* tema.css esconde el menú bajo 1180 px porque la web tiene muchos enlaces; aquí son tres y caben */
+header nav a.menu { display:block; }
+@media (max-width:560px) { header nav { gap:16px; } header nav a.menu { font-size:.92rem; } header .marca { display:none; } header nav { margin-left:0; margin-right:auto; } }
+</style>
+</head>
+<body>
+<header><div class="cont">
+  <a class="marca" href="#inicio">Jean Roodny Ostema</a>
+  <nav>
+    <a class="menu" href="#proyectos">Proyectos</a>
+    <a class="menu" href="#experiencia">Experiencia</a>
+    <a class="menu" href="#contacto">Contacto</a>
+  </nav>
+  <button class="boton-tema" type="button" aria-label="Modo noche">🌙</button>
+</div></header>
+
+<main id="inicio">
+<div class="presenta"><div class="cont">
+  <h1>Jean Roodny Ostema, Ingeniero en Informática</h1>
+  <p>Trabajo en analítica de datos, Business Intelligence y automatización en Santiago de Chile. Creo aplicaciones que ordenan los datos y los convierten en reportes que se entienden.</p>
+  <div class="botones">
+    <a class="btn prim" href="#proyectos">Ver proyectos</a>
+    <a class="btn sec" href="https://github.com/Jean-Ostema">GitHub</a>
+    <a class="btn sec" href="https://www.linkedin.com/in/jean-roodny-ostema-74a25b1ba/">LinkedIn</a>
+  </div>
+</div></div>
+
+<section id="proyectos" class="gris"><div class="cont">
+  <h2>Proyectos</h2>
+
+  <article class="proy">
+    <div>
+      <h3>DataCleanboard</h3>
+      <p>Aplicación que limpia datos y crea dashboards e informes sin programar. Funciona en Windows y Mac, en español, inglés y portugués.</p>
+      <ul>
+        <li>Carga Excel, CSV, JSON o bases de datos PostgreSQL, MySQL, SQL Server y SQLite.</li>
+        <li>Corrige duplicados, faltantes y formatos, y anota cada cambio.</li>
+        <li>Responde preguntas escritas en español y entrega el informe en Word, PDF o PowerPoint.</li>
+      </ul>
+      <p class="tec">Python, Streamlit, pandas, DuckDB y Plotly. Desarrollada con apoyo de inteligencia artificial.</p>
+      <div class="botones"><a class="btn prim chico" href="https://datacleanboard.com/">Ver la página</a><a class="btn sec chico" href="https://github.com/Jean-Ostema/AppDatos">Ver el código</a></div>
+    </div>
+    <figure><img src="../img/dashboard_por_pais.jpg" width="1400" height="934" alt="Dashboard de DataCleanboard con ventas por país"></figure>
+  </article>
+
+  <article class="proy">
+    <div>
+      <h3>Futurible Contact</h3>
+      <p>Aplicación web instalable para registrar los contactos y miembros de un proyecto, con un panel que muestra a quién hay que hacer seguimiento.</p>
+      <ul>
+        <li>Guarda los registros en una hoja de Google Drive.</li>
+        <li>Funciona sin conexión y sincroniza los cambios al volver internet.</li>
+        <li>Cifra los datos en el equipo y permite entrar con clave o huella.</li>
+      </ul>
+      <p class="tec">JavaScript, HTML, CSS, Chart.js y Google Apps Script.</p>
+      <div class="botones"><a class="btn sec chico" href="https://github.com/Jean-Ostema/futurible-contact">Ver el código</a></div>
+    </div>
+    <figure><img src="futurible-contact.jpg" width="1200" height="1048" loading="lazy" alt="Panel de Futurible Contact con filtros, totales y gráficos"><figcaption>Los contactos de la imagen son inventados.</figcaption></figure>
+  </article>
+
+  <article class="proy">
+    <div>
+      <h3>Futurible Venta</h3>
+      <p>Versión de Futurible Contact preparada para vender: cada comprador activa su propia aplicación con su nombre, su logo y su Google Drive.</p>
+      <ul>
+        <li>Se activa con un enlace que sirve una sola vez.</li>
+        <li>Guía al comprador en cuatro pasos hasta dejarla instalada.</li>
+        <li>Los datos quedan en la cuenta de cada comprador.</li>
+      </ul>
+      <p class="tec">JavaScript, HTML, CSS y Google Apps Script.</p>
+      <div class="botones"><a class="btn sec chico" href="https://github.com/Jean-Ostema/futurible-venta">Ver el código</a></div>
+    </div>
+    <figure><img src="futurible-venta.jpg" width="1000" height="873" loading="lazy" alt="Página de activación de Futurible Venta con sus pasos"></figure>
+  </article>
+</div></section>
+
+<section id="experiencia"><div class="cont dos">
+  <div>
+    <h2>Experiencia</h2>
+    <h3>Operador de Servicios Digitales, Duoc UC</h3>
+    <p class="cuando">Desde noviembre de 2022</p>
+    <ul>
+      <li>Administración de plataformas digitales y accesos en entornos educativos.</li>
+      <li>Análisis de datos institucionales y reportes en Power BI para apoyar decisiones.</li>
+      <li>Automatización de tareas operativas.</li>
+      <li>Capacitación a usuarios en herramientas tecnológicas y analíticas.</li>
+    </ul>
+    <h3>Ingeniería en Informática, Duoc UC</h3>
+    <p class="cuando">2019 a 2024, Santiago de Chile</p>
+  </div>
+  <div>
+    <h2>Conocimientos</h2>
+    <dl>
+      <dt>Business Intelligence</dt><dd>Power BI, SAP BW</dd>
+      <dt>Datos</dt><dd>SQL, Excel avanzado, Power Query</dd>
+      <dt>Certificaciones</dt><dd>Inteligencia de Negocios, Modelos de Datos, Gestión de Proyectos, Análisis de Requerimientos, Arquitectura, Calidad y Programación de Software, Inglés Intermedio</dd>
+      <dt>Idiomas</dt><dd>Criollo haitiano (nativo), español y francés (fluidos), inglés (intermedio)</dd>
+    </dl>
+  </div>
+</div></section>
+</main>
+
+<div class="llamado campo" id="contacto"><div class="cont">
+  <div><h2>Conversemos</h2><p>Escríbeme por correo o por LinkedIn.</p></div>
+  <div class="botones"><a class="btn blanco" href="mailto:jeanroodnyostema21@gmail.com">Enviar un correo</a><a class="btn sec" href="https://www.linkedin.com/in/jean-roodny-ostema-74a25b1ba/">LinkedIn</a></div>
+</div></div>
+</body>
+</html>

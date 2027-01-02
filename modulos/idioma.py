@@ -783,10 +783,10 @@ def _envolver(nombre, f):
                     datos_ = _yo().diferido(_yo().texto_de_archivo(datos_, archivo_))
                 else:
                     datos_ = _yo().texto_de_archivo(datos_, archivo_)
-                    if len(args) > 1:
-                        args[1] = datos_
-                    else:
-                        kwargs["data"] = datos_
+                if len(args) > 1:
+                    args[1] = datos_
+                else:
+                    kwargs["data"] = datos_
             if nombre in _OPCIONES:
                 ff = kwargs.get("format_func") or str
                 kwargs["format_func"] = lambda o, _ff=ff: _ui(_ff(o))

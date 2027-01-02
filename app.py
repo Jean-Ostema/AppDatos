@@ -1126,12 +1126,15 @@ def tablero_req(nombre, df, res, clave, editable=True):
 
 
 def informe_req_archivos(nombre, res):
+    """Función que arma el contenido del informe al pulsar «Descargar». Los datos de la sesión se leen aquí, al dibujar la
+    página: Streamlit arma la descarga en otro hilo, donde `ss` ya no existe."""
     t = ss.tablas[nombre]
     marca_doc = dict(logo=base64.b64decode(ss.marca["logo"]) if ss.marca.get("logo") else None,
                      color=ss.marca.get("color"), area=ss.marca.get("area", ""))
     _, notas_ = rq.pedido_limpieza(req_de(nombre)["texto"]) if modo_req(nombre) else ({}, [])
-    return informe_req.armar(nombre, t["fuente"], req_de(nombre)["texto"], res, t["resumen"], notas_, marca=marca_doc,
-                             empresa=ss.marca.get("empresa", ""), autor=ss.get("usuario") or "")
+    datos_ = (nombre, t["fuente"], req_de(nombre)["texto"], res, t["resumen"], notas_)
+    firma_ = dict(marca=marca_doc, empresa=ss.marca.get("empresa", ""), autor=ss.get("usuario") or "")
+    return lambda: informe_req.armar(*datos_, **firma_)
 
 
 # ─────────────── Negocio: columnas, pronóstico, alertas y recomendaciones ───────────────
@@ -2255,15 +2258,16 @@ elif pagina == P_REQ:
         st.caption("Solo lo que se pidió: el pedido, la limpieza aplicada, cada respuesta con su tabla y su gráfico, y lo que no se pudo resolver."
                    + (f" El jefe pidió: **{', '.join(res['formatos'])}**." if res["formatos"] else ""))
         base_ = carga.nombre_tabla(nombre) or "informe"
+        contenido_ = informe_req_archivos(nombre, res)
         f1, f2, f3, f4 = st.columns(4)
-        f1.download_button("⬇️ Word", data=lambda: informe_req.a_word(informe_req_archivos(nombre, res)), width="stretch",
+        f1.download_button("⬇️ Word", data=lambda: informe_req.a_word(contenido_()), width="stretch",
                            file_name=f"requerimiento_{base_}.docx", key=f"req_word_{nombre}",
                            type="primary" if "Word" in res["formatos"] else "secondary",
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-        f2.download_button("⬇️ PDF", data=lambda: informe_req.a_pdf(informe_req_archivos(nombre, res)), width="stretch",
+        f2.download_button("⬇️ PDF", data=lambda: informe_req.a_pdf(contenido_()), width="stretch",
                            file_name=f"requerimiento_{base_}.pdf", key=f"req_pdf_{nombre}", mime="application/pdf",
                            type="primary" if "PDF" in res["formatos"] else "secondary")
-        f3.download_button("⬇️ PowerPoint", data=lambda: informe_req.a_ppt(informe_req_archivos(nombre, res)), width="stretch",
+        f3.download_button("⬇️ PowerPoint", data=lambda: informe_req.a_ppt(contenido_()), width="stretch",
                            file_name=f"requerimiento_{base_}.pptx", key=f"req_ppt_{nombre}",
                            type="primary" if "PowerPoint" in res["formatos"] else "secondary",
                            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation")
@@ -4511,9 +4515,12 @@ elif pagina == P_CIERRE:
     f_c = pd.to_datetime(df[cols_c["fecha"]], errors="coerce").dt.to_period("M")
     df_mes_c = df[f_c == mes_c]
     base_n = f"cierre_{nombre}_{mes_c}"
+    # Lo de la sesión se lee aquí: Streamlit arma las descargas en otro hilo, donde `ss` ya no existe
+    marca_s, empresa_c = dict(ss.marca), ss.marca.get("empresa", "")
+    _, cons_cie = alertas_y_consejos(nombre)
 
     def _paquete():
-        pdf_ = cierre.pdf(c_, marca_cie, ss.marca.get("empresa", ""))
+        pdf_ = cierre.pdf(c_, marca_cie, empresa_c)
         xls_ = cierre.excel(c_, df_mes_c)
         figs_ = [pr.figura(c_["pronostico"], "Pronóstico", cols_c["monto"], 340)] if c_["pronostico"] else []
         html_ = tablero_html.armar(f"Cierre de {c_['nombre_mes']} · {nombre}", f"Fuente: {t['fuente']}",
@@ -4521,16 +4528,15 @@ elif pagina == P_CIERRE:
                                     (_var_txt(c_["var_mes"]), "vs. mes anterior"),
                                     (_var_txt(c_["var_anio"]), "vs. mismo mes año pasado"),
                                     (c_["registros"]["texto"] + " ✔", "Registros")],
-                                   [(None, f_) for f_ in figs_], c_["alertas"], cierre.resumen_texto(c_), dict(ss.marca),
+                                   [(None, f_) for f_ in figs_], c_["alertas"], cierre.resumen_texto(c_), marca_s,
                                    f"Tabla «{nombre}» · cierre generado el {c_['generado']}", c_["cifras"]).encode("utf-8")
-        _, cons_ = alertas_y_consejos(nombre)
         return cierre.paquete({f"{base_n}.pdf": pdf_, f"{base_n}.xlsx": xls_, f"{base_n}_dashboard.html": html_,
-                               f"{base_n}_recomendaciones.pdf": rc.a_pdf(cons_, f"Recomendaciones · {c_['nombre_mes']}",
+                               f"{base_n}_recomendaciones.pdf": rc.a_pdf(cons_cie, f"Recomendaciones · {c_['nombre_mes']}",
                                                                           "", marca_cie)})
     b1, b2, b3 = st.columns(3)
     b1.download_button("📦 Descargar todo (ZIP)", data=_paquete, file_name=f"{base_n}.zip", mime="application/zip",
                        type="primary", width="stretch", key=f"cie_zip_{nombre}")
-    b2.download_button("⬇️ Solo el PDF", data=lambda: cierre.pdf(c_, marca_cie, ss.marca.get("empresa", "")),
+    b2.download_button("⬇️ Solo el PDF", data=lambda: cierre.pdf(c_, marca_cie, empresa_c),
                        file_name=f"{base_n}.pdf", mime="application/pdf", width="stretch", key=f"cie_pdf_{nombre}")
     b3.download_button("⬇️ Solo el Excel", data=lambda: cierre.excel(c_, df_mes_c), file_name=f"{base_n}.xlsx",
                        width="stretch", key=f"cie_xls_{nombre}")

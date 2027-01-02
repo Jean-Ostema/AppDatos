@@ -1,6 +1,11 @@
-## DataCleanboard 2.2.6
+## DataCleanboard 2.2.7
 
 Instalador de un clic para Windows 10 y 11 (64 bits). Trae su propio Python: no hay que instalar nada más y no pide permisos de administrador. El instalador está en español, inglés y portugués.
+
+**Novedades de la versión 2.2.7**
+- En «Cierre de mes», los botones «Descargar todo (ZIP)» y «Solo el PDF» vuelven a descargar. Antes no hacían nada.
+- En «Requerimiento», el informe en Word, PDF y PowerPoint también se descarga. Tenía el mismo problema.
+- Con la aplicación en inglés o portugués, los archivos que se arman al pulsar «Descargar» salen en ese idioma. Antes salían en español.
 
 **Novedades de la versión 2.2.6**
 - Con la aplicación en inglés o portugués ya no quedan en español los textos de los ejemplos: la métrica principal, la decisión de negocio, las descripciones, el contexto y las preguntas de verificación. Lo que escribes tú y lo que viene en tus archivos no cambia.
